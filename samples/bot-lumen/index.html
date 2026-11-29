@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<title>微光美肌 Lumen · LINE 预约样板</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%238E4E7A'/%3E%3Ccircle cx='20' cy='20' r='10.5' fill='none' stroke='%23FBEAF3' stroke-width='2.2'/%3E%3C/svg%3E">
+<style>
+/* the frame of every chatbot sample: the customer's chat app on a phone, and the shop's side next to it (or one at a time on a phone) */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{overflow:hidden;background:#0E1016;color:#111;font:400 15px/1.4 var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+:root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;--sat:0px;--sab:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+input{font:inherit;font-size:16px;color:inherit;border:0;background:none;outline:0;min-width:0}
+a{color:inherit}
+b,strong,h1,h2,h3,h4{font-weight:600}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid #4C8DF6;outline-offset:2px}
+[hidden]{display:none!important}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i.s{width:16px;height:16px}.i.m{width:20px;height:20px}
+.i .f{fill:currentColor;stroke:none}
+
+/* ---------- one side at a time (a phone, or a frame that asks for one side) ---------- */
+#app{position:relative;height:100%;display:flex;flex-direction:column}
+#strip{flex:none;display:flex;gap:4px;padding:6px 8px;background:#14161D;border-bottom:1px solid rgba(255,255,255,.08)}
+#strip button{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:36px;border-radius:10px;color:#A9B0C0;font-size:14px;font-weight:600}
+#strip button[aria-pressed=true]{background:#2A2E3A;color:#fff}
+#strip .dot{position:absolute;top:8px;right:calc(50% - 52px);width:8px;height:8px;border-radius:50%;background:#FF5A3C;box-shadow:0 0 0 3px #14161D}
+html.bare #strip{display:none}
+.duo-cap{display:none}
+.stage{position:relative;flex:1;min-height:0}
+.side{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+html[data-view=chat] #own,html[data-view=owner] #phone{display:none}
+html:not(.duo) .sbar{display:none}
+html.inframe:not(.duo){--sat:0px}
+
+/* ---------- both sides next to each other ---------- */
+html.duo body{display:grid;place-items:center;background:#0E1016;overflow:auto}
+html.duo #app{width:900px;height:880px;flex:none}
+html.duo #strip{display:none}
+html.duo .duo-cap{display:grid;grid-template-columns:390px 470px;gap:40px;height:36px;align-items:center}
+html.duo .duo-cap p{color:#A9B0C0;font-size:14px;font-weight:600;text-align:center}
+html.duo .stage{display:grid;grid-template-columns:390px 470px;gap:40px;flex:none;height:844px}
+html.duo .side{position:relative;inset:auto;display:flex!important;height:844px;border-radius:44px}
+html.duo #phone{box-shadow:0 0 0 10px #05060A,0 0 0 11px rgba(255,255,255,.14),0 30px 80px rgba(0,0,0,.55)}
+html.duo #own{border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 80px rgba(0,0,0,.5)}
+html.duo{--sat:44px}
+.sbar{flex:none;display:flex;justify-content:space-between;align-items:center;height:var(--sat);padding:0 28px 0 34px;font-size:15px;color:var(--hi,#111);background:var(--hb,#fff)}
+.sbar b{font-weight:600;letter-spacing:-.01em}.sbar span{display:flex;gap:6px}.sbar svg{height:12px;width:auto;fill:currentColor}
+.sbar svg:first-child{width:18px}.sbar svg:last-child{width:27px}
+
+/* ---------- the customer's chat app ---------- */
+#phone{background:var(--cbg);color:var(--ink)}
+.chd{flex:none;display:flex;align-items:center;gap:8px;height:60px;padding:0 8px 0 4px;background:var(--hb);color:var(--hi);border-bottom:1px solid var(--hl,rgba(0,0,0,.08));z-index:2}
+.chd .ib{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--hic,var(--tint))}
+.chd .ib:first-child{width:28px;color:var(--hi)}
+.cav{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:block}
+.cav svg{width:100%;height:100%}
+.cn{flex:1;display:flex;flex-direction:column;min-width:0;margin-left:4px}
+.cn b{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.cn small{font-size:13px;color:var(--hs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgs{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 12px 8px;display:flex;flex-direction:column;gap:4px;scrollbar-width:none;background:var(--cbgp,none)}
+#msgs::-webkit-scrollbar{display:none}
+.day{display:flex;justify-content:center;margin:8px 0}
+.day span,.sys span{padding:4px 12px;border-radius:8px;background:var(--pill,rgba(255,255,255,.92));color:var(--pilli,#54656F);font-size:12.5px;box-shadow:0 1px .5px rgba(0,0,0,.1);text-align:center}
+.sys{display:flex;justify-content:center;margin:6px 16px}
+.row{display:flex;flex-direction:column;max-width:82%;margin-top:2px}
+.row.in{align-self:flex-start;align-items:flex-start}.row.out{align-self:flex-end;align-items:flex-end}
+.bb{position:relative;border-radius:var(--br,10px);background:var(--in);box-shadow:0 1px .5px rgba(0,0,0,.13);max-width:100%;overflow:hidden}
+.row.out .bb{background:var(--out)}
+.tx{display:flow-root;padding:6px 9px 9px 10px;font-size:15px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere}
+.tx .hn{display:block;font-size:13px;color:var(--tint);margin-bottom:2px}
+.mt{float:right;display:inline-flex;align-items:center;gap:2px;margin:9px 0 -6px 12px;font-size:11px;color:var(--mt);line-height:1}
+.tk .i{width:16px;height:16px;stroke-width:1.6;color:var(--mt)}.tk.rd .i{color:var(--tk)}
+.km{display:flex;justify-content:flex-end;padding:0 9px 6px}.km .mt{float:none;margin:0}
+.row.pop{animation:pop .28s cubic-bezier(.2,.9,.3,1.2) both}
+.sys.pop{animation:fade .3s both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.typ .bb{display:flex;gap:4px;padding:12px 14px}
+.typ i{width:7px;height:7px;border-radius:50%;background:var(--mt);opacity:.5;animation:typ 1s infinite}
+.typ i:nth-child(2){animation-delay:.15s}.typ i:nth-child(3){animation-delay:.3s}
+@keyframes typ{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:.9}}
+/* buttons under a message (WhatsApp reply buttons, Telegram inline keyboard, LINE buttons) */
+.kb{display:flex;flex-direction:column;gap:var(--kbg,2px);margin-top:var(--kbg,2px);width:100%;min-width:220px}
+.kr{display:flex;gap:var(--kbg,2px)}
+.kb button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--kbh,40px);padding:6px 10px;border-radius:var(--kbr,8px);background:var(--kbb);color:var(--kbi);font-size:15px;font-weight:500;box-shadow:var(--kbs,0 1px .5px rgba(0,0,0,.13));text-align:center;line-height:1.25}
+.kb.old button{opacity:.55;cursor:default}
+.qrow{flex:none;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;scrollbar-width:none;background:var(--qbg,transparent)}
+.qrow::-webkit-scrollbar{display:none}
+.qrow button{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:#fff;color:var(--qi,var(--tint));border:1px solid var(--qb,rgba(0,0,0,.12));font-size:14px;font-weight:600;white-space:nowrap}
+/* the bar you type in */
+.cbar{flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px calc(6px + var(--sab));background:var(--barbg)}
+.cin{flex:1;min-width:0;display:flex;align-items:center;min-height:42px;padding:0 14px;border-radius:21px;background:var(--inbg,#fff);box-shadow:0 1px .5px rgba(0,0,0,.08)}
+.cin input{flex:1;width:100%;min-width:0;height:40px;font-size:16px}
+.cin input:focus-visible{outline:none}.cin:focus-within{box-shadow:0 0 0 2px var(--tint)}
+.cin input::placeholder{color:#8A9399}
+.csend,.cmic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--sendbg,var(--tint));color:#fff}
+.csend .i,.cmic .i{width:21px;height:21px}
+.cbar .csend{display:none}.cbar.has .csend{display:grid}.cbar.has .cmic{display:none}
+.cbar .cx{flex:none;display:grid;place-items:center;width:38px;height:42px;color:var(--cxi,#54656F)}
+/* a sheet from the bottom of the phone */
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.shade.in{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:78%;display:flex;flex-direction:column;border-radius:18px 18px 0 0;background:#fff;color:#111;transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding-bottom:var(--sab)}
+.sheet.in{transform:none}
+.sheet .grab{display:block;width:36px;height:5px;border-radius:3px;background:#D5D8DC;margin:8px auto 4px}
+.sheet h3{padding:8px 20px 4px;font-size:17px;text-align:center}
+.sbody{overflow-y:auto;padding:4px 0 12px;scrollbar-width:none}
+.sbody::-webkit-scrollbar{display:none}
+.shd{padding:14px 20px 6px;font-size:13px;color:var(--tint);font-weight:600}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 20px;min-height:56px}
+.opt+.opt{border-top:1px solid #F0F2F5}
+.opt .pic{flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#F4F1EC}
+.opt .pic svg{width:100%;height:100%}
+.opt div{flex:1;min-width:0}.opt b{display:block;font-size:15px}.opt small{display:block;color:#667781;font-size:13px;line-height:1.35;margin-top:2px}
+.opt em{font-style:normal;font-weight:600;font-size:14px;white-space:nowrap}
+.opt.off{opacity:.45}
+.sfoot{padding:8px 16px 14px;border-top:1px solid #F0F2F5}
+.sfoot button{width:100%;text-align:center;height:46px;border-radius:23px;background:var(--tint);color:#fff;font-weight:600;font-size:16px}
+
+/* ---------- the shop's side ---------- */
+#own{background:#F5F6F8;color:#15181E}
+html.duo #own{--sat:0px}
+.ohd{flex:none;background:#fff;border-bottom:1px solid #E7E9EE}
+.obrand{display:flex;align-items:center;gap:12px;padding:16px 18px 12px}
+.obrand>svg,.obrand>span{width:40px;height:40px;border-radius:12px;overflow:hidden;flex:none}
+.obrand b{display:block;font-size:16px}.obrand span{display:flex;align-items:center;gap:6px;font-size:13px;color:#5D6677}
+.obrand .live{flex:none;width:8px;height:8px;border-radius:50%;background:#20B26B;box-shadow:0 0 0 3px rgba(32,178,107,.18)}
+.okpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 14px 12px}
+.okpi div{padding:10px 10px 8px;border-radius:12px;background:#F5F6F8}
+.okpi b{display:block;font-size:19px;line-height:1.15;letter-spacing:-.01em}
+.okpi span{display:block;margin-top:2px;font-size:11.5px;color:#5D6677;line-height:1.25}
+.otabs{display:flex;gap:4px;padding:0 10px}
+.otabs button{position:relative;display:flex;align-items:center;gap:6px;height:42px;padding:0 12px;color:#5D6677;font-size:14px;font-weight:600;border-bottom:2px solid transparent}
+.otabs button[aria-current=true]{color:#15181E;border-color:var(--brand)}
+.otabs .dot{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;line-height:18px;text-align:center;font-style:normal}
+.obody{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 24px;scrollbar-width:thin}
+.osec{margin:4px 2px 10px;font-size:13px;font-weight:600;color:#5D6677;display:flex;align-items:center;gap:8px}
+.osec em{font-style:normal;font-weight:500;color:#8A93A3}
+.ocard{background:#fff;border:1px solid #E7E9EE;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.ocard.new{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent)}
+.ocard.done{opacity:.62}
+.oh{display:flex;align-items:center;gap:8px}.oh b{font-size:15px}.oh small{margin-left:auto;color:#8A93A3;font-size:12.5px}
+.olines{margin-top:6px;font-size:14px;color:#3B4250;line-height:1.5}
+.otags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.otag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:#F1F2F5;color:#3B4250;font-size:12.5px;font-weight:600}
+.otag.bot{background:#EAF1FF;color:#2456C9}.otag.hot{background:#FFEDE8;color:#C2381E}.otag.ok{background:#E7F6EE;color:#17824E}
+.oact{display:flex;gap:8px;margin-top:10px}
+.obtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;background:var(--brand);color:#fff;font-size:14px;font-weight:600}
+.obtn.ghost{background:#fff;color:#15181E;border:1px solid #D9DCE3}
+.obtn.hot{animation:hot 1.6s infinite}
+@keyframes hot{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 40%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--brand) 0%,transparent)}}
+.oempty{padding:28px 12px;text-align:center;color:#8A93A3;font-size:14px}
+/* the inbox and one conversation */
+.conv{display:flex;gap:12px;width:100%;padding:12px;border-radius:14px;background:#fff;border:1px solid #E7E9EE;margin-bottom:8px;text-align:left}
+.conv.livec{border-color:color-mix(in srgb,var(--brand) 45%,#E7E9EE)}
+.av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:700;font-size:16px}
+.conv>div{flex:1;min-width:0}.conv p{display:flex;align-items:center;gap:8px}.conv p+p{margin-top:2px}
+.conv b{font-size:15px}.conv small{margin-left:auto;font-size:12px;color:#8A93A3;white-space:nowrap}
+.conv span{flex:1;min-width:0;font-size:13.5px;color:#5D6677;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs{flex:none;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:#EAF1FF;color:#2456C9}
+.cs.you{background:#FFEDE8;color:#C2381E}.cs.done{background:#F1F2F5;color:#5D6677}.cs.staff{background:#E7F6EE;color:#17824E}
+.thread .tback{display:flex;align-items:center;gap:4px;height:32px;color:#5D6677;font-size:14px;font-weight:600}
+.thread h3{margin:6px 2px 10px;font-size:17px}
+.tmsgs{display:flex;flex-direction:column;gap:8px}
+.tm{padding:8px 12px;border-radius:12px;background:#fff;border:1px solid #E7E9EE;font-size:14px;line-height:1.45;max-width:92%}
+.tm.b{background:#EEF3FF;border-color:#DCE6FF;align-self:flex-end}.tm.h{background:#E9F7EF;border-color:#CDEBDA;align-self:flex-end}
+.tm .tw{display:block;font-size:12px;font-weight:700;color:#5D6677;margin-bottom:2px}.tm small{display:block;margin-top:2px;color:#8A93A3;font-size:11.5px}
+.tsys{text-align:center;font-size:12.5px;color:#8A93A3}
+.tact{position:sticky;bottom:-24px;display:flex;flex-wrap:wrap;gap:8px;margin:12px -14px -24px;padding:12px 14px 16px;background:linear-gradient(rgba(245,246,248,0),#F5F6F8 30%)}
+.treply{display:flex;gap:8px;width:100%}.treply input{flex:1;height:40px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid #D9DCE3;font-size:16px}
+
+/* ---------- the tour's finger, and the line under a phone ---------- */
+.finger{position:absolute;left:0;top:0;z-index:99;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:left .55s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),opacity .3s,transform .15s}
+.finger.on{opacity:1}.finger.down{transform:scale(.78);background:rgba(255,255,255,.6)}
+html:not(.auto) .finger{display:none}
+.outnote{display:none}
+html.duo .outnote{display:block;position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#6E7686;font-size:12px}
+html.duo.inframe .outnote{display:none}
+.outnote a{color:#A9B0C0}
+@media (prefers-reduced-motion:reduce){.row.pop,.sys.pop{animation:none}.typ i{animation:none}.sheet,.shade{transition:none}}
+
+/* 微光美肌 Lumen on LINE: the app's blue-grey chat, green bubbles, cards that slide sideways, the rich menu under the chat; the studio's plum */
+html[data-skin=line]{--hb:#fff;--hi:#111;--hs:#7B8696;--hic:#2B2B2B;--tint:#06A84F;--cbg:#A8BDD6;--in:#fff;--out:#B4E68B;--ink:#111;--mt:#56627A;--tk:#56627A;
+  --kbb:#fff;--kbi:#2E6FD8;--barbg:#fff;--sendbg:#06B755;--br:16px;--kbg:6px;--kbr:12px;--brand:#8E4E7A;--pill:rgba(0,0,0,.22);--pilli:#fff;--qb:#E3E6EA;--qi:#2E6FD8}
+html[data-skin=line] .row.out .mt,html[data-skin=line] .row.in .mt{color:#7B8696}
+html[data-skin=line] .tk{display:none}
+html[data-skin=line] .row.out .mt::before{content:attr(data-r)}
+.row:has(.flexrow){max-width:100%;width:100%}
+.row:has(.flexrow) .bb{max-width:82%}
+.flexrow{display:flex;gap:8px;overflow-x:auto;margin:6px -12px 0;padding:0 12px 4px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.flexrow::-webkit-scrollbar{display:none}
+.fx{flex:none;width:210px;display:flex;flex-direction:column;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.12);scroll-snap-align:start}
+.fx.sm{width:150px}
+.fxpic{height:118px}.fxpic svg{width:100%;height:100%}
+.fxav{display:grid;place-items:center;height:108px;background:#F5EEF3;color:#8E4E7A}.fxav svg{width:72px;height:72px;border-radius:50%}
+.fx.any .fxav .i{width:44px;height:44px;stroke-width:1.4}
+.fxb{flex:1;padding:10px 12px 4px;display:flex;flex-direction:column;gap:2px}
+.fxb b{font-size:15px;line-height:1.3}.fxb small{font-size:13px;color:#8E4E7A;font-weight:600}.fxb span{font-size:12.5px;color:#7B8696;line-height:1.35}
+.fxbtn{display:flex;align-items:center;justify-content:center;margin:8px 10px 10px;height:38px;border-radius:10px;border:1px solid #E1E5EA;color:#2E6FD8;font-weight:600;font-size:14px}
+.fxbtn:disabled{opacity:.5;cursor:default}
+/* times to choose from */
+.k-slots{width:272px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:2px 10px 12px}
+.slots button{height:36px;border-radius:9px;background:#EEF4FF;color:#2E6FD8;font-weight:600;font-size:14px}
+.slots button.gone{background:#F2F3F5;color:#B4BAC4;text-decoration:line-through}
+.slots button:disabled:not(.gone){opacity:.55}
+.slots p{grid-column:1/-1;color:#7B8696;font-size:14px}
+/* the booking */
+.k-bk,.k-bkd{width:272px}
+.bkc{display:flex;flex-direction:column;margin:0 10px 10px;border-radius:12px;overflow:hidden;background:#F7F4F6}
+.bkpic{height:84px}.bkpic svg{width:100%;height:100%}
+.bkb{padding:10px 12px;display:flex;flex-direction:column;gap:4px}.bkb b{font-size:15.5px}
+.bkb p{display:flex;align-items:center;gap:6px;font-size:14px;color:#3B3F48}.bkb small{margin-top:4px;font-size:12.5px;color:#7B8696;line-height:1.35}
+.bkst{margin:-4px 10px 10px;font-size:12.5px;font-weight:700;color:#06A84F}.bkst.cancel{color:#C2381E}
+.pl{list-style:none;margin:0;padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}
+.pl li{display:flex;align-items:baseline;gap:8px;font-size:14px}.pl span{flex:1;min-width:0}.pl small{color:#7B8696}.pl em{font-style:normal;font-weight:600}
+.k-menu,.k-pts{width:268px}
+.mapc{height:110px}.mapc svg{width:100%;height:100%}.k-map{width:260px}
+.pts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:2px 12px 12px}
+.pts i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:1.5px dashed #D9C6D3;color:#fff}
+.pts i.on{border:0;background:#8E4E7A}
+/* the rich menu (the tiles under the chat) and the keyboard instead of it */
+.rich{display:none;flex:none;background:#fff;border-top:1px solid #E6E8EC;padding-bottom:var(--sab)}
+html.rich-on .rich{display:block}html.rich-on .cbar{display:none!important}
+.rbar{display:flex;align-items:center;height:40px;border-bottom:1px solid #EEF0F3}
+.rbar span{flex:1;text-align:center;margin-right:38px;font-size:13.5px;font-weight:600;color:#3B3F48}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:84px}
+.rgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-right:1px solid #F0F1F4;border-bottom:1px solid #F0F1F4;color:#3B3F48;font-size:13.5px;font-weight:600}
+.rgrid button:nth-child(3n){border-right:0}
+.rgrid .i{width:26px;height:26px;color:#8E4E7A;stroke-width:1.6}
+.cx{flex:none;display:grid;place-items:center;width:38px;height:40px;color:#56627A}
+/* the studio's side: the day's diary, three therapists side by side */
+.dchips{display:flex;gap:6px;margin-bottom:12px}
+.dchips button{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;background:#fff;border:1px solid #E1E4EA;font-size:13.5px;font-weight:600;color:#3B4250}
+.dchips button[aria-current=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.dchips em{font-style:normal;font-size:12px;opacity:.75}
+.dgrid{background:#fff;border:1px solid #E7E9EE;border-radius:14px;overflow:hidden}
+.dhd{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));border-bottom:1px solid #EEF0F3}
+.dhd b{display:flex;align-items:center;gap:6px;padding:8px;font-size:13px}.dhd b svg{width:24px;height:24px;border-radius:50%}
+.dbody{position:relative;display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));height:calc(var(--rows) * var(--rh));
+  background:repeating-linear-gradient(#fff 0 calc(var(--rh) * 2 - 1px),#F1F2F5 calc(var(--rh) * 2 - 1px) calc(var(--rh) * 2))}
+.dtimes{display:flex;flex-direction:column}.dtimes span{height:calc(var(--rh) * 2);padding:2px 0 0 6px;font-size:11px;color:#8A93A3}
+.dcol{position:relative;border-left:1px solid #F1F2F5}
+.dbk{position:absolute;left:3px;right:3px;padding:4px 6px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,#fff);border-left:3px solid var(--c);overflow:hidden}
+.dbk b{display:block;font-size:11.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dbk span{display:block;font-size:10.5px;color:#5D6677;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbk.you{background:var(--brand);border-color:#5E2F50}.dbk.you b,.dbk.you span{color:#fff}
+.onote{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:#F7EDF4;color:#7A3D66;font-size:13px;line-height:1.4}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<p class="outnote"></p>
+<script>
+/* one set of line icons for the chatbot samples: 24 px box, drawn with the stroke each part sets */
+const ICON = {
+  left: '<path d="m14.5 5-7 7 7 7"/>', right: '<path d="m9.5 5 7 7-7 7"/>', down: '<path d="m5 9.5 7 7 7-7"/>', up: '<path d="m5 14.5 7-7 7 7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  send: '<path d="m4 12 16-7.5-5.5 16-3-6.5z"/><path d="m11.5 14 3.5-4"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  list: '<path d="M9 7h11M9 12h11M9 17h11M4.5 7h.5M4.5 12h.5M4.5 17h.5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  bag: '<path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  pin: '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  bike: '<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h6.5l2-7h-3M17 10l-1-3.5h-2.5M5 13.5c2-1.5 4.5-2 7.5-1.5"/>',
+  store: '<path d="M4 9.5 5.5 4h13L20 9.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5.5 12v8.5h13V12M10 20.5V15h4v5.5"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  receipt: '<path d="M6 3h12v18l-2.5-1.5L13 21l-2-1.5L8.5 21 6 19.5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  eye: '<path d="M2.5 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+  chat: '<path d="M4.5 5.5h15v11h-8l-4.5 3.5v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  box: '<path d="m3.5 7.5 8.5-4 8.5 4v9l-8.5 4-8.5-4z"/><path d="m3.5 7.5 8.5 4 8.5-4M12 11.5v9"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.2"/>',
+  star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+  gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8c-2 0-4-1-4-2.5s1.5-2 2.5-1S12 8 12 8zm0 0c2 0 4-1 4-2.5s-1.5-2-2.5-1S12 8 12 8z"/>',
+  ticket: '<path d="M3.5 7h17v3.5a1.5 1.5 0 0 0 0 3V17h-17v-3.5a1.5 1.5 0 0 0 0-3z"/><path d="M14.5 7v2M14.5 11v2M14.5 15v2"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.5-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.5-5.5 4.5-11.5C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  drop: '<path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  shield: '<path d="M12 3.5 19 6v5.500c0 4.500-3 7.800-7 9-4-1.200-7-4.500-7-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>', play: '<path d="M7 5v14l12-7z"/>',
+};
+
+'use strict';
+/* The kit under every chatbot sample: one conversation, two sides of it. The customer's chat app (WhatsApp, LINE or Telegram style) and the
+   shop's side (orders or bookings, the inbox, the stats), driven by the same events: a tap or a sentence on one side shows on the other at once.
+   Wide screen: both sides next to each other. Phone, or ?view=: one side at a time, the strip at the top switches.
+   A page that holds the sample sets its language (postMessage({lang}) or ?lang=) and asks for the tour (?auto=1). */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const B = { id: '', lang: 'zh', W: {}, st: null, ev: [], view: 'chat', duo: false, otab: '', thread: null, shown: new Set(), timers: [], kinds: {}, ui: { back() { } }, oui: {},
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
+const T = (k, v) => { let s = (B.W[B.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[B.lang] != null ? o[B.lang] : o.en));
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
+const pad2 = n => String(n).padStart(2, '0');
+const hm = t => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const now = () => Date.now();
+const MIN = 60000, HOUR = 3600000, DAY = 86400000;
+const dayAt = (d, h, m) => { const x = new Date(now() + d * DAY); x.setHours(h, m || 0, 0, 0); return x.getTime(); };
+const dstr = (t, o) => new Intl.DateTimeFormat({ zh: 'zh-CN', en: 'en-GB', ms: 'ms' }[B.lang], o).format(new Date(t));
+const dayS = t => dstr(t, { month: 'short', day: 'numeric', weekday: 'short' });
+const SEP = () => B.lang === 'zh' ? '、' : ', ';
+B.after = (ms, f) => { const id = setTimeout(f, B.fast ? ms / 10 : ms); B.timers.push(id); return id; };
+
+/* ---------- understanding what people type (rule based, every language at once: the customer may write English to a Chinese menu) ---------- */
+const N = {
+  norm: s => String(s).normalize('NFKC').toLowerCase().replace(/[!?.,;:'"“”‘’()（）、，。！？；：…·~～\-_/]+/g, ' ').replace(/\s+/g, ' ').trim(),
+  cjk: s => /[⺀-鿿]/.test(s),
+  /* how well a sentence matches a list of words: Chinese words anywhere, Latin words as whole words (a plural s is fine) */
+  score(text, words) {
+    const t = N.norm(text), tc = t.replace(/ /g, ''); let s = 0;
+    for (const w0 of words) { const w = N.norm(w0); if (!w) continue;
+      if (N.cjk(w)) { if (tc.includes(w.replace(/ /g, ''))) s += w.length * 2; }
+      else if (new RegExp('(^| )' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?( |$)').test(t)) s += w.length; }
+    return s;
+  },
+  best(text, table) { let top = null, sc = 0; for (const [id, words] of Object.entries(table)) { const s = N.score(text, words); if (s > sc) { sc = s; top = id; } } return top; },
+  NUM: { 一: 1, 两: 2, 二: 2, 俩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    a: 1, an: 1, satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, lapan: 8, sembilan: 9, sepuluh: 10, sebiji: 1, secawan: 1, semangkuk: 1 },
+  /* a count: "2", "x2", "两份", "two", "dua" */
+  qty(text) {
+    const t = N.norm(text); let m = t.match(/(?:x|×)\s?(\d{1,2})|(\d{1,2})\s?(?:x|×|份|个|杯|碗|位|人|件|pcs|cups?|bowls?|pax|orang|cawan|mangkuk|biji)?/);
+    if (m && (m[1] || m[2])) return +(m[1] || m[2]);
+    m = t.match(/([一两二俩三四五六七八九十])\s?(?:份|个|杯|碗|位|人|件)/); if (m) return N.NUM[m[1]];
+    for (const w of t.split(' ')) if (N.NUM[w] && w.length > 2) return N.NUM[w];
+    return null;
+  },
+  /* a day and a time: "明天下午3点", "tomorrow 3pm", "esok pukul 3 petang", "周五 11:30" -> { d: days from today, h, m } (either part may be missing) */
+  when(text) {
+    const t = N.norm(text), tc = t.replace(/ /g, ''), wd = new Date(now()).getDay(); let d = null, h = null, mi = 0;
+    if (/今天|today|hari ini|harini/.test(tc + ' ' + t)) d = 0; else if (/明天|tomorrow|esok/.test(tc + ' ' + t)) d = 1; else if (/后天|lusa/.test(tc + ' ' + t)) d = 2;
+    const DW = [['日', '天', 'sun', 'ahad'], ['一', 'mon', 'isnin'], ['二', 'tue', 'selasa'], ['三', 'wed', 'rabu'], ['四', 'thu', 'khamis'], ['五', 'fri', 'jumaat'], ['六', 'sat', 'sabtu']];
+    DW.forEach((ws, i) => { if (d != null) return; if (ws.some(w => w.length === 1 ? new RegExp('(周|星期|礼拜)' + w).test(tc) : new RegExp('(^| )' + w).test(t))) d = (i - wd + 7) % 7 || 7; });
+    let m = tc.match(/(\d{1,2})[:：.](\d{2})/) || t.match(/(\d{1,2}):(\d{2})/);
+    if (m) { h = +m[1]; mi = +m[2]; }
+    else if ((m = tc.match(/(\d{1,2}|[一两二三四五六七八九十]{1,2})点(半)?/))) { h = /\d/.test(m[1]) ? +m[1] : (m[1].length === 2 ? 10 + (N.NUM[m[1][1]] || 0) : N.NUM[m[1]]); mi = m[2] ? 30 : 0; }
+    else if ((m = t.match(/(\d{1,2})\s?(am|pm)/))) { h = +m[1] % 12 + (m[2] === 'pm' ? 12 : 0); }
+    else if ((m = t.match(/pukul (\d{1,2})/))) h = +m[1];
+    if (h != null && h < 12) { if (/下午|晚上|傍晚|pm|petang|malam|evening|afternoon|tonight/.test(tc + ' ' + t)) h += 12; else if (/中午|noon|tengah hari/.test(tc + ' ' + t) && h < 3) h += 12; }
+    return d == null && h == null ? null : { d, h, m: mi };
+  },
+  order: text => { const m = String(text).toUpperCase().match(/#?\s?([A-Z])\s?-?\s?(\d{4})/); return m ? m[1] + m[2] : null; },
+};
+
+/* ---------- the conversation: every change is an event; the sample's apply() turns an event into what both sides show ---------- */
+B.run = (type, data) => {
+  const ev = Object.assign({ type, t: now() }, data || {}); B.ev.push(ev);
+  const st = B.st; st._t = ev.t; st._d = 0;
+  if (type === 'u.text' || type === 'u.tap') {
+    const um = { id: 'u' + B.ev.length, who: 'u', at: ev.t };
+    if (type === 'u.text') um.text = ev.text; else if (ev.l) { um.k = ev.l; um.v = ev.v; }
+    if (um.text || um.k) st.msgs.push(um);
+    st.qr = null; st.last = ev.t; st.unread = (st.unread || 0) + 1;
+    if (st.hand.taken) { B.paint(); return ev; }
+  }
+  if (type === 'o.take') { st.hand.taken = true; B.sys(st, 'k.joined', { n: st.staff }); }
+  else if (type === 'o.reply') { st.msgs.push({ id: 'h' + B.ev.length, who: 'h', text: ev.text, at: ev.t + 300 }); st.unread = 0; }
+  else if (type === 'o.release') { st.hand = { on: false, taken: false }; B.sys(st, 'k.left', { n: st.staff }); B.say(st, 'k.back_bot'); }
+  else B.apply(st, ev);
+  B.paint(); if (B.onrun) B.onrun(ev);
+  return ev;
+};
+/* the bot says something: it shows after a short "typing" (each bubble of one answer a little later than the one before) */
+B.say = (st, k, v, x) => {
+  st._d += st._d ? 900 : 700;
+  const m = Object.assign({ id: 'b' + B.ev.length + '.' + st.msgs.length, who: 'b', k, v, at: st._t + st._d }, x || {});
+  st.msgs.push(m); st.stat.bot++; if (st._d === 700 && st.last) { st.stat.n++; st.stat.sum += (m.at - st.last); }
+  return m;
+};
+B.sys = (st, k, v) => { st._d += 300; st.msgs.push({ id: 's' + B.ev.length + '.' + st.msgs.length, who: 's', k, v, at: st._t + st._d }); };
+B.handoff = st => { st.hand = { on: true, taken: false, at: st._t }; st.stat.hand++; };
+
+/* ---------- drawing the customer's side ---------- */
+const msgText = m => m.text != null ? esc(m.text) : T(m.k, m.v);
+const isLive = (st, m) => { const i = st.msgs.indexOf(m); return m.keep || !st.msgs.slice(i + 1).some(x => x.who === 'u' && x.at <= now()); };
+function btnRows(m, st) {
+  if (!m.btn || !m.btn.length) return '';
+  const on = isLive(st, m), rows = Array.isArray(m.btn[0]) ? m.btn : m.btn.map(b => [b]);
+  return `<div class="kb${on ? '' : ' old'}">` + rows.map(r => `<div class="kr">${r.map(b =>
+    `<button type="button" data-a="${esc(b.a)}" data-l="${esc(B.skin.inline ? (b.send || '') : (b.l || ''))}"${b.v ? ` data-v='${esc(JSON.stringify(b.v))}'` : ''}${on ? '' : ' disabled'}>${b.i ? I(b.i, 's') : ''}<span>${esc(T(b.l, b.v))}</span></button>`).join('')}</div>`).join('') + '</div>';
+}
+function bubble(m, st, pop) {
+  const out = m.who === 'u', kind = m.kind && B.kinds[m.kind], t = hm(m.at);
+  if (m.who === 's') return `<div class="sys${pop ? ' pop' : ''}" data-id="${m.id}"><span>${T(m.k, m.v)}</span></div>`;
+  const read = out && st.msgs.some(x => x.who !== 'u' && x.at > m.at && x.at <= now());
+  const meta = `<span class="mt">${t}${out ? `<i class="tk${read ? ' rd' : ''}">${I('ticks')}</i>` : ''}</span>`;
+  const who = m.who === 'h' ? `<b class="hn">${esc(st.staff)}</b>` : '';
+  const body = kind ? kind(m, st) : `<div class="tx">${who}${msgText(m)}${meta}</div>`;
+  return `<div class="row ${out ? 'out' : 'in'}${m.who === 'h' ? ' hu' : ''}${pop ? ' pop' : ''}" data-id="${m.id}"><div class="bb${kind ? ' k-' + m.kind : ''}">${body}${kind && m.meta !== false ? `<div class="km">${meta}</div>` : ''}</div>${btnRows(m, st)}</div>`;
+}
+let atBottom = true;
+function drawChat() {
+  const box = $('#msgs'); if (!box) return;
+  const st = B.st, t = now(), all = B.filter ? st.msgs.filter(B.filter) : st.msgs, seen = all.filter(m => m.at <= t), wait = all.filter(m => m.at > t);
+  let day = '', html = '';
+  for (const m of seen) {
+    const dd = new Date(m.at).toDateString(); if (dd !== day) { day = dd; html += `<div class="day"><span>${esc(new Date(m.at).toDateString() === new Date(t).toDateString() ? T('k.today') : dayS(m.at))}</span></div>`; }
+    const pop = !B.shown.has(m.id) && B.painted; B.shown.add(m.id); html += bubble(m, st, pop && !B.calm);
+  }
+  const typing = wait.length && wait[0].who !== 's';
+  html += typing ? `<div class="row in typ"><div class="bb"><i></i><i></i><i></i></div></div>` : '';
+  const ae = document.activeElement, fk = ae && box.contains(ae) && ae.dataset.a ? [(ae.closest('[data-id]') || {}).dataset, ae.dataset.a] : null;
+  const y = box.scrollTop; box.innerHTML = html;
+  if (fk && fk[0]) { const n = $(`[data-id="${fk[0].id}"] [data-a="${CSS.escape(fk[1])}"]`, box); if (n) n.focus({ preventScroll: true }); }
+  if (atBottom) box.scrollTop = box.scrollHeight; else box.scrollTop = y;
+  const sub = $('#csub'); if (sub) sub.textContent = typing ? T('k.typing') : B.head ? B.head(st) : T(B.skin.sub);
+  const q = $('#qrow'); if (q) { const live = st.qr && !wait.length; q.innerHTML = live ? st.qr.map(b => `<button type="button" data-a="${esc(b.a)}" data-l="${esc(b.l || '')}">${b.i ? I(b.i, 's') : ''}${esc(T(b.l, b.v))}</button>`).join('') : ''; q.hidden = !live; }
+  if (B.chatx) B.chatx(st);
+  const due = st.msgs.filter(m => m.at > t).map(m => m.at);
+  clearTimeout(B._rv); if (due.length) B._rv = setTimeout(B.paint, Math.max(30, Math.min(...due) - t + 15));
+}
+
+/* ---------- drawing the shop's side ---------- */
+function drawOwner() {
+  const box = $('#own'); if (!box) return;
+  const st = B.st, O = B.owner;
+  const kpi = O.kpi(st).map(k => `<div><b>${esc(k.v)}</b><span>${esc(T(k.l))}</span></div>`).join('');
+  const tabs = O.tabs.map(tb => { const n = tb.badge ? tb.badge(st) : 0;
+    return `<button type="button" data-o="v.tab:${tb.id}"${tb.id === B.otab ? ' aria-current="true"' : ''}>${I(tb.i, 's')}<span>${esc(T(tb.l))}</span>${n ? `<i class="dot">${n}</i>` : ''}</button>`; }).join('');
+  const body = B.thread ? threadView(st) : (B.otab === 'inbox' ? inboxView(st) : O.render(B.otab, st));
+  const sc = $('.obody', box), y = sc ? sc.scrollTop : 0, ri = $('#oreply'), rv = ri ? ri.value : '', ae = document.activeElement;
+  const keep = ae && box.contains(ae) ? { id: ae.id, o: ae.dataset.o, s: ae.selectionStart, e: ae.selectionEnd } : null;
+  box.innerHTML = `<header class="ohd"><div class="obrand">${B.brand}<div><b>${esc(T('app.name'))}</b><span><i class="live"></i>${esc(T('k.shop_live'))}</span></div></div>
+  <div class="okpi">${kpi}</div><nav class="otabs">${tabs}</nav></header><div class="obody">${body}</div>`;
+  const nb = $('.obody', box); if (nb) nb.scrollTop = B._otop ? 0 : y; B._otop = false;
+  const ni = $('#oreply'); if (ni && rv) ni.value = rv;   /* a reply being typed survives the side being drawn again */
+  if (keep) { const n = keep.id ? document.getElementById(keep.id) : keep.o ? $(`[data-o="${CSS.escape(keep.o)}"]`, box) : null;
+    if (n) { n.focus({ preventScroll: true }); try { if (keep.s != null) n.setSelectionRange(keep.s, keep.e); } catch (e) { } } }
+}
+const ago = t => { const d = new Date(t), td = new Date(now()); return d.toDateString() === td.toDateString() ? hm(t) : (new Date(now() - DAY).toDateString() === d.toDateString() ? T('k.yday') + ' ' + hm(t) : dayS(t)); };
+const ownMsgs = st => B.ownf ? st.msgs.filter(B.ownf) : st.msgs;
+function liveItem(st) {
+  const ms = ownMsgs(st).filter(m => m.at <= now() && m.who !== 's'), last = ms[ms.length - 1];
+  const need = st.hand.on && !st.hand.taken, stt = need ? 'you' : st.hand.taken ? 'staff' : 'bot';
+  return { id: 'live', name: st.me, av: '#7A8699', live: true, text: last ? (last.text != null ? last.text : T(last.k, last.v)).replace(/<[^>]+>/g, '') : '', at: last ? last.at : now(), st: stt };
+}
+function inboxView(st) {
+  const items = [liveItem(st)].concat(st.inbox);
+  return `<div class="inbox">` + items.map(c => `<button type="button" class="conv${c.live ? ' livec' : ''}" data-o="v.open:${c.id}">
+    <i class="av" style="--c:${c.av}">${esc((c.name || '?').slice(0, 1))}</i><div><p><b>${esc(c.name)}</b><small>${esc(ago(c.at))}</small></p>
+    <p><span>${esc(c.text != null ? c.text : T(c.k, c.v))}</span><em class="cs ${c.st}">${esc(T('k.st_' + c.st))}</em></p></div></button>`).join('') + '</div>';
+}
+function threadView(st) {
+  const id = B.thread, live = id === 'live', c = live ? liveItem(st) : st.inbox.find(x => x.id === id);
+  const ms = live ? ownMsgs(st).filter(m => m.at <= now()) : (c.msgs || []);
+  const line = m => m.who === 's' ? `<p class="tsys">${T(m.k, m.v)}</p>` :
+    `<p class="tm ${m.who}"><span class="tw">${esc(m.who === 'u' ? c.name : m.who === 'h' ? st.staff : T('k.botname'))}</span>${m.kind && B.okinds && B.okinds[m.kind] ? B.okinds[m.kind](m, st) : (m.text != null ? esc(m.text) : T(m.k, m.v))}<small>${hm(m.at)}</small></p>`;
+  const act = !live ? '' : st.hand.taken
+    ? `<form class="treply" data-o="v.reply"><input id="oreply" autocomplete="off" placeholder="${esc(T('k.reply'))}" aria-label="${esc(T('k.reply'))}"><button type="submit" class="obtn">${esc(T('k.send'))}</button></form>
+       <button type="button" class="obtn ghost" data-o="release">${esc(T('k.release'))}</button>`
+    : `<button type="button" class="obtn${st.hand.on ? ' hot' : ''}" data-o="take">${I('headset', 's')}${esc(T('k.take'))}</button>`;
+  return `<div class="thread"><button type="button" class="tback" data-o="v.close">${I('left', 's')}${esc(T('k.inbox'))}</button><h3>${esc(c.name)}</h3>
+    <div class="tmsgs">${ms.map(line).join('')}</div><div class="tact">${act}</div></div>`;
+}
+
+/* ---------- the frame: one side or both ---------- */
+B.paint = () => { if (!B.st) return; drawChat(); drawOwner(); B.painted = true; if (B.after_paint) B.after_paint(); };
+B.setView = v => { B.view = v; document.documentElement.dataset.view = v; $$('#strip [data-sv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sv === v))); if (v === 'owner') B.st.unread = 0; B.paint(); };
+B.setLang = l => { if (!LANGS.includes(l)) return; B.lang = l; document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title'); words(); B.paint(); };
+function words() {
+  $$('[data-w]').forEach(el => { el.innerHTML = T(el.dataset.w); });
+  $$('[data-wp]').forEach(el => { el.placeholder = T(el.dataset.wp); el.setAttribute('aria-label', T(el.dataset.wp)); });
+  $$('[data-wal]').forEach(el => el.setAttribute('aria-label', T(el.dataset.wal)));
+  const on = $('.outnote'); if (on) on.innerHTML = T('k.out');
+}
+B.reset = () => { B.timers.forEach(clearTimeout); B.timers = []; B.ev = []; B.shown = new Set(); B.painted = false; B.thread = null; B.otab = B.owner.tabs[0].id;
+  B.st = fresh(); atBottom = true; closeSheet(); B.paint(); };
+const fresh = () => { const st = B.init(); st.hand = { on: false, taken: false }; st.stat = Object.assign({ bot: 0, n: 0, sum: 0, hand: 0 }, st.stat || {}); st.unread = 0; return st; };
+
+/* sheets (a list message's menu, a form): on the customer's phone, from the bottom */
+function sheet(html) { closeSheet(); const ph = $('#phone'); const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = '<i class="grab"></i>' + html; ph.appendChild(el); B.sheetEl = el; requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('in'); $('#shade').classList.add('in'); })); return el; }
+function closeSheet() { const el = B.sheetEl; if (!el) return; B.sheetEl = null; el.classList.remove('in'); const sh = $('#shade'); if (sh) sh.classList.remove('in'); setTimeout(() => el.remove(), B.calm ? 0 : 320); }
+B.sheet = sheet; B.closeSheet = closeSheet;
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-a],[data-o],[data-sv],[data-close]'); if (!a || a.disabled) return;
+  if (a.dataset.sv) { B.setView(a.dataset.sv); return; }
+  if ('close' in a.dataset) { closeSheet(); return; }
+  if (a.dataset.a) {
+    const v = a.dataset.v ? JSON.parse(a.dataset.v) : undefined;
+    if (a.dataset.a.startsWith('v.')) { const f = B.ui[a.dataset.a.slice(2).split(':')[0]]; if (f) f(a.dataset.a.split(':').slice(1), a); return; }
+    closeSheet(); atBottom = true; B.run('u.tap', { a: a.dataset.a, l: a.dataset.l || null, v }); return;
+  }
+  if (a.dataset.o && a.tagName !== 'FORM') {
+    const [n, ...r] = a.dataset.o.split(':');
+    if (n === 'v.tab') { B.otab = r[0]; B.thread = null; B._otop = true; B.paint(); }
+    else if (n === 'v.open') { B.thread = r[0]; B._otop = true; if (r[0] === 'live') B.st.unread = 0; B.paint(); }
+    else if (n === 'v.close') { B.thread = null; B._otop = true; B.paint(); }
+    else if (n.startsWith('v.')) { const f = B.oui && B.oui[n.slice(2)]; if (f) f(r, a); }
+    else B.run('o.' + n, { arg: r.join(':') });
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target;
+  if (f.id === 'compose') { const i = $('#cin'), s = i.value.trim(); if (!s) return; i.value = ''; f.classList.remove('has'); atBottom = true; B.run('u.text', { text: s }); }
+  else if (f.dataset.o === 'v.reply') { const i = $('#oreply'), s = i.value.trim(); if (!s) return; i.value = ''; B.run('o.reply', { text: s }); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'cin') e.target.form.classList.toggle('has', !!e.target.value.trim()); });
+document.addEventListener('scroll', e => { if (e.target.id === 'msgs') { const b = e.target; atBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 40; } }, true);
+
+/* ---------- the tour: a finger that taps and types through it, again and again, until somebody touches the screen ---------- */
+const A = { on: false,
+  wait: ms => new Promise((res, rej) => setTimeout(() => A.on ? res() : rej(new Error('stop')), B.fast ? ms / 10 : ms)),
+  look(sel) { const last = sel.endsWith('!last'), s = last ? sel.slice(0, -5) : sel;
+    for (const r of [B.sheetEl, document]) { if (!r) continue; const els = $$(s, r).filter(n => !n.disabled && (n.offsetParent !== null || n.getClientRects().length)); if (els.length) return last ? els[els.length - 1] : els[0]; } return null; },
+  async find(sel, ms) { const t0 = Date.now(); for (;;) { const el = A.look(sel); if (el) return el; if (Date.now() - t0 > (ms || 9000)) throw new Error('lost ' + sel); await A.wait(150); } },
+  async show(el) { const sc = el.closest('#msgs,.obody,.sbody'); if (!sc) return; const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
+    if (r.top < s.top + 8 || r.bottom > s.bottom - 8) { sc.scrollBy({ top: r.top - s.top - s.height * .45, behavior: B.calm ? 'auto' : 'smooth' }); await A.wait(500); } },
+  async point(el) { await A.show(el); const f = $('.finger'), r = el.getBoundingClientRect(), z = $('#app').getBoundingClientRect();
+    f.style.left = (r.left + r.width / 2 - z.left) + 'px'; f.style.top = (r.top + r.height / 2 - z.top) + 'px'; f.classList.add('on'); await A.wait(620); },
+  async tap(sel, after) { let el = typeof sel === 'string' ? await A.find(sel) : sel; await A.point(el); const f = $('.finger'); f.classList.add('down'); await A.wait(150);
+    if (typeof sel === 'string' && !el.isConnected) el = await A.find(sel);   /* the side it is on was drawn again while the finger moved */
+    if (el.tagName === 'INPUT') el.focus(); else el.click(); f.classList.remove('down'); await A.wait(after == null ? 900 : after); },
+  async type(text, sel) { const i = await A.find(sel || '#cin'); await A.point(i); i.focus();
+    for (const ch of text) { i.value += ch; i.dispatchEvent(new Event('input', { bubbles: true })); await A.wait(85); } await A.wait(350);
+    const f = i.form, btn = f.querySelector('[type=submit]'); await A.tap(btn, 400); },
+  async until(fn, ms) { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > (ms || 12000)) throw new Error('waited too long'); await A.wait(200); } },
+  quiet: () => A.until(() => !B.st.msgs.some(m => m.at > now())),
+  stop() { if (!A.on) return; A.on = false; document.documentElement.classList.remove('auto'); const f = $('.finger'); if (f) f.classList.remove('on'); }
+};
+B.autoplay = async () => {
+  A.on = true; document.documentElement.classList.add('auto');
+  while (A.on) { try { await A.wait(1200); await B.tour(A); await A.wait(2400); } catch (e) { if (!A.on) break; } if (!A.on) break; B.reset(); }
+};
+['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, e => { if (e.isTrusted) A.stop(); }, { passive: true, capture: true }));
+
+/* ---------- start ---------- */
+B.boot = o => {
+  Object.assign(B, o);
+  const de = document.documentElement, framed = self !== top;
+  B.duo = Q.get('duo') === '1' || (!framed && !Q.get('view') && matchMedia('(min-width:900px)').matches);
+  de.classList.toggle('duo', B.duo); de.classList.toggle('inframe', framed); de.classList.toggle('bare', Q.get('bare') === '1');
+  de.dataset.skin = B.skin.id;
+  const sb = `<div class="sbar"><b id="sbt"></b><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5" width="3" height="7" rx=".8"/><rect x="10" y="2.5" width="3" height="9.5" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.8"/><path d="M24 4v4c.8-.3 1.5-1.1 1.5-2S24.8 4.3 24 4z" opacity=".5"/></svg></span></div>`;
+  $('#app').innerHTML = `
+<div id="strip" role="group"><button type="button" data-sv="chat" aria-pressed="true">${I('chat', 's')}<span data-w="k.cust"></span></button><button type="button" data-sv="owner" aria-pressed="false">${I('store', 's')}<span data-w="k.shop"></span><i class="dot" id="sdot" hidden></i></button></div>
+<div class="duo-cap"><p data-w="cap.chat"></p><p data-w="cap.owner"></p></div>
+<div class="stage">
+ <section id="phone" class="side">${sb}
+  <header class="chd"><button type="button" class="ib" data-a="v.back" aria-hidden="true" tabindex="-1">${I('left')}</button><span class="cav">${B.brand}</span>
+   <div class="cn"><b data-w="app.name"></b><small id="csub"></small></div>${B.skin.icons.map(n => `<span class="ib">${I(n)}</span>`).join('')}</header>
+  <div id="msgs" role="log" aria-live="polite"></div>
+  <div id="qrow" class="qrow" hidden></div>
+  <form id="compose" class="cbar" autocomplete="off">${B.skin.left || ''}<label class="cin"><input id="cin" data-wp="k.type" enterkeyhint="send"></label>
+   <button type="submit" class="csend" data-wal="k.send">${I('send')}</button><span class="cmic">${I('mic')}</span></form>
+  ${B.skin.after || ''}<div class="shade" id="shade" data-close></div>
+ </section>
+ <section id="own" class="side"></section>
+</div><i class="finger"></i>`;
+  const clock = () => { const d = new Date(now()); const e = $('#sbt'); if (e) e.textContent = d.getHours() + ':' + pad2(d.getMinutes()); }; clock(); setInterval(clock, 20000);
+  const ql = Q.get('lang'), nl = (navigator.language || '').slice(0, 2);
+  B.lang = LANGS.includes(ql) ? ql : (nl === 'zh' ? 'zh' : nl === 'ms' ? 'ms' : (ql == null && nl === 'en') ? 'en' : 'zh');
+  de.lang = HTMLLANG[B.lang]; document.title = T('app.title');
+  B.otab = B.owner.tabs[0].id; B.st = fresh();
+  words(); B.setView(Q.get('view') === 'owner' ? 'owner' : 'chat');
+  addEventListener('message', e => { const d = e.data || {}, l = d.lang; if (LANGS.includes(l) && l !== B.lang) B.setLang(l);
+    /* the page that holds the sample may type a sentence into it for the visitor (only a page from the same site) */
+    if (typeof d.say === 'string' && d.say.trim() && e.origin === location.origin && B.st) {
+      A.stop(); closeSheet(); if (B.beforeSay) B.beforeSay(); if (!B.duo) B.setView('chat'); atBottom = true; B.run('u.text', { text: d.say.trim().slice(0, 300) }); } });
+  const s = Q.get('s'); if (s && B.jumps && B.jumps[s]) B.jumps[s]();
+  if (Q.get('auto') === '1' && !B.calm && B.tour) B.autoplay();
+};
+/* the strip's dot: something new on the shop's side while you look at the customer's */
+B.after_paint = () => { const d = $('#sdot'); if (d) d.hidden = !(B.view === 'chat' && !B.duo && (B.st.unread > 0 || (B.st.hand.on && !B.st.hand.taken) || (B.owner.alert && B.owner.alert(B.st)))); };
+window.KIT = B; window.KITA = A;
+
+B.W = {"zh":{"k.cust":"客人这边","k.shop":"店家这边","k.shop_live":"跟客人同一段对话，这边实时看到","k.type":"输入消息","k.send":"发送","k.typing":"正在输入…","k.today":"今天","k.yday":"昨天","k.biz":"商家账号","k.joined":"店里的 {n} 接手了这段对话","k.left":"{n} 把对话交回给机器人","k.back_bot":"我回来了，还有什么可以帮你？","k.take":"接手这段对话","k.release":"交回给机器人","k.reply":"回复客人","k.inbox":"全部对话","k.botname":"机器人","k.st_bot":"机器人回了","k.st_you":"需要你","k.st_done":"已处理","k.st_staff":"店员在回","k.sec":"{n} 秒","k.out":"样板 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/chatbot\">Dinamics</a> 制作","app.title":"微光美肌 Lumen · LINE 预约样板","app.name":"微光美肌 Lumen","cap.chat":"客人在 LINE 里看到的","cap.owner":"你在店里看到的","line.biz":"官方账号","rm.bar":"菜单","rm.book":"预约","rm.prices":"价目表","rm.mine":"我的预约","rm.points":"积分卡","rm.studio":"店在哪里","rm.ask":"问问题","svc.hydra":"深层补水护理","svc.clear":"净化清洁护理","svc.lash":"自然款嫁接睫毛","svc.neck":"肩颈舒缓按摩","svcd.hydra":"干燥、换季、熬夜以后","svcd.clear":"毛孔、黑头、出油","svcd.lash":"看起来像自己长的","svcd.neck":"久坐的肩膀和脖子","svc.meta":"{n} 分钟 · {p}","svc.min":"{n} 分钟","st.mia":"Mia","st.yuna":"Yuna","st.sara":"Sara","st.any":"哪位都可以","std.mia":"补水和清洁做了 8 年","std.yuna":"睫毛专门的","std.sara":"按摩和补水","std.any":"最早有空的那位","day.tmr":"明天","day.n":"{n}","t.n":"{n}","btn.this":"约这个","btn.her":"就她","btn.book":"确认预约","btn.other":"换个时间","btn.change":"改时间","btn.cancel":"取消预约","btn.willcome":"好的，会到","btn.staff":"找店员","faq.parking":"停车","faq.first":"第一次来","faq.care":"皮肤敏感","b.hi":"你好，这里是微光美肌 Lumen。点下面的菜单就能预约、看价目、看你的积分；也可以直接打字，比如「明天下午三点补水」。","b.which":"想做哪一项？左右滑看看。","b.who":"{n}，想找哪位美容师？","b.day":"哪一天方便？","b.time":"{n} 还空着的时间：","b.none":"这一天约满了","b.full":"{n} 已经约满了，换一天？","b.taken":"{t} 已经有人约了，看看旁边的时间：","b.check":"看一下对不对：","b.booked":"约好了！","b.moved":"改好了，新的时间：","b.yours":"你的预约：","b.willremind":"前一天我会在这里提醒你。要改时间，回我一句就好。","b.nobook":"你现在没有预约。要约一个吗？","b.cancelled":"{t} 的{n}取消了。想再约随时找我。","b.changeto":"好，改到哪一天？","b.remind":"提醒一下：明天 {t} 有你的{n}，美容师 {s}。会来吗？","b.seeyou":"好的，明天见！","b.prices":"价目表：","b.studio":"我们在 Maple Arcade 二楼 12 号，从车站出来走 4 分钟。每天 10:00 到 20:00。","b.hours":"每天 10:00 到 20:00。预约我 24 小时都能帮你约。","b.parking":"楼下就有停车场，在店里做护理的客人，停车前两小时免费。","b.points":"你已经集了 7 个章，再来 {n} 次就能换一次肩颈按摩。","b.first":"第一次来，我们会先花 10 分钟看看你的皮肤，再一起决定做哪一项，这 10 分钟不收钱。","b.care":"皮肤敏感、怀孕或者在用药，要先问过美容师。我请店员直接回你。","b.ask":"想问什么？常见的在这里，也可以直接打字。","b.staff":"好的，我请店员来，一般几分钟内回你。","b.thanks":"不客气！","b.unknown":"这句我还不会回答。要预约，还是请店员回你？","bk.pay":"到店付款，提前 3 小时取消不收费","bk.booked":"已预约 · {o}","bk.cancelled":"已取消 · {o}","o.diary":"预约","o.inbox":"对话","o.remind":"提醒","kpi.chats":"今天的对话","kpi.bot":"机器人自己答完","kpi.speed":"平均回复","kpi.week":"这周的预约","o.newbk":"新预约","o.bybot":"机器人约的","o.tmr":"明天的预约","o.remnote":"提醒发到客人的 LINE 里，客人可以直接回「会到」、改时间或者取消，日历跟着变。","o.send":"给明天的 {n} 位客人发提醒","o.again":"已发 · 再发一次给 {n} 位","o.sent":"提醒已发","seed.c1":"昨晚约了今天 10:30 补水","seed.c1u":"明天早上还有补水的位吗","seed.c1b":"有的，明天 10:30 和 Mia 约好了，单号 L2315。前一天我会提醒你。","seed.c2":"问停车","seed.c2u":"可以停车吗？","seed.c3":"皮肤敏感，店员回了","seed.c3u":"我皮肤比较敏感，可以做清洁护理吗","seed.c3h":"可以的，我们会换成温和的产品。来之前三天先别去角质。"},"en":{"k.cust":"Customer","k.shop":"Your shop","k.shop_live":"The same conversation, live on your side","k.type":"Message","k.send":"Send","k.typing":"typing…","k.today":"Today","k.yday":"Yesterday","k.biz":"Business account","k.joined":"{n} from the shop joined the chat","k.left":"{n} handed the chat back to the bot","k.back_bot":"I am back. Anything else I can help with?","k.take":"Take over this chat","k.release":"Hand back to the bot","k.reply":"Reply to the customer","k.inbox":"All chats","k.botname":"Bot","k.st_bot":"Bot replied","k.st_you":"Needs you","k.st_done":"Resolved","k.st_staff":"Staff replying","k.sec":"{n} s","k.out":"A sample with demo content · made by <a href=\"https://dinamics.dev/craft/chatbot\">Dinamics</a>","app.title":"Lumen Skin Studio · a LINE booking sample","app.name":"Lumen Skin Studio","cap.chat":"What the customer sees on LINE","cap.owner":"What you see in the studio","line.biz":"Official account","rm.bar":"Menu","rm.book":"Book","rm.prices":"Prices","rm.mine":"My booking","rm.points":"Points card","rm.studio":"Find us","rm.ask":"Ask","svc.hydra":"Deep hydrating facial","svc.clear":"Clarifying facial","svc.lash":"Natural lash extensions","svc.neck":"Neck and shoulder massage","svcd.hydra":"For dry skin and late nights","svcd.clear":"Pores, blackheads, oiliness","svcd.lash":"Looks like your own","svcd.neck":"For shoulders that sit all day","svc.meta":"{n} min · {p}","svc.min":"{n} min","st.mia":"Mia","st.yuna":"Yuna","st.sara":"Sara","st.any":"Anyone free","std.mia":"Facials, eight years","std.yuna":"Lashes only","std.sara":"Massage and facials","std.any":"Whoever is free first","day.tmr":"Tomorrow","day.n":"{n}","t.n":"{n}","btn.this":"Book this","btn.her":"Choose","btn.book":"Confirm the booking","btn.other":"Another time","btn.change":"Change the time","btn.cancel":"Cancel it","btn.willcome":"Yes, I will be there","btn.staff":"Talk to staff","faq.parking":"Parking","faq.first":"First visit","faq.care":"Sensitive skin","b.hi":"Hi, this is Lumen Skin Studio. Use the menu below to book, see prices or check your points, or just type, for example \"hydrating facial tomorrow at 3pm\".","b.which":"Which one would you like? Swipe to see them all.","b.who":"{n}: who would you like?","b.day":"Which day suits you?","b.time":"Free times on {n}:","b.none":"This day is fully booked","b.full":"{n} is fully booked. Another day?","b.taken":"{t} is taken; here are the times around it:","b.check":"Does this look right?","b.booked":"You are booked!","b.moved":"Done, here is the new time:","b.yours":"Your booking:","b.willremind":"I will remind you here the day before. To change it, just tell me.","b.nobook":"You have no booking right now. Make one?","b.cancelled":"Your {n} on {t} is cancelled. Book again any time.","b.changeto":"Sure. Which day would you like instead?","b.remind":"A reminder: your {n} is tomorrow at {t}, with {s}. Will you make it?","b.seeyou":"Great, see you tomorrow!","b.prices":"Our prices:","b.studio":"We are at Maple Arcade, level 2, unit 12, four minutes' walk from the station. Open every day, 10:00 to 20:00.","b.hours":"Every day, 10:00 to 20:00. I can book for you at any hour.","b.parking":"There is a car park downstairs, and the first two hours are free for our customers.","b.points":"You have 7 stamps: {n} more and a neck and shoulder massage is on us.","b.first":"On a first visit we spend ten minutes looking at your skin before deciding together what to do, and those ten minutes are free.","b.care":"With sensitive skin, a pregnancy or medication, a therapist should answer first. I am asking a member of staff to reply to you.","b.ask":"What would you like to know? The common ones are here, or just type.","b.staff":"Sure, I am getting a member of staff. They usually reply within a few minutes.","b.thanks":"You are welcome!","b.unknown":"I cannot answer that one yet. Would you like to book, or shall I get a member of staff?","bk.pay":"Pay at the studio; free to cancel up to 3 hours before","bk.booked":"Booked · {o}","bk.cancelled":"Cancelled · {o}","o.diary":"Bookings","o.inbox":"Chats","o.remind":"Reminders","kpi.chats":"Chats today","kpi.bot":"Handled by the bot","kpi.speed":"Average reply","kpi.week":"Bookings this week","o.newbk":"New booking","o.bybot":"Booked by the bot","o.tmr":"Tomorrow's bookings","o.remnote":"Reminders go to each customer's LINE. They can reply that they will come, change the time or cancel, and the diary follows.","o.send":"Remind tomorrow's {n} customers","o.again":"Sent · send again to {n}","o.sent":"Reminder sent","seed.c1":"Booked a 10:30 facial last night","seed.c1u":"Any hydrating facial left tomorrow morning?","seed.c1b":"Yes: you are booked with Mia tomorrow at 10:30, booking L2315. I will remind you the day before.","seed.c2":"Asked about parking","seed.c2u":"Can I park there?","seed.c3":"Sensitive skin; staff replied","seed.c3u":"My skin is sensitive. Can I have the clarifying facial?","seed.c3h":"Yes, we switch to gentle products. Please avoid exfoliating for three days before."},"ms":{"k.cust":"Pelanggan","k.shop":"Kedai anda","k.shop_live":"Perbualan yang sama, terus di pihak anda","k.type":"Mesej","k.send":"Hantar","k.typing":"sedang menaip…","k.today":"Hari ini","k.yday":"Semalam","k.biz":"Akaun perniagaan","k.joined":"{n} dari kedai menyertai sembang","k.left":"{n} menyerahkan semula sembang kepada bot","k.back_bot":"Saya kembali. Ada lagi yang boleh saya bantu?","k.take":"Ambil alih sembang ini","k.release":"Serahkan semula kepada bot","k.reply":"Balas pelanggan","k.inbox":"Semua sembang","k.botname":"Bot","k.st_bot":"Bot membalas","k.st_you":"Perlu anda","k.st_done":"Selesai","k.st_staff":"Staf sedang membalas","k.sec":"{n} saat","k.out":"Contoh dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/chatbot\">Dinamics</a>","app.title":"Lumen Skin Studio · contoh tempahan LINE","app.name":"Lumen Skin Studio","cap.chat":"Apa yang pelanggan lihat di LINE","cap.owner":"Apa yang anda lihat di studio","line.biz":"Akaun rasmi","rm.bar":"Menu","rm.book":"Tempah","rm.prices":"Harga","rm.mine":"Tempahan saya","rm.points":"Kad mata","rm.studio":"Cari kami","rm.ask":"Tanya","svc.hydra":"Rawatan muka hidrasi","svc.clear":"Rawatan muka pembersihan","svc.lash":"Sambungan bulu mata semula jadi","svc.neck":"Urutan leher dan bahu","svcd.hydra":"Untuk kulit kering dan tidur lewat","svcd.clear":"Liang, bintik hitam, berminyak","svcd.lash":"Nampak seperti bulu mata sendiri","svcd.neck":"Untuk bahu yang duduk sepanjang hari","svc.meta":"{n} minit · {p}","svc.min":"{n} minit","st.mia":"Mia","st.yuna":"Yuna","st.sara":"Sara","st.any":"Sesiapa yang lapang","std.mia":"Rawatan muka, lapan tahun","std.yuna":"Khas bulu mata","std.sara":"Urutan dan rawatan muka","std.any":"Siapa yang lapang dahulu","day.tmr":"Esok","day.n":"{n}","t.n":"{n}","btn.this":"Tempah ini","btn.her":"Pilih","btn.book":"Sahkan tempahan","btn.other":"Masa lain","btn.change":"Tukar masa","btn.cancel":"Batalkan","btn.willcome":"Ya, saya akan datang","btn.staff":"Cakap dengan staf","faq.parking":"Tempat letak kereta","faq.first":"Lawatan pertama","faq.care":"Kulit sensitif","b.hi":"Hai, ini Lumen Skin Studio. Guna menu di bawah untuk menempah, lihat harga atau semak mata anda, atau taip sahaja, contohnya \"rawatan hidrasi esok pukul 3 petang\".","b.which":"Yang mana anda mahu? Leret untuk lihat semua.","b.who":"{n}: siapa pilihan anda?","b.day":"Hari mana yang sesuai?","b.time":"Masa lapang pada {n}:","b.none":"Hari ini sudah penuh","b.full":"{n} sudah penuh. Hari lain?","b.taken":"{t} sudah diambil; ini masa yang berdekatan:","b.check":"Betul begini?","b.booked":"Tempahan anda sudah dibuat!","b.moved":"Siap, ini masa baharu:","b.yours":"Tempahan anda:","b.willremind":"Saya akan ingatkan anda di sini sehari sebelum. Untuk menukarnya, beritahu sahaja saya.","b.nobook":"Anda tiada tempahan sekarang. Mahu buat satu?","b.cancelled":"{n} anda pada {t} dibatalkan. Tempah semula bila-bila masa.","b.changeto":"Baik. Hari mana yang anda mahu?","b.remind":"Peringatan: {n} anda esok pukul {t}, bersama {s}. Anda akan datang?","b.seeyou":"Baik, jumpa esok!","b.prices":"Harga kami:","b.studio":"Kami di Maple Arcade, tingkat 2, unit 12, empat minit berjalan dari stesen. Dibuka setiap hari, 10:00 hingga 20:00.","b.hours":"Setiap hari, 10:00 hingga 20:00. Saya boleh menempah untuk anda pada bila-bila masa.","b.parking":"Ada tempat letak kereta di bawah, dan dua jam pertama percuma untuk pelanggan kami.","b.points":"Anda ada 7 setem: {n} lagi dan urutan leher dan bahu percuma.","b.first":"Pada lawatan pertama, kami luangkan sepuluh minit melihat kulit anda sebelum memutuskan bersama apa yang perlu dibuat, dan sepuluh minit itu percuma.","b.care":"Untuk kulit sensitif, kehamilan atau ubat, ahli terapi perlu menjawab dahulu. Saya minta staf membalas anda.","b.ask":"Apa yang anda mahu tahu? Soalan biasa ada di sini, atau taip sahaja.","b.staff":"Baik, saya panggil staf. Biasanya mereka membalas dalam beberapa minit.","b.thanks":"Sama-sama!","b.unknown":"Saya belum boleh menjawab itu. Mahu menempah, atau saya panggil staf?","bk.pay":"Bayar di studio; batal percuma sehingga 3 jam sebelum","bk.booked":"Ditempah · {o}","bk.cancelled":"Dibatalkan · {o}","o.diary":"Tempahan","o.inbox":"Sembang","o.remind":"Peringatan","kpi.chats":"Sembang hari ini","kpi.bot":"Diurus oleh bot","kpi.speed":"Purata balasan","kpi.week":"Tempahan minggu ini","o.newbk":"Tempahan baharu","o.bybot":"Ditempah oleh bot","o.tmr":"Tempahan esok","o.remnote":"Peringatan dihantar ke LINE setiap pelanggan. Mereka boleh membalas akan datang, menukar masa atau membatalkan, dan diari turut berubah.","o.send":"Ingatkan {n} pelanggan esok","o.again":"Dihantar · hantar semula kepada {n}","o.sent":"Peringatan dihantar","seed.c1":"Tempah rawatan 10:30 malam tadi","seed.c1u":"Ada slot rawatan hidrasi esok pagi?","seed.c1b":"Ya: anda ditempah bersama Mia esok pukul 10:30, tempahan L2315. Saya akan ingatkan anda sehari sebelum.","seed.c2":"Tanya tentang tempat letak kereta","seed.c2u":"Boleh letak kereta di sana?","seed.c3":"Kulit sensitif; staf membalas","seed.c3u":"Kulit saya sensitif. Boleh saya buat rawatan pembersihan?","seed.c3h":"Boleh, kami tukar kepada produk yang lembut. Sila elakkan pengelupasan tiga hari sebelum."}};
+/* 微光美肌 Lumen Skin Studio: a skin and beauty studio that takes bookings on LINE. Services, therapists, their pictures, and the week's diary. */
+const SVC = [
+  { k: 'hydra', min: 60, p: 68, by: ['mia', 'sara'], c: ['#CFE7F5', '#7DB7DC'] },
+  { k: 'clear', min: 75, p: 82, by: ['mia', 'sara'], c: ['#E3F1DF', '#87C08A'] },
+  { k: 'lash', min: 90, p: 95, by: ['yuna'], c: ['#F4E1EC', '#C27BA0'] },
+  { k: 'neck', min: 45, p: 55, by: ['sara', 'mia'], c: ['#F6E7D4', '#D29B5C'] },
+];
+const SV = Object.fromEntries(SVC.map(s => [s.k, s]));
+const STAFF = [
+  { k: 'mia', c: '#B5838D', hair: '#3B2A2A' }, { k: 'yuna', c: '#9C89B8', hair: '#1F1B2E' }, { k: 'sara', c: '#7FB7BE', hair: '#5A3A22' },
+];
+const OPEN = 10, CLOSE = 20;   // the studio's day: 10:00 to 20:00, a booking every half hour
+const SAYS = {
+  hydra: ['补水', '保湿', '水光', 'hydra', 'hydrating', 'hydration', 'moisture', 'hidrasi', 'lembap'],
+  clear: ['清洁', '净化', '痘', '黑头', 'clean', 'clarifying', 'acne', 'pore', 'bersih', 'jerawat', 'liang'],
+  lash: ['睫毛', '嫁接', 'lash', 'lashes', 'eyelash', 'bulu mata'],
+  neck: ['按摩', '肩颈', '颈', '肩', 'massage', 'neck', 'shoulder', 'urut', 'leher', 'bahu'],
+};
+const STSAY = { mia: ['mia'], yuna: ['yuna'], sara: ['sara'] };
+/* pictures: each service a soft drawing on its colour; each therapist a portrait drawn from three shapes */
+const ART = (() => {
+  const W = (c, inner) => `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${c[1].slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="120" height="80" fill="url(#g${c[1].slice(1)})"/>${inner}</svg>`;
+  const face = `<ellipse cx="60" cy="44" rx="17" ry="21" fill="#F3D9C8"/><path d="M43 40c0-14 8-23 17-23s17 9 17 23c-4-7-10-11-17-11s-13 4-17 11z" fill="#4A3426"/>`;
+  const eyes = `<path d="M52 45q3 2.2 6 0M62 45q3 2.2 6 0" stroke="#7A4E3A" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="51" cy="51" rx="3" ry="1.6" fill="#F2A7A0" opacity=".6"/><ellipse cx="69" cy="51" rx="3" ry="1.6" fill="#F2A7A0" opacity=".6"/>`;
+  return {
+    hydra: W(SV.hydra.c, face + `<ellipse cx="60" cy="47" rx="12" ry="14" fill="rgba(255,255,255,.55)"/>` + eyes + [[90, 22, 5], [100, 38, 3.5], [24, 30, 4], [30, 54, 3]].map(([x, y, r]) => `<path d="M${x} ${y - r * 1.6}c${r} ${r * 1.6} ${r * 1.4} ${r * 2.2} 0 ${r * 3}c-${r * 1.4}-${r * .8}-${r}-${r * 1.4} 0-${r * 3}z" fill="rgba(255,255,255,.85)"/>`).join('')),
+    clear: W(SV.clear.c, face + eyes + `<path d="M48 56c4 3 20 3 24 0" stroke="rgba(255,255,255,.8)" stroke-width="5" stroke-linecap="round" fill="none"/>` + [[22, 24], [96, 28], [28, 58], [92, 56]].map(([x, y]) => `<path d="M${x} ${y}c6-10 18-10 22 0-6 6-16 6-22 0z" fill="#5FA86A" opacity=".75"/>`).join('')),
+    lash: W(SV.lash.c, `<path d="M28 44c10-12 54-12 64 0-10 8-54 8-64 0z" fill="#FBEFF4"/><circle cx="60" cy="42" r="9" fill="#4A2F3F"/><circle cx="63" cy="39" r="2.5" fill="#fff"/>` + Array.from({ length: 11 }, (_, i) => { const x = 32 + i * 5.6; return `<path d="M${x} ${37 - Math.sin(i / 10 * Math.PI) * 5}l${(i - 5) * .7} -9" stroke="#2A1A24" stroke-width="1.6" stroke-linecap="round"/>`; }).join('')),
+    neck: W(SV.neck.c, `<path d="M30 80c2-20 14-28 30-28s28 8 30 28z" fill="#F3D9C8"/><ellipse cx="60" cy="34" rx="13" ry="15" fill="#F3D9C8"/><path d="M47 31c0-11 6-17 13-17s13 6 13 17c-4-5-8-7-13-7s-9 2-13 7z" fill="#5A3A22"/>` + `<path d="M36 58c6-5 12-6 18-4M84 58c-6-5-12-6-18-4" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85"/>` + [[26, 24], [94, 22]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="rgba(255,255,255,.6)"/>`).join('')),
+    staff: s => `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="${s.c}"/><path d="M8 48c2-11 8-16 16-16s14 5 16 16z" fill="#FBF6F2"/><ellipse cx="24" cy="21" rx="9" ry="10.5" fill="#F3D9C8"/><path d="M14 22c0-9 4.5-14 10-14s10 5 10 14c-2-4.5-5.5-7-10-7s-8 2.5-10 7z" fill="${s.hair}"/></svg>`,
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#8E4E7A"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="#FBEAF3" stroke-width="2.2"/><path d="M24.5 12.5a8.5 8.5 0 0 1 0 15" stroke="#FFD7A8" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="17" cy="17" r="2" fill="#FBEAF3"/></svg>`,
+  };
+})();
+/* the week's diary: who has which slots (the customer's own booking is added when it is made) */
+const SEED = () => {
+  const b = [
+    [0, 10, 0, 'mia', 'hydra', 'Chloe'], [0, 11, 30, 'sara', 'neck', 'Daniel'], [0, 13, 0, 'yuna', 'lash', 'Mei'], [0, 15, 0, 'mia', 'clear', 'Rina'], [0, 17, 30, 'sara', 'hydra', 'Jess'],
+    [1, 10, 30, 'mia', 'hydra', 'Hana'], [1, 12, 0, 'yuna', 'lash', 'Olivia'], [1, 14, 0, 'mia', 'clear', 'Grace'], [1, 15, 30, 'sara', 'neck', 'Leo'], [1, 18, 0, 'mia', 'hydra', 'Nadia'],
+    [2, 11, 0, 'sara', 'hydra', 'Ivy'], [2, 13, 30, 'mia', 'neck', 'Ben'], [2, 16, 0, 'yuna', 'lash', 'Zara'],
+    [3, 10, 0, 'yuna', 'lash', 'Ruby'], [3, 14, 30, 'mia', 'hydra', 'Lucy'], [4, 12, 0, 'sara', 'clear', 'Amir'], [5, 11, 0, 'mia', 'hydra', 'Fiona'], [5, 15, 0, 'yuna', 'lash', 'Kate'],
+  ].map(([d, h, m, s, k, who], i) => ({ id: 'L' + (2310 + i), d, h, m, s, k, who, st: 'booked', night: d === 1 && h === 10 }));
+  const inbox = [
+    { id: 'c1', name: 'Hana', av: '#E77FA4', k: 'seed.c1', at: dayAt(-1, 23, 18), st: 'bot', msgs: [{ who: 'u', k: 'seed.c1u', at: dayAt(-1, 23, 16) }, { who: 'b', k: 'seed.c1b', at: dayAt(-1, 23, 18) }] },
+    { id: 'c2', name: 'Leo', av: '#4DABF7', k: 'seed.c2', at: dayAt(0, 8, 2), st: 'bot', msgs: [{ who: 'u', k: 'seed.c2u', at: dayAt(0, 8, 1) }, { who: 'b', k: 'b.parking', at: dayAt(0, 8, 1) + 700 }] },
+    { id: 'c3', name: 'Grace', av: '#69DB7C', k: 'seed.c3', at: dayAt(0, 9, 40), st: 'done', msgs: [{ who: 'u', k: 'seed.c3u', at: dayAt(0, 9, 36) }, { who: 'b', k: 'b.care', at: dayAt(0, 9, 36) + 700 }, { who: 'h', k: 'seed.c3h', at: dayAt(0, 9, 40) }] },
+  ];
+  return { b, inbox };
+};
+
+/* 微光美肌 Lumen on LINE: the rich menu, booking in a few taps (or one sentence), reminders the day before, and the studio's diary. */
+const SN = k => T('svc.' + k), PN = k => T('st.' + k);
+const dLabel = d => d === 0 ? T('k.today') : d === 1 ? T('day.tmr') : dstr(dayAt(d, 12), { weekday: 'short', month: 'numeric', day: 'numeric' });
+const tS = (h, m) => pad2(h) + ':' + pad2(m);
+const endOf = b => b.h * 60 + b.m + SV[b.k].min;
+const busy = (st, s, d, h, m, min) => st.bk.some(b => b.st !== 'cancel' && b.s === s && b.d === d && b.h * 60 + b.m < h * 60 + m + min && endOf(b) > h * 60 + m);
+const freeBy = (st, k, s, d, h, m) => (s === 'any' ? SV[k].by : [s]).find(x => !busy(st, x, d, h, m, SV[k].min));
+const soon = d => { if (d) return OPEN * 60; const t = new Date(now()); return Math.ceil((t.getHours() * 60 + t.getMinutes() + 60) / 30) * 30; };
+const slotsFor = (st, k, s, d) => { const out = []; for (let t = Math.max(OPEN * 60, soon(d)); t + SV[k].min <= CLOSE * 60; t += 30) out.push({ h: Math.floor(t / 60), m: t % 60, ok: !!freeBy(st, k, s, d, Math.floor(t / 60), t % 60) }); return out; };
+const mine = st => st.bk.find(b => b.id === st.mine && b.st !== 'cancel');
+
+B.init = () => {
+  const s = SEED();
+  return { msgs: [{ id: 'w0', who: 'b', k: 'b.hi', at: now() - 5000 }], bk: s.b, inbox: s.inbox, draft: null, mine: null, nextId: 2400, pts: 7, base: { chats: 31, bot: 29 }, me: 'Alex', staff: 'Mia', remSent: 0, oday: 0 };
+};
+
+/* ---------- the bot ---------- */
+const svcMsg = st => B.say(st, 'b.which', null, { kind: 'svc', meta: false });
+function askWho(st) { const k = st.draft.k; B.say(st, 'b.who', { n: SN(k) }, { kind: 'who', data: { k }, meta: false }); }
+function askDay(st) { st.qr = [0, 1, 2, 3, 4, 5].map(d => ({ a: 'day:' + d, l: 'day.n', v: { n: dLabel(d) } })); B.say(st, 'b.day'); }
+function askTime(st) { const d = st.draft; B.say(st, 'b.time', { n: dLabel(d.d) }, { kind: 'slots', data: { k: d.k, s: d.s, d: d.d }, meta: false }); }
+function confirmMsg(st) { const d = st.draft; d.s = freeBy(st, d.k, d.s, d.d, d.h, d.m);
+  B.say(st, 'b.check', null, { kind: 'bk', data: { ...d }, btn: [{ a: 'bk:ok', l: 'btn.book', i: 'check' }, { a: 'bk:time', l: 'btn.other', i: 'clock' }] }); }
+/* a step is chosen when it is known; the next missing one is asked */
+function next(st) {
+  const d = st.draft;
+  if (!d.k) return svcMsg(st);
+  if (!d.s) return askWho(st);
+  if (d.d == null) return askDay(st);
+  if (d.h == null) return askTime(st);
+  if (!freeBy(st, d.k, d.s, d.d, d.h, d.m)) { const alt = slotsFor(st, d.k, d.s, d.d).filter(x => x.ok); d.h = null;
+    if (!alt.length) { B.say(st, 'b.full', { n: dLabel(d.d) }); d.d = null; return askDay(st); }
+    B.say(st, 'b.taken', { t: tS(...(d.want || [0, 0])) }); return askTime(st); }
+  confirmMsg(st);
+}
+function book(st) {
+  const d = st.draft; if (!d || d.h == null) return;
+  const s = freeBy(st, d.k, d.s, d.d, d.h, d.m); if (!s) { d.h = null; return next(st); }
+  const old = mine(st); if (old && st.moving) { old.st = 'cancel'; }
+  const id = 'L' + st.nextId++; st.bk.push({ id, d: d.d, h: d.h, m: d.m, s, k: d.k, who: st.me, st: 'booked', live: 1 });
+  st.mine = id; st.oday = d.d; st.draft = null; const moved = st.moving; st.moving = false;
+  B.say(st, moved ? 'b.moved' : 'b.booked', null, { kind: 'bkd', data: { id }, btn: [{ a: 'change', l: 'btn.change', i: 'clock' }, { a: 'cancel', l: 'btn.cancel', i: 'x' }] });
+  B.say(st, 'b.willremind');
+}
+const INTENTS = {
+  book: ['预约', '约', '订位', '想做', '有空', '有位', 'book', 'booking', 'appointment', 'slot', 'available', 'tempah', 'temujanji', 'kosong'],
+  prices: ['价格', '价钱', '多少钱', '价目', '收费', 'price', 'prices', 'how much', 'cost', 'harga', 'berapa'],
+  mine: ['我的预约', '我约了', '几点到', 'my booking', 'my appointment', 'tempahan saya'],
+  points: ['积分', '点数', '集点', '印章', 'points', 'stamp', 'loyalty', 'mata', 'setem'],
+  studio: ['地址', '在哪', '怎么去', '位置', 'where', 'address', 'location', 'alamat', 'lokasi', 'di mana'],
+  hours: ['营业', '几点开', '几点关', '开门', 'open', 'hours', 'close', 'buka', 'tutup'],
+  parking: ['停车', '车位', 'parking', 'park', 'letak kereta', 'parkir'],
+  care: ['怀孕', '孕', '敏感', '过敏', '药', '湿疹', 'pregnant', 'sensitive', 'allergy', 'allergic', 'eczema', 'medication', 'hamil', 'sensitif', 'alahan', 'ubat'],
+  staff: ['真人', '店员', '人工', '客服', '老板', 'human', 'staff', 'person', 'someone', 'manusia', 'staf'],
+  change: ['改时间', '换时间', '改约', '改天', '推迟', 'reschedule', 'change', 'move', 'another time', 'tukar', 'ubah'],
+  cancel: ['取消', '不来了', 'cancel', 'batal'],
+  thanks: ['谢谢', '感谢', 'thank', 'thanks', 'terima kasih'],
+  hi: ['你好', '您好', '哈喽', '嗨', 'hello', 'hi', 'hey', 'hai', 'helo'],
+  yes: ['会到', '好的', '可以', '没问题', '确认', 'ok', 'okay', 'yes', 'sure', 'confirm', 'see you', 'boleh', 'ya', 'baik'],
+};
+function understand(st, text) {
+  const it = N.best(text, INTENTS), k = N.best(text, SAYS), s = N.best(text, STSAY), w = N.when(text);
+  if (['care', 'staff', 'prices', 'studio', 'hours', 'parking', 'points', 'thanks', 'hi'].includes(it) && !(it === 'hi' && (k || w))) return simple(st, it);
+  if (it === 'cancel') return cancel(st);
+  if (it === 'change') return change(st);
+  if (it === 'mine') return showMine(st);
+  if (it === 'yes' && st.draft && st.draft.h != null) return book(st);
+  if (it === 'yes' && st.remind) return B.say(st, 'b.seeyou');
+  if (it === 'book' || k || s || w) {   // a booking, or part of one, said in a sentence
+    const d = st.draft || (st.draft = {});
+    if (k) d.k = k; if (s && (!d.k || SV[d.k].by.includes(s))) d.s = s;
+    if (w) { if (w.d != null) d.d = Math.min(6, w.d); if (w.h != null) { d.h = w.h; d.m = w.m >= 30 ? 30 : 0; d.want = [d.h, d.m]; if (d.d == null) d.d = 0; } }
+    if (d.k && !d.s && (s || w || k)) d.s = 'any';
+    return next(st);
+  }
+  B.say(st, 'b.unknown', null, { btn: [{ a: 'book', l: 'rm.book', i: 'cal' }, { a: 'staff', l: 'btn.staff', i: 'headset' }] });
+}
+function simple(st, it) {
+  if (it === 'care') { B.say(st, 'b.care'); return B.handoff(st); }
+  if (it === 'staff') { B.say(st, 'b.staff'); return B.handoff(st); }
+  if (it === 'prices') return B.say(st, 'b.prices', null, { kind: 'menu' });
+  if (it === 'studio') return B.say(st, 'b.studio', null, { kind: 'map' });
+  if (it === 'hours') return B.say(st, 'b.hours');
+  if (it === 'parking') return B.say(st, 'b.parking');
+  if (it === 'points') return B.say(st, 'b.points', { n: 10 - st.pts }, { kind: 'pts' });
+  if (it === 'thanks') return B.say(st, 'b.thanks');
+  B.say(st, 'b.hi');
+}
+function showMine(st) { const b = mine(st); if (!b) return B.say(st, 'b.nobook', null, { btn: [{ a: 'book', l: 'rm.book', i: 'cal' }] });
+  B.say(st, 'b.yours', null, { kind: 'bkd', data: { id: b.id }, btn: [{ a: 'change', l: 'btn.change', i: 'clock' }, { a: 'cancel', l: 'btn.cancel', i: 'x' }] }); }
+function cancel(st) { const b = mine(st); if (!b) return B.say(st, 'b.nobook', null, { btn: [{ a: 'book', l: 'rm.book', i: 'cal' }] });
+  b.st = 'cancel'; st.mine = null; st.remind = false; B.say(st, 'b.cancelled', { n: SN(b.k), t: dLabel(b.d) + ' ' + tS(b.h, b.m) }); }
+function change(st) { const b = mine(st); if (!b) return B.say(st, 'b.nobook', null, { btn: [{ a: 'book', l: 'rm.book', i: 'cal' }] });
+  st.moving = true; st.draft = { k: b.k, s: b.s }; B.say(st, 'b.changeto'); askDay(st); }
+function tap(st, a) {
+  const [n, x, y] = a.split(':');
+  switch (n) {
+    case 'book': st.draft = {}; return svcMsg(st);
+    case 'prices': case 'studio': case 'points': case 'staff': return simple(st, n);
+    case 'mine': return showMine(st);
+    case 'ask': return B.say(st, 'b.ask', null, { btn: [{ a: 'faq:parking', l: 'faq.parking' }, { a: 'faq:first', l: 'faq.first' }, { a: 'faq:care', l: 'faq.care' }] });
+    case 'faq': return x === 'first' ? B.say(st, 'b.first') : simple(st, x);
+    case 'svc': st.draft = Object.assign(st.draft || {}, { k: x }); if (st.draft.s && !SV[x].by.includes(st.draft.s)) st.draft.s = null; return next(st);
+    case 'who': st.draft.s = x; return next(st);
+    case 'day': st.draft.d = +x; st.draft.h = null; return next(st);
+    case 't': st.draft.h = +x; st.draft.m = +y; return next(st);
+    case 'bk': if (x === 'ok') return book(st); st.draft.h = null; return askTime(st);
+    case 'change': return change(st);
+    case 'cancel': return cancel(st);
+    case 'rem': if (x === 'ok') { st.remind = false; return B.say(st, 'b.seeyou'); } return x === 'move' ? change(st) : cancel(st);
+  }
+}
+B.apply = (st, ev) => {
+  if (ev.type === 'u.text') return understand(st, ev.text);
+  if (ev.type === 'u.tap') return tap(st, ev.a);
+  if (ev.type === 'o.remind') { const tm = st.bk.filter(b => b.d === 1 && b.st !== 'cancel'); st.remSent = tm.length; const b = mine(st);
+    if (b && b.d === 1) { st.remind = true; B.say(st, 'b.remind', { n: SN(b.k), t: tS(b.h, b.m), s: PN(b.s) }, { btn: [{ a: 'rem:ok', l: 'btn.willcome', i: 'check' }, { a: 'rem:move', l: 'btn.change', i: 'clock' }, { a: 'rem:cancel', l: 'btn.cancel', i: 'x' }] }); } }
+};
+
+/* ---------- LINE's messages: a carousel of services, therapists, times, the booking ---------- */
+const live = (m, st) => isLive(st, m);
+const dis = (m, st) => live(m, st) ? '' : ' disabled';
+B.kinds.svc = (m, st) => `<div class="tx">${T(m.k)}</div></div><div class="flexrow">${SVC.map(s => `<div class="fx"><div class="fxpic">${ART[s.k]}</div><div class="fxb"><b>${esc(SN(s.k))}</b><small>${esc(T('svc.meta', { n: s.min, p: money(s.p) }))}</small><span>${esc(T('svcd.' + s.k))}</span></div>
+  <button type="button" class="fxbtn" data-a="svc:${s.k}" data-l="svc.${s.k}"${dis(m, st)}>${esc(T('btn.this'))}</button></div>`).join('')}</div><div>`;
+B.kinds.who = (m, st) => `<div class="tx">${T(m.k, m.v)}</div></div><div class="flexrow">${STAFF.filter(s => SV[m.data.k].by.includes(s.k)).map(s => `<div class="fx sm"><div class="fxav">${ART.staff(s)}</div><div class="fxb"><b>${esc(PN(s.k))}</b><span>${esc(T('std.' + s.k))}</span></div>
+  <button type="button" class="fxbtn" data-a="who:${s.k}" data-l="st.${s.k}"${dis(m, st)}>${esc(T('btn.her'))}</button></div>`).join('')}<div class="fx sm any"><div class="fxav">${I('users')}</div><div class="fxb"><b>${esc(T('st.any'))}</b><span>${esc(T('std.any'))}</span></div>
+  <button type="button" class="fxbtn" data-a="who:any" data-l="st.any"${dis(m, st)}>${esc(T('btn.her'))}</button></div></div><div>`;
+B.kinds.slots = (m, st) => { const d = m.data, ss = slotsFor(st, d.k, d.s, d.d);
+  return `<div class="tx">${T(m.k, m.v)}</div><div class="slots">${ss.length ? ss.map(x => `<button type="button" data-a="t:${x.h}:${pad2(x.m)}" data-l="t.n" data-v='${JSON.stringify({ n: tS(x.h, x.m) })}'${x.ok && live(m, st) ? '' : ' disabled'} class="${x.ok ? '' : 'gone'}">${tS(x.h, x.m)}</button>`).join('') : `<p>${esc(T('b.none'))}</p>`}</div>`; };
+const bkCard = (b, st) => `<div class="bkc"><div class="bkpic">${ART[b.k]}</div><div class="bkb"><b>${esc(SN(b.k))}</b>
+  <p>${I('cal', 's')}${esc(dLabel(b.d) + ' · ' + tS(b.h, b.m))}</p><p>${I('user', 's')}${esc(b.s === 'any' ? T('st.any') : PN(b.s))}</p><p>${I('clock', 's')}${esc(T('svc.meta', { n: SV[b.k].min, p: money(SV[b.k].p) }))}</p><small>${esc(T('bk.pay'))}</small></div></div>`;
+B.kinds.bk = (m, st) => `<div class="tx">${T(m.k, m.v)}</div>${bkCard(m.data, st)}`;
+B.kinds.bkd = (m, st) => { const b = st.bk.find(x => x.id === m.data.id);
+  return `<div class="tx">${T(m.k, m.v)}</div>${b ? bkCard(b, st) : ''}${b ? `<p class="bkst ${b.st}">${esc(T(b.st === 'cancel' ? 'bk.cancelled' : 'bk.booked', { o: b.id }))}</p>` : ''}`; };
+B.kinds.menu = m => `<div class="tx">${T(m.k)}</div><ul class="pl">${SVC.map(s => `<li><span>${esc(SN(s.k))}</span><small>${esc(T('svc.min', { n: s.min }))}</small><em>${money(s.p)}</em></li>`).join('')}</ul>`;
+B.kinds.map = m => `<div class="mapc"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#EDEFE8"/><path d="M0 70h240M90 0v110M170 0v110" stroke="#fff" stroke-width="10"/><path d="M0 30h90" stroke="#fff" stroke-width="5"/><rect x="104" y="18" width="52" height="38" rx="4" fill="#D7DCCF"/><rect x="178" y="80" width="50" height="24" rx="4" fill="#CFE3C5"/>
+  <circle cx="130" cy="37" r="10" fill="#8E4E7A"/><circle cx="130" cy="37" r="4" fill="#fff"/></svg></div><div class="tx">${T(m.k)}</div>`;
+B.kinds.pts = (m, st) => `<div class="tx">${T(m.k, m.v)}</div><div class="pts">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st.pts ? 'on' : ''}">${i < st.pts ? I('star', 's') : ''}</i>`).join('')}</div>`;
+B.okinds = { svc: m => esc(T(m.k)), who: m => esc(T(m.k, m.v)), slots: m => esc(T(m.k, m.v)), bk: m => esc(T(m.k)), bkd: (m, st) => { const b = st.bk.find(x => x.id === m.data.id); return esc(T(m.k) + (b ? ' ' + SN(b.k) + ' · ' + dLabel(b.d) + ' ' + tS(b.h, b.m) : '')); },
+  menu: m => esc(T(m.k)), map: m => esc(T(m.k)), pts: m => esc(T(m.k, m.v)) };
+
+/* LINE's rich menu under the chat, and the keyboard instead of it */
+B.ui.rich = () => document.documentElement.classList.add('rich-on');
+B.ui.kbd = () => { document.documentElement.classList.remove('rich-on'); setTimeout(() => { const i = $('#cin'); if (i) i.focus(); }, 50); };
+const RICH = [['book', 'cal'], ['prices', 'receipt'], ['mine', 'clock'], ['points', 'star'], ['studio', 'pin'], ['ask', 'help']];
+
+/* ---------- the studio's side ---------- */
+B.oui = { day: r => { B.st.oday = +r[0]; B.paint(); } };
+const diary = (st, d) => {
+  const rows = (CLOSE - OPEN) * 2, H = 26;
+  const bs = st.bk.filter(b => b.d === d && b.st !== 'cancel');
+  return `<div class="dgrid" style="--rows:${rows};--rh:${H}px"><div class="dhd"><i></i>${STAFF.map(s => `<b>${ART.staff(s)}<span>${esc(PN(s.k))}</span></b>`).join('')}</div>
+   <div class="dbody"><div class="dtimes">${Array.from({ length: rows / 2 }, (_, i) => `<span>${pad2(OPEN + i)}:00</span>`).join('')}</div>
+   ${STAFF.map(s => `<div class="dcol">${bs.filter(b => b.s === s.k).map(b => `<div class="dbk${b.live ? ' you' : ''}" style="top:${((b.h - OPEN) * 2 + b.m / 30) * H}px;height:${SV[b.k].min / 30 * H - 3}px;--c:${SV[b.k].c[1]}"><b>${esc(tS(b.h, b.m))} ${esc(b.who)}</b><span>${esc(SN(b.k))}</span></div>`).join('')}</div>`).join('')}</div></div>`;
+};
+B.owner = {
+  tabs: [{ id: 'diary', l: 'o.diary', i: 'cal', badge: st => st.bk.filter(b => b.live && b.st !== 'cancel').length },
+         { id: 'inbox', l: 'o.inbox', i: 'chats', badge: st => (st.hand.on && !st.hand.taken ? 1 : 0) },
+         { id: 'remind', l: 'o.remind', i: 'bell' }],
+  kpi: st => { const chats = st.base.chats + 1, bot = st.base.bot + (st.stat.hand ? 0 : 1);
+    return [{ v: String(chats), l: 'kpi.chats' }, { v: Math.round(bot / chats * 100) + '%', l: 'kpi.bot' },
+            { v: st.stat.n ? T('k.sec', { n: (st.stat.sum / st.stat.n / 1000).toFixed(1) }) : '—', l: 'kpi.speed' }, { v: String(st.bk.filter(b => b.st !== 'cancel').length), l: 'kpi.week' }]; },
+  alert: st => st.bk.some(b => b.live && b.st !== 'cancel'),
+  render(tab, st) {
+    if (tab === 'diary') { const d = st.oday;
+      const nw = st.bk.filter(b => b.live && b.st !== 'cancel');
+      return `<div class="dchips">${[0, 1, 2].map(x => `<button type="button" data-o="v.day:${x}"${x === d ? ' aria-current="true"' : ''}>${esc(dLabel(x))}<em>${st.bk.filter(b => b.d === x && b.st !== 'cancel').length}</em></button>`).join('')}</div>`
+        + (nw.length ? nw.map(b => `<div class="ocard new"><div class="oh"><b>${esc(T('o.newbk'))}</b><span>${esc(b.who)}</span><small>${esc(b.id)}</small></div><div class="olines">${esc(SN(b.k) + ' · ' + PN(b.s) + ' · ' + dLabel(b.d) + ' ' + tS(b.h, b.m))}</div><div class="otags"><span class="otag bot">${I('bot', 's')}${esc(T('o.bybot'))}</span></div></div>`).join('') : '')
+        + diary(st, d); }
+    if (tab === 'remind') { const tm = st.bk.filter(b => b.d === 1 && b.st !== 'cancel').sort((a, b) => a.h * 60 + a.m - b.h * 60 - b.m);
+      return `<p class="onote">${I('bell', 's')}${esc(T('o.remnote'))}</p><p class="osec">${esc(T('o.tmr'))}<em>${tm.length}</em></p>`
+        + tm.map(b => `<div class="ocard${b.live ? ' new' : ''}"><div class="oh"><b>${esc(tS(b.h, b.m))}</b><span>${esc(b.who)}</span><small>${esc(PN(b.s))}</small></div><div class="olines">${esc(SN(b.k))}</div>${st.remSent ? `<div class="otags"><span class="otag ok">${I('check', 's')}${esc(T('o.sent'))}</span></div>` : ''}</div>`).join('')
+        + `<div class="oact"><button type="button" class="obtn${st.remSent ? ' ghost' : ''}" data-o="remind">${I('bell', 's')}${esc(T(st.remSent ? 'o.again' : 'o.send', { n: tm.length }))}</button></div>`; }
+    return '';
+  },
+};
+
+/* ---------- the tour: book a hydrating facial with Mia tomorrow at four, get the reminder, ask about parking ---------- */
+const TYPE = { zh: '附近可以停车吗', en: 'is there parking nearby?', ms: 'ada tempat letak kereta?' };
+B.tour = async A => {
+  const q = () => A.quiet(), own = async () => { if (!B.duo) await A.tap('[data-sv="owner"]', 500); }, chat = async () => { if (!B.duo) await A.tap('[data-sv="chat"]', 500); };
+  await A.tap('#rich [data-a="book"]'); await q();
+  await A.tap('[data-a="svc:hydra"]'); await q(); await A.tap('[data-a="who:mia"]'); await q();
+  await A.tap('#qrow [data-a="day:1"]'); await q(); await A.tap('[data-a="t:16:00"]'); await q();
+  await A.tap('[data-a="bk:ok"]'); await q(); await A.wait(800);
+  await own(); await A.tap('[data-o="v.tab:remind"]', 700); await A.tap('[data-o="remind"]', 1000); await chat(); await q();
+  await A.tap('[data-a="rem:ok"]'); await q(); await A.tap('[data-a="v.kbd"]', 500); await A.type(TYPE[B.lang]); await q();
+};
+const quick = list => { for (const [t, d] of list) B.run(t, d); B.st.msgs.forEach(m => { m.at = Math.min(m.at, now() - 1); }); B.paint(); };
+B.jumps = {
+  svc: () => quick([['u.tap', { a: 'book', l: 'rm.book' }]]),
+  slots: () => quick([['u.tap', { a: 'book', l: 'rm.book' }], ['u.tap', { a: 'svc:hydra', l: 'svc.hydra' }], ['u.tap', { a: 'who:mia', l: 'st.mia' }], ['u.tap', { a: 'day:1', l: 'day.n', v: { n: dLabel(1) } }]]),
+  booked: () => { B.jumps.slots(); quick([['u.tap', { a: 't:16:00', l: 't.n', v: { n: '16:00' } }], ['u.tap', { a: 'bk:ok', l: 'btn.book' }]]); },
+  remind: () => { B.jumps.booked(); quick([['o.remind', { arg: '' }]]); },
+};
+B.boot({ id: 'lumen', brand: ART.logo, skin: { id: 'line', sub: 'line.biz', icons: ['phone', 'menu'], left: `<button type="button" class="cx" data-a="v.rich" aria-label="menu">${I('list')}</button>`,
+  after: `<div id="rich" class="rich"><div class="rbar"><button type="button" class="cx" data-a="v.kbd" aria-label="keyboard">${I('chat')}</button><span data-w="rm.bar"></span></div>
+   <div class="rgrid">${RICH.map(([a, i]) => `<button type="button" data-a="${a}" data-l="rm.${a}">${I(i)}<span data-w="rm.${a}"></span></button>`).join('')}</div></div>` } });
+document.documentElement.classList.add('rich-on');
+B.beforeSay = () => document.documentElement.classList.remove('rich-on');   // a sentence typed in from the page: the keyboard, not the menu
+
+</script>
+</body>
+</html>

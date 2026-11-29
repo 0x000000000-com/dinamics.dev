@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<title>碗里 Bowlful · WhatsApp 点餐样板</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23D63F2A'/%3E%3Cpath d='M8 20h24c0 6.6-5.4 11-12 11S8 26.6 8 20z' fill='%23FFF3E6'/%3E%3C/svg%3E">
+<style>
+/* the frame of every chatbot sample: the customer's chat app on a phone, and the shop's side next to it (or one at a time on a phone) */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{overflow:hidden;background:#0E1016;color:#111;font:400 15px/1.4 var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+:root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;--sat:0px;--sab:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+input{font:inherit;font-size:16px;color:inherit;border:0;background:none;outline:0;min-width:0}
+a{color:inherit}
+b,strong,h1,h2,h3,h4{font-weight:600}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid #4C8DF6;outline-offset:2px}
+[hidden]{display:none!important}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i.s{width:16px;height:16px}.i.m{width:20px;height:20px}
+.i .f{fill:currentColor;stroke:none}
+
+/* ---------- one side at a time (a phone, or a frame that asks for one side) ---------- */
+#app{position:relative;height:100%;display:flex;flex-direction:column}
+#strip{flex:none;display:flex;gap:4px;padding:6px 8px;background:#14161D;border-bottom:1px solid rgba(255,255,255,.08)}
+#strip button{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:36px;border-radius:10px;color:#A9B0C0;font-size:14px;font-weight:600}
+#strip button[aria-pressed=true]{background:#2A2E3A;color:#fff}
+#strip .dot{position:absolute;top:8px;right:calc(50% - 52px);width:8px;height:8px;border-radius:50%;background:#FF5A3C;box-shadow:0 0 0 3px #14161D}
+html.bare #strip{display:none}
+.duo-cap{display:none}
+.stage{position:relative;flex:1;min-height:0}
+.side{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+html[data-view=chat] #own,html[data-view=owner] #phone{display:none}
+html:not(.duo) .sbar{display:none}
+html.inframe:not(.duo){--sat:0px}
+
+/* ---------- both sides next to each other ---------- */
+html.duo body{display:grid;place-items:center;background:#0E1016;overflow:auto}
+html.duo #app{width:900px;height:880px;flex:none}
+html.duo #strip{display:none}
+html.duo .duo-cap{display:grid;grid-template-columns:390px 470px;gap:40px;height:36px;align-items:center}
+html.duo .duo-cap p{color:#A9B0C0;font-size:14px;font-weight:600;text-align:center}
+html.duo .stage{display:grid;grid-template-columns:390px 470px;gap:40px;flex:none;height:844px}
+html.duo .side{position:relative;inset:auto;display:flex!important;height:844px;border-radius:44px}
+html.duo #phone{box-shadow:0 0 0 10px #05060A,0 0 0 11px rgba(255,255,255,.14),0 30px 80px rgba(0,0,0,.55)}
+html.duo #own{border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 80px rgba(0,0,0,.5)}
+html.duo{--sat:44px}
+.sbar{flex:none;display:flex;justify-content:space-between;align-items:center;height:var(--sat);padding:0 28px 0 34px;font-size:15px;color:var(--hi,#111);background:var(--hb,#fff)}
+.sbar b{font-weight:600;letter-spacing:-.01em}.sbar span{display:flex;gap:6px}.sbar svg{height:12px;width:auto;fill:currentColor}
+.sbar svg:first-child{width:18px}.sbar svg:last-child{width:27px}
+
+/* ---------- the customer's chat app ---------- */
+#phone{background:var(--cbg);color:var(--ink)}
+.chd{flex:none;display:flex;align-items:center;gap:8px;height:60px;padding:0 8px 0 4px;background:var(--hb);color:var(--hi);border-bottom:1px solid var(--hl,rgba(0,0,0,.08));z-index:2}
+.chd .ib{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--hic,var(--tint))}
+.chd .ib:first-child{width:28px;color:var(--hi)}
+.cav{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:block}
+.cav svg{width:100%;height:100%}
+.cn{flex:1;display:flex;flex-direction:column;min-width:0;margin-left:4px}
+.cn b{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.cn small{font-size:13px;color:var(--hs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgs{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 12px 8px;display:flex;flex-direction:column;gap:4px;scrollbar-width:none;background:var(--cbgp,none)}
+#msgs::-webkit-scrollbar{display:none}
+.day{display:flex;justify-content:center;margin:8px 0}
+.day span,.sys span{padding:4px 12px;border-radius:8px;background:var(--pill,rgba(255,255,255,.92));color:var(--pilli,#54656F);font-size:12.5px;box-shadow:0 1px .5px rgba(0,0,0,.1);text-align:center}
+.sys{display:flex;justify-content:center;margin:6px 16px}
+.row{display:flex;flex-direction:column;max-width:82%;margin-top:2px}
+.row.in{align-self:flex-start;align-items:flex-start}.row.out{align-self:flex-end;align-items:flex-end}
+.bb{position:relative;border-radius:var(--br,10px);background:var(--in);box-shadow:0 1px .5px rgba(0,0,0,.13);max-width:100%;overflow:hidden}
+.row.out .bb{background:var(--out)}
+.tx{display:flow-root;padding:6px 9px 9px 10px;font-size:15px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere}
+.tx .hn{display:block;font-size:13px;color:var(--tint);margin-bottom:2px}
+.mt{float:right;display:inline-flex;align-items:center;gap:2px;margin:9px 0 -6px 12px;font-size:11px;color:var(--mt);line-height:1}
+.tk .i{width:16px;height:16px;stroke-width:1.6;color:var(--mt)}.tk.rd .i{color:var(--tk)}
+.km{display:flex;justify-content:flex-end;padding:0 9px 6px}.km .mt{float:none;margin:0}
+.row.pop{animation:pop .28s cubic-bezier(.2,.9,.3,1.2) both}
+.sys.pop{animation:fade .3s both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.typ .bb{display:flex;gap:4px;padding:12px 14px}
+.typ i{width:7px;height:7px;border-radius:50%;background:var(--mt);opacity:.5;animation:typ 1s infinite}
+.typ i:nth-child(2){animation-delay:.15s}.typ i:nth-child(3){animation-delay:.3s}
+@keyframes typ{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:.9}}
+/* buttons under a message (WhatsApp reply buttons, Telegram inline keyboard, LINE buttons) */
+.kb{display:flex;flex-direction:column;gap:var(--kbg,2px);margin-top:var(--kbg,2px);width:100%;min-width:220px}
+.kr{display:flex;gap:var(--kbg,2px)}
+.kb button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--kbh,40px);padding:6px 10px;border-radius:var(--kbr,8px);background:var(--kbb);color:var(--kbi);font-size:15px;font-weight:500;box-shadow:var(--kbs,0 1px .5px rgba(0,0,0,.13));text-align:center;line-height:1.25}
+.kb.old button{opacity:.55;cursor:default}
+.qrow{flex:none;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;scrollbar-width:none;background:var(--qbg,transparent)}
+.qrow::-webkit-scrollbar{display:none}
+.qrow button{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:#fff;color:var(--qi,var(--tint));border:1px solid var(--qb,rgba(0,0,0,.12));font-size:14px;font-weight:600;white-space:nowrap}
+/* the bar you type in */
+.cbar{flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px calc(6px + var(--sab));background:var(--barbg)}
+.cin{flex:1;min-width:0;display:flex;align-items:center;min-height:42px;padding:0 14px;border-radius:21px;background:var(--inbg,#fff);box-shadow:0 1px .5px rgba(0,0,0,.08)}
+.cin input{flex:1;width:100%;min-width:0;height:40px;font-size:16px}
+.cin input:focus-visible{outline:none}.cin:focus-within{box-shadow:0 0 0 2px var(--tint)}
+.cin input::placeholder{color:#8A9399}
+.csend,.cmic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--sendbg,var(--tint));color:#fff}
+.csend .i,.cmic .i{width:21px;height:21px}
+.cbar .csend{display:none}.cbar.has .csend{display:grid}.cbar.has .cmic{display:none}
+.cbar .cx{flex:none;display:grid;place-items:center;width:38px;height:42px;color:var(--cxi,#54656F)}
+/* a sheet from the bottom of the phone */
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.shade.in{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:78%;display:flex;flex-direction:column;border-radius:18px 18px 0 0;background:#fff;color:#111;transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding-bottom:var(--sab)}
+.sheet.in{transform:none}
+.sheet .grab{display:block;width:36px;height:5px;border-radius:3px;background:#D5D8DC;margin:8px auto 4px}
+.sheet h3{padding:8px 20px 4px;font-size:17px;text-align:center}
+.sbody{overflow-y:auto;padding:4px 0 12px;scrollbar-width:none}
+.sbody::-webkit-scrollbar{display:none}
+.shd{padding:14px 20px 6px;font-size:13px;color:var(--tint);font-weight:600}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 20px;min-height:56px}
+.opt+.opt{border-top:1px solid #F0F2F5}
+.opt .pic{flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#F4F1EC}
+.opt .pic svg{width:100%;height:100%}
+.opt div{flex:1;min-width:0}.opt b{display:block;font-size:15px}.opt small{display:block;color:#667781;font-size:13px;line-height:1.35;margin-top:2px}
+.opt em{font-style:normal;font-weight:600;font-size:14px;white-space:nowrap}
+.opt.off{opacity:.45}
+.sfoot{padding:8px 16px 14px;border-top:1px solid #F0F2F5}
+.sfoot button{width:100%;text-align:center;height:46px;border-radius:23px;background:var(--tint);color:#fff;font-weight:600;font-size:16px}
+
+/* ---------- the shop's side ---------- */
+#own{background:#F5F6F8;color:#15181E}
+html.duo #own{--sat:0px}
+.ohd{flex:none;background:#fff;border-bottom:1px solid #E7E9EE}
+.obrand{display:flex;align-items:center;gap:12px;padding:16px 18px 12px}
+.obrand>svg,.obrand>span{width:40px;height:40px;border-radius:12px;overflow:hidden;flex:none}
+.obrand b{display:block;font-size:16px}.obrand span{display:flex;align-items:center;gap:6px;font-size:13px;color:#5D6677}
+.obrand .live{flex:none;width:8px;height:8px;border-radius:50%;background:#20B26B;box-shadow:0 0 0 3px rgba(32,178,107,.18)}
+.okpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 14px 12px}
+.okpi div{padding:10px 10px 8px;border-radius:12px;background:#F5F6F8}
+.okpi b{display:block;font-size:19px;line-height:1.15;letter-spacing:-.01em}
+.okpi span{display:block;margin-top:2px;font-size:11.5px;color:#5D6677;line-height:1.25}
+.otabs{display:flex;gap:4px;padding:0 10px}
+.otabs button{position:relative;display:flex;align-items:center;gap:6px;height:42px;padding:0 12px;color:#5D6677;font-size:14px;font-weight:600;border-bottom:2px solid transparent}
+.otabs button[aria-current=true]{color:#15181E;border-color:var(--brand)}
+.otabs .dot{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;line-height:18px;text-align:center;font-style:normal}
+.obody{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 24px;scrollbar-width:thin}
+.osec{margin:4px 2px 10px;font-size:13px;font-weight:600;color:#5D6677;display:flex;align-items:center;gap:8px}
+.osec em{font-style:normal;font-weight:500;color:#8A93A3}
+.ocard{background:#fff;border:1px solid #E7E9EE;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.ocard.new{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent)}
+.ocard.done{opacity:.62}
+.oh{display:flex;align-items:center;gap:8px}.oh b{font-size:15px}.oh small{margin-left:auto;color:#8A93A3;font-size:12.5px}
+.olines{margin-top:6px;font-size:14px;color:#3B4250;line-height:1.5}
+.otags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.otag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:#F1F2F5;color:#3B4250;font-size:12.5px;font-weight:600}
+.otag.bot{background:#EAF1FF;color:#2456C9}.otag.hot{background:#FFEDE8;color:#C2381E}.otag.ok{background:#E7F6EE;color:#17824E}
+.oact{display:flex;gap:8px;margin-top:10px}
+.obtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;background:var(--brand);color:#fff;font-size:14px;font-weight:600}
+.obtn.ghost{background:#fff;color:#15181E;border:1px solid #D9DCE3}
+.obtn.hot{animation:hot 1.6s infinite}
+@keyframes hot{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 40%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--brand) 0%,transparent)}}
+.oempty{padding:28px 12px;text-align:center;color:#8A93A3;font-size:14px}
+/* the inbox and one conversation */
+.conv{display:flex;gap:12px;width:100%;padding:12px;border-radius:14px;background:#fff;border:1px solid #E7E9EE;margin-bottom:8px;text-align:left}
+.conv.livec{border-color:color-mix(in srgb,var(--brand) 45%,#E7E9EE)}
+.av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:700;font-size:16px}
+.conv>div{flex:1;min-width:0}.conv p{display:flex;align-items:center;gap:8px}.conv p+p{margin-top:2px}
+.conv b{font-size:15px}.conv small{margin-left:auto;font-size:12px;color:#8A93A3;white-space:nowrap}
+.conv span{flex:1;min-width:0;font-size:13.5px;color:#5D6677;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs{flex:none;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:#EAF1FF;color:#2456C9}
+.cs.you{background:#FFEDE8;color:#C2381E}.cs.done{background:#F1F2F5;color:#5D6677}.cs.staff{background:#E7F6EE;color:#17824E}
+.thread .tback{display:flex;align-items:center;gap:4px;height:32px;color:#5D6677;font-size:14px;font-weight:600}
+.thread h3{margin:6px 2px 10px;font-size:17px}
+.tmsgs{display:flex;flex-direction:column;gap:8px}
+.tm{padding:8px 12px;border-radius:12px;background:#fff;border:1px solid #E7E9EE;font-size:14px;line-height:1.45;max-width:92%}
+.tm.b{background:#EEF3FF;border-color:#DCE6FF;align-self:flex-end}.tm.h{background:#E9F7EF;border-color:#CDEBDA;align-self:flex-end}
+.tm .tw{display:block;font-size:12px;font-weight:700;color:#5D6677;margin-bottom:2px}.tm small{display:block;margin-top:2px;color:#8A93A3;font-size:11.5px}
+.tsys{text-align:center;font-size:12.5px;color:#8A93A3}
+.tact{position:sticky;bottom:-24px;display:flex;flex-wrap:wrap;gap:8px;margin:12px -14px -24px;padding:12px 14px 16px;background:linear-gradient(rgba(245,246,248,0),#F5F6F8 30%)}
+.treply{display:flex;gap:8px;width:100%}.treply input{flex:1;height:40px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid #D9DCE3;font-size:16px}
+
+/* ---------- the tour's finger, and the line under a phone ---------- */
+.finger{position:absolute;left:0;top:0;z-index:99;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:left .55s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),opacity .3s,transform .15s}
+.finger.on{opacity:1}.finger.down{transform:scale(.78);background:rgba(255,255,255,.6)}
+html:not(.auto) .finger{display:none}
+.outnote{display:none}
+html.duo .outnote{display:block;position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#6E7686;font-size:12px}
+html.duo.inframe .outnote{display:none}
+.outnote a{color:#A9B0C0}
+@media (prefers-reduced-motion:reduce){.row.pop,.sys.pop{animation:none}.typ i{animation:none}.sheet,.shade{transition:none}}
+
+/* 碗里 Bowlful on WhatsApp: the light theme of the app (white bar, beige wallpaper, green bubbles), the kitchen's red on the shop's side */
+html[data-skin=wa]{--hb:#fff;--hi:#111B21;--hs:#667781;--hic:#54656F;--tint:#0B8A6F;--cbg:#EFE7DE;--cbgp:radial-gradient(rgba(84,101,111,.07) 1.2px,transparent 1.4px) 0 0/22px 22px;
+  --in:#fff;--out:#D9FDD3;--ink:#111B21;--mt:#667781;--tk:#53BDEB;--kbb:#fff;--kbi:#027EB5;--barbg:#F0F2F5;--sendbg:#11A37F;--br:8px;--kbg:2px;--kbr:8px;--brand:#D63F2A}
+.cx{color:#54656F}
+/* a dish's picture in a message */
+.pcard{width:258px}.ppic{height:150px;background:#F6EFE6}.ppic svg{width:100%;height:100%}
+/* the cart, the order summary, payment, the order's progress */
+.k-cart,.k-sum,.k-pay,.k-ord{width:268px}
+.crd{margin:0 8px 8px;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,.035)}
+.row.out .crd{background:rgba(0,0,0,.05)}
+.crd .ch,.crd .ch2{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:#3B4A54}
+.crd .ch2{margin-top:8px;font-weight:500;color:#54656F}
+.ln{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:4px}
+.ln li{display:flex;gap:10px;font-size:14px;line-height:1.35}.ln span{flex:1;min-width:0}.ln em{font-style:normal;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15);font-size:14px}
+.tot b{font-size:16px}.tot.sm{border:0;margin-top:4px;padding-top:0;color:#54656F}.tot.sm b{font-size:14px;font-weight:500}
+.crd.pay{display:flex;flex-direction:column;gap:6px}.crd.pay p{display:flex;gap:6px;font-size:12.5px;color:#54656F;line-height:1.35}.crd.pay b{font-size:24px;letter-spacing:-.01em}
+.steps{list-style:none;padding:0;margin:8px 0 2px;display:flex;flex-direction:column;gap:0}
+.steps li{position:relative;display:flex;align-items:center;gap:10px;padding:4px 0;font-size:14px;color:#8696A0}
+.steps i{position:relative;flex:none;width:12px;height:12px;border-radius:50%;border:2px solid #C5CED3;background:#fff}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:5px;top:18px;width:2px;height:14px;background:#DDE3E6}
+.steps li.ok{color:#3B4A54}.steps li.ok i{background:var(--tint);border-color:var(--tint)}.steps li.ok::after{background:var(--tint)}
+.steps li.now{color:#111B21;font-weight:600}.steps li.now i{border-color:var(--tint);box-shadow:0 0 0 4px rgba(11,138,111,.18)}
+.steps li.x{text-decoration:line-through}
+/* paying (a sheet on the customer's phone) */
+.paysheet{padding:6px 20px 8px;text-align:center}.pamt{font-size:34px;font-weight:600;letter-spacing:-.02em;margin-top:6px}.pto{color:#667781;font-size:14px}
+.pm{display:flex;gap:8px;margin:18px 0 8px}.pm button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:12px;border:1.5px solid #E2E6E9;font-weight:600}
+.pm button.on{border-color:var(--tint);color:var(--tint);background:rgba(11,138,111,.06)}
+.pnote{font-size:12.5px;color:#8696A0}
+/* the shop's side: the menu with its sold-out switches */
+.onote{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:#EAF1FF;color:#2456C9;font-size:13px;line-height:1.4}
+.mrow{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.mpic{flex:none;width:46px;height:46px;border-radius:10px;overflow:hidden}.mpic svg{width:100%;height:100%}
+.mrow>div{flex:1;min-width:0}.mrow b{display:block;font-size:14.5px}.mrow small{display:block;font-size:12.5px;color:#5D6677;margin-top:2px}
+.tog{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:#17824E;min-width:56px}
+.tog i{position:relative;width:42px;height:24px;border-radius:12px;background:#20B26B;transition:background .2s}
+.tog i::after{content:"";position:absolute;top:2px;left:20px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.tog[aria-checked=false]{color:#C2381E}.tog[aria-checked=false] i{background:#C9CDD5}.tog[aria-checked=false] i::after{left:2px}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<p class="outnote"></p>
+<script>
+/* one set of line icons for the chatbot samples: 24 px box, drawn with the stroke each part sets */
+const ICON = {
+  left: '<path d="m14.5 5-7 7 7 7"/>', right: '<path d="m9.5 5 7 7-7 7"/>', down: '<path d="m5 9.5 7 7 7-7"/>', up: '<path d="m5 14.5 7-7 7 7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  send: '<path d="m4 12 16-7.5-5.5 16-3-6.5z"/><path d="m11.5 14 3.5-4"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  list: '<path d="M9 7h11M9 12h11M9 17h11M4.5 7h.5M4.5 12h.5M4.5 17h.5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  bag: '<path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  pin: '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  bike: '<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h6.5l2-7h-3M17 10l-1-3.5h-2.5M5 13.5c2-1.5 4.5-2 7.5-1.5"/>',
+  store: '<path d="M4 9.5 5.5 4h13L20 9.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5.5 12v8.5h13V12M10 20.5V15h4v5.5"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  receipt: '<path d="M6 3h12v18l-2.5-1.5L13 21l-2-1.5L8.5 21 6 19.5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  eye: '<path d="M2.5 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+  chat: '<path d="M4.5 5.5h15v11h-8l-4.5 3.5v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  box: '<path d="m3.5 7.5 8.5-4 8.5 4v9l-8.5 4-8.5-4z"/><path d="m3.5 7.5 8.5 4 8.5-4M12 11.5v9"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.2"/>',
+  star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+  gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8c-2 0-4-1-4-2.5s1.5-2 2.5-1S12 8 12 8zm0 0c2 0 4-1 4-2.5s-1.5-2-2.5-1S12 8 12 8z"/>',
+  ticket: '<path d="M3.5 7h17v3.5a1.5 1.5 0 0 0 0 3V17h-17v-3.5a1.5 1.5 0 0 0 0-3z"/><path d="M14.5 7v2M14.5 11v2M14.5 15v2"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.5-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.5-5.5 4.5-11.5C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  drop: '<path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  shield: '<path d="M12 3.5 19 6v5.500c0 4.500-3 7.800-7 9-4-1.200-7-4.500-7-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>', play: '<path d="M7 5v14l12-7z"/>',
+};
+
+'use strict';
+/* The kit under every chatbot sample: one conversation, two sides of it. The customer's chat app (WhatsApp, LINE or Telegram style) and the
+   shop's side (orders or bookings, the inbox, the stats), driven by the same events: a tap or a sentence on one side shows on the other at once.
+   Wide screen: both sides next to each other. Phone, or ?view=: one side at a time, the strip at the top switches.
+   A page that holds the sample sets its language (postMessage({lang}) or ?lang=) and asks for the tour (?auto=1). */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const B = { id: '', lang: 'zh', W: {}, st: null, ev: [], view: 'chat', duo: false, otab: '', thread: null, shown: new Set(), timers: [], kinds: {}, ui: { back() { } }, oui: {},
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
+const T = (k, v) => { let s = (B.W[B.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[B.lang] != null ? o[B.lang] : o.en));
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
+const pad2 = n => String(n).padStart(2, '0');
+const hm = t => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const now = () => Date.now();
+const MIN = 60000, HOUR = 3600000, DAY = 86400000;
+const dayAt = (d, h, m) => { const x = new Date(now() + d * DAY); x.setHours(h, m || 0, 0, 0); return x.getTime(); };
+const dstr = (t, o) => new Intl.DateTimeFormat({ zh: 'zh-CN', en: 'en-GB', ms: 'ms' }[B.lang], o).format(new Date(t));
+const dayS = t => dstr(t, { month: 'short', day: 'numeric', weekday: 'short' });
+const SEP = () => B.lang === 'zh' ? '、' : ', ';
+B.after = (ms, f) => { const id = setTimeout(f, B.fast ? ms / 10 : ms); B.timers.push(id); return id; };
+
+/* ---------- understanding what people type (rule based, every language at once: the customer may write English to a Chinese menu) ---------- */
+const N = {
+  norm: s => String(s).normalize('NFKC').toLowerCase().replace(/[!?.,;:'"“”‘’()（）、，。！？；：…·~～\-_/]+/g, ' ').replace(/\s+/g, ' ').trim(),
+  cjk: s => /[⺀-鿿]/.test(s),
+  /* how well a sentence matches a list of words: Chinese words anywhere, Latin words as whole words (a plural s is fine) */
+  score(text, words) {
+    const t = N.norm(text), tc = t.replace(/ /g, ''); let s = 0;
+    for (const w0 of words) { const w = N.norm(w0); if (!w) continue;
+      if (N.cjk(w)) { if (tc.includes(w.replace(/ /g, ''))) s += w.length * 2; }
+      else if (new RegExp('(^| )' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?( |$)').test(t)) s += w.length; }
+    return s;
+  },
+  best(text, table) { let top = null, sc = 0; for (const [id, words] of Object.entries(table)) { const s = N.score(text, words); if (s > sc) { sc = s; top = id; } } return top; },
+  NUM: { 一: 1, 两: 2, 二: 2, 俩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    a: 1, an: 1, satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, lapan: 8, sembilan: 9, sepuluh: 10, sebiji: 1, secawan: 1, semangkuk: 1 },
+  /* a count: "2", "x2", "两份", "two", "dua" */
+  qty(text) {
+    const t = N.norm(text); let m = t.match(/(?:x|×)\s?(\d{1,2})|(\d{1,2})\s?(?:x|×|份|个|杯|碗|位|人|件|pcs|cups?|bowls?|pax|orang|cawan|mangkuk|biji)?/);
+    if (m && (m[1] || m[2])) return +(m[1] || m[2]);
+    m = t.match(/([一两二俩三四五六七八九十])\s?(?:份|个|杯|碗|位|人|件)/); if (m) return N.NUM[m[1]];
+    for (const w of t.split(' ')) if (N.NUM[w] && w.length > 2) return N.NUM[w];
+    return null;
+  },
+  /* a day and a time: "明天下午3点", "tomorrow 3pm", "esok pukul 3 petang", "周五 11:30" -> { d: days from today, h, m } (either part may be missing) */
+  when(text) {
+    const t = N.norm(text), tc = t.replace(/ /g, ''), wd = new Date(now()).getDay(); let d = null, h = null, mi = 0;
+    if (/今天|today|hari ini|harini/.test(tc + ' ' + t)) d = 0; else if (/明天|tomorrow|esok/.test(tc + ' ' + t)) d = 1; else if (/后天|lusa/.test(tc + ' ' + t)) d = 2;
+    const DW = [['日', '天', 'sun', 'ahad'], ['一', 'mon', 'isnin'], ['二', 'tue', 'selasa'], ['三', 'wed', 'rabu'], ['四', 'thu', 'khamis'], ['五', 'fri', 'jumaat'], ['六', 'sat', 'sabtu']];
+    DW.forEach((ws, i) => { if (d != null) return; if (ws.some(w => w.length === 1 ? new RegExp('(周|星期|礼拜)' + w).test(tc) : new RegExp('(^| )' + w).test(t))) d = (i - wd + 7) % 7 || 7; });
+    let m = tc.match(/(\d{1,2})[:：.](\d{2})/) || t.match(/(\d{1,2}):(\d{2})/);
+    if (m) { h = +m[1]; mi = +m[2]; }
+    else if ((m = tc.match(/(\d{1,2}|[一两二三四五六七八九十]{1,2})点(半)?/))) { h = /\d/.test(m[1]) ? +m[1] : (m[1].length === 2 ? 10 + (N.NUM[m[1][1]] || 0) : N.NUM[m[1]]); mi = m[2] ? 30 : 0; }
+    else if ((m = t.match(/(\d{1,2})\s?(am|pm)/))) { h = +m[1] % 12 + (m[2] === 'pm' ? 12 : 0); }
+    else if ((m = t.match(/pukul (\d{1,2})/))) h = +m[1];
+    if (h != null && h < 12) { if (/下午|晚上|傍晚|pm|petang|malam|evening|afternoon|tonight/.test(tc + ' ' + t)) h += 12; else if (/中午|noon|tengah hari/.test(tc + ' ' + t) && h < 3) h += 12; }
+    return d == null && h == null ? null : { d, h, m: mi };
+  },
+  order: text => { const m = String(text).toUpperCase().match(/#?\s?([A-Z])\s?-?\s?(\d{4})/); return m ? m[1] + m[2] : null; },
+};
+
+/* ---------- the conversation: every change is an event; the sample's apply() turns an event into what both sides show ---------- */
+B.run = (type, data) => {
+  const ev = Object.assign({ type, t: now() }, data || {}); B.ev.push(ev);
+  const st = B.st; st._t = ev.t; st._d = 0;
+  if (type === 'u.text' || type === 'u.tap') {
+    const um = { id: 'u' + B.ev.length, who: 'u', at: ev.t };
+    if (type === 'u.text') um.text = ev.text; else if (ev.l) { um.k = ev.l; um.v = ev.v; }
+    if (um.text || um.k) st.msgs.push(um);
+    st.qr = null; st.last = ev.t; st.unread = (st.unread || 0) + 1;
+    if (st.hand.taken) { B.paint(); return ev; }
+  }
+  if (type === 'o.take') { st.hand.taken = true; B.sys(st, 'k.joined', { n: st.staff }); }
+  else if (type === 'o.reply') { st.msgs.push({ id: 'h' + B.ev.length, who: 'h', text: ev.text, at: ev.t + 300 }); st.unread = 0; }
+  else if (type === 'o.release') { st.hand = { on: false, taken: false }; B.sys(st, 'k.left', { n: st.staff }); B.say(st, 'k.back_bot'); }
+  else B.apply(st, ev);
+  B.paint(); if (B.onrun) B.onrun(ev);
+  return ev;
+};
+/* the bot says something: it shows after a short "typing" (each bubble of one answer a little later than the one before) */
+B.say = (st, k, v, x) => {
+  st._d += st._d ? 900 : 700;
+  const m = Object.assign({ id: 'b' + B.ev.length + '.' + st.msgs.length, who: 'b', k, v, at: st._t + st._d }, x || {});
+  st.msgs.push(m); st.stat.bot++; if (st._d === 700 && st.last) { st.stat.n++; st.stat.sum += (m.at - st.last); }
+  return m;
+};
+B.sys = (st, k, v) => { st._d += 300; st.msgs.push({ id: 's' + B.ev.length + '.' + st.msgs.length, who: 's', k, v, at: st._t + st._d }); };
+B.handoff = st => { st.hand = { on: true, taken: false, at: st._t }; st.stat.hand++; };
+
+/* ---------- drawing the customer's side ---------- */
+const msgText = m => m.text != null ? esc(m.text) : T(m.k, m.v);
+const isLive = (st, m) => { const i = st.msgs.indexOf(m); return m.keep || !st.msgs.slice(i + 1).some(x => x.who === 'u' && x.at <= now()); };
+function btnRows(m, st) {
+  if (!m.btn || !m.btn.length) return '';
+  const on = isLive(st, m), rows = Array.isArray(m.btn[0]) ? m.btn : m.btn.map(b => [b]);
+  return `<div class="kb${on ? '' : ' old'}">` + rows.map(r => `<div class="kr">${r.map(b =>
+    `<button type="button" data-a="${esc(b.a)}" data-l="${esc(B.skin.inline ? (b.send || '') : (b.l || ''))}"${b.v ? ` data-v='${esc(JSON.stringify(b.v))}'` : ''}${on ? '' : ' disabled'}>${b.i ? I(b.i, 's') : ''}<span>${esc(T(b.l, b.v))}</span></button>`).join('')}</div>`).join('') + '</div>';
+}
+function bubble(m, st, pop) {
+  const out = m.who === 'u', kind = m.kind && B.kinds[m.kind], t = hm(m.at);
+  if (m.who === 's') return `<div class="sys${pop ? ' pop' : ''}" data-id="${m.id}"><span>${T(m.k, m.v)}</span></div>`;
+  const read = out && st.msgs.some(x => x.who !== 'u' && x.at > m.at && x.at <= now());
+  const meta = `<span class="mt">${t}${out ? `<i class="tk${read ? ' rd' : ''}">${I('ticks')}</i>` : ''}</span>`;
+  const who = m.who === 'h' ? `<b class="hn">${esc(st.staff)}</b>` : '';
+  const body = kind ? kind(m, st) : `<div class="tx">${who}${msgText(m)}${meta}</div>`;
+  return `<div class="row ${out ? 'out' : 'in'}${m.who === 'h' ? ' hu' : ''}${pop ? ' pop' : ''}" data-id="${m.id}"><div class="bb${kind ? ' k-' + m.kind : ''}">${body}${kind && m.meta !== false ? `<div class="km">${meta}</div>` : ''}</div>${btnRows(m, st)}</div>`;
+}
+let atBottom = true;
+function drawChat() {
+  const box = $('#msgs'); if (!box) return;
+  const st = B.st, t = now(), all = B.filter ? st.msgs.filter(B.filter) : st.msgs, seen = all.filter(m => m.at <= t), wait = all.filter(m => m.at > t);
+  let day = '', html = '';
+  for (const m of seen) {
+    const dd = new Date(m.at).toDateString(); if (dd !== day) { day = dd; html += `<div class="day"><span>${esc(new Date(m.at).toDateString() === new Date(t).toDateString() ? T('k.today') : dayS(m.at))}</span></div>`; }
+    const pop = !B.shown.has(m.id) && B.painted; B.shown.add(m.id); html += bubble(m, st, pop && !B.calm);
+  }
+  const typing = wait.length && wait[0].who !== 's';
+  html += typing ? `<div class="row in typ"><div class="bb"><i></i><i></i><i></i></div></div>` : '';
+  const ae = document.activeElement, fk = ae && box.contains(ae) && ae.dataset.a ? [(ae.closest('[data-id]') || {}).dataset, ae.dataset.a] : null;
+  const y = box.scrollTop; box.innerHTML = html;
+  if (fk && fk[0]) { const n = $(`[data-id="${fk[0].id}"] [data-a="${CSS.escape(fk[1])}"]`, box); if (n) n.focus({ preventScroll: true }); }
+  if (atBottom) box.scrollTop = box.scrollHeight; else box.scrollTop = y;
+  const sub = $('#csub'); if (sub) sub.textContent = typing ? T('k.typing') : B.head ? B.head(st) : T(B.skin.sub);
+  const q = $('#qrow'); if (q) { const live = st.qr && !wait.length; q.innerHTML = live ? st.qr.map(b => `<button type="button" data-a="${esc(b.a)}" data-l="${esc(b.l || '')}">${b.i ? I(b.i, 's') : ''}${esc(T(b.l, b.v))}</button>`).join('') : ''; q.hidden = !live; }
+  if (B.chatx) B.chatx(st);
+  const due = st.msgs.filter(m => m.at > t).map(m => m.at);
+  clearTimeout(B._rv); if (due.length) B._rv = setTimeout(B.paint, Math.max(30, Math.min(...due) - t + 15));
+}
+
+/* ---------- drawing the shop's side ---------- */
+function drawOwner() {
+  const box = $('#own'); if (!box) return;
+  const st = B.st, O = B.owner;
+  const kpi = O.kpi(st).map(k => `<div><b>${esc(k.v)}</b><span>${esc(T(k.l))}</span></div>`).join('');
+  const tabs = O.tabs.map(tb => { const n = tb.badge ? tb.badge(st) : 0;
+    return `<button type="button" data-o="v.tab:${tb.id}"${tb.id === B.otab ? ' aria-current="true"' : ''}>${I(tb.i, 's')}<span>${esc(T(tb.l))}</span>${n ? `<i class="dot">${n}</i>` : ''}</button>`; }).join('');
+  const body = B.thread ? threadView(st) : (B.otab === 'inbox' ? inboxView(st) : O.render(B.otab, st));
+  const sc = $('.obody', box), y = sc ? sc.scrollTop : 0, ri = $('#oreply'), rv = ri ? ri.value : '', ae = document.activeElement;
+  const keep = ae && box.contains(ae) ? { id: ae.id, o: ae.dataset.o, s: ae.selectionStart, e: ae.selectionEnd } : null;
+  box.innerHTML = `<header class="ohd"><div class="obrand">${B.brand}<div><b>${esc(T('app.name'))}</b><span><i class="live"></i>${esc(T('k.shop_live'))}</span></div></div>
+  <div class="okpi">${kpi}</div><nav class="otabs">${tabs}</nav></header><div class="obody">${body}</div>`;
+  const nb = $('.obody', box); if (nb) nb.scrollTop = B._otop ? 0 : y; B._otop = false;
+  const ni = $('#oreply'); if (ni && rv) ni.value = rv;   /* a reply being typed survives the side being drawn again */
+  if (keep) { const n = keep.id ? document.getElementById(keep.id) : keep.o ? $(`[data-o="${CSS.escape(keep.o)}"]`, box) : null;
+    if (n) { n.focus({ preventScroll: true }); try { if (keep.s != null) n.setSelectionRange(keep.s, keep.e); } catch (e) { } } }
+}
+const ago = t => { const d = new Date(t), td = new Date(now()); return d.toDateString() === td.toDateString() ? hm(t) : (new Date(now() - DAY).toDateString() === d.toDateString() ? T('k.yday') + ' ' + hm(t) : dayS(t)); };
+const ownMsgs = st => B.ownf ? st.msgs.filter(B.ownf) : st.msgs;
+function liveItem(st) {
+  const ms = ownMsgs(st).filter(m => m.at <= now() && m.who !== 's'), last = ms[ms.length - 1];
+  const need = st.hand.on && !st.hand.taken, stt = need ? 'you' : st.hand.taken ? 'staff' : 'bot';
+  return { id: 'live', name: st.me, av: '#7A8699', live: true, text: last ? (last.text != null ? last.text : T(last.k, last.v)).replace(/<[^>]+>/g, '') : '', at: last ? last.at : now(), st: stt };
+}
+function inboxView(st) {
+  const items = [liveItem(st)].concat(st.inbox);
+  return `<div class="inbox">` + items.map(c => `<button type="button" class="conv${c.live ? ' livec' : ''}" data-o="v.open:${c.id}">
+    <i class="av" style="--c:${c.av}">${esc((c.name || '?').slice(0, 1))}</i><div><p><b>${esc(c.name)}</b><small>${esc(ago(c.at))}</small></p>
+    <p><span>${esc(c.text != null ? c.text : T(c.k, c.v))}</span><em class="cs ${c.st}">${esc(T('k.st_' + c.st))}</em></p></div></button>`).join('') + '</div>';
+}
+function threadView(st) {
+  const id = B.thread, live = id === 'live', c = live ? liveItem(st) : st.inbox.find(x => x.id === id);
+  const ms = live ? ownMsgs(st).filter(m => m.at <= now()) : (c.msgs || []);
+  const line = m => m.who === 's' ? `<p class="tsys">${T(m.k, m.v)}</p>` :
+    `<p class="tm ${m.who}"><span class="tw">${esc(m.who === 'u' ? c.name : m.who === 'h' ? st.staff : T('k.botname'))}</span>${m.kind && B.okinds && B.okinds[m.kind] ? B.okinds[m.kind](m, st) : (m.text != null ? esc(m.text) : T(m.k, m.v))}<small>${hm(m.at)}</small></p>`;
+  const act = !live ? '' : st.hand.taken
+    ? `<form class="treply" data-o="v.reply"><input id="oreply" autocomplete="off" placeholder="${esc(T('k.reply'))}" aria-label="${esc(T('k.reply'))}"><button type="submit" class="obtn">${esc(T('k.send'))}</button></form>
+       <button type="button" class="obtn ghost" data-o="release">${esc(T('k.release'))}</button>`
+    : `<button type="button" class="obtn${st.hand.on ? ' hot' : ''}" data-o="take">${I('headset', 's')}${esc(T('k.take'))}</button>`;
+  return `<div class="thread"><button type="button" class="tback" data-o="v.close">${I('left', 's')}${esc(T('k.inbox'))}</button><h3>${esc(c.name)}</h3>
+    <div class="tmsgs">${ms.map(line).join('')}</div><div class="tact">${act}</div></div>`;
+}
+
+/* ---------- the frame: one side or both ---------- */
+B.paint = () => { if (!B.st) return; drawChat(); drawOwner(); B.painted = true; if (B.after_paint) B.after_paint(); };
+B.setView = v => { B.view = v; document.documentElement.dataset.view = v; $$('#strip [data-sv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sv === v))); if (v === 'owner') B.st.unread = 0; B.paint(); };
+B.setLang = l => { if (!LANGS.includes(l)) return; B.lang = l; document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title'); words(); B.paint(); };
+function words() {
+  $$('[data-w]').forEach(el => { el.innerHTML = T(el.dataset.w); });
+  $$('[data-wp]').forEach(el => { el.placeholder = T(el.dataset.wp); el.setAttribute('aria-label', T(el.dataset.wp)); });
+  $$('[data-wal]').forEach(el => el.setAttribute('aria-label', T(el.dataset.wal)));
+  const on = $('.outnote'); if (on) on.innerHTML = T('k.out');
+}
+B.reset = () => { B.timers.forEach(clearTimeout); B.timers = []; B.ev = []; B.shown = new Set(); B.painted = false; B.thread = null; B.otab = B.owner.tabs[0].id;
+  B.st = fresh(); atBottom = true; closeSheet(); B.paint(); };
+const fresh = () => { const st = B.init(); st.hand = { on: false, taken: false }; st.stat = Object.assign({ bot: 0, n: 0, sum: 0, hand: 0 }, st.stat || {}); st.unread = 0; return st; };
+
+/* sheets (a list message's menu, a form): on the customer's phone, from the bottom */
+function sheet(html) { closeSheet(); const ph = $('#phone'); const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = '<i class="grab"></i>' + html; ph.appendChild(el); B.sheetEl = el; requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('in'); $('#shade').classList.add('in'); })); return el; }
+function closeSheet() { const el = B.sheetEl; if (!el) return; B.sheetEl = null; el.classList.remove('in'); const sh = $('#shade'); if (sh) sh.classList.remove('in'); setTimeout(() => el.remove(), B.calm ? 0 : 320); }
+B.sheet = sheet; B.closeSheet = closeSheet;
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-a],[data-o],[data-sv],[data-close]'); if (!a || a.disabled) return;
+  if (a.dataset.sv) { B.setView(a.dataset.sv); return; }
+  if ('close' in a.dataset) { closeSheet(); return; }
+  if (a.dataset.a) {
+    const v = a.dataset.v ? JSON.parse(a.dataset.v) : undefined;
+    if (a.dataset.a.startsWith('v.')) { const f = B.ui[a.dataset.a.slice(2).split(':')[0]]; if (f) f(a.dataset.a.split(':').slice(1), a); return; }
+    closeSheet(); atBottom = true; B.run('u.tap', { a: a.dataset.a, l: a.dataset.l || null, v }); return;
+  }
+  if (a.dataset.o && a.tagName !== 'FORM') {
+    const [n, ...r] = a.dataset.o.split(':');
+    if (n === 'v.tab') { B.otab = r[0]; B.thread = null; B._otop = true; B.paint(); }
+    else if (n === 'v.open') { B.thread = r[0]; B._otop = true; if (r[0] === 'live') B.st.unread = 0; B.paint(); }
+    else if (n === 'v.close') { B.thread = null; B._otop = true; B.paint(); }
+    else if (n.startsWith('v.')) { const f = B.oui && B.oui[n.slice(2)]; if (f) f(r, a); }
+    else B.run('o.' + n, { arg: r.join(':') });
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target;
+  if (f.id === 'compose') { const i = $('#cin'), s = i.value.trim(); if (!s) return; i.value = ''; f.classList.remove('has'); atBottom = true; B.run('u.text', { text: s }); }
+  else if (f.dataset.o === 'v.reply') { const i = $('#oreply'), s = i.value.trim(); if (!s) return; i.value = ''; B.run('o.reply', { text: s }); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'cin') e.target.form.classList.toggle('has', !!e.target.value.trim()); });
+document.addEventListener('scroll', e => { if (e.target.id === 'msgs') { const b = e.target; atBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 40; } }, true);
+
+/* ---------- the tour: a finger that taps and types through it, again and again, until somebody touches the screen ---------- */
+const A = { on: false,
+  wait: ms => new Promise((res, rej) => setTimeout(() => A.on ? res() : rej(new Error('stop')), B.fast ? ms / 10 : ms)),
+  look(sel) { const last = sel.endsWith('!last'), s = last ? sel.slice(0, -5) : sel;
+    for (const r of [B.sheetEl, document]) { if (!r) continue; const els = $$(s, r).filter(n => !n.disabled && (n.offsetParent !== null || n.getClientRects().length)); if (els.length) return last ? els[els.length - 1] : els[0]; } return null; },
+  async find(sel, ms) { const t0 = Date.now(); for (;;) { const el = A.look(sel); if (el) return el; if (Date.now() - t0 > (ms || 9000)) throw new Error('lost ' + sel); await A.wait(150); } },
+  async show(el) { const sc = el.closest('#msgs,.obody,.sbody'); if (!sc) return; const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
+    if (r.top < s.top + 8 || r.bottom > s.bottom - 8) { sc.scrollBy({ top: r.top - s.top - s.height * .45, behavior: B.calm ? 'auto' : 'smooth' }); await A.wait(500); } },
+  async point(el) { await A.show(el); const f = $('.finger'), r = el.getBoundingClientRect(), z = $('#app').getBoundingClientRect();
+    f.style.left = (r.left + r.width / 2 - z.left) + 'px'; f.style.top = (r.top + r.height / 2 - z.top) + 'px'; f.classList.add('on'); await A.wait(620); },
+  async tap(sel, after) { let el = typeof sel === 'string' ? await A.find(sel) : sel; await A.point(el); const f = $('.finger'); f.classList.add('down'); await A.wait(150);
+    if (typeof sel === 'string' && !el.isConnected) el = await A.find(sel);   /* the side it is on was drawn again while the finger moved */
+    if (el.tagName === 'INPUT') el.focus(); else el.click(); f.classList.remove('down'); await A.wait(after == null ? 900 : after); },
+  async type(text, sel) { const i = await A.find(sel || '#cin'); await A.point(i); i.focus();
+    for (const ch of text) { i.value += ch; i.dispatchEvent(new Event('input', { bubbles: true })); await A.wait(85); } await A.wait(350);
+    const f = i.form, btn = f.querySelector('[type=submit]'); await A.tap(btn, 400); },
+  async until(fn, ms) { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > (ms || 12000)) throw new Error('waited too long'); await A.wait(200); } },
+  quiet: () => A.until(() => !B.st.msgs.some(m => m.at > now())),
+  stop() { if (!A.on) return; A.on = false; document.documentElement.classList.remove('auto'); const f = $('.finger'); if (f) f.classList.remove('on'); }
+};
+B.autoplay = async () => {
+  A.on = true; document.documentElement.classList.add('auto');
+  while (A.on) { try { await A.wait(1200); await B.tour(A); await A.wait(2400); } catch (e) { if (!A.on) break; } if (!A.on) break; B.reset(); }
+};
+['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, e => { if (e.isTrusted) A.stop(); }, { passive: true, capture: true }));
+
+/* ---------- start ---------- */
+B.boot = o => {
+  Object.assign(B, o);
+  const de = document.documentElement, framed = self !== top;
+  B.duo = Q.get('duo') === '1' || (!framed && !Q.get('view') && matchMedia('(min-width:900px)').matches);
+  de.classList.toggle('duo', B.duo); de.classList.toggle('inframe', framed); de.classList.toggle('bare', Q.get('bare') === '1');
+  de.dataset.skin = B.skin.id;
+  const sb = `<div class="sbar"><b id="sbt"></b><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5" width="3" height="7" rx=".8"/><rect x="10" y="2.5" width="3" height="9.5" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.8"/><path d="M24 4v4c.8-.3 1.5-1.1 1.5-2S24.8 4.3 24 4z" opacity=".5"/></svg></span></div>`;
+  $('#app').innerHTML = `
+<div id="strip" role="group"><button type="button" data-sv="chat" aria-pressed="true">${I('chat', 's')}<span data-w="k.cust"></span></button><button type="button" data-sv="owner" aria-pressed="false">${I('store', 's')}<span data-w="k.shop"></span><i class="dot" id="sdot" hidden></i></button></div>
+<div class="duo-cap"><p data-w="cap.chat"></p><p data-w="cap.owner"></p></div>
+<div class="stage">
+ <section id="phone" class="side">${sb}
+  <header class="chd"><button type="button" class="ib" data-a="v.back" aria-hidden="true" tabindex="-1">${I('left')}</button><span class="cav">${B.brand}</span>
+   <div class="cn"><b data-w="app.name"></b><small id="csub"></small></div>${B.skin.icons.map(n => `<span class="ib">${I(n)}</span>`).join('')}</header>
+  <div id="msgs" role="log" aria-live="polite"></div>
+  <div id="qrow" class="qrow" hidden></div>
+  <form id="compose" class="cbar" autocomplete="off">${B.skin.left || ''}<label class="cin"><input id="cin" data-wp="k.type" enterkeyhint="send"></label>
+   <button type="submit" class="csend" data-wal="k.send">${I('send')}</button><span class="cmic">${I('mic')}</span></form>
+  ${B.skin.after || ''}<div class="shade" id="shade" data-close></div>
+ </section>
+ <section id="own" class="side"></section>
+</div><i class="finger"></i>`;
+  const clock = () => { const d = new Date(now()); const e = $('#sbt'); if (e) e.textContent = d.getHours() + ':' + pad2(d.getMinutes()); }; clock(); setInterval(clock, 20000);
+  const ql = Q.get('lang'), nl = (navigator.language || '').slice(0, 2);
+  B.lang = LANGS.includes(ql) ? ql : (nl === 'zh' ? 'zh' : nl === 'ms' ? 'ms' : (ql == null && nl === 'en') ? 'en' : 'zh');
+  de.lang = HTMLLANG[B.lang]; document.title = T('app.title');
+  B.otab = B.owner.tabs[0].id; B.st = fresh();
+  words(); B.setView(Q.get('view') === 'owner' ? 'owner' : 'chat');
+  addEventListener('message', e => { const d = e.data || {}, l = d.lang; if (LANGS.includes(l) && l !== B.lang) B.setLang(l);
+    /* the page that holds the sample may type a sentence into it for the visitor (only a page from the same site) */
+    if (typeof d.say === 'string' && d.say.trim() && e.origin === location.origin && B.st) {
+      A.stop(); closeSheet(); if (B.beforeSay) B.beforeSay(); if (!B.duo) B.setView('chat'); atBottom = true; B.run('u.text', { text: d.say.trim().slice(0, 300) }); } });
+  const s = Q.get('s'); if (s && B.jumps && B.jumps[s]) B.jumps[s]();
+  if (Q.get('auto') === '1' && !B.calm && B.tour) B.autoplay();
+};
+/* the strip's dot: something new on the shop's side while you look at the customer's */
+B.after_paint = () => { const d = $('#sdot'); if (d) d.hidden = !(B.view === 'chat' && !B.duo && (B.st.unread > 0 || (B.st.hand.on && !B.st.hand.taken) || (B.owner.alert && B.owner.alert(B.st)))); };
+window.KIT = B; window.KITA = A;
+
+B.W = {"zh":{"k.cust":"客人这边","k.shop":"店家这边","k.shop_live":"跟客人同一段对话，这边实时看到","k.type":"输入消息","k.send":"发送","k.typing":"正在输入…","k.today":"今天","k.yday":"昨天","k.biz":"商家账号","k.joined":"店里的 {n} 接手了这段对话","k.left":"{n} 把对话交回给机器人","k.back_bot":"我回来了，还有什么可以帮你？","k.take":"接手这段对话","k.release":"交回给机器人","k.reply":"回复客人","k.inbox":"全部对话","k.botname":"机器人","k.st_bot":"机器人回了","k.st_you":"需要你","k.st_done":"已处理","k.st_staff":"店员在回","k.sec":"{n} 秒","k.out":"样板 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/chatbot\">Dinamics</a> 制作","app.title":"碗里 Bowlful · WhatsApp 点餐样板","app.name":"碗里 Bowlful","cap.chat":"客人在 WhatsApp 里看到的","cap.owner":"你在店里看到的","sec.main":"主食","sec.side":"小吃","sec.drink":"喝的","item.beef":"红烧牛肉面","item.chick":"照烧鸡腿饭","item.salmon":"三文鱼波奇碗","item.tofu":"菌菇豆腐面","item.wings":"蜜汁鸡翅（4 只）","item.greens":"蒜蓉时蔬","item.lemon":"冰柠檬茶","item.yuzu":"柚子气泡水","desc.beef":"慢炖四小时的牛腱，招牌","desc.chick":"炭烤鸡腿，照烧酱，配白饭","desc.salmon":"三文鱼、牛油果、芝麻、醋饭","desc.tofu":"三种菌菇和嫩豆腐，素的","desc.wings":"蜂蜜酱油烤的，外脆里嫩","desc.greens":"当天的青菜，蒜蓉快炒","desc.lemon":"现泡的红茶，新鲜柠檬","desc.yuzu":"柚子汁加气泡水，不太甜","opt.egg":"加蛋 +$1.00","opt.noonion":"不要葱","opt.spicy":"加辣","opt.lessice":"少冰","opt.lesssugar":"少糖","btn.menu":"看菜单","btn.today":"今天推荐","btn.staff":"找店员","btn.list":"打开菜单","btn.one":"来一份{n}","btn.q1":"1 份","btn.q2":"2 份","btn.q3":"3 份","btn.thatsit":"就这样","btn.more":"继续点","btn.checkout":"去结账","btn.deliver":"外送","btn.pickup":"自取","btn.lastaddr":"用上次的：Willow Street 42 号 7 室","addr.last":"Willow Street 42 号 7 室","btn.t":"{t}","btn.confirm":"确认下单","btn.edit":"改一下","btn.rm":"去掉{n}","btn.pay":"去付款","btn.good":"好吃","btn.ok":"还可以","b.hi":"你好，这里是碗里 Bowlful。在这里就能点餐，外送、自取都行。","b.menu":"今天的菜单在这里，点一下就能加进购物车。","b.menu_h":"今天的菜单","b.pick":"{n}，{p}。要几份？","b.opts":"要加点什么吗？","b.optok":"好，{o}。还要吗？","b.added":"加进购物车了：","b.removed":"去掉了。现在的购物车：","b.edit":"要改哪一样？","b.empty":"购物车还是空的。先看看菜单？","b.cleared":"好，购物车清空了。","b.how":"外送还是自取？","b.addr":"送到哪里？直接打地址，或者用上次的。","b.eta_d":"送到 {a}，大约 35 分钟，运费 $3.00（满 $40 免运费）。","b.when":"几点来拿？","b.sum":"看一下这张单：","b.pay":"最后一步：付 {p}。","b.paid":"收到付款，谢谢！单号 {o}。厨房一接单，我马上告诉你。","b.accepted":"厨房接单了，大约 12 分钟做好。","b.ready_p":"做好了，可以来拿了。取餐号 {o}。","b.ready_d":"骑手出发了，大约 15 分钟到。","b.done":"谢谢光临，吃得开心！味道怎么样？","b.thanksfb":"收到，谢谢你告诉我们。","b.hours":"每天 11:00 到 22:00 营业。我 24 小时都在：关门以后点的，可以订第二天的午餐。","b.today":"今天推荐这两样：红烧牛肉面（我们的招牌），还有三文鱼波奇碗。","b.veg":"素的有：菌菇豆腐面、蒜蓉时蔬。","b.allergy":"过敏的事要问清楚，我请店员直接回你，稍等一下。","b.staff":"好的，我请店员来，一般几分钟内回你。","b.waitstaff":"店员马上来，你也可以继续跟我说。","b.status":"你的单 {o}：{s}。","b.noorder":"你还没有下单。要看菜单吗？","b.cancel_ok":"单 {o} 取消了，钱会原路退回。","b.cancel_no":"厨房已经在做了，我请店员帮你看看。","b.soldout":"不好意思，{n}今天卖完了。换一个？","b.thanks":"不客气！","b.fee":"外送运费 $3.00，满 $40 免运费。","b.where":"我们在 Harbour Lane 18 号，从车站走过来大约 3 分钟。","b.unknown":"这句我还不会回答。可以看菜单，或者我请店员来回你。","cart.h":"购物车","cart.sub":"小计","sum.d":"外送到 {a}","sum.p":"{t} 自取","sum.fee":"运费","sum.tot":"合计","pay.h":"付款","pay.safe":"付款页由收款公司提供，我们看不到你的卡号","pay.card":"银行卡","pay.wallet":"电子钱包","pay.go":"付 {p}","pay.note":"这是样板，不会真的扣钱。","ord.h":"订单 {o}","ord.new":"已下单","ord.cooking":"厨房在做","ord.s3d":"骑手出发","ord.s3p":"可以来拿了","ord.done":"完成","o.orders":"订单","o.inbox":"对话","o.menu":"菜单","kpi.chats":"今天的对话","kpi.bot":"机器人自己答完","kpi.speed":"平均回复","kpi.orders":"今天的订单","o.new":"新订单","o.cooking":"在做","o.ready":"好了，等取","o.done":"完成","o.none":"没有","o.accept":"接单","o.readyb":"做好了","o.doneb":"交给客人了","o.tag_bot":"机器人接的单","o.tag_night":"关门后下的单","o.pickat":"{t} 自取","o.asap":"尽快","o.deliver":"外送","o.sold":"今天卖了 {n} 份","o.instock":"有货","o.out":"卖完了","o.soldnote":"改成「卖完了」，机器人马上就不卖它了。","seed.c1":"订了今天 12:00 自取","seed.c1u1":"你好，现在还开着吗？","seed.c1u2":"那我要一碗牛肉面不要葱，加一杯柠檬茶，明天 12 点来拿","seed.c1b":"好的，单号 A1031：红烧牛肉面 × 1（不要葱）、冰柠檬茶 × 1，明天 12:00 自取。","seed.c2":"订了今天的午餐外送","seed.c2u1":"两份波奇碗，两杯柚子气泡水，明天中午送","seed.c2b":"好的，单号 A1032，明天 12:15 送到 9 Pine Court。","seed.c3":"问过敏，店员回了","seed.c3u1":"波奇碗里有芝麻吗？我过敏","seed.c3h":"你好，波奇碗里有芝麻，可以不放，下单时写在备注里就好。","seed.c4":"问运费","seed.c4u1":"外送要运费吗？"},"en":{"k.cust":"Customer","k.shop":"Your shop","k.shop_live":"The same conversation, live on your side","k.type":"Message","k.send":"Send","k.typing":"typing…","k.today":"Today","k.yday":"Yesterday","k.biz":"Business account","k.joined":"{n} from the shop joined the chat","k.left":"{n} handed the chat back to the bot","k.back_bot":"I am back. Anything else I can help with?","k.take":"Take over this chat","k.release":"Hand back to the bot","k.reply":"Reply to the customer","k.inbox":"All chats","k.botname":"Bot","k.st_bot":"Bot replied","k.st_you":"Needs you","k.st_done":"Resolved","k.st_staff":"Staff replying","k.sec":"{n} s","k.out":"A sample with demo content · made by <a href=\"https://dinamics.dev/craft/chatbot\">Dinamics</a>","app.title":"Bowlful · a WhatsApp ordering sample","app.name":"Bowlful","cap.chat":"What the customer sees on WhatsApp","cap.owner":"What you see in the shop","sec.main":"Mains","sec.side":"Sides","sec.drink":"Drinks","item.beef":"Braised beef noodles","item.chick":"Teriyaki chicken rice","item.salmon":"Salmon poke bowl","item.tofu":"Mushroom tofu noodles","item.wings":"Honey chicken wings (4)","item.greens":"Garlic greens","item.lemon":"Iced lemon tea","item.yuzu":"Yuzu soda","desc.beef":"Beef shin slow-cooked for four hours; our signature","desc.chick":"Grilled chicken thigh, teriyaki glaze, steamed rice","desc.salmon":"Salmon, avocado, sesame, seasoned rice","desc.tofu":"Three kinds of mushroom and silken tofu; vegetarian","desc.wings":"Roasted in honey and soy, crisp outside","desc.greens":"Today's greens, stir-fried with garlic","desc.lemon":"Freshly brewed black tea, fresh lemon","desc.yuzu":"Yuzu juice and sparkling water, not too sweet","opt.egg":"Add an egg +$1.00","opt.noonion":"No scallions","opt.spicy":"Extra chili","opt.lessice":"Less ice","opt.lesssugar":"Less sugar","btn.menu":"See the menu","btn.today":"Today's picks","btn.staff":"Talk to staff","btn.list":"Open the menu","btn.one":"{n}, please","btn.q1":"1","btn.q2":"2","btn.q3":"3","btn.thatsit":"That's all","btn.more":"Add more","btn.checkout":"Check out","btn.deliver":"Delivery","btn.pickup":"Pickup","btn.lastaddr":"Last one: 42 Willow Street, Apt 7","addr.last":"42 Willow Street, Apt 7","btn.t":"{t}","btn.confirm":"Place the order","btn.edit":"Change it","btn.rm":"Remove {n}","btn.pay":"Pay now","btn.good":"Loved it","btn.ok":"It was OK","b.hi":"Hi, this is Bowlful. You can order right here in the chat, for delivery or pickup.","b.menu":"Here's today's menu. Tap anything to add it to your cart.","b.menu_h":"Today's menu","b.pick":"{n}, {p}. How many?","b.opts":"Anything to add?","b.optok":"Done: {o}. Anything else?","b.added":"Added to your cart:","b.removed":"Removed. Your cart now:","b.edit":"What would you like to change?","b.empty":"Your cart is empty. Have a look at the menu?","b.cleared":"OK, your cart is cleared.","b.how":"Delivery or pickup?","b.addr":"Where to? Type the address, or use the last one.","b.eta_d":"To {a}: about 35 minutes, delivery $3.00 (free over $40).","b.when":"What time will you pick it up?","b.sum":"Here's your order:","b.pay":"Last step: pay {p}.","b.paid":"Payment received, thank you. Order {o}. I will tell you the moment the kitchen takes it.","b.accepted":"The kitchen has it: ready in about 12 minutes.","b.ready_p":"It is ready to collect. Your number is {o}.","b.ready_d":"The rider is on the way: about 15 minutes.","b.done":"Thank you, enjoy! How was it?","b.thanksfb":"Thank you for telling us.","b.hours":"Open every day, 11:00 to 22:00. I take orders around the clock: after closing, you can book tomorrow's lunch.","b.today":"Two picks today: the braised beef noodles (our signature) and the salmon poke bowl.","b.veg":"Vegetarian: the mushroom tofu noodles and the garlic greens.","b.allergy":"Allergies need a proper answer, so I am asking a member of staff to reply. One moment.","b.staff":"Sure, I am getting a member of staff. They usually reply within a few minutes.","b.waitstaff":"Staff are on their way; you can keep talking to me meanwhile.","b.status":"Order {o}: {s}.","b.noorder":"You have not ordered yet. See the menu?","b.cancel_ok":"Order {o} is cancelled; the money goes back the way it came.","b.cancel_no":"The kitchen has started on it, so I am asking staff to look at it for you.","b.soldout":"Sorry, the {n} is sold out today. Something else?","b.thanks":"You are welcome!","b.fee":"Delivery is $3.00, free over $40.","b.where":"We are at 18 Harbour Lane, about three minutes' walk from the station.","b.unknown":"I cannot answer that one yet. See the menu, or I will get a member of staff.","cart.h":"Your cart","cart.sub":"Subtotal","sum.d":"Delivery to {a}","sum.p":"Pickup at {t}","sum.fee":"Delivery","sum.tot":"Total","pay.h":"Payment","pay.safe":"The payment page comes from the payment company; we never see your card number","pay.card":"Card","pay.wallet":"E-wallet","pay.go":"Pay {p}","pay.note":"This is a sample: no money moves.","ord.h":"Order {o}","ord.new":"Placed","ord.cooking":"Cooking","ord.s3d":"On the way","ord.s3p":"Ready to collect","ord.done":"Done","o.orders":"Orders","o.inbox":"Chats","o.menu":"Menu","kpi.chats":"Chats today","kpi.bot":"Handled by the bot","kpi.speed":"Average reply","kpi.orders":"Orders today","o.new":"New","o.cooking":"Cooking","o.ready":"Ready","o.done":"Done","o.none":"None","o.accept":"Accept","o.readyb":"Mark ready","o.doneb":"Handed over","o.tag_bot":"Taken by the bot","o.tag_night":"Ordered after closing","o.pickat":"Pickup {t}","o.asap":"as soon as ready","o.deliver":"Delivery","o.sold":"{n} sold today","o.instock":"In stock","o.out":"Sold out","o.soldnote":"Mark a dish sold out and the bot stops offering it at once.","seed.c1":"Booked a 12:00 pickup today","seed.c1u1":"Hi, are you open now?","seed.c1u2":"Then one beef noodles, no scallions, and a lemon tea. I will pick up tomorrow at 12","seed.c1b":"Done: order A1031, braised beef noodles × 1 (no scallions), iced lemon tea × 1, pickup tomorrow at 12:00.","seed.c2":"Booked lunch delivery for today","seed.c2u1":"Two poke bowls and two yuzu sodas, delivered tomorrow at lunch","seed.c2b":"Done: order A1032, delivered to 9 Pine Court tomorrow at 12:15.","seed.c3":"Asked about an allergy; staff replied","seed.c3u1":"Is there sesame in the poke bowl? I am allergic","seed.c3h":"Hi, yes, the poke bowl has sesame. We can leave it out: just write it in the note.","seed.c4":"Asked about the delivery fee","seed.c4u1":"Is there a delivery fee?"},"ms":{"k.cust":"Pelanggan","k.shop":"Kedai anda","k.shop_live":"Perbualan yang sama, terus di pihak anda","k.type":"Mesej","k.send":"Hantar","k.typing":"sedang menaip…","k.today":"Hari ini","k.yday":"Semalam","k.biz":"Akaun perniagaan","k.joined":"{n} dari kedai menyertai sembang","k.left":"{n} menyerahkan semula sembang kepada bot","k.back_bot":"Saya kembali. Ada lagi yang boleh saya bantu?","k.take":"Ambil alih sembang ini","k.release":"Serahkan semula kepada bot","k.reply":"Balas pelanggan","k.inbox":"Semua sembang","k.botname":"Bot","k.st_bot":"Bot membalas","k.st_you":"Perlu anda","k.st_done":"Selesai","k.st_staff":"Staf sedang membalas","k.sec":"{n} saat","k.out":"Contoh dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/chatbot\">Dinamics</a>","app.title":"Bowlful · contoh pesanan WhatsApp","app.name":"Bowlful","cap.chat":"Apa yang pelanggan lihat di WhatsApp","cap.owner":"Apa yang anda lihat di kedai","sec.main":"Hidangan utama","sec.side":"Sampingan","sec.drink":"Minuman","item.beef":"Mi daging rebus","item.chick":"Nasi ayam teriyaki","item.salmon":"Mangkuk poke salmon","item.tofu":"Mi tauhu cendawan","item.wings":"Kepak ayam madu (4)","item.greens":"Sayur bawang putih","item.lemon":"Teh lemon ais","item.yuzu":"Soda yuzu","desc.beef":"Daging betis dimasak perlahan empat jam; hidangan istimewa","desc.chick":"Peha ayam panggang, sos teriyaki, nasi putih","desc.salmon":"Salmon, avokado, bijan, nasi berperisa","desc.tofu":"Tiga jenis cendawan dan tauhu lembut; vegetarian","desc.wings":"Dipanggang dengan madu dan kicap, rangup di luar","desc.greens":"Sayur hari ini, digoreng dengan bawang putih","desc.lemon":"Teh hitam dibancuh segar, lemon segar","desc.yuzu":"Jus yuzu dan air berkarbonat, tidak terlalu manis","opt.egg":"Tambah telur +$1.00","opt.noonion":"Tanpa daun bawang","opt.spicy":"Lebih pedas","opt.lessice":"Kurang ais","opt.lesssugar":"Kurang manis","btn.menu":"Lihat menu","btn.today":"Pilihan hari ini","btn.staff":"Cakap dengan staf","btn.list":"Buka menu","btn.one":"{n}, satu","btn.q1":"1","btn.q2":"2","btn.q3":"3","btn.thatsit":"Itu sahaja","btn.more":"Tambah lagi","btn.checkout":"Bayar","btn.deliver":"Penghantaran","btn.pickup":"Ambil sendiri","btn.lastaddr":"Yang lepas: 42 Willow Street, Apt 7","addr.last":"42 Willow Street, Apt 7","btn.t":"{t}","btn.confirm":"Buat pesanan","btn.edit":"Ubah","btn.rm":"Buang {n}","btn.pay":"Bayar sekarang","btn.good":"Sedap","btn.ok":"Boleh tahan","b.hi":"Hai, ini Bowlful. Anda boleh pesan terus dalam sembang ini, untuk penghantaran atau ambil sendiri.","b.menu":"Ini menu hari ini. Ketik apa-apa untuk menambahnya ke troli.","b.menu_h":"Menu hari ini","b.pick":"{n}, {p}. Berapa?","b.opts":"Mahu tambah apa-apa?","b.optok":"Baik: {o}. Ada lagi?","b.added":"Ditambah ke troli:","b.removed":"Dibuang. Troli anda sekarang:","b.edit":"Apa yang anda mahu ubah?","b.empty":"Troli anda kosong. Lihat menu dahulu?","b.cleared":"Baik, troli anda dikosongkan.","b.how":"Penghantaran atau ambil sendiri?","b.addr":"Ke mana? Taip alamat, atau guna yang lepas.","b.eta_d":"Ke {a}: kira-kira 35 minit, penghantaran $3.00 (percuma melebihi $40).","b.when":"Pukul berapa anda akan ambil?","b.sum":"Ini pesanan anda:","b.pay":"Langkah terakhir: bayar {p}.","b.paid":"Bayaran diterima, terima kasih. Pesanan {o}. Saya akan beritahu sebaik dapur menerimanya.","b.accepted":"Dapur sudah terima: siap dalam kira-kira 12 minit.","b.ready_p":"Sudah siap untuk diambil. Nombor anda {o}.","b.ready_d":"Penghantar dalam perjalanan: kira-kira 15 minit.","b.done":"Terima kasih, selamat menjamu selera! Bagaimana rasanya?","b.thanksfb":"Terima kasih kerana memberitahu kami.","b.hours":"Dibuka setiap hari, 11:00 hingga 22:00. Saya ambil pesanan sepanjang masa: selepas tutup, anda boleh tempah makan tengah hari esok.","b.today":"Dua pilihan hari ini: mi daging rebus (hidangan istimewa kami) dan mangkuk poke salmon.","b.veg":"Vegetarian: mi tauhu cendawan dan sayur bawang putih.","b.allergy":"Alahan perlukan jawapan yang tepat, jadi saya minta staf membalas. Sebentar.","b.staff":"Baik, saya panggil staf. Biasanya mereka membalas dalam beberapa minit.","b.waitstaff":"Staf akan datang; anda boleh terus bercakap dengan saya.","b.status":"Pesanan {o}: {s}.","b.noorder":"Anda belum memesan. Lihat menu?","b.cancel_ok":"Pesanan {o} dibatalkan; wang dipulangkan melalui cara yang sama.","b.cancel_no":"Dapur sudah mula memasaknya, jadi saya minta staf melihatnya untuk anda.","b.soldout":"Maaf, {n} sudah habis hari ini. Yang lain?","b.thanks":"Sama-sama!","b.fee":"Penghantaran $3.00, percuma melebihi $40.","b.where":"Kami di 18 Harbour Lane, kira-kira tiga minit berjalan dari stesen.","b.unknown":"Saya belum boleh menjawab itu. Lihat menu, atau saya panggil staf.","cart.h":"Troli anda","cart.sub":"Jumlah kecil","sum.d":"Hantar ke {a}","sum.p":"Ambil pada {t}","sum.fee":"Penghantaran","sum.tot":"Jumlah","pay.h":"Pembayaran","pay.safe":"Halaman pembayaran daripada syarikat pembayaran; kami tidak nampak nombor kad anda","pay.card":"Kad","pay.wallet":"E-dompet","pay.go":"Bayar {p}","pay.note":"Ini contoh: tiada wang dipindahkan.","ord.h":"Pesanan {o}","ord.new":"Dibuat","ord.cooking":"Dimasak","ord.s3d":"Dalam perjalanan","ord.s3p":"Sedia diambil","ord.done":"Selesai","o.orders":"Pesanan","o.inbox":"Sembang","o.menu":"Menu","kpi.chats":"Sembang hari ini","kpi.bot":"Diurus oleh bot","kpi.speed":"Purata balasan","kpi.orders":"Pesanan hari ini","o.new":"Baharu","o.cooking":"Dimasak","o.ready":"Siap","o.done":"Selesai","o.none":"Tiada","o.accept":"Terima","o.readyb":"Tanda siap","o.doneb":"Sudah diserahkan","o.tag_bot":"Diambil oleh bot","o.tag_night":"Dipesan selepas tutup","o.pickat":"Ambil {t}","o.asap":"secepat mungkin","o.deliver":"Penghantaran","o.sold":"{n} terjual hari ini","o.instock":"Ada stok","o.out":"Habis","o.soldnote":"Tandakan hidangan habis dan bot terus berhenti menawarkannya.","seed.c1":"Tempah ambilan 12:00 hari ini","seed.c1u1":"Hai, masih buka sekarang?","seed.c1u2":"Kalau begitu satu mi daging tanpa daun bawang dan satu teh lemon. Saya ambil esok pukul 12","seed.c1b":"Siap: pesanan A1031, mi daging rebus × 1 (tanpa daun bawang), teh lemon ais × 1, ambil esok pukul 12:00.","seed.c2":"Tempah penghantaran makan tengah hari hari ini","seed.c2u1":"Dua mangkuk poke dan dua soda yuzu, hantar esok tengah hari","seed.c2b":"Siap: pesanan A1032, dihantar ke 9 Pine Court esok pukul 12:15.","seed.c3":"Tanya tentang alahan; staf membalas","seed.c3u1":"Ada bijan dalam mangkuk poke? Saya alah","seed.c3h":"Hai, ya, mangkuk poke ada bijan. Kami boleh tinggalkannya: tulis sahaja dalam nota.","seed.c4":"Tanya tentang caj penghantaran","seed.c4u1":"Ada caj penghantaran?"}};
+/* 碗里 Bowlful: a noodle and rice-bowl kitchen that takes orders on WhatsApp. The menu, its pictures (drawn here), and the day's history. */
+const MENU = [
+  { k: 'beef', sec: 'main', p: 12.80, o: ['egg', 'noonion', 'spicy'], veg: false, tag: 1 },
+  { k: 'chick', sec: 'main', p: 11.50, o: ['egg', 'noonion', 'spicy'], veg: false },
+  { k: 'salmon', sec: 'main', p: 14.20, o: ['egg', 'spicy'], veg: false, tag: 1 },
+  { k: 'tofu', sec: 'main', p: 10.90, o: ['egg', 'noonion', 'spicy'], veg: true },
+  { k: 'wings', sec: 'side', p: 6.50, o: [], veg: false },
+  { k: 'greens', sec: 'side', p: 5.20, o: [], veg: true },
+  { k: 'lemon', sec: 'drink', p: 3.80, o: ['lessice', 'lesssugar'], veg: true },
+  { k: 'yuzu', sec: 'drink', p: 4.20, o: ['lessice'], veg: true },
+];
+const ITEM = Object.fromEntries(MENU.map(m => [m.k, m]));
+const OPTP = { egg: 1 };   // what an option adds to the price
+const FEE = 3, FREE = 40;
+/* what each dish is called in a sentence, in every language (the customer may type any of them) */
+const SAY = {
+  beef: ['牛肉面', '牛肉', '红烧牛肉', 'beef', 'beef noodle', 'mi daging', 'daging'],
+  chick: ['鸡腿饭', '照烧鸡', '鸡饭', '照烧', 'teriyaki', 'chicken rice', 'nasi ayam', 'ayam teriyaki'],
+  salmon: ['三文鱼', '波奇', 'poke', 'salmon'],
+  tofu: ['豆腐面', '豆腐', '菌菇', '蘑菇', 'tofu', 'mushroom', 'tauhu', 'cendawan'],
+  wings: ['鸡翅', '翅膀', 'wing', 'wings', 'kepak'],
+  greens: ['时蔬', '青菜', '蔬菜', 'greens', 'vegetable', 'sayur'],
+  lemon: ['柠檬茶', '柠檬', 'lemon tea', 'lemon', 'teh lemon'],
+  yuzu: ['柚子', '气泡水', '苏打', 'yuzu', 'soda'],
+};
+const OPTSAY = { egg: ['加蛋', '加个蛋', '鸡蛋', 'egg', 'telur'], noonion: ['不要葱', '去葱', '不加葱', 'no scallion', 'no onion', 'tanpa daun bawang', 'tak nak daun bawang'],
+  spicy: ['加辣', '多辣', '辣一点', 'spicy', 'extra chili', 'pedas'], lessice: ['少冰', 'less ice', 'kurang ais'], lesssugar: ['少糖', 'less sugar', 'kurang manis'] };
+
+/* the pictures: one drawing per dish, on its own colour */
+const ART = (() => {
+  const bowl = (fill, inner) => `<ellipse cx="50" cy="78" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M14 50h72c0 17-15 30-36 30S14 67 14 50z" fill="${fill}"/><path d="M14 50h72" stroke="rgba(255,255,255,.35)" stroke-width="2"/><ellipse cx="50" cy="50" rx="36" ry="9" fill="${inner}"/>`;
+  const noodles = c => `<path d="M22 50c6-4 10 3 16-1s9 3 15-1 9 3 15-1 8 2 10 0" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M24 53c6-3 9 2 15-1s9 2 15-1 9 2 15 0" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  const egg = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="#FFF8EA"/><circle cx="${x + .5}" cy="${y}" r="3.2" fill="#F2A72B"/>`;
+  const steam = `<path d="M38 30c-3-4 3-6 0-10M50 28c-3-4 3-6 0-10M62 30c-3-4 3-6 0-10" stroke="rgba(255,255,255,.75)" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const greens = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="2.8" fill="#3FA34D" transform="rotate(-20 ${x} ${y})"/><ellipse cx="${x + 6}" cy="${y + 1}" rx="5" ry="2.4" fill="#5BBE5E" transform="rotate(25 ${x + 6} ${y + 1})"/>`;
+  const dots = (c, pts) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${c}"/>`).join('');
+  const W = (bg, inner) => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${inner}</svg>`;
+  return {
+    beef: W('#F6E3D3', bowl('#C9452E', '#9A4B22') + noodles('#F4D9A0') + `<rect x="30" y="42" width="15" height="7" rx="3" fill="#6E3418" transform="rotate(-8 37 45)"/><rect x="46" y="40" width="15" height="7" rx="3" fill="#7B3B1C" transform="rotate(6 53 43)"/>` + egg(66, 47) + greens(26, 50) + dots('#7CC36B', [[40, 52], [55, 53], [60, 50]]) + steam),
+    chick: W('#F7EBD5', bowl('#2E3A4F', '#FBF7EE') + dots('#E6DCC8', [[30, 50], [38, 48], [44, 53], [58, 52], [66, 48], [70, 52], [34, 53]]) + `<path d="M33 46c6-6 22-6 30-1 3 2 2 6-2 7-8 2-21 2-27-1-3-1-3-3-1-5z" fill="#A8561F"/><path d="M36 46c6-3 17-3 24 0" stroke="#C97A33" stroke-width="1.6" fill="none"/>` + dots('#F5EBD6', [[42, 46], [50, 45], [56, 47]]) + greens(66, 52)),
+    salmon: W('#E3EFE9', bowl('#E9E2D3', '#FBF8F1') + dots('#E2D8C3', [[30, 52], [40, 54], [60, 53], [68, 50]]) + `<rect x="30" y="42" width="9" height="8" rx="2" fill="#F08A5D"/><rect x="40" y="44" width="9" height="8" rx="2" fill="#EE7C4C"/><path d="M31 45h7M41 47h7" stroke="#FFD9C4" stroke-width="1.2"/>` + `<path d="M54 43c5-3 12-2 15 2-4 3-11 3-15-2z" fill="#7DB35A"/><path d="M56 47c4-2 9-1 11 1" stroke="#B9DB86" stroke-width="1.4" fill="none"/>` + dots('#2D2D2D', [[50, 48], [52, 50], [47, 51]]) + greens(22, 50)),
+    tofu: W('#ECEAD9', bowl('#5C7A4E', '#D7B98A') + noodles('#F6E5BA') + `<rect x="30" y="42" width="8" height="8" rx="1.5" fill="#FBF3DE"/><rect x="40" y="44" width="8" height="8" rx="1.5" fill="#F7EBCC"/><path d="M56 44c3-4 9-4 12 0z" fill="#8A5A34"/><rect x="61" y="44" width="2.4" height="5" rx="1" fill="#D8C2A0"/>` + greens(24, 50) + steam),
+    wings: W('#F3E6D9', `<ellipse cx="50" cy="76" rx="32" ry="5" fill="rgba(0,0,0,.1)"/><ellipse cx="50" cy="58" rx="38" ry="14" fill="#FBF7EF"/><ellipse cx="50" cy="56" rx="31" ry="10" fill="#F1E9DA"/>` + [[34, 52, -20], [50, 50, 8], [64, 55, 25], [44, 60, -5]].map(([x, y, r]) => `<path d="M${x - 9} ${y}c0-6 14-8 18-2 2 4-3 8-9 8-5 0-9-2-9-6z" fill="#B9601F" transform="rotate(${r} ${x} ${y})"/><path d="M${x - 5} ${y - 1}c3-2 7-2 10 0" stroke="#E39A4D" stroke-width="1.4" fill="none" transform="rotate(${r} ${x} ${y})"/>`).join('') + dots('#F8EFD9', [[38, 50], [52, 48], [66, 53], [46, 58]])),
+    greens: W('#E5EEDD', `<ellipse cx="50" cy="76" rx="32" ry="5" fill="rgba(0,0,0,.1)"/><ellipse cx="50" cy="58" rx="38" ry="14" fill="#FBF7EF"/>` + [[30, 54, -30], [40, 50, -10], [52, 52, 15], [62, 50, 30], [70, 56, 40], [44, 58, 0], [58, 58, 20]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="4" fill="${r > 10 ? '#3E9A47' : '#57B65A'}" transform="rotate(${r} ${x} ${y})"/>`).join('') + dots('#FFF6E0', [[36, 54], [48, 55], [60, 54], [55, 50]])),
+    lemon: W('#FBF1C9', `<path d="M33 22h34l-4 58H37z" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.12)" stroke-width="1.2"/><path d="M35 36h30l-3 42H38z" fill="#D9862D" opacity=".8"/><rect x="40" y="40" width="9" height="9" rx="2" fill="rgba(255,255,255,.75)" transform="rotate(12 44 44)"/><rect x="51" y="46" width="9" height="9" rx="2" fill="rgba(255,255,255,.7)" transform="rotate(-10 55 50)"/><circle cx="64" cy="26" r="10" fill="#F6D33C"/><circle cx="64" cy="26" r="7.5" fill="#FCEB8E"/><path d="M64 18.5v15M56.5 26h15M58.7 20.7l10.6 10.6M58.7 31.3l10.6-10.6" stroke="#F6D33C" stroke-width="1.2"/><path d="M47 14l6 22" stroke="#2F7A5E" stroke-width="2.4" stroke-linecap="round"/>`),
+    yuzu: W('#E9F2D6', `<path d="M33 22h34l-4 58H37z" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.12)" stroke-width="1.2"/><path d="M35 32h30l-3 46H38z" fill="#F4E27A" opacity=".85"/>` + dots('#FFFFFF', [[42, 70], [47, 60], [55, 66], [52, 50], [44, 44], [58, 40], [50, 74]]) + `<circle cx="36" cy="26" r="9" fill="#F2C230"/><path d="M36 18v16M29 22l14 8M29 30l14-8" stroke="#FBE48A" stroke-width="1.1"/>`),
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#D63F2A"/><path d="M8 20h24c0 6.6-5.4 11-12 11S8 26.6 8 20z" fill="#FFF3E6"/><path d="M15 15c-1.5-2 1.5-3 0-5M20 14c-1.5-2 1.5-3 0-5M25 15c-1.5-2 1.5-3 0-5" stroke="#FFF3E6" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+  };
+})();
+/* the day so far on the shop's side: orders the bot took (two of them last night, after closing) and other customers' chats */
+const SEED = () => {
+  const o = [
+    { id: 'A1031', who: 'Lena', items: [['beef', 1, ['noonion']], ['lemon', 1, []]], how: 'p', at: dayAt(-1, 23, 41), when: dayAt(0, 12, 0), st: 'new', night: 1 },
+    { id: 'A1032', who: 'Marco', items: [['salmon', 2, []], ['yuzu', 2, ['lessice']]], how: 'd', addr: '9 Pine Court', at: dayAt(-1, 23, 58), when: dayAt(0, 12, 15), st: 'new', night: 1 },
+    { id: 'A1027', who: 'Aisha', items: [['chick', 1, ['egg']]], how: 'p', at: dayAt(0, 11, 4), st: 'done' },
+    { id: 'A1028', who: 'Tom', items: [['tofu', 1, ['spicy']], ['greens', 1, []]], how: 'd', addr: '3 Mill Road', at: dayAt(0, 11, 20), st: 'done' },
+    { id: 'A1029', who: 'Ken', items: [['beef', 2, []], ['wings', 1, []]], how: 'p', at: dayAt(0, 11, 36), st: 'cooking' },
+  ];
+  const inbox = [
+    { id: 'c1', name: 'Lena', av: '#C77DFF', k: 'seed.c1', at: dayAt(-1, 23, 42), st: 'bot', msgs: [
+      { who: 'u', k: 'seed.c1u1', at: dayAt(-1, 23, 39) }, { who: 'b', k: 'b.hours', at: dayAt(-1, 23, 39) + 700 },
+      { who: 'u', k: 'seed.c1u2', at: dayAt(-1, 23, 40) }, { who: 'b', k: 'seed.c1b', at: dayAt(-1, 23, 41) }] },
+    { id: 'c2', name: 'Marco', av: '#3D8BFD', k: 'seed.c2', at: dayAt(-1, 23, 58), st: 'bot', msgs: [
+      { who: 'u', k: 'seed.c2u1', at: dayAt(-1, 23, 56) }, { who: 'b', k: 'seed.c2b', at: dayAt(-1, 23, 58) }] },
+    { id: 'c3', name: 'Priya', av: '#20B26B', k: 'seed.c3', at: dayAt(0, 10, 12), st: 'done', msgs: [
+      { who: 'u', k: 'seed.c3u1', at: dayAt(0, 10, 9) }, { who: 'b', k: 'b.allergy', at: dayAt(0, 10, 9) + 700 },
+      { who: 'h', k: 'seed.c3h', at: dayAt(0, 10, 12) }] },
+    { id: 'c4', name: 'Omar', av: '#F59F00', k: 'seed.c4', at: dayAt(0, 9, 30), st: 'bot', msgs: [
+      { who: 'u', k: 'seed.c4u1', at: dayAt(0, 9, 30) }, { who: 'b', k: 'b.fee', at: dayAt(0, 9, 30) + 700 }] },
+  ];
+  return { o, inbox };
+};
+
+/* 碗里 Bowlful: what the bot understands, how an order goes from the chat to the kitchen, and the kitchen's side of it. */
+const NAME = k => T('item.' + k);
+const lineP = l => (ITEM[l.k].p + l.o.reduce((s, o) => s + (OPTP[o] || 0), 0)) * l.q;
+const sumP = ls => ls.reduce((s, l) => s + lineP(l), 0);
+const optS = l => l.o.map(o => T('opt.' + o).replace(/\s*\+\$.*$/, '')).join(SEP());
+const lineS = l => `${NAME(l.k)} × ${l.q}${l.o.length ? ' · ' + optS(l) : ''}`;
+const pics = k => ART[k] || '';
+const myOrder = st => st.orders.find(o => o.id === st.mine);
+const STEPS = how => ['new', 'cooking', 'ready', 'done'];
+const stName = (o, s) => T(s === 'ready' ? (o.how === 'd' ? 'ord.s3d' : 'ord.s3p') : 'ord.' + s);
+
+B.init = () => {
+  const s = SEED();
+  return { msgs: [{ id: 'w0', who: 'b', k: 'b.hi', at: now() - 4000, btn: [{ a: 'menu', l: 'btn.menu', i: 'list' }, { a: 'today', l: 'btn.today', i: 'star' }, { a: 'staff', l: 'btn.staff', i: 'headset' }] }],
+    cart: [], draft: null, flow: null, how: null, addr: null, when: null, mine: null, nextId: 1042,
+    orders: s.o, inbox: s.inbox, sold: {}, soldN: { beef: 21, chick: 14, salmon: 17, tofu: 8, wings: 12, greens: 6, lemon: 19, yuzu: 9 },
+    base: { chats: 46, bot: 43 }, me: 'Sam', staff: 'Mia' };
+};
+
+/* ---------- the bot's answers ---------- */
+const menuMsg = st => B.say(st, 'b.menu', null, { btn: [{ a: 'v.list', l: 'btn.list', i: 'list' }], keep: true });
+function cartMsg(st, k) {
+  B.say(st, k || 'b.added', null, { kind: 'cart', data: { lines: st.cart.map(l => ({ ...l, o: [...l.o] })) }, btn: [{ a: 'more', l: 'btn.more', i: 'plus' }, { a: 'checkout', l: 'btn.checkout', i: 'bag' }] });
+}
+function pick(st, k, q, o) {
+  const it = ITEM[k];
+  if (st.sold[k]) { const alt = MENU.filter(m => m.sec === it.sec && m.k !== k && !st.sold[m.k]).slice(0, 2);
+    B.say(st, 'b.soldout', { n: NAME(k) }, { btn: alt.map(m => ({ a: 'pick:' + m.k, l: 'btn.one', v: { n: NAME(m.k) } })).concat([{ a: 'menu', l: 'btn.menu' }]) }); return; }
+  st.draft = { k, q: q || null, o: o || [] };
+  if (!q) { B.say(st, 'b.pick', { n: NAME(k), p: money(it.p) }, { kind: 'item', data: { k }, btn: [1, 2, 3].map(n => ({ a: 'q:' + n, l: 'btn.q' + n })) }); return; }
+  askOpts(st);
+}
+function askOpts(st) {
+  const d = st.draft, left = ITEM[d.k].o.filter(o => !d.o.includes(o));
+  if (!left.length) return addDraft(st);
+  B.say(st, d.o.length ? 'b.optok' : 'b.opts', { o: optS(d) }, { btn: left.slice(0, 2).map(o => ({ a: 'opt:' + o, l: 'opt.' + o })).concat([{ a: 'opts:done', l: 'btn.thatsit' }]) });
+}
+function addDraft(st) {
+  const d = st.draft; st.draft = null; if (!d) return;
+  const same = st.cart.find(l => l.k === d.k && l.o.join() === d.o.join()); if (same) same.q += d.q; else st.cart.push(d);
+  cartMsg(st);
+}
+function addMany(st, found) {
+  for (const f of found) {
+    if (st.sold[f.k]) { pick(st, f.k); return; }
+    const same = st.cart.find(l => l.k === f.k && l.o.join() === f.o.join()); if (same) same.q += f.q; else st.cart.push(f);
+  }
+  st.draft = null; cartMsg(st);
+}
+function checkout(st) {
+  if (!st.cart.length) { B.say(st, 'b.empty', null, { btn: [{ a: 'menu', l: 'btn.menu', i: 'list' }] }); return; }
+  st.flow = 'how'; B.say(st, 'b.how', null, { btn: [{ a: 'how:d', l: 'btn.deliver', i: 'bike' }, { a: 'how:p', l: 'btn.pickup', i: 'store' }] });
+}
+const slots = t => { const d = new Date(t + 20 * MIN); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); return [0, 1, 2].map(i => hm(d.getTime() + i * 15 * MIN)); };
+function summary(st) {
+  st.flow = 'confirm';
+  const sub = sumP(st.cart), fee = st.how === 'd' && sub < FREE ? FEE : 0;
+  B.say(st, 'b.sum', null, { kind: 'sum', data: { lines: st.cart.map(l => ({ ...l, o: [...l.o] })), how: st.how, addr: st.addr, when: st.when, fee, tot: sub + fee },
+    btn: [{ a: 'confirm', l: 'btn.confirm', i: 'check' }, { a: 'edit', l: 'btn.edit', i: 'pen' }] });
+}
+function status(st) {
+  const o = myOrder(st); if (!o) { B.say(st, 'b.noorder', null, { btn: [{ a: 'menu', l: 'btn.menu', i: 'list' }] }); return; }
+  B.say(st, 'b.status', { o: o.id, s: stName(o, o.st) }, { kind: 'ord', data: { id: o.id } });
+}
+const INTENTS = {
+  menu: ['菜单', '有什么', '吃什么', '点餐', '点菜', '要点', 'menu', 'order', 'food', 'makan', 'pesan'],
+  today: ['推荐', '招牌', '好吃', '什么好', 'recommend', 'special', 'best', 'popular', 'cadangan', 'istimewa', 'sedap'],
+  hours: ['营业', '几点', '开门', '关门', '时间', 'open', 'close', 'hours', 'buka', 'tutup', 'waktu'],
+  veg: ['素', '吃素', '不吃肉', 'vegetarian', 'vegan', 'veg', 'sayuran'],
+  allergy: ['过敏', '花生', '海鲜过敏', '麸质', 'allergy', 'allergic', 'peanut', 'gluten', 'sesame', 'alahan', 'kacang'],
+  staff: ['真人', '店员', '人工', '客服', '找人', '老板', 'human', 'staff', 'person', 'someone', 'manager', 'agent', 'manusia', 'staf', 'pekerja'],
+  status: ['到哪', '好了没', '多久', '进度', '我的单', '订单', 'where is my', 'status', 'how long', 'my order', 'track', 'mana pesanan', 'berapa lama', 'status'],
+  cancel: ['取消', '不要了', 'cancel', 'batal'],
+  thanks: ['谢谢', '多谢', '感谢', 'thank', 'thanks', 'thx', 'terima kasih'],
+  hi: ['你好', '您好', '哈喽', '嗨', 'hello', 'hi', 'hey', 'helo', 'hai', 'selamat'],
+  fee: ['运费', '外送费', '送餐费', '配送费', 'delivery fee', 'fee', 'shipping', 'caj', 'yuran penghantaran'],
+  where: ['在哪', '地址', '怎么去', 'where are you', 'address', 'location', 'lokasi', 'alamat kedai', 'di mana'],
+  checkout: ['结账', '买单', '下单', '就这些', '付款', 'checkout', 'check out', 'pay', "that's all", 'bayar', 'itu sahaja'],
+};
+function understand(st, text) {
+  // what is it about: a step we are in the middle of comes first
+  if (st.draft && !st.draft.q) { const q = N.qty(text); if (q) { st.draft.q = q; return askOpts(st); } }
+  if (st.draft && st.draft.q) { const os = Object.entries(OPTSAY).filter(([o, ws]) => ITEM[st.draft.k].o.includes(o) && N.score(text, ws)).map(([o]) => o);
+    if (os.length) { os.forEach(o => { if (!st.draft.o.includes(o)) st.draft.o.push(o); }); return askOpts(st); } }
+  const it = N.best(text, INTENTS);
+  // dishes named in the sentence ("两份牛肉面不要葱，再来一杯柠檬茶")
+  const parts = N.norm(text).split(/和|还有|再来|加上|跟|\+| and | dan | with |，|,|、/);
+  const found = [];
+  for (const seg of parts) { const k = N.best(seg, SAY); if (!k) continue;
+    found.push({ k, q: N.qty(seg) || 1, o: Object.entries(OPTSAY).filter(([o, ws]) => ITEM[k].o.includes(o) && N.score(seg, ws)).map(([o]) => o) }); }
+  if (found.length && !['allergy', 'hours', 'where', 'veg'].includes(it)) return addMany(st, found);
+  if (st.flow === 'addr' && !it && N.norm(text).length > 5) { st.addr = text.trim(); return afterAddr(st); }
+  if (st.flow === 'when') { const w = N.when(text); if (w && w.h != null) { st.when = pad2(w.h) + ':' + pad2(w.m); return summary(st); } }
+  switch (it) {
+    case 'menu': return menuMsg(st);
+    case 'today': return B.say(st, 'b.today', null, { btn: [{ a: 'pick:beef', l: 'btn.one', v: { n: NAME('beef') } }, { a: 'pick:salmon', l: 'btn.one', v: { n: NAME('salmon') } }, { a: 'menu', l: 'btn.menu' }] });
+    case 'hours': return B.say(st, 'b.hours');
+    case 'veg': return B.say(st, 'b.veg', null, { btn: [{ a: 'pick:tofu', l: 'btn.one', v: { n: NAME('tofu') } }, { a: 'pick:greens', l: 'btn.one', v: { n: NAME('greens') } }] });
+    case 'allergy': B.say(st, 'b.allergy'); return B.handoff(st);
+    case 'staff': B.say(st, 'b.staff'); return B.handoff(st);
+    case 'status': return status(st);
+    case 'cancel': return cancel(st);
+    case 'thanks': return B.say(st, 'b.thanks');
+    case 'hi': return B.say(st, 'b.hi', null, { btn: [{ a: 'menu', l: 'btn.menu', i: 'list' }, { a: 'today', l: 'btn.today', i: 'star' }, { a: 'staff', l: 'btn.staff', i: 'headset' }] });
+    case 'fee': return B.say(st, 'b.fee');
+    case 'where': return B.say(st, 'b.where');
+    case 'checkout': return checkout(st);
+  }
+  if (st.hand.on) return B.say(st, 'b.waitstaff');
+  B.say(st, 'b.unknown', null, { btn: [{ a: 'menu', l: 'btn.menu', i: 'list' }, { a: 'staff', l: 'btn.staff', i: 'headset' }] });
+}
+function cancel(st) {
+  const o = myOrder(st); if (!o) { st.cart = []; st.draft = null; st.flow = null; return B.say(st, 'b.cleared'); }
+  if (o.st === 'new') { o.st = 'cancel'; st.mine = null; return B.say(st, 'b.cancel_ok', { o: o.id }); }
+  B.say(st, 'b.cancel_no'); B.handoff(st);
+}
+function afterAddr(st) { st.flow = 'confirm'; B.say(st, 'b.eta_d', { a: st.addr }); summary(st); }
+function tap(st, a, v) {
+  const [n, x] = a.split(':');
+  switch (n) {
+    case 'menu': case 'more': return menuMsg(st);
+    case 'today': return understand(st, 'recommend');
+    case 'staff': B.say(st, 'b.staff'); return B.handoff(st);
+    case 'pick': return pick(st, x);
+    case 'q': if (st.draft) { st.draft.q = +x; return askOpts(st); } return;
+    case 'opt': if (st.draft && !st.draft.o.includes(x)) st.draft.o.push(x); return askOpts(st);
+    case 'opts': return addDraft(st);
+    case 'checkout': return checkout(st);
+    case 'how': st.how = x;
+      if (x === 'd') { st.flow = 'addr'; return B.say(st, 'b.addr', null, { btn: [{ a: 'addr:last', l: 'btn.lastaddr', i: 'pin' }] }); }
+      st.flow = 'when'; return B.say(st, 'b.when', null, { btn: [slots(st._t).map(t => ({ a: 'when:' + t, l: 'btn.t', v: { t } }))] });
+    case 'addr': st.addr = T('addr.last'); return afterAddr(st);
+    case 'when': st.when = a.slice(5); return summary(st);
+    case 'confirm': { const sub = sumP(st.cart), fee = st.how === 'd' && sub < FREE ? FEE : 0; st.flow = 'pay'; st.due = sub + fee;
+      return B.say(st, 'b.pay', { p: money(st.due) }, { kind: 'pay', data: { p: st.due }, btn: [{ a: 'v.pay', l: 'btn.pay', i: 'card' }] }); }
+    case 'edit': st.flow = null; return B.say(st, 'b.edit', null, { kind: 'cart', data: { lines: st.cart.map(l => ({ ...l, o: [...l.o] })) },
+      btn: st.cart.map((l, i) => ({ a: 'rm:' + i, l: 'btn.rm', v: { n: NAME(l.k) } })).concat([{ a: 'more', l: 'btn.more', i: 'plus' }, { a: 'checkout', l: 'btn.checkout', i: 'bag' }]) });
+    case 'rm': st.cart.splice(+x, 1); return st.cart.length ? cartMsg(st, 'b.removed') : B.say(st, 'b.empty', null, { btn: [{ a: 'menu', l: 'btn.menu', i: 'list' }] });
+    case 'paid': { const id = 'A' + st.nextId++; st.orders.unshift({ id, who: st.me, items: st.cart.map(l => [l.k, l.q, [...l.o]]), how: st.how, addr: st.addr, when: st.how === 'p' ? st.when : null, at: st._t, st: 'new', live: 1, tot: st.due });
+      st.mine = id; st.cart = []; st.flow = null;
+      return B.say(st, 'b.paid', { o: id }, { kind: 'ord', data: { id } }); }
+    case 'fb': st.fb = x; return B.say(st, 'b.thanksfb');
+    case 'status': return status(st);
+  }
+}
+B.apply = (st, ev) => {
+  if (ev.type === 'u.text') return understand(st, ev.text);
+  if (ev.type === 'u.tap') return tap(st, ev.a, ev.v);
+  const o = st.orders.find(x => x.id === ev.arg), mine = o && o.id === st.mine;
+  if (ev.type === 'o.accept' && o) { o.st = 'cooking'; if (mine) B.say(st, 'b.accepted'); }
+  else if (ev.type === 'o.ready' && o) { o.st = 'ready'; if (mine) B.say(st, o.how === 'd' ? 'b.ready_d' : 'b.ready_p', { o: o.id }); }
+  else if (ev.type === 'o.done' && o) { o.st = 'done'; o.items.forEach(([k, q]) => { st.soldN[k] = (st.soldN[k] || 0) + q; });
+    if (mine) B.say(st, 'b.done', null, { btn: [{ a: 'fb:good', l: 'btn.good' }, { a: 'fb:ok', l: 'btn.ok' }] }); }
+  else if (ev.type === 'o.sold') st.sold[ev.arg] = !st.sold[ev.arg];
+};
+
+/* ---------- the special messages ---------- */
+const lines = ls => `<ul class="ln">${ls.map(l => `<li><span>${esc(lineS(l))}</span><em>${money(lineP(l))}</em></li>`).join('')}</ul>`;
+B.kinds.item = m => `<div class="pcard"><div class="ppic">${pics(m.data.k)}</div><div class="tx">${T(m.k, m.v)}</div></div>`;
+B.kinds.cart = m => `<div class="tx">${T(m.k, m.v)}</div><div class="crd"><p class="ch">${I('cart', 's')}${esc(T('cart.h'))}</p>${lines(m.data.lines)}<p class="tot"><span>${esc(T('cart.sub'))}</span><b>${money(sumP(m.data.lines))}</b></p></div>`;
+B.kinds.sum = m => { const d = m.data;
+  return `<div class="tx">${T(m.k, m.v)}</div><div class="crd">${lines(d.lines)}<p class="ch2">${I(d.how === 'd' ? 'bike' : 'store', 's')}${esc(d.how === 'd' ? T('sum.d', { a: d.addr }) : T('sum.p', { t: d.when }))}</p>
+  ${d.fee ? `<p class="tot sm"><span>${esc(T('sum.fee'))}</span><b>${money(d.fee)}</b></p>` : ''}<p class="tot"><span>${esc(T('sum.tot'))}</span><b>${money(d.tot)}</b></p></div>`; };
+B.kinds.pay = m => `<div class="tx">${T(m.k, m.v)}</div><div class="crd pay"><p>${I('lock', 's')}${esc(T('pay.safe'))}</p><b>${money(m.data.p)}</b></div>`;
+B.kinds.ord = (m, st) => { const o = st.orders.find(x => x.id === m.data.id); if (!o) return `<div class="tx">${T(m.k, m.v)}</div>`;
+  const ss = STEPS(o.how), at = ss.indexOf(o.st);
+  return `<div class="tx">${T(m.k, m.v)}</div><div class="crd"><p class="ch">${I('receipt', 's')}${esc(T('ord.h', { o: o.id }))}</p>
+   <ol class="steps">${ss.map((s, i) => `<li class="${o.st === 'cancel' ? 'x' : i < at ? 'ok' : i === at ? 'now' : ''}"><i></i><span>${esc(stName(o, s))}</span></li>`).join('')}</ol></div>`; };
+
+/* the list message's menu, and paying: on the customer's phone */
+B.ui.list = () => {
+  const st = B.st, sec = s => `<p class="shd">${esc(T('sec.' + s))}</p>` + MENU.filter(m => m.sec === s).map(m =>
+    `<button type="button" class="opt${st.sold[m.k] ? ' off' : ''}" data-a="pick:${m.k}" data-l="item.${m.k}"><span class="pic">${pics(m.k)}</span><div><b>${esc(NAME(m.k))}</b><small>${esc(st.sold[m.k] ? T('o.out') : T('desc.' + m.k))}</small></div><em>${money(m.p)}</em></button>`).join('');
+  B.sheet(`<h3>${esc(T('b.menu_h'))}</h3><div class="sbody">${sec('main')}${sec('side')}${sec('drink')}</div>`);
+};
+B.ui.pay = () => {
+  const st = B.st; if (st.flow !== 'pay') return;
+  B.sheet(`<h3>${esc(T('pay.h'))}</h3><div class="sbody paysheet"><p class="pamt">${money(st.due)}</p><p class="pto">${esc(T('app.name'))}</p>
+   <div class="pm"><button type="button" class="on">${I('card', 's')}${esc(T('pay.card'))}</button><button type="button">${I('globe', 's')}${esc(T('pay.wallet'))}</button></div><p class="pnote">${esc(T('pay.note'))}</p></div>
+   <div class="sfoot"><button type="button" data-a="paid" data-l="">${esc(T('pay.go', { p: money(st.due) }))}</button></div>`);
+};
+
+/* ---------- the kitchen's side ---------- */
+const oCard = (o, st) => {
+  const act = { new: ['accept', 'o.accept'], cooking: ['ready', 'o.readyb'], ready: ['done', 'o.doneb'] }[o.st];
+  const when = o.how === 'd' ? T('o.deliver') + ' · ' + o.addr : T('o.pickat', { t: o.when ? (typeof o.when === 'number' ? hm(o.when) : o.when) : T('o.asap') });
+  return `<div class="ocard${o.live && o.st === 'new' ? ' new' : ''}${o.st === 'done' ? ' done' : ''}"><div class="oh"><b>${esc(o.id)}</b><span>${esc(o.who)}</span><small>${esc(ago(o.at))}</small></div>
+   <div class="olines">${o.items.map(([k, q, os]) => esc(`${NAME(k)} × ${q}${os.length ? ' · ' + os.map(x => T('opt.' + x).replace(/\s*\+\$.*$/, '')).join(SEP()) : ''}`)).join('<br>')}</div>
+   <div class="otags"><span class="otag">${I(o.how === 'd' ? 'bike' : 'store', 's')}${esc(when)}</span><span class="otag bot">${I('bot', 's')}${esc(T('o.tag_bot'))}</span>${o.night ? `<span class="otag hot">${I('clock', 's')}${esc(T('o.tag_night'))}</span>` : ''}</div>
+   ${act ? `<div class="oact"><button type="button" class="obtn" data-o="${act[0]}:${o.id}">${esc(T(act[1]))}</button></div>` : ''}</div>`;
+};
+B.owner = {
+  tabs: [{ id: 'orders', l: 'o.orders', i: 'receipt', badge: st => st.orders.filter(o => o.st === 'new').length },
+         { id: 'inbox', l: 'o.inbox', i: 'chats', badge: st => (st.hand.on && !st.hand.taken ? 1 : 0) },
+         { id: 'menu', l: 'o.menu', i: 'list' }],
+  kpi: st => { const chats = st.base.chats + 1, bot = st.base.bot + (st.stat.hand ? 0 : 1);
+    return [{ v: String(chats), l: 'kpi.chats' }, { v: Math.round(bot / chats * 100) + '%', l: 'kpi.bot' },
+            { v: st.stat.n ? T('k.sec', { n: (st.stat.sum / st.stat.n / 1000).toFixed(1) }) : '—', l: 'kpi.speed' }, { v: String(st.orders.filter(o => o.st !== 'cancel').length), l: 'kpi.orders' }]; },
+  alert: st => st.orders.some(o => o.live && o.st === 'new'),
+  render(tab, st) {
+    if (tab === 'orders') { const g = s => st.orders.filter(o => o.st === s);
+      return ['new', 'cooking', 'ready', 'done'].map(s => { const os = g(s); return `<p class="osec">${esc(T('o.' + s))}<em>${os.length}</em></p>` + (os.length ? os.map(o => oCard(o, st)).join('') : `<p class="oempty">${esc(T('o.none'))}</p>`); }).join(''); }
+    if (tab === 'menu') return `<p class="onote">${I('bot', 's')}${esc(T('o.soldnote'))}</p>` + MENU.map(m => `<div class="ocard mrow"><span class="mpic">${pics(m.k)}</span><div><b>${esc(NAME(m.k))}</b><small>${money(m.p)} · ${esc(T('o.sold', { n: st.soldN[m.k] || 0 }))}</small></div>
+      <button type="button" class="tog" role="switch" aria-checked="${!st.sold[m.k]}" data-o="sold:${m.k}"><i></i><span>${esc(T(st.sold[m.k] ? 'o.out' : 'o.instock'))}</span></button></div>`).join('');
+    return '';
+  },
+};
+B.okinds = { cart: m => esc(m.data.lines.map(lineS).join(' / ')), sum: m => esc(T('sum.tot') + ' ' + money(m.data.tot)), pay: m => esc(T(m.k, m.v)), ord: (m, st) => esc(T(m.k, m.v)), item: m => esc(T(m.k, m.v)) };
+
+/* ---------- the tour: order two beef noodles and a lemon tea, pay, and watch the kitchen take it ---------- */
+const TYPE = { zh: ['再来一杯冰柠檬茶', '谢谢'], en: ['and one iced lemon tea', 'thank you'], ms: ['tambah satu teh lemon ais', 'terima kasih'] };
+B.tour = async A => {
+  const q = () => A.quiet(), own = async () => { if (!B.duo) await A.tap('[data-sv="owner"]', 500); }, chat = async () => { if (!B.duo) await A.tap('[data-sv="chat"]', 500); };
+  await A.tap('[data-a="menu"]'); await q();
+  await A.tap('[data-a="v.list"]', 700); await A.tap('.sheet [data-a="pick:beef"]'); await q();
+  await A.tap('[data-a="q:2"]'); await q(); await A.tap('[data-a="opt:noonion"]'); await q(); await A.tap('[data-a="opts:done"]'); await q();
+  await A.type(TYPE[B.lang][0]); await q();
+  await A.tap('[data-a="checkout"]'); await q(); await A.tap('[data-a="how:p"]'); await q(); await A.tap('[data-a^="when:"]'); await q();
+  await A.tap('[data-a="confirm"]'); await q(); await A.tap('[data-a="v.pay"]', 700); await A.tap('.sheet [data-a="paid"]'); await q();
+  await own(); const id = B.st.mine;
+  await A.tap(`[data-o="accept:${id}"]`, 1200); await chat(); await q(); await A.wait(1200);
+  await own(); await A.tap(`[data-o="ready:${id}"]`, 1200); await chat(); await q(); await A.wait(1000);
+  await own(); await A.tap(`[data-o="done:${id}"]`, 1200); await chat(); await q();
+  await A.tap('[data-a="fb:good"]'); await q(); await A.type(TYPE[B.lang][1]); await q();
+};
+/* ?s=: a part of the story, already told (for pictures and the film) */
+const quick = list => { for (const [t, d] of list) B.run(t, d); B.st.msgs.forEach(m => { m.at = Math.min(m.at, now() - 1); }); B.paint(); };
+B.jumps = {
+  cart: () => quick([['u.tap', { a: 'menu', l: 'btn.menu' }], ['u.tap', { a: 'pick:beef', l: 'item.beef' }], ['u.tap', { a: 'q:2', l: 'btn.q2' }], ['u.tap', { a: 'opt:noonion', l: 'opt.noonion' }], ['u.tap', { a: 'opts:done', l: 'btn.thatsit' }], ['u.text', { text: TYPE[B.lang][0] }]]),
+  paid: () => { B.jumps.cart(); quick([['u.tap', { a: 'checkout', l: 'btn.checkout' }], ['u.tap', { a: 'how:p', l: 'btn.pickup' }], ['u.tap', { a: 'when:' + slots(now())[0], l: 'btn.t', v: { t: slots(now())[0] } }], ['u.tap', { a: 'confirm', l: 'btn.confirm' }], ['u.tap', { a: 'paid' }]]); },
+  cooking: () => { B.jumps.paid(); quick([['o.accept', { arg: B.st.mine }]]); },
+};
+B.boot({ id: 'bowlful', brand: ART.logo, skin: { id: 'wa', sub: 'k.biz', icons: ['video', 'phone'], left: `<span class="cx">${I('plus')}</span>` } });
+
+</script>
+</body>
+</html>

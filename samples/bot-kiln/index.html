@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<title>窑记 Kiln & Co. · Telegram 网店样板</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%238C5A3C'/%3E%3Cpath d='M11 30V20a9 9 0 0 1 18 0v10z' fill='%23F6E9D8'/%3E%3C/svg%3E">
+<style>
+/* the frame of every chatbot sample: the customer's chat app on a phone, and the shop's side next to it (or one at a time on a phone) */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{overflow:hidden;background:#0E1016;color:#111;font:400 15px/1.4 var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+:root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;--sat:0px;--sab:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+input{font:inherit;font-size:16px;color:inherit;border:0;background:none;outline:0;min-width:0}
+a{color:inherit}
+b,strong,h1,h2,h3,h4{font-weight:600}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid #4C8DF6;outline-offset:2px}
+[hidden]{display:none!important}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i.s{width:16px;height:16px}.i.m{width:20px;height:20px}
+.i .f{fill:currentColor;stroke:none}
+
+/* ---------- one side at a time (a phone, or a frame that asks for one side) ---------- */
+#app{position:relative;height:100%;display:flex;flex-direction:column}
+#strip{flex:none;display:flex;gap:4px;padding:6px 8px;background:#14161D;border-bottom:1px solid rgba(255,255,255,.08)}
+#strip button{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:36px;border-radius:10px;color:#A9B0C0;font-size:14px;font-weight:600}
+#strip button[aria-pressed=true]{background:#2A2E3A;color:#fff}
+#strip .dot{position:absolute;top:8px;right:calc(50% - 52px);width:8px;height:8px;border-radius:50%;background:#FF5A3C;box-shadow:0 0 0 3px #14161D}
+html.bare #strip{display:none}
+.duo-cap{display:none}
+.stage{position:relative;flex:1;min-height:0}
+.side{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+html[data-view=chat] #own,html[data-view=owner] #phone{display:none}
+html:not(.duo) .sbar{display:none}
+html.inframe:not(.duo){--sat:0px}
+
+/* ---------- both sides next to each other ---------- */
+html.duo body{display:grid;place-items:center;background:#0E1016;overflow:auto}
+html.duo #app{width:900px;height:880px;flex:none}
+html.duo #strip{display:none}
+html.duo .duo-cap{display:grid;grid-template-columns:390px 470px;gap:40px;height:36px;align-items:center}
+html.duo .duo-cap p{color:#A9B0C0;font-size:14px;font-weight:600;text-align:center}
+html.duo .stage{display:grid;grid-template-columns:390px 470px;gap:40px;flex:none;height:844px}
+html.duo .side{position:relative;inset:auto;display:flex!important;height:844px;border-radius:44px}
+html.duo #phone{box-shadow:0 0 0 10px #05060A,0 0 0 11px rgba(255,255,255,.14),0 30px 80px rgba(0,0,0,.55)}
+html.duo #own{border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 80px rgba(0,0,0,.5)}
+html.duo{--sat:44px}
+.sbar{flex:none;display:flex;justify-content:space-between;align-items:center;height:var(--sat);padding:0 28px 0 34px;font-size:15px;color:var(--hi,#111);background:var(--hb,#fff)}
+.sbar b{font-weight:600;letter-spacing:-.01em}.sbar span{display:flex;gap:6px}.sbar svg{height:12px;width:auto;fill:currentColor}
+.sbar svg:first-child{width:18px}.sbar svg:last-child{width:27px}
+
+/* ---------- the customer's chat app ---------- */
+#phone{background:var(--cbg);color:var(--ink)}
+.chd{flex:none;display:flex;align-items:center;gap:8px;height:60px;padding:0 8px 0 4px;background:var(--hb);color:var(--hi);border-bottom:1px solid var(--hl,rgba(0,0,0,.08));z-index:2}
+.chd .ib{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--hic,var(--tint))}
+.chd .ib:first-child{width:28px;color:var(--hi)}
+.cav{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:block}
+.cav svg{width:100%;height:100%}
+.cn{flex:1;display:flex;flex-direction:column;min-width:0;margin-left:4px}
+.cn b{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.cn small{font-size:13px;color:var(--hs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgs{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 12px 8px;display:flex;flex-direction:column;gap:4px;scrollbar-width:none;background:var(--cbgp,none)}
+#msgs::-webkit-scrollbar{display:none}
+.day{display:flex;justify-content:center;margin:8px 0}
+.day span,.sys span{padding:4px 12px;border-radius:8px;background:var(--pill,rgba(255,255,255,.92));color:var(--pilli,#54656F);font-size:12.5px;box-shadow:0 1px .5px rgba(0,0,0,.1);text-align:center}
+.sys{display:flex;justify-content:center;margin:6px 16px}
+.row{display:flex;flex-direction:column;max-width:82%;margin-top:2px}
+.row.in{align-self:flex-start;align-items:flex-start}.row.out{align-self:flex-end;align-items:flex-end}
+.bb{position:relative;border-radius:var(--br,10px);background:var(--in);box-shadow:0 1px .5px rgba(0,0,0,.13);max-width:100%;overflow:hidden}
+.row.out .bb{background:var(--out)}
+.tx{display:flow-root;padding:6px 9px 9px 10px;font-size:15px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere}
+.tx .hn{display:block;font-size:13px;color:var(--tint);margin-bottom:2px}
+.mt{float:right;display:inline-flex;align-items:center;gap:2px;margin:9px 0 -6px 12px;font-size:11px;color:var(--mt);line-height:1}
+.tk .i{width:16px;height:16px;stroke-width:1.6;color:var(--mt)}.tk.rd .i{color:var(--tk)}
+.km{display:flex;justify-content:flex-end;padding:0 9px 6px}.km .mt{float:none;margin:0}
+.row.pop{animation:pop .28s cubic-bezier(.2,.9,.3,1.2) both}
+.sys.pop{animation:fade .3s both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.typ .bb{display:flex;gap:4px;padding:12px 14px}
+.typ i{width:7px;height:7px;border-radius:50%;background:var(--mt);opacity:.5;animation:typ 1s infinite}
+.typ i:nth-child(2){animation-delay:.15s}.typ i:nth-child(3){animation-delay:.3s}
+@keyframes typ{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:.9}}
+/* buttons under a message (WhatsApp reply buttons, Telegram inline keyboard, LINE buttons) */
+.kb{display:flex;flex-direction:column;gap:var(--kbg,2px);margin-top:var(--kbg,2px);width:100%;min-width:220px}
+.kr{display:flex;gap:var(--kbg,2px)}
+.kb button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--kbh,40px);padding:6px 10px;border-radius:var(--kbr,8px);background:var(--kbb);color:var(--kbi);font-size:15px;font-weight:500;box-shadow:var(--kbs,0 1px .5px rgba(0,0,0,.13));text-align:center;line-height:1.25}
+.kb.old button{opacity:.55;cursor:default}
+.qrow{flex:none;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;scrollbar-width:none;background:var(--qbg,transparent)}
+.qrow::-webkit-scrollbar{display:none}
+.qrow button{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:#fff;color:var(--qi,var(--tint));border:1px solid var(--qb,rgba(0,0,0,.12));font-size:14px;font-weight:600;white-space:nowrap}
+/* the bar you type in */
+.cbar{flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px calc(6px + var(--sab));background:var(--barbg)}
+.cin{flex:1;min-width:0;display:flex;align-items:center;min-height:42px;padding:0 14px;border-radius:21px;background:var(--inbg,#fff);box-shadow:0 1px .5px rgba(0,0,0,.08)}
+.cin input{flex:1;width:100%;min-width:0;height:40px;font-size:16px}
+.cin input:focus-visible{outline:none}.cin:focus-within{box-shadow:0 0 0 2px var(--tint)}
+.cin input::placeholder{color:#8A9399}
+.csend,.cmic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--sendbg,var(--tint));color:#fff}
+.csend .i,.cmic .i{width:21px;height:21px}
+.cbar .csend{display:none}.cbar.has .csend{display:grid}.cbar.has .cmic{display:none}
+.cbar .cx{flex:none;display:grid;place-items:center;width:38px;height:42px;color:var(--cxi,#54656F)}
+/* a sheet from the bottom of the phone */
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.shade.in{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:78%;display:flex;flex-direction:column;border-radius:18px 18px 0 0;background:#fff;color:#111;transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding-bottom:var(--sab)}
+.sheet.in{transform:none}
+.sheet .grab{display:block;width:36px;height:5px;border-radius:3px;background:#D5D8DC;margin:8px auto 4px}
+.sheet h3{padding:8px 20px 4px;font-size:17px;text-align:center}
+.sbody{overflow-y:auto;padding:4px 0 12px;scrollbar-width:none}
+.sbody::-webkit-scrollbar{display:none}
+.shd{padding:14px 20px 6px;font-size:13px;color:var(--tint);font-weight:600}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 20px;min-height:56px}
+.opt+.opt{border-top:1px solid #F0F2F5}
+.opt .pic{flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#F4F1EC}
+.opt .pic svg{width:100%;height:100%}
+.opt div{flex:1;min-width:0}.opt b{display:block;font-size:15px}.opt small{display:block;color:#667781;font-size:13px;line-height:1.35;margin-top:2px}
+.opt em{font-style:normal;font-weight:600;font-size:14px;white-space:nowrap}
+.opt.off{opacity:.45}
+.sfoot{padding:8px 16px 14px;border-top:1px solid #F0F2F5}
+.sfoot button{width:100%;text-align:center;height:46px;border-radius:23px;background:var(--tint);color:#fff;font-weight:600;font-size:16px}
+
+/* ---------- the shop's side ---------- */
+#own{background:#F5F6F8;color:#15181E}
+html.duo #own{--sat:0px}
+.ohd{flex:none;background:#fff;border-bottom:1px solid #E7E9EE}
+.obrand{display:flex;align-items:center;gap:12px;padding:16px 18px 12px}
+.obrand>svg,.obrand>span{width:40px;height:40px;border-radius:12px;overflow:hidden;flex:none}
+.obrand b{display:block;font-size:16px}.obrand span{display:flex;align-items:center;gap:6px;font-size:13px;color:#5D6677}
+.obrand .live{flex:none;width:8px;height:8px;border-radius:50%;background:#20B26B;box-shadow:0 0 0 3px rgba(32,178,107,.18)}
+.okpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 14px 12px}
+.okpi div{padding:10px 10px 8px;border-radius:12px;background:#F5F6F8}
+.okpi b{display:block;font-size:19px;line-height:1.15;letter-spacing:-.01em}
+.okpi span{display:block;margin-top:2px;font-size:11.5px;color:#5D6677;line-height:1.25}
+.otabs{display:flex;gap:4px;padding:0 10px}
+.otabs button{position:relative;display:flex;align-items:center;gap:6px;height:42px;padding:0 12px;color:#5D6677;font-size:14px;font-weight:600;border-bottom:2px solid transparent}
+.otabs button[aria-current=true]{color:#15181E;border-color:var(--brand)}
+.otabs .dot{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;line-height:18px;text-align:center;font-style:normal}
+.obody{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 24px;scrollbar-width:thin}
+.osec{margin:4px 2px 10px;font-size:13px;font-weight:600;color:#5D6677;display:flex;align-items:center;gap:8px}
+.osec em{font-style:normal;font-weight:500;color:#8A93A3}
+.ocard{background:#fff;border:1px solid #E7E9EE;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.ocard.new{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent)}
+.ocard.done{opacity:.62}
+.oh{display:flex;align-items:center;gap:8px}.oh b{font-size:15px}.oh small{margin-left:auto;color:#8A93A3;font-size:12.5px}
+.olines{margin-top:6px;font-size:14px;color:#3B4250;line-height:1.5}
+.otags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.otag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:#F1F2F5;color:#3B4250;font-size:12.5px;font-weight:600}
+.otag.bot{background:#EAF1FF;color:#2456C9}.otag.hot{background:#FFEDE8;color:#C2381E}.otag.ok{background:#E7F6EE;color:#17824E}
+.oact{display:flex;gap:8px;margin-top:10px}
+.obtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;background:var(--brand);color:#fff;font-size:14px;font-weight:600}
+.obtn.ghost{background:#fff;color:#15181E;border:1px solid #D9DCE3}
+.obtn.hot{animation:hot 1.6s infinite}
+@keyframes hot{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 40%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--brand) 0%,transparent)}}
+.oempty{padding:28px 12px;text-align:center;color:#8A93A3;font-size:14px}
+/* the inbox and one conversation */
+.conv{display:flex;gap:12px;width:100%;padding:12px;border-radius:14px;background:#fff;border:1px solid #E7E9EE;margin-bottom:8px;text-align:left}
+.conv.livec{border-color:color-mix(in srgb,var(--brand) 45%,#E7E9EE)}
+.av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:700;font-size:16px}
+.conv>div{flex:1;min-width:0}.conv p{display:flex;align-items:center;gap:8px}.conv p+p{margin-top:2px}
+.conv b{font-size:15px}.conv small{margin-left:auto;font-size:12px;color:#8A93A3;white-space:nowrap}
+.conv span{flex:1;min-width:0;font-size:13.5px;color:#5D6677;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs{flex:none;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:#EAF1FF;color:#2456C9}
+.cs.you{background:#FFEDE8;color:#C2381E}.cs.done{background:#F1F2F5;color:#5D6677}.cs.staff{background:#E7F6EE;color:#17824E}
+.thread .tback{display:flex;align-items:center;gap:4px;height:32px;color:#5D6677;font-size:14px;font-weight:600}
+.thread h3{margin:6px 2px 10px;font-size:17px}
+.tmsgs{display:flex;flex-direction:column;gap:8px}
+.tm{padding:8px 12px;border-radius:12px;background:#fff;border:1px solid #E7E9EE;font-size:14px;line-height:1.45;max-width:92%}
+.tm.b{background:#EEF3FF;border-color:#DCE6FF;align-self:flex-end}.tm.h{background:#E9F7EF;border-color:#CDEBDA;align-self:flex-end}
+.tm .tw{display:block;font-size:12px;font-weight:700;color:#5D6677;margin-bottom:2px}.tm small{display:block;margin-top:2px;color:#8A93A3;font-size:11.5px}
+.tsys{text-align:center;font-size:12.5px;color:#8A93A3}
+.tact{position:sticky;bottom:-24px;display:flex;flex-wrap:wrap;gap:8px;margin:12px -14px -24px;padding:12px 14px 16px;background:linear-gradient(rgba(245,246,248,0),#F5F6F8 30%)}
+.treply{display:flex;gap:8px;width:100%}.treply input{flex:1;height:40px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid #D9DCE3;font-size:16px}
+
+/* ---------- the tour's finger, and the line under a phone ---------- */
+.finger{position:absolute;left:0;top:0;z-index:99;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 18px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:left .55s cubic-bezier(.3,.7,.2,1),top .55s cubic-bezier(.3,.7,.2,1),opacity .3s,transform .15s}
+.finger.on{opacity:1}.finger.down{transform:scale(.78);background:rgba(255,255,255,.6)}
+html:not(.auto) .finger{display:none}
+.outnote{display:none}
+html.duo .outnote{display:block;position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#6E7686;font-size:12px}
+html.duo.inframe .outnote{display:none}
+.outnote a{color:#A9B0C0}
+@media (prefers-reduced-motion:reduce){.row.pop,.sys.pop{animation:none}.typ i{animation:none}.sheet,.shade{transition:none}}
+
+/* 窑记 Kiln & Co. on Telegram: the app's light theme (white bars, the green patterned wallpaper, white and pale green bubbles, buttons that sit
+   on the wallpaper under a message, the bot's blue Menu button); the studio's clay brown on the shop's side */
+html[data-skin=tg]{--hb:#fff;--hi:#000;--hs:#8D8E93;--hic:#707579;--tint:#3390EC;--cbg:#A9C79B;--in:#fff;--out:#EEFFDE;--ink:#000;--mt:#9AA3AD;--tk:#4FAE4E;
+  --kbb:rgba(58,92,54,.36);--kbi:#fff;--kbs:none;--kbh:40px;--barbg:#fff;--sendbg:#3390EC;--br:16px;--kbg:4px;--kbr:10px;--brand:#8C5A3C;
+  --pill:rgba(58,92,54,.4);--pilli:#fff;--inbg:transparent;--cxi:#8D8E93}
+html[data-skin=tg] #msgs{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke='%23264d22' stroke-opacity='.13' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 26h15v13a4 4 0 0 1-4 4h-7a4 4 0 0 1-4-4zM35 29h3a3.5 3.5 0 0 1 0 7h-3'/%3E%3Cpath d='m98 14 3 6 6.5 1-4.7 4.6 1.1 6.4-5.9-3-5.9 3 1.1-6.4-4.7-4.6 6.5-1z'/%3E%3Cpath d='M150 62c-4-6-13-3-11 4 2 5 11 10 11 10s9-5 11-10c2-7-7-10-11-4z'/%3E%3Cpath d='M44 104c10-14 26-14 30-2-12 8-24 9-30 2zM44 104l24-2'/%3E%3Ccircle cx='118' cy='122' r='7'/%3E%3Cpath d='M128 152h24a12 12 0 0 1-24 0z'/%3E%3Cpath d='m74 58 18-8-6 19-3-7z'/%3E%3Cpath d='M16 150c4-4 8 4 12 0s8 4 12 0'/%3E%3Cpath d='M160 120v12M154 126h12'/%3E%3C/svg%3E") 0 0/180px 180px,
+  radial-gradient(90% 55% at 8% 6%,#DBDDBB 0,rgba(219,221,187,0) 72%),radial-gradient(80% 55% at 96% 34%,#88B884 0,rgba(136,184,132,0) 72%),
+  radial-gradient(90% 60% at 14% 84%,#D5D88D 0,rgba(213,216,141,0) 72%),radial-gradient(80% 55% at 94% 96%,#6BA587 0,rgba(107,165,135,0) 72%),#AFCB9C}
+html[data-skin=tg] .chd{height:56px;border-bottom:1px solid #E7E7E7}
+html[data-skin=tg] .cn small{color:var(--hs)}
+.chd [data-a="v.back"]{display:flex;align-items:center;gap:2px;width:auto!important;min-width:30px;padding-right:2px;color:var(--tint)!important;border-radius:16px}
+.ub{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--tint);color:#fff;font-size:12px;font-weight:600;font-style:normal;line-height:1}
+.chd .ub{background:#E4EEF9;color:var(--tint)}
+/* bubbles: the corner next to the sender is tighter, the time sits inside the bubble */
+html[data-skin=tg] .row.in .bb{border-radius:16px 16px 16px 6px}
+html[data-skin=tg] .row.out .bb{border-radius:16px 16px 6px 16px}
+html[data-skin=tg] .row.out .mt,html[data-skin=tg] .row.out .tk.rd .i{color:#56A64B}
+html[data-skin=tg] .row.out .tk .i{color:#56A64B}
+html[data-skin=tg] .kb{min-width:0}
+html[data-skin=tg] .kb button{-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);font-weight:600;font-size:14.5px}
+html[data-skin=tg] .kb button .i{color:#fff}
+html[data-skin=tg] .sys span,html[data-skin=tg] .day span{font-weight:600;box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* the bar you type in, with the bot's Menu button; a channel has a Mute bar instead */
+html[data-skin=tg] .cbar{border-top:1px solid #E7E7E7;padding-left:10px}
+html[data-skin=tg] .cin{box-shadow:none;padding:0 6px;border-radius:12px}
+.tgm{flex:none;display:flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 9px;border-radius:17px;background:var(--tint);color:#fff;font-size:14px;font-weight:600}
+.tgm .i{stroke-width:2.2}
+.chbar{flex:none;display:none;background:#fff;border-top:1px solid #E7E7E7;padding-bottom:var(--sab)}
+.chbar button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;color:var(--tint);font-weight:600;font-size:15.5px;text-align:center}
+html[data-conv=chan] .cbar,html[data-conv=chan] #qrow{display:none!important}
+html[data-conv=chan] .chbar{display:block}
+/* a photo with its caption (a channel post, a piece, the message the bot sends to old customers) */
+.k-post{width:292px}.k-prod,.k-dm,.k-pick{width:270px}
+.row:has(.k-post){max-width:90%}
+.pimg{height:196px;background:#EEE7DB}.pimg svg{width:100%;height:100%}
+.pimg.sm{height:150px}.k-post .pimg{height:214px}
+.ph{font-weight:600}.pp{font-style:normal;font-weight:600;color:var(--brand)}
+.lowst{display:inline-block;margin:6px 0 2px;padding:2px 8px;border-radius:9px;background:#FDF0E6;color:#A24E1E;font-size:13px;font-weight:600}
+.pv{display:inline-flex;align-items:center;gap:3px;margin-right:6px;font-style:normal}.pv .i{width:14px;height:14px}.pv b{font-weight:400}
+/* an album of four */
+.k-cat{width:270px}
+.alb{display:grid;grid-template-columns:1fr 1fr;gap:2px;height:212px;background:#fff}
+.alb i{display:block;overflow:hidden;background:#EEE7DB}.alb svg{width:100%;height:100%}
+/* the cart and the order */
+.k-cart,.k-ord,.k-inv{width:270px}
+.crd{margin:0 8px 8px;padding:10px 12px;border-radius:12px;background:#F4F1EC}
+.ln{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.ln li{display:flex;align-items:center;gap:9px;font-size:14px}
+.ln li>span:nth-child(2){flex:1;min-width:0;line-height:1.3}
+.ln em{font-style:normal;font-weight:600}
+.lt{flex:none;width:34px;height:34px;border-radius:8px;overflow:hidden}.lt svg{width:100%;height:100%}
+.tot{display:flex;justify-content:space-between;margin-top:9px;padding-top:9px;border-top:1px solid #E3DDD3;font-size:14px}.tot b{font-size:15px}
+.fsb{position:relative;height:6px;margin-top:10px;border-radius:3px;background:#E3DDD3;overflow:hidden}
+.fsb i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--brand)}
+.fsl{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:12.5px;color:#6E6458;font-weight:600}.fsl.ok{color:#2E8A4F}
+.oc1{display:flex;justify-content:space-between;font-size:14.5px}.oc1 em{font-style:normal;font-weight:600}
+.oc2{margin-top:3px;font-size:13px;color:#6E6458;line-height:1.35}
+.oc3{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:#4A4036;font-weight:600}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.steps li{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#9B9184;line-height:1.25}
+.steps i{display:block;height:4px;border-radius:2px;background:#E3DDD3}
+.steps li.ok,.steps li.now{color:#2F2A24;font-weight:600}.steps li.ok i{background:#2E8A4F}.steps li.now i{background:var(--brand)}
+/* the invoice */
+.invc{margin:0 8px 8px;border-radius:12px;overflow:hidden;background:#F4F1EC}
+.invc .pimg{height:120px}
+.ivb{padding:9px 12px 11px}.ivb b{font-size:15px}.ivb p{margin-top:3px;font-size:13px;color:#6E6458;line-height:1.35}
+.ivp{display:flex!important;align-items:baseline;gap:8px;margin-top:8px!important;color:#2F2A24!important}.ivp b{font-size:20px;letter-spacing:-.01em}.ivp small{font-size:12px;color:#8D8476}
+/* paying inside Telegram */
+.paysheet{padding:0 0 8px}
+.pitem{display:flex;align-items:center;gap:12px;padding:6px 20px 12px;border-bottom:1px solid #F0F2F5}
+.pth{flex:none;width:48px;height:48px;border-radius:10px;overflow:hidden;display:block}.pth svg{width:100%;height:100%}
+.pitem b{display:block;font-size:15px}.pitem small{display:block;font-size:13px;color:#707579}
+.plines{list-style:none;margin:0;padding:10px 20px 4px}
+.plines li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14.5px;color:#3A3A3C}.plines em{font-style:normal}
+.plines .ptot{margin-top:4px;padding-top:9px;border-top:1px solid #F0F2F5;font-weight:600;color:#000;font-size:15.5px}
+.pship{display:flex;flex-direction:column;padding:0 12px}
+.pship button{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px;text-align:left}
+.pship button[aria-pressed=true]{background:#EEF5FD}
+.pship i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #C4C9D0}
+.pship button[aria-pressed=true] i{border:6px solid var(--tint)}
+.pship span{flex:1;min-width:0}.pship b{display:block;font-size:15px}.pship small{display:block;font-size:13px;color:#707579}
+.pship em{font-style:normal;font-weight:600;font-size:14px}
+.prow{display:flex;align-items:center;gap:10px;margin:0 20px;padding:12px 0;border-top:1px solid #F0F2F5;font-size:14.5px;color:#707579}
+.prow span{flex:1}.prow b{font-weight:500;color:#000;text-align:right}
+.pnote{display:flex;gap:8px;align-items:flex-start;margin:8px 20px 0;font-size:12.5px;color:#707579;line-height:1.4}
+.opt.cmd{display:flex;flex-direction:row;align-items:baseline;gap:12px;min-height:48px}.opt.cmd b{flex:none;width:72px;color:var(--tint);font-size:15px}
+/* the chat list behind the back arrow */
+#tglist{position:absolute;left:0;right:0;bottom:0;top:var(--sat);z-index:15;display:flex;flex-direction:column;background:#fff}
+.tghd{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 8px;border-bottom:1px solid #EFEFF0}
+.tghd b{font-size:17px}.tgx{display:grid;place-items:center;width:40px;height:40px;color:#707579}
+.tgsr{display:flex;align-items:center;gap:8px;height:36px;margin:8px 12px;padding:0 12px;border-radius:18px;background:#F1F2F4;color:#8D8E93;font-size:15px}
+.tgrow{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;text-align:left}
+.tgrow:hover{background:#F4F4F5}
+.tgav{flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden}.tgav svg{width:100%;height:100%}
+.tgb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding:4px 0 10px;border-bottom:1px solid #EFEFF0}
+.tg1,.tg2{display:flex;align-items:center;gap:6px}
+.tg1 b{flex:1;min-width:0;display:flex;align-items:center;gap:4px;font-size:16px}.tg1 b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg1 small{flex:none;font-size:13px;color:#8D8E93}
+.tg2{color:#707579;font-size:14.5px}.tg2>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg2 .i{color:#8D8E93}
+.tghint{margin:16px 20px;color:#8D8E93;font-size:13px;line-height:1.45;text-align:center}
+/* the studio's side: writing the post and seeing how it does */
+.pcomp{background:#fff;border:1px solid #E7E9EE;border-radius:14px;padding:12px 14px 14px;margin-bottom:12px}
+.pch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#15181E}.pch b{font-size:15px}.pch small{width:100%;margin-left:22px;font-size:12.5px;color:#5D6677}
+.pcpic{height:186px;margin:10px 0 8px;border-radius:10px;overflow:hidden}.pcpic svg{width:100%;height:100%}
+#ptext{display:block;width:100%;min-height:92px;padding:9px 11px;border-radius:10px;border:1px solid #D9DCE3;font:inherit;font-size:14.5px;line-height:1.45;color:#15181E;resize:vertical;background:#FBFBFC}
+#ptext:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.pcbtn{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#5D6677}
+.tog{display:flex;align-items:flex-start;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;background:#F5F6F8;font-size:13.5px;line-height:1.4;color:#3B4250;text-align:left}
+.tog i{position:relative;flex:none;width:38px;height:22px;margin-top:1px;border-radius:11px;background:#C9CED6;transition:background .2s}
+.tog i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.tog[aria-checked=true] i{background:var(--brand)}.tog[aria-checked=true] i::after{transform:translateX(16px)}
+.pst .oh span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#5D6677;font-size:13.5px}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.pgrid div{padding:8px 8px 7px;border-radius:10px;background:#F5F6F8}
+.pgrid b{display:block;font-size:15.5px;line-height:1.2;white-space:nowrap}.pgrid span{display:block;margin-top:2px;font-size:11px;line-height:1.25;color:#5D6677}
+#own{container-type:inline-size}
+@container (max-width:440px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pbar{height:6px;margin-top:10px;border-radius:3px;background:#ECEEF2;overflow:hidden}.pbar i{display:block;height:100%;border-radius:3px;background:var(--brand);transition:width .9s linear}
+.pnote2{margin-top:6px;font-size:12px;color:#5D6677}
+.pold{display:flex;gap:12px;align-items:center}.pold>div{flex:1;min-width:0}
+.pold .oh b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmini{margin-top:3px;font-size:12.5px;color:#5D6677}
+.otrk{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:#5D6677}
+@media (prefers-reduced-motion:reduce){.pbar i,.tog i,.tog i::after{transition:none}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<p class="outnote"></p>
+<script>
+/* one set of line icons for the chatbot samples: 24 px box, drawn with the stroke each part sets */
+const ICON = {
+  left: '<path d="m14.5 5-7 7 7 7"/>', right: '<path d="m9.5 5 7 7-7 7"/>', down: '<path d="m5 9.5 7 7 7-7"/>', up: '<path d="m5 14.5 7-7 7 7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  send: '<path d="m4 12 16-7.5-5.5 16-3-6.5z"/><path d="m11.5 14 3.5-4"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  list: '<path d="M9 7h11M9 12h11M9 17h11M4.5 7h.5M4.5 12h.5M4.5 17h.5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  bag: '<path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  pin: '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  bike: '<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h6.5l2-7h-3M17 10l-1-3.5h-2.5M5 13.5c2-1.5 4.5-2 7.5-1.5"/>',
+  store: '<path d="M4 9.5 5.5 4h13L20 9.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5.5 12v8.5h13V12M10 20.5V15h4v5.5"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  receipt: '<path d="M6 3h12v18l-2.5-1.5L13 21l-2-1.5L8.5 21 6 19.5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  eye: '<path d="M2.5 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+  chat: '<path d="M4.5 5.5h15v11h-8l-4.5 3.5v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  box: '<path d="m3.5 7.5 8.5-4 8.5 4v9l-8.5 4-8.5-4z"/><path d="m3.5 7.5 8.5 4 8.5-4M12 11.5v9"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.2"/>',
+  star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+  gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8c-2 0-4-1-4-2.5s1.5-2 2.5-1S12 8 12 8zm0 0c2 0 4-1 4-2.5s-1.5-2-2.5-1S12 8 12 8z"/>',
+  ticket: '<path d="M3.5 7h17v3.5a1.5 1.5 0 0 0 0 3V17h-17v-3.5a1.5 1.5 0 0 0 0-3z"/><path d="M14.5 7v2M14.5 11v2M14.5 15v2"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.5-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.5-5.5 4.5-11.5C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  drop: '<path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  shield: '<path d="M12 3.5 19 6v5.500c0 4.500-3 7.800-7 9-4-1.200-7-4.500-7-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>', play: '<path d="M7 5v14l12-7z"/>',
+};
+
+'use strict';
+/* The kit under every chatbot sample: one conversation, two sides of it. The customer's chat app (WhatsApp, LINE or Telegram style) and the
+   shop's side (orders or bookings, the inbox, the stats), driven by the same events: a tap or a sentence on one side shows on the other at once.
+   Wide screen: both sides next to each other. Phone, or ?view=: one side at a time, the strip at the top switches.
+   A page that holds the sample sets its language (postMessage({lang}) or ?lang=) and asks for the tour (?auto=1). */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const B = { id: '', lang: 'zh', W: {}, st: null, ev: [], view: 'chat', duo: false, otab: '', thread: null, shown: new Set(), timers: [], kinds: {}, ui: { back() { } }, oui: {},
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
+const T = (k, v) => { let s = (B.W[B.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[B.lang] != null ? o[B.lang] : o.en));
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
+const pad2 = n => String(n).padStart(2, '0');
+const hm = t => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const now = () => Date.now();
+const MIN = 60000, HOUR = 3600000, DAY = 86400000;
+const dayAt = (d, h, m) => { const x = new Date(now() + d * DAY); x.setHours(h, m || 0, 0, 0); return x.getTime(); };
+const dstr = (t, o) => new Intl.DateTimeFormat({ zh: 'zh-CN', en: 'en-GB', ms: 'ms' }[B.lang], o).format(new Date(t));
+const dayS = t => dstr(t, { month: 'short', day: 'numeric', weekday: 'short' });
+const SEP = () => B.lang === 'zh' ? '、' : ', ';
+B.after = (ms, f) => { const id = setTimeout(f, B.fast ? ms / 10 : ms); B.timers.push(id); return id; };
+
+/* ---------- understanding what people type (rule based, every language at once: the customer may write English to a Chinese menu) ---------- */
+const N = {
+  norm: s => String(s).normalize('NFKC').toLowerCase().replace(/[!?.,;:'"“”‘’()（）、，。！？；：…·~～\-_/]+/g, ' ').replace(/\s+/g, ' ').trim(),
+  cjk: s => /[⺀-鿿]/.test(s),
+  /* how well a sentence matches a list of words: Chinese words anywhere, Latin words as whole words (a plural s is fine) */
+  score(text, words) {
+    const t = N.norm(text), tc = t.replace(/ /g, ''); let s = 0;
+    for (const w0 of words) { const w = N.norm(w0); if (!w) continue;
+      if (N.cjk(w)) { if (tc.includes(w.replace(/ /g, ''))) s += w.length * 2; }
+      else if (new RegExp('(^| )' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?( |$)').test(t)) s += w.length; }
+    return s;
+  },
+  best(text, table) { let top = null, sc = 0; for (const [id, words] of Object.entries(table)) { const s = N.score(text, words); if (s > sc) { sc = s; top = id; } } return top; },
+  NUM: { 一: 1, 两: 2, 二: 2, 俩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    a: 1, an: 1, satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, lapan: 8, sembilan: 9, sepuluh: 10, sebiji: 1, secawan: 1, semangkuk: 1 },
+  /* a count: "2", "x2", "两份", "two", "dua" */
+  qty(text) {
+    const t = N.norm(text); let m = t.match(/(?:x|×)\s?(\d{1,2})|(\d{1,2})\s?(?:x|×|份|个|杯|碗|位|人|件|pcs|cups?|bowls?|pax|orang|cawan|mangkuk|biji)?/);
+    if (m && (m[1] || m[2])) return +(m[1] || m[2]);
+    m = t.match(/([一两二俩三四五六七八九十])\s?(?:份|个|杯|碗|位|人|件)/); if (m) return N.NUM[m[1]];
+    for (const w of t.split(' ')) if (N.NUM[w] && w.length > 2) return N.NUM[w];
+    return null;
+  },
+  /* a day and a time: "明天下午3点", "tomorrow 3pm", "esok pukul 3 petang", "周五 11:30" -> { d: days from today, h, m } (either part may be missing) */
+  when(text) {
+    const t = N.norm(text), tc = t.replace(/ /g, ''), wd = new Date(now()).getDay(); let d = null, h = null, mi = 0;
+    if (/今天|today|hari ini|harini/.test(tc + ' ' + t)) d = 0; else if (/明天|tomorrow|esok/.test(tc + ' ' + t)) d = 1; else if (/后天|lusa/.test(tc + ' ' + t)) d = 2;
+    const DW = [['日', '天', 'sun', 'ahad'], ['一', 'mon', 'isnin'], ['二', 'tue', 'selasa'], ['三', 'wed', 'rabu'], ['四', 'thu', 'khamis'], ['五', 'fri', 'jumaat'], ['六', 'sat', 'sabtu']];
+    DW.forEach((ws, i) => { if (d != null) return; if (ws.some(w => w.length === 1 ? new RegExp('(周|星期|礼拜)' + w).test(tc) : new RegExp('(^| )' + w).test(t))) d = (i - wd + 7) % 7 || 7; });
+    let m = tc.match(/(\d{1,2})[:：.](\d{2})/) || t.match(/(\d{1,2}):(\d{2})/);
+    if (m) { h = +m[1]; mi = +m[2]; }
+    else if ((m = tc.match(/(\d{1,2}|[一两二三四五六七八九十]{1,2})点(半)?/))) { h = /\d/.test(m[1]) ? +m[1] : (m[1].length === 2 ? 10 + (N.NUM[m[1][1]] || 0) : N.NUM[m[1]]); mi = m[2] ? 30 : 0; }
+    else if ((m = t.match(/(\d{1,2})\s?(am|pm)/))) { h = +m[1] % 12 + (m[2] === 'pm' ? 12 : 0); }
+    else if ((m = t.match(/pukul (\d{1,2})/))) h = +m[1];
+    if (h != null && h < 12) { if (/下午|晚上|傍晚|pm|petang|malam|evening|afternoon|tonight/.test(tc + ' ' + t)) h += 12; else if (/中午|noon|tengah hari/.test(tc + ' ' + t) && h < 3) h += 12; }
+    return d == null && h == null ? null : { d, h, m: mi };
+  },
+  order: text => { const m = String(text).toUpperCase().match(/#?\s?([A-Z])\s?-?\s?(\d{4})/); return m ? m[1] + m[2] : null; },
+};
+
+/* ---------- the conversation: every change is an event; the sample's apply() turns an event into what both sides show ---------- */
+B.run = (type, data) => {
+  const ev = Object.assign({ type, t: now() }, data || {}); B.ev.push(ev);
+  const st = B.st; st._t = ev.t; st._d = 0;
+  if (type === 'u.text' || type === 'u.tap') {
+    const um = { id: 'u' + B.ev.length, who: 'u', at: ev.t };
+    if (type === 'u.text') um.text = ev.text; else if (ev.l) { um.k = ev.l; um.v = ev.v; }
+    if (um.text || um.k) st.msgs.push(um);
+    st.qr = null; st.last = ev.t; st.unread = (st.unread || 0) + 1;
+    if (st.hand.taken) { B.paint(); return ev; }
+  }
+  if (type === 'o.take') { st.hand.taken = true; B.sys(st, 'k.joined', { n: st.staff }); }
+  else if (type === 'o.reply') { st.msgs.push({ id: 'h' + B.ev.length, who: 'h', text: ev.text, at: ev.t + 300 }); st.unread = 0; }
+  else if (type === 'o.release') { st.hand = { on: false, taken: false }; B.sys(st, 'k.left', { n: st.staff }); B.say(st, 'k.back_bot'); }
+  else B.apply(st, ev);
+  B.paint(); if (B.onrun) B.onrun(ev);
+  return ev;
+};
+/* the bot says something: it shows after a short "typing" (each bubble of one answer a little later than the one before) */
+B.say = (st, k, v, x) => {
+  st._d += st._d ? 900 : 700;
+  const m = Object.assign({ id: 'b' + B.ev.length + '.' + st.msgs.length, who: 'b', k, v, at: st._t + st._d }, x || {});
+  st.msgs.push(m); st.stat.bot++; if (st._d === 700 && st.last) { st.stat.n++; st.stat.sum += (m.at - st.last); }
+  return m;
+};
+B.sys = (st, k, v) => { st._d += 300; st.msgs.push({ id: 's' + B.ev.length + '.' + st.msgs.length, who: 's', k, v, at: st._t + st._d }); };
+B.handoff = st => { st.hand = { on: true, taken: false, at: st._t }; st.stat.hand++; };
+
+/* ---------- drawing the customer's side ---------- */
+const msgText = m => m.text != null ? esc(m.text) : T(m.k, m.v);
+const isLive = (st, m) => { const i = st.msgs.indexOf(m); return m.keep || !st.msgs.slice(i + 1).some(x => x.who === 'u' && x.at <= now()); };
+function btnRows(m, st) {
+  if (!m.btn || !m.btn.length) return '';
+  const on = isLive(st, m), rows = Array.isArray(m.btn[0]) ? m.btn : m.btn.map(b => [b]);
+  return `<div class="kb${on ? '' : ' old'}">` + rows.map(r => `<div class="kr">${r.map(b =>
+    `<button type="button" data-a="${esc(b.a)}" data-l="${esc(B.skin.inline ? (b.send || '') : (b.l || ''))}"${b.v ? ` data-v='${esc(JSON.stringify(b.v))}'` : ''}${on ? '' : ' disabled'}>${b.i ? I(b.i, 's') : ''}<span>${esc(T(b.l, b.v))}</span></button>`).join('')}</div>`).join('') + '</div>';
+}
+function bubble(m, st, pop) {
+  const out = m.who === 'u', kind = m.kind && B.kinds[m.kind], t = hm(m.at);
+  if (m.who === 's') return `<div class="sys${pop ? ' pop' : ''}" data-id="${m.id}"><span>${T(m.k, m.v)}</span></div>`;
+  const read = out && st.msgs.some(x => x.who !== 'u' && x.at > m.at && x.at <= now());
+  const meta = `<span class="mt">${t}${out ? `<i class="tk${read ? ' rd' : ''}">${I('ticks')}</i>` : ''}</span>`;
+  const who = m.who === 'h' ? `<b class="hn">${esc(st.staff)}</b>` : '';
+  const body = kind ? kind(m, st) : `<div class="tx">${who}${msgText(m)}${meta}</div>`;
+  return `<div class="row ${out ? 'out' : 'in'}${m.who === 'h' ? ' hu' : ''}${pop ? ' pop' : ''}" data-id="${m.id}"><div class="bb${kind ? ' k-' + m.kind : ''}">${body}${kind && m.meta !== false ? `<div class="km">${meta}</div>` : ''}</div>${btnRows(m, st)}</div>`;
+}
+let atBottom = true;
+function drawChat() {
+  const box = $('#msgs'); if (!box) return;
+  const st = B.st, t = now(), all = B.filter ? st.msgs.filter(B.filter) : st.msgs, seen = all.filter(m => m.at <= t), wait = all.filter(m => m.at > t);
+  let day = '', html = '';
+  for (const m of seen) {
+    const dd = new Date(m.at).toDateString(); if (dd !== day) { day = dd; html += `<div class="day"><span>${esc(new Date(m.at).toDateString() === new Date(t).toDateString() ? T('k.today') : dayS(m.at))}</span></div>`; }
+    const pop = !B.shown.has(m.id) && B.painted; B.shown.add(m.id); html += bubble(m, st, pop && !B.calm);
+  }
+  const typing = wait.length && wait[0].who !== 's';
+  html += typing ? `<div class="row in typ"><div class="bb"><i></i><i></i><i></i></div></div>` : '';
+  const ae = document.activeElement, fk = ae && box.contains(ae) && ae.dataset.a ? [(ae.closest('[data-id]') || {}).dataset, ae.dataset.a] : null;
+  const y = box.scrollTop; box.innerHTML = html;
+  if (fk && fk[0]) { const n = $(`[data-id="${fk[0].id}"] [data-a="${CSS.escape(fk[1])}"]`, box); if (n) n.focus({ preventScroll: true }); }
+  if (atBottom) box.scrollTop = box.scrollHeight; else box.scrollTop = y;
+  const sub = $('#csub'); if (sub) sub.textContent = typing ? T('k.typing') : B.head ? B.head(st) : T(B.skin.sub);
+  const q = $('#qrow'); if (q) { const live = st.qr && !wait.length; q.innerHTML = live ? st.qr.map(b => `<button type="button" data-a="${esc(b.a)}" data-l="${esc(b.l || '')}">${b.i ? I(b.i, 's') : ''}${esc(T(b.l, b.v))}</button>`).join('') : ''; q.hidden = !live; }
+  if (B.chatx) B.chatx(st);
+  const due = st.msgs.filter(m => m.at > t).map(m => m.at);
+  clearTimeout(B._rv); if (due.length) B._rv = setTimeout(B.paint, Math.max(30, Math.min(...due) - t + 15));
+}
+
+/* ---------- drawing the shop's side ---------- */
+function drawOwner() {
+  const box = $('#own'); if (!box) return;
+  const st = B.st, O = B.owner;
+  const kpi = O.kpi(st).map(k => `<div><b>${esc(k.v)}</b><span>${esc(T(k.l))}</span></div>`).join('');
+  const tabs = O.tabs.map(tb => { const n = tb.badge ? tb.badge(st) : 0;
+    return `<button type="button" data-o="v.tab:${tb.id}"${tb.id === B.otab ? ' aria-current="true"' : ''}>${I(tb.i, 's')}<span>${esc(T(tb.l))}</span>${n ? `<i class="dot">${n}</i>` : ''}</button>`; }).join('');
+  const body = B.thread ? threadView(st) : (B.otab === 'inbox' ? inboxView(st) : O.render(B.otab, st));
+  const sc = $('.obody', box), y = sc ? sc.scrollTop : 0, ri = $('#oreply'), rv = ri ? ri.value : '', ae = document.activeElement;
+  const keep = ae && box.contains(ae) ? { id: ae.id, o: ae.dataset.o, s: ae.selectionStart, e: ae.selectionEnd } : null;
+  box.innerHTML = `<header class="ohd"><div class="obrand">${B.brand}<div><b>${esc(T('app.name'))}</b><span><i class="live"></i>${esc(T('k.shop_live'))}</span></div></div>
+  <div class="okpi">${kpi}</div><nav class="otabs">${tabs}</nav></header><div class="obody">${body}</div>`;
+  const nb = $('.obody', box); if (nb) nb.scrollTop = B._otop ? 0 : y; B._otop = false;
+  const ni = $('#oreply'); if (ni && rv) ni.value = rv;   /* a reply being typed survives the side being drawn again */
+  if (keep) { const n = keep.id ? document.getElementById(keep.id) : keep.o ? $(`[data-o="${CSS.escape(keep.o)}"]`, box) : null;
+    if (n) { n.focus({ preventScroll: true }); try { if (keep.s != null) n.setSelectionRange(keep.s, keep.e); } catch (e) { } } }
+}
+const ago = t => { const d = new Date(t), td = new Date(now()); return d.toDateString() === td.toDateString() ? hm(t) : (new Date(now() - DAY).toDateString() === d.toDateString() ? T('k.yday') + ' ' + hm(t) : dayS(t)); };
+const ownMsgs = st => B.ownf ? st.msgs.filter(B.ownf) : st.msgs;
+function liveItem(st) {
+  const ms = ownMsgs(st).filter(m => m.at <= now() && m.who !== 's'), last = ms[ms.length - 1];
+  const need = st.hand.on && !st.hand.taken, stt = need ? 'you' : st.hand.taken ? 'staff' : 'bot';
+  return { id: 'live', name: st.me, av: '#7A8699', live: true, text: last ? (last.text != null ? last.text : T(last.k, last.v)).replace(/<[^>]+>/g, '') : '', at: last ? last.at : now(), st: stt };
+}
+function inboxView(st) {
+  const items = [liveItem(st)].concat(st.inbox);
+  return `<div class="inbox">` + items.map(c => `<button type="button" class="conv${c.live ? ' livec' : ''}" data-o="v.open:${c.id}">
+    <i class="av" style="--c:${c.av}">${esc((c.name || '?').slice(0, 1))}</i><div><p><b>${esc(c.name)}</b><small>${esc(ago(c.at))}</small></p>
+    <p><span>${esc(c.text != null ? c.text : T(c.k, c.v))}</span><em class="cs ${c.st}">${esc(T('k.st_' + c.st))}</em></p></div></button>`).join('') + '</div>';
+}
+function threadView(st) {
+  const id = B.thread, live = id === 'live', c = live ? liveItem(st) : st.inbox.find(x => x.id === id);
+  const ms = live ? ownMsgs(st).filter(m => m.at <= now()) : (c.msgs || []);
+  const line = m => m.who === 's' ? `<p class="tsys">${T(m.k, m.v)}</p>` :
+    `<p class="tm ${m.who}"><span class="tw">${esc(m.who === 'u' ? c.name : m.who === 'h' ? st.staff : T('k.botname'))}</span>${m.kind && B.okinds && B.okinds[m.kind] ? B.okinds[m.kind](m, st) : (m.text != null ? esc(m.text) : T(m.k, m.v))}<small>${hm(m.at)}</small></p>`;
+  const act = !live ? '' : st.hand.taken
+    ? `<form class="treply" data-o="v.reply"><input id="oreply" autocomplete="off" placeholder="${esc(T('k.reply'))}" aria-label="${esc(T('k.reply'))}"><button type="submit" class="obtn">${esc(T('k.send'))}</button></form>
+       <button type="button" class="obtn ghost" data-o="release">${esc(T('k.release'))}</button>`
+    : `<button type="button" class="obtn${st.hand.on ? ' hot' : ''}" data-o="take">${I('headset', 's')}${esc(T('k.take'))}</button>`;
+  return `<div class="thread"><button type="button" class="tback" data-o="v.close">${I('left', 's')}${esc(T('k.inbox'))}</button><h3>${esc(c.name)}</h3>
+    <div class="tmsgs">${ms.map(line).join('')}</div><div class="tact">${act}</div></div>`;
+}
+
+/* ---------- the frame: one side or both ---------- */
+B.paint = () => { if (!B.st) return; drawChat(); drawOwner(); B.painted = true; if (B.after_paint) B.after_paint(); };
+B.setView = v => { B.view = v; document.documentElement.dataset.view = v; $$('#strip [data-sv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sv === v))); if (v === 'owner') B.st.unread = 0; B.paint(); };
+B.setLang = l => { if (!LANGS.includes(l)) return; B.lang = l; document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title'); words(); B.paint(); };
+function words() {
+  $$('[data-w]').forEach(el => { el.innerHTML = T(el.dataset.w); });
+  $$('[data-wp]').forEach(el => { el.placeholder = T(el.dataset.wp); el.setAttribute('aria-label', T(el.dataset.wp)); });
+  $$('[data-wal]').forEach(el => el.setAttribute('aria-label', T(el.dataset.wal)));
+  const on = $('.outnote'); if (on) on.innerHTML = T('k.out');
+}
+B.reset = () => { B.timers.forEach(clearTimeout); B.timers = []; B.ev = []; B.shown = new Set(); B.painted = false; B.thread = null; B.otab = B.owner.tabs[0].id;
+  B.st = fresh(); atBottom = true; closeSheet(); B.paint(); };
+const fresh = () => { const st = B.init(); st.hand = { on: false, taken: false }; st.stat = Object.assign({ bot: 0, n: 0, sum: 0, hand: 0 }, st.stat || {}); st.unread = 0; return st; };
+
+/* sheets (a list message's menu, a form): on the customer's phone, from the bottom */
+function sheet(html) { closeSheet(); const ph = $('#phone'); const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = '<i class="grab"></i>' + html; ph.appendChild(el); B.sheetEl = el; requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('in'); $('#shade').classList.add('in'); })); return el; }
+function closeSheet() { const el = B.sheetEl; if (!el) return; B.sheetEl = null; el.classList.remove('in'); const sh = $('#shade'); if (sh) sh.classList.remove('in'); setTimeout(() => el.remove(), B.calm ? 0 : 320); }
+B.sheet = sheet; B.closeSheet = closeSheet;
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-a],[data-o],[data-sv],[data-close]'); if (!a || a.disabled) return;
+  if (a.dataset.sv) { B.setView(a.dataset.sv); return; }
+  if ('close' in a.dataset) { closeSheet(); return; }
+  if (a.dataset.a) {
+    const v = a.dataset.v ? JSON.parse(a.dataset.v) : undefined;
+    if (a.dataset.a.startsWith('v.')) { const f = B.ui[a.dataset.a.slice(2).split(':')[0]]; if (f) f(a.dataset.a.split(':').slice(1), a); return; }
+    closeSheet(); atBottom = true; B.run('u.tap', { a: a.dataset.a, l: a.dataset.l || null, v }); return;
+  }
+  if (a.dataset.o && a.tagName !== 'FORM') {
+    const [n, ...r] = a.dataset.o.split(':');
+    if (n === 'v.tab') { B.otab = r[0]; B.thread = null; B._otop = true; B.paint(); }
+    else if (n === 'v.open') { B.thread = r[0]; B._otop = true; if (r[0] === 'live') B.st.unread = 0; B.paint(); }
+    else if (n === 'v.close') { B.thread = null; B._otop = true; B.paint(); }
+    else if (n.startsWith('v.')) { const f = B.oui && B.oui[n.slice(2)]; if (f) f(r, a); }
+    else B.run('o.' + n, { arg: r.join(':') });
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target;
+  if (f.id === 'compose') { const i = $('#cin'), s = i.value.trim(); if (!s) return; i.value = ''; f.classList.remove('has'); atBottom = true; B.run('u.text', { text: s }); }
+  else if (f.dataset.o === 'v.reply') { const i = $('#oreply'), s = i.value.trim(); if (!s) return; i.value = ''; B.run('o.reply', { text: s }); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'cin') e.target.form.classList.toggle('has', !!e.target.value.trim()); });
+document.addEventListener('scroll', e => { if (e.target.id === 'msgs') { const b = e.target; atBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 40; } }, true);
+
+/* ---------- the tour: a finger that taps and types through it, again and again, until somebody touches the screen ---------- */
+const A = { on: false,
+  wait: ms => new Promise((res, rej) => setTimeout(() => A.on ? res() : rej(new Error('stop')), B.fast ? ms / 10 : ms)),
+  look(sel) { const last = sel.endsWith('!last'), s = last ? sel.slice(0, -5) : sel;
+    for (const r of [B.sheetEl, document]) { if (!r) continue; const els = $$(s, r).filter(n => !n.disabled && (n.offsetParent !== null || n.getClientRects().length)); if (els.length) return last ? els[els.length - 1] : els[0]; } return null; },
+  async find(sel, ms) { const t0 = Date.now(); for (;;) { const el = A.look(sel); if (el) return el; if (Date.now() - t0 > (ms || 9000)) throw new Error('lost ' + sel); await A.wait(150); } },
+  async show(el) { const sc = el.closest('#msgs,.obody,.sbody'); if (!sc) return; const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
+    if (r.top < s.top + 8 || r.bottom > s.bottom - 8) { sc.scrollBy({ top: r.top - s.top - s.height * .45, behavior: B.calm ? 'auto' : 'smooth' }); await A.wait(500); } },
+  async point(el) { await A.show(el); const f = $('.finger'), r = el.getBoundingClientRect(), z = $('#app').getBoundingClientRect();
+    f.style.left = (r.left + r.width / 2 - z.left) + 'px'; f.style.top = (r.top + r.height / 2 - z.top) + 'px'; f.classList.add('on'); await A.wait(620); },
+  async tap(sel, after) { let el = typeof sel === 'string' ? await A.find(sel) : sel; await A.point(el); const f = $('.finger'); f.classList.add('down'); await A.wait(150);
+    if (typeof sel === 'string' && !el.isConnected) el = await A.find(sel);   /* the side it is on was drawn again while the finger moved */
+    if (el.tagName === 'INPUT') el.focus(); else el.click(); f.classList.remove('down'); await A.wait(after == null ? 900 : after); },
+  async type(text, sel) { const i = await A.find(sel || '#cin'); await A.point(i); i.focus();
+    for (const ch of text) { i.value += ch; i.dispatchEvent(new Event('input', { bubbles: true })); await A.wait(85); } await A.wait(350);
+    const f = i.form, btn = f.querySelector('[type=submit]'); await A.tap(btn, 400); },
+  async until(fn, ms) { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > (ms || 12000)) throw new Error('waited too long'); await A.wait(200); } },
+  quiet: () => A.until(() => !B.st.msgs.some(m => m.at > now())),
+  stop() { if (!A.on) return; A.on = false; document.documentElement.classList.remove('auto'); const f = $('.finger'); if (f) f.classList.remove('on'); }
+};
+B.autoplay = async () => {
+  A.on = true; document.documentElement.classList.add('auto');
+  while (A.on) { try { await A.wait(1200); await B.tour(A); await A.wait(2400); } catch (e) { if (!A.on) break; } if (!A.on) break; B.reset(); }
+};
+['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, e => { if (e.isTrusted) A.stop(); }, { passive: true, capture: true }));
+
+/* ---------- start ---------- */
+B.boot = o => {
+  Object.assign(B, o);
+  const de = document.documentElement, framed = self !== top;
+  B.duo = Q.get('duo') === '1' || (!framed && !Q.get('view') && matchMedia('(min-width:900px)').matches);
+  de.classList.toggle('duo', B.duo); de.classList.toggle('inframe', framed); de.classList.toggle('bare', Q.get('bare') === '1');
+  de.dataset.skin = B.skin.id;
+  const sb = `<div class="sbar"><b id="sbt"></b><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5" width="3" height="7" rx=".8"/><rect x="10" y="2.5" width="3" height="9.5" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.8"/><path d="M24 4v4c.8-.3 1.5-1.1 1.5-2S24.8 4.3 24 4z" opacity=".5"/></svg></span></div>`;
+  $('#app').innerHTML = `
+<div id="strip" role="group"><button type="button" data-sv="chat" aria-pressed="true">${I('chat', 's')}<span data-w="k.cust"></span></button><button type="button" data-sv="owner" aria-pressed="false">${I('store', 's')}<span data-w="k.shop"></span><i class="dot" id="sdot" hidden></i></button></div>
+<div class="duo-cap"><p data-w="cap.chat"></p><p data-w="cap.owner"></p></div>
+<div class="stage">
+ <section id="phone" class="side">${sb}
+  <header class="chd"><button type="button" class="ib" data-a="v.back" aria-hidden="true" tabindex="-1">${I('left')}</button><span class="cav">${B.brand}</span>
+   <div class="cn"><b data-w="app.name"></b><small id="csub"></small></div>${B.skin.icons.map(n => `<span class="ib">${I(n)}</span>`).join('')}</header>
+  <div id="msgs" role="log" aria-live="polite"></div>
+  <div id="qrow" class="qrow" hidden></div>
+  <form id="compose" class="cbar" autocomplete="off">${B.skin.left || ''}<label class="cin"><input id="cin" data-wp="k.type" enterkeyhint="send"></label>
+   <button type="submit" class="csend" data-wal="k.send">${I('send')}</button><span class="cmic">${I('mic')}</span></form>
+  ${B.skin.after || ''}<div class="shade" id="shade" data-close></div>
+ </section>
+ <section id="own" class="side"></section>
+</div><i class="finger"></i>`;
+  const clock = () => { const d = new Date(now()); const e = $('#sbt'); if (e) e.textContent = d.getHours() + ':' + pad2(d.getMinutes()); }; clock(); setInterval(clock, 20000);
+  const ql = Q.get('lang'), nl = (navigator.language || '').slice(0, 2);
+  B.lang = LANGS.includes(ql) ? ql : (nl === 'zh' ? 'zh' : nl === 'ms' ? 'ms' : (ql == null && nl === 'en') ? 'en' : 'zh');
+  de.lang = HTMLLANG[B.lang]; document.title = T('app.title');
+  B.otab = B.owner.tabs[0].id; B.st = fresh();
+  words(); B.setView(Q.get('view') === 'owner' ? 'owner' : 'chat');
+  addEventListener('message', e => { const d = e.data || {}, l = d.lang; if (LANGS.includes(l) && l !== B.lang) B.setLang(l);
+    /* the page that holds the sample may type a sentence into it for the visitor (only a page from the same site) */
+    if (typeof d.say === 'string' && d.say.trim() && e.origin === location.origin && B.st) {
+      A.stop(); closeSheet(); if (B.beforeSay) B.beforeSay(); if (!B.duo) B.setView('chat'); atBottom = true; B.run('u.text', { text: d.say.trim().slice(0, 300) }); } });
+  const s = Q.get('s'); if (s && B.jumps && B.jumps[s]) B.jumps[s]();
+  if (Q.get('auto') === '1' && !B.calm && B.tour) B.autoplay();
+};
+/* the strip's dot: something new on the shop's side while you look at the customer's */
+B.after_paint = () => { const d = $('#sdot'); if (d) d.hidden = !(B.view === 'chat' && !B.duo && (B.st.unread > 0 || (B.st.hand.on && !B.st.hand.taken) || (B.owner.alert && B.owner.alert(B.st)))); };
+window.KIT = B; window.KITA = A;
+
+B.W = {"zh":{"k.cust":"客人这边","k.shop":"店家这边","k.shop_live":"跟客人同一段对话，这边实时看到","k.type":"输入消息","k.send":"发送","k.typing":"正在输入…","k.today":"今天","k.yday":"昨天","k.biz":"商家账号","k.joined":"店里的 {n} 接手了这段对话","k.left":"{n} 把对话交回给机器人","k.back_bot":"我回来了，还有什么可以帮你？","k.take":"接手这段对话","k.release":"交回给机器人","k.reply":"回复客人","k.inbox":"全部对话","k.botname":"机器人","k.st_bot":"机器人回了","k.st_you":"需要你","k.st_done":"已处理","k.st_staff":"店员在回","k.sec":"{n} 秒","k.out":"样板 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/chatbot\">Dinamics</a> 制作","app.title":"窑记 Kiln & Co. · Telegram 网店样板","app.name":"窑记 · 小店","cap.chat":"客人在 Telegram 里看到的","cap.owner":"你在工作室看到的","chan.name":"窑记 Kiln & Co.","chan.subs":"{n} 位订阅者","chan.mute":"静音","chan.unmute":"取消静音","tg.bot":"机器人","tg.menu":"菜单","tg.cmds":"命令","tg.chats":"聊天","tg.search":"搜索","tg.hint":"这两个都是窑记的：频道发新品，机器人接单、答问题、收钱。","c.start":"/start","c.shop":"/shop","c.cart":"/cart","c.orders":"/orders","c.help":"/help","c.staff":"/staff","cmd.shop":"看看所有东西","cmd.cart":"我的购物车","cmd.orders":"我的订单","cmd.help":"常见问题","cmd.staff":"找工作室的人","g.mug":"马克杯","g.bowl":"粗陶饭碗","g.plate":"平盘","g.vase":"小花瓶","g.coaster":"陶瓷杯垫","gd.mug":"手拉坯，350 ml，拿在手里刚刚好。","gd.bowl":"直径 12 cm，一碗饭的量，碗底留着陶土本来的颜色。","gd.plate":"26 cm，边缘微微翘起，汤汁不会流出来。","gd.vase":"高 14 cm，插一两枝刚好。这一窑只出了 12 个。","gd.coaster":"直径 10 cm，底下有软垫，不刮桌子。","gl.ash":"灰釉","gl.oat":"米白","gl.ink":"墨蓝","gl.moss":"苔绿","gl.rust":"铁锈红","ln.c":"{c}{n}","sz.mug":"容量 350 ml，高 9 cm","sz.bowl":"直径 12 cm，装 400 ml","sz.plate":"直径 26 cm","sz.vase":"高 14 cm，瓶口 2 cm","sz.coaster":"直径 10 cm","btn.buybot":"在机器人里买","btn.seemug":"看看这只杯子","btn.more":"看看别的","btn.shop":"看看商品","btn.checkout":"结账","btn.addc":"加一个杯垫 · {p}","btn.pay":"付款 {p}","btn.track":"看看到哪了","btn.orders":"我的订单","btn.staff":"找工作室的人","btn.photo":"发照片给工作室","btn.good":"很喜欢","btn.bad":"有问题","q.n":"{n}","cat.n":"{n} · {p}","faq.ship":"运费","faq.when":"几天到","faq.broken":"碎了怎么办","faq.returns":"退货","faq.care":"能进洗碗机、微波炉吗","b.hi":"你好，这里是窑记的小店。左下角「菜单」里能看商品、看订单；也可以直接打字，比如「两个墨蓝的杯子」。","b.pickc":"选一个釉色：","b.pickq":"要几个？","b.low":"只剩 {q} 个","b.howmany":"{n}，要几个？","b.added":"放进购物车了：","b.yourcart":"你的购物车：","b.empty":"购物车还是空的。","b.short":"{n}只剩 {q} 个，先帮你放 {q} 个。","b.gone":"{n}这一窑卖完了，下一窑出来会在频道里说。","b.cat":"这一季我们做的：","b.whichc":"{c}的有这几样：","b.nocolor":"{n}没有{c}的，有这几种：{l}。","b.ship":"满 {f} 包邮，不满收 {s}。要明天到可以选快递，{e}。","b.shipgap":"你现在是 {n}，还差 {g}。加一个 {c} 的杯垫就包邮了，省下的运费一算，杯垫等于只要 {x}。","b.shipgap2":"你现在是 {n}，再买 {g} 就包邮。","b.shipok":"你这一单已经包邮了。","b.when":"标准配送 2–4 天到，快递明天到。下午 3 点前付款，当天就寄出。","b.broken":"运输里碎了，拍张照片发给我们就好，我们免费再寄一个新的，碎的不用寄回。","b.returns":"收到 7 天内，没用过的都可以退。退款 3 天内回到你付款的那张卡上。","b.care":"马克杯、饭碗、平盘都能进洗碗机和微波炉，不要进烤箱。小花瓶用手洗就好。","b.size1":"{n}：{s}。","b.size":"马克杯 350 ml · 饭碗直径 12 cm · 平盘 26 cm · 小花瓶高 14 cm · 杯垫 10 cm。","b.gift":"送人的话跟我说一声，我们用牛皮纸包好，不放价格单，不加钱。","b.hand":"每一个都是手拉坯、手上釉，颜色和釉流会有一点不一样。照片都是同一窑拍的。","b.stock1":"{n}还有 {q} 个。","b.stock":"都有货。小花瓶快卖完了，只剩 {q} 个。","b.staff":"好的，我请工作室的人来回你，一般几分钟内。","b.bulk":"20 个以上的订单由店主报价，我请她直接回你。","b.thanks":"不客气！","b.unknown":"这句我还不会回答。想看看商品，还是请工作室的人回你？","b.help":"常见的问题：","b.inv":"账单在这里，点「付款」就在 Telegram 里付完，不用离开聊天。","b.paidsys":"你向 {n} 付了 {p}","b.ordered":"收到了，谢谢！订单 {o}，{d}。打包好了、寄出去了，我都会在这里告诉你。","b.packed":"打包好了：每一件都包了三层纸，今天寄出。","b.shipped":"寄出去了！快递单号 {t}，{d}。","b.delivered":"送到了。用得开心，有什么不对随时找我。","b.fbgood":"太好了！下一窑出来，你会在频道里第一个知道。","b.fbbad":"抱歉！我请工作室的人马上来看。","b.yours":"订单 {o}：","b.pastord":"你上一单是 {o}（{n}），上周已经送到了。","b.notyours":"这个单号不是你的，我只能查你自己的订单。","b.dm":"{n}，你上次买的墨蓝粗陶饭碗，这次出了同一种釉的马克杯，{p} 一只。","post.new":"新品：马克杯，三种釉色\n灰釉、米白、墨蓝，每只 $28。手拉坯，每一只的釉流都不一样。","post.p1":"平盘补货了\n灰釉和米白各 20 只。这一批的釉面更亮一点，盛菜好看。","post.p2":"这一窑的小花瓶\n只有 12 个，每个的颜色都不太一样。","cart.sub":"小计","cart.free":"包邮了","cart.gap":"再买 {g} 就包邮","inv.h":"窑记 Kiln & Co. 订单","inv.tag":"账单","inv.ship":"运费","pay.h":"结账","pay.ship":"运费","pay.free":"免运费","pay.tot":"合计","pay.how":"怎么寄","ship.std":"标准配送","ship.exp":"快递","shipd.std":"2–4 天到","shipd.exp":"明天到","pay.card":"付款方式","pay.addr":"寄到","pay.addrv":"Harbour Road 12 号","pay.note":"卡号只交给支付服务商，店里看不到。","pay.go":"付款 {p}","ord.h":"订单 {o}","ord.trk":"快递单号 {t}","step.paid":"已付款","step.packed":"打包好了","step.shipped":"寄出了","step.done":"送到了","o.push":"推送","o.orders":"订单","o.inbox":"对话","kpi.chats":"今天的对话","kpi.bot":"机器人自己答完","kpi.speed":"平均回复","kpi.orders":"今天的订单","o.newpost":"新帖子","o.to":"发到「{n}」频道 · {s} 位订阅者","o.btnline":"帖子下面带一个按钮：「{b}」","o.dm":"同时私信 {n} 位用过机器人的老客人，每人按买过的东西换一句话","o.publish":"发布","o.justnow":"刚发布","o.views":"频道里看过","o.sent":"私信已发出","o.clicks":"点进机器人","o.ordersfrom":"因此下单","o.sending":"Telegram 让机器人每秒发大约 {r} 条，正在一条条发…","o.sentall":"{n} 条私信都发出去了","o.past":"之前的帖子","o.mini":"看过 {v} · 点进 {c} · 下单 {o} · {r}","os.paid":"待打包","os.packed":"待寄出","os.shipped":"在路上","os.done":"已送到","o.none":"暂时没有","o.packb":"打包好了","o.shipb":"寄出","o.doneb":"标记送到","o.paidtag":"已付","o.src_push":"来自这次推送","o.src_chan":"来自频道","o.src_bot":"机器人里下单","o.night":"{t} 下的单","seed.b1":"你的订单 K2041 送到了。用得开心，有问题随时找我。","seed.c1":"问能不能进洗碗机","seed.c1u":"平盘能放洗碗机吗？","seed.c2":"查 K2084 到哪了","seed.c2u":"K2084 到哪了","seed.c2b":"K2084 昨晚寄出了，快递单号 KC 7310 2084，2–4 天到。","seed.c3":"想给餐厅订 40 个碗，店主回了","seed.c3u":"我们餐厅想订 40 个饭碗，可以吗？","seed.c3h":"可以，40 个下个月中能做好，我把报价发给你。"},"en":{"k.cust":"Customer","k.shop":"Your shop","k.shop_live":"The same conversation, live on your side","k.type":"Message","k.send":"Send","k.typing":"typing…","k.today":"Today","k.yday":"Yesterday","k.biz":"Business account","k.joined":"{n} from the shop joined the chat","k.left":"{n} handed the chat back to the bot","k.back_bot":"I am back. Anything else I can help with?","k.take":"Take over this chat","k.release":"Hand back to the bot","k.reply":"Reply to the customer","k.inbox":"All chats","k.botname":"Bot","k.st_bot":"Bot replied","k.st_you":"Needs you","k.st_done":"Resolved","k.st_staff":"Staff replying","k.sec":"{n} s","k.out":"A sample with demo content · made by <a href=\"https://dinamics.dev/craft/chatbot\">Dinamics</a>","app.title":"Kiln & Co. · a Telegram shop sample","app.name":"Kiln & Co. Shop","cap.chat":"What the customer sees on Telegram","cap.owner":"What you see in the studio","chan.name":"Kiln & Co.","chan.subs":"{n} subscribers","chan.mute":"Mute","chan.unmute":"Unmute","tg.bot":"bot","tg.menu":"Menu","tg.cmds":"Commands","tg.chats":"Chats","tg.search":"Search","tg.hint":"Both belong to Kiln & Co.: the channel shows new pieces, the bot takes orders, answers questions and takes payment.","c.start":"/start","c.shop":"/shop","c.cart":"/cart","c.orders":"/orders","c.help":"/help","c.staff":"/staff","cmd.shop":"Everything we make","cmd.cart":"My cart","cmd.orders":"My orders","cmd.help":"Common questions","cmd.staff":"Talk to the studio","g.mug":"Mug","g.bowl":"Rice bowl","g.plate":"Dinner plate","g.vase":"Bud vase","g.coaster":"Coaster","gd.mug":"Thrown on the wheel, 350 ml, sits right in the hand.","gd.bowl":"Twelve centimetres across, one helping of rice, the foot left in bare clay.","gd.plate":"Twenty-six centimetres with a lifted rim, so sauces stay on the plate.","gd.vase":"Fourteen centimetres tall, made for one or two stems. Only 12 came out of this firing.","gd.coaster":"Ten centimetres across with a soft base that will not scratch the table.","gl.ash":"Ash grey","gl.oat":"Oat white","gl.ink":"Ink blue","gl.moss":"Moss green","gl.rust":"Rust red","ln.c":"{n} · {c}","sz.mug":"350 ml, 9 cm tall","sz.bowl":"12 cm across, holds 400 ml","sz.plate":"26 cm across","sz.vase":"14 cm tall with a 2 cm opening","sz.coaster":"10 cm across","btn.buybot":"Buy in the bot","btn.seemug":"See the mug","btn.more":"See something else","btn.shop":"Browse","btn.checkout":"Check out","btn.addc":"Add a coaster · {p}","btn.pay":"Pay {p}","btn.track":"Track it","btn.orders":"My orders","btn.staff":"Talk to the studio","btn.photo":"Send the studio a photo","btn.good":"Love it","btn.bad":"Something is wrong","q.n":"{n}","cat.n":"{n} · {p}","faq.ship":"Shipping","faq.when":"How long it takes","faq.broken":"If it breaks","faq.returns":"Returns","faq.care":"Dishwasher and microwave","b.hi":"Hi, this is the Kiln & Co. shop. The Menu button has everything we make and your orders, or just type, for example \"two ink blue mugs\".","b.pickc":"Pick a glaze:","b.pickq":"How many?","b.low":"Only {q} left","b.howmany":"{n}: how many?","b.added":"In your cart:","b.yourcart":"Your cart:","b.empty":"Your cart is empty.","b.short":"There are only {q} left of the {n}, so I have added {q}.","b.gone":"The {n} from this firing has sold out. The channel will say when the next one is ready.","b.cat":"What we make this season:","b.whichc":"These come in {c}:","b.nocolor":"The {n} does not come in {c}. It comes in {l}.","b.ship":"Shipping is free from {f}; below that it is {s}. Next-day delivery is {e}.","b.shipgap":"You are at {n}, {g} short. Add a {c} coaster and shipping is free, which makes the coaster cost you {x}.","b.shipgap2":"You are at {n}; {g} more and shipping is free.","b.shipok":"Your order already ships free.","b.when":"Standard takes 2–4 days; next-day arrives tomorrow. Pay before 3 pm and it goes out the same day.","b.broken":"If it arrives broken, send us a photo and we post a new one free. No need to send the broken one back.","b.returns":"Unused pieces can be returned within 7 days. The refund reaches the card you paid with within 3 days.","b.care":"Mugs, bowls and plates can go in the dishwasher and the microwave, but not the oven. Wash the bud vase by hand.","b.size1":"{n}: {s}.","b.size":"Mug 350 ml · rice bowl 12 cm · dinner plate 26 cm · bud vase 14 cm tall · coaster 10 cm.","b.gift":"If it is a gift, tell me and we wrap it in kraft paper with no price slip, at no charge.","b.hand":"Each piece is thrown and glazed by hand, so the colour and the drips vary a little. The photos are from the same firing.","b.stock1":"{n}: {q} left.","b.stock":"Everything is in stock. The bud vase is nearly gone: {q} left.","b.staff":"Sure, I am getting someone from the studio. They usually reply within a few minutes.","b.bulk":"Orders of 20 or more are priced by the owner, so I am asking her to reply to you.","b.thanks":"You are welcome!","b.unknown":"I cannot answer that one yet. Would you like to browse, or shall I get someone from the studio?","b.help":"Common questions:","b.inv":"Here is your invoice. Tap Pay to pay inside Telegram without leaving the chat.","b.paidsys":"You paid {p} to {n}","b.ordered":"Got it, thank you! Order {o}, {d}. I will tell you here when it is packed and when it leaves.","b.packed":"Packed: every piece is wrapped in three layers of paper, and it goes out today.","b.shipped":"It is on its way! Tracking number {t}, {d}.","b.delivered":"Delivered. Enjoy it, and tell me if anything is not right.","b.fbgood":"Lovely! When the next firing comes out, the channel will tell you first.","b.fbbad":"Sorry about that. I am getting someone from the studio right away.","b.yours":"Order {o}:","b.pastord":"Your last order was {o} ({n}), delivered last week.","b.notyours":"That order is not yours, so I cannot show it. I can only look up your own orders.","b.dm":"{n}, the ink blue rice bowls you bought last time now have a matching mug, {p} each.","post.new":"New: the mug, in three glazes\nAsh grey, oat white and ink blue, $28 each. Thrown by hand, so no two drip alike.","post.p1":"Dinner plates are back\nTwenty each in ash grey and oat white. This batch came out a little glossier.","post.p2":"Bud vases from this firing\nOnly twelve, and each one came out a slightly different colour.","cart.sub":"Subtotal","cart.free":"Free shipping","cart.gap":"{g} more for free shipping","inv.h":"Kiln & Co. order","inv.tag":"Invoice","inv.ship":"Shipping","pay.h":"Checkout","pay.ship":"Shipping","pay.free":"Free","pay.tot":"Total","pay.how":"Shipping method","ship.std":"Standard","ship.exp":"Next day","shipd.std":"arriving in 2–4 days","shipd.exp":"arriving tomorrow","pay.card":"Payment method","pay.addr":"Ship to","pay.addrv":"12 Harbour Road","pay.note":"Card details go only to the payment provider. The shop never sees them.","pay.go":"Pay {p}","ord.h":"Order {o}","ord.trk":"Tracking {t}","step.paid":"Paid","step.packed":"Packed","step.shipped":"On its way","step.done":"Delivered","o.push":"Posts","o.orders":"Orders","o.inbox":"Chats","kpi.chats":"Chats today","kpi.bot":"Handled by the bot","kpi.speed":"Average reply","kpi.orders":"Orders today","o.newpost":"New post","o.to":"To the {n} channel · {s} subscribers","o.btnline":"With a button under it: \"{b}\"","o.dm":"Also message the {n} customers who have used the bot, each with a line about what they bought before","o.publish":"Publish","o.justnow":"Just published","o.views":"Seen in the channel","o.sent":"Messages sent","o.clicks":"Opened the bot","o.ordersfrom":"Orders from it","o.sending":"Telegram lets a bot send about {r} a second, so they are going out one by one…","o.sentall":"All {n} messages have gone out","o.past":"Earlier posts","o.mini":"{v} views · {c} opened the bot · {o} orders · {r}","os.paid":"To pack","os.packed":"To send","os.shipped":"On the way","os.done":"Delivered","o.none":"None right now","o.packb":"Mark as packed","o.shipb":"Send it","o.doneb":"Mark as delivered","o.paidtag":"paid","o.src_push":"From this post","o.src_chan":"From the channel","o.src_bot":"Ordered in the bot","o.night":"Ordered at {t}","seed.b1":"Your order K2041 has been delivered. Enjoy it, and message me any time.","seed.c1":"Asked about the dishwasher","seed.c1u":"Can the plates go in the dishwasher?","seed.c2":"Tracked K2084","seed.c2u":"Where is K2084?","seed.c2b":"K2084 went out last night, tracking KC 7310 2084, arriving in 2–4 days.","seed.c3":"Wants 40 bowls for a restaurant; the owner replied","seed.c3u":"Could our restaurant order 40 rice bowls?","seed.c3h":"Yes, 40 can be ready by the middle of next month. I will send you a quote."},"ms":{"k.cust":"Pelanggan","k.shop":"Kedai anda","k.shop_live":"Perbualan yang sama, terus di pihak anda","k.type":"Mesej","k.send":"Hantar","k.typing":"sedang menaip…","k.today":"Hari ini","k.yday":"Semalam","k.biz":"Akaun perniagaan","k.joined":"{n} dari kedai menyertai sembang","k.left":"{n} menyerahkan semula sembang kepada bot","k.back_bot":"Saya kembali. Ada lagi yang boleh saya bantu?","k.take":"Ambil alih sembang ini","k.release":"Serahkan semula kepada bot","k.reply":"Balas pelanggan","k.inbox":"Semua sembang","k.botname":"Bot","k.st_bot":"Bot membalas","k.st_you":"Perlu anda","k.st_done":"Selesai","k.st_staff":"Staf sedang membalas","k.sec":"{n} saat","k.out":"Contoh dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/chatbot\">Dinamics</a>","app.title":"Kiln & Co. · contoh kedai Telegram","app.name":"Kedai Kiln & Co.","cap.chat":"Apa yang pelanggan lihat di Telegram","cap.owner":"Apa yang anda lihat di studio","chan.name":"Kiln & Co.","chan.subs":"{n} pelanggan","chan.mute":"Senyapkan","chan.unmute":"Nyahsenyap","tg.bot":"bot","tg.menu":"Menu","tg.cmds":"Arahan","tg.chats":"Sembang","tg.search":"Cari","tg.hint":"Kedua-duanya milik Kiln & Co.: saluran menunjukkan barang baharu, bot menerima pesanan, menjawab soalan dan menerima bayaran.","c.start":"/start","c.shop":"/shop","c.cart":"/cart","c.orders":"/orders","c.help":"/help","c.staff":"/staff","cmd.shop":"Semua yang kami buat","cmd.cart":"Troli saya","cmd.orders":"Pesanan saya","cmd.help":"Soalan lazim","cmd.staff":"Bercakap dengan studio","g.mug":"Mug","g.bowl":"Mangkuk nasi","g.plate":"Pinggan makan","g.vase":"Pasu bunga kecil","g.coaster":"Alas cawan","gd.mug":"Dibentuk di roda, 350 ml, selesa dalam genggaman.","gd.bowl":"Lebar 12 cm, cukup untuk sehidang nasi, kakinya dibiarkan tanah liat asli.","gd.plate":"26 cm dengan bibir yang sedikit terangkat, jadi kuah tidak tumpah.","gd.vase":"Tinggi 14 cm, untuk satu atau dua tangkai. Hanya 12 keluar dari pembakaran ini.","gd.coaster":"Lebar 10 cm dengan tapak lembut yang tidak mencalarkan meja.","gl.ash":"Kelabu abu","gl.oat":"Putih oat","gl.ink":"Biru dakwat","gl.moss":"Hijau lumut","gl.rust":"Merah karat","ln.c":"{n} · {c}","sz.mug":"350 ml, tinggi 9 cm","sz.bowl":"lebar 12 cm, muat 400 ml","sz.plate":"lebar 26 cm","sz.vase":"tinggi 14 cm, mulut 2 cm","sz.coaster":"lebar 10 cm","btn.buybot":"Beli dalam bot","btn.seemug":"Lihat mug ini","btn.more":"Lihat yang lain","btn.shop":"Lihat barang","btn.checkout":"Bayar sekarang","btn.addc":"Tambah alas cawan · {p}","btn.pay":"Bayar {p}","btn.track":"Jejak","btn.orders":"Pesanan saya","btn.staff":"Bercakap dengan studio","btn.photo":"Hantar gambar kepada studio","btn.good":"Suka sangat","btn.bad":"Ada masalah","q.n":"{n}","cat.n":"{n} · {p}","faq.ship":"Penghantaran","faq.when":"Berapa lama","faq.broken":"Kalau pecah","faq.returns":"Pemulangan","faq.care":"Mesin basuh pinggan dan ketuhar gelombang mikro","b.hi":"Hai, ini kedai Kiln & Co. Butang Menu ada semua barang kami dan pesanan anda, atau taip sahaja, contohnya \"dua mug biru dakwat\".","b.pickc":"Pilih warna:","b.pickq":"Berapa banyak?","b.low":"Tinggal {q} sahaja","b.howmany":"{n}: berapa banyak?","b.added":"Sudah dalam troli anda:","b.yourcart":"Troli anda:","b.empty":"Troli anda masih kosong.","b.short":"Tinggal {q} sahaja untuk {n}, jadi saya masukkan {q}.","b.gone":"{n} dari pembakaran ini sudah habis. Saluran akan beritahu bila yang seterusnya siap.","b.cat":"Yang kami buat musim ini:","b.whichc":"Yang ada dalam {c}:","b.nocolor":"{n} tiada dalam {c}. Ada dalam {l}.","b.ship":"Penghantaran percuma dari {f}; bawah itu {s}. Penghantaran esok {e}.","b.shipgap":"Anda pada {n}, kurang {g}. Tambah alas cawan {c} dan penghantaran jadi percuma, jadi alas cawan itu cuma {x}.","b.shipgap2":"Anda pada {n}; tambah {g} lagi dan penghantaran percuma.","b.shipok":"Pesanan anda sudah dapat penghantaran percuma.","b.when":"Biasa ambil 2–4 hari; ekspres sampai esok. Bayar sebelum 3 petang dan ia dihantar hari yang sama.","b.broken":"Kalau sampai dalam keadaan pecah, hantar gambar kepada kami dan kami pos yang baharu secara percuma. Tak perlu hantar balik yang pecah.","b.returns":"Barang yang belum digunakan boleh dipulangkan dalam 7 hari. Bayaran balik masuk ke kad yang anda guna dalam 3 hari.","b.care":"Mug, mangkuk dan pinggan boleh masuk mesin basuh pinggan dan ketuhar gelombang mikro, tetapi bukan ketuhar biasa. Basuh pasu dengan tangan.","b.size1":"{n}: {s}.","b.size":"Mug 350 ml · mangkuk nasi 12 cm · pinggan makan 26 cm · pasu tinggi 14 cm · alas cawan 10 cm.","b.gift":"Kalau untuk hadiah, beritahu saya dan kami balut dengan kertas kraf tanpa slip harga, tanpa caj.","b.hand":"Setiap satu dibentuk dan diwarnakan dengan tangan, jadi warna dan titisannya sedikit berbeza. Gambar-gambar ini dari pembakaran yang sama.","b.stock1":"{n}: tinggal {q}.","b.stock":"Semua ada stok. Pasu bunga kecil hampir habis: tinggal {q}.","b.staff":"Baik, saya panggil seseorang dari studio. Biasanya mereka membalas dalam beberapa minit.","b.bulk":"Pesanan 20 atau lebih diberi harga oleh pemilik, jadi saya minta dia membalas anda.","b.thanks":"Sama-sama!","b.unknown":"Saya belum boleh menjawab itu. Mahu lihat barang, atau saya panggil seseorang dari studio?","b.help":"Soalan lazim:","b.inv":"Ini invois anda. Tekan Bayar untuk membayar dalam Telegram tanpa keluar dari sembang.","b.paidsys":"Anda membayar {p} kepada {n}","b.ordered":"Diterima, terima kasih! Pesanan {o}, {d}. Saya akan beritahu di sini bila ia dibungkus dan bila ia dihantar.","b.packed":"Sudah dibungkus: setiap barang dibalut tiga lapis kertas, dan dihantar hari ini.","b.shipped":"Dalam perjalanan! Nombor jejak {t}, {d}.","b.delivered":"Sudah sampai. Selamat menggunakan, dan beritahu saya jika ada yang tidak kena.","b.fbgood":"Bagus! Bila pembakaran seterusnya siap, saluran akan beritahu anda dahulu.","b.fbbad":"Maaf. Saya panggil seseorang dari studio sekarang.","b.yours":"Pesanan {o}:","b.pastord":"Pesanan terakhir anda {o} ({n}), sampai minggu lepas.","b.notyours":"Pesanan itu bukan milik anda, jadi saya tidak boleh tunjukkan. Saya hanya boleh semak pesanan anda sendiri.","b.dm":"{n}, mangkuk nasi biru dakwat yang anda beli dahulu kini ada mug yang sepadan, {p} sebiji.","post.new":"Baharu: mug, dalam tiga warna\nKelabu abu, putih oat dan biru dakwat, $28 sebiji. Dibentuk dengan tangan, jadi tiada dua yang sama.","post.p1":"Pinggan makan kembali\nDua puluh setiap satu dalam kelabu abu dan putih oat. Kumpulan ini lebih berkilat sedikit.","post.p2":"Pasu bunga kecil dari pembakaran ini\nHanya dua belas, dan setiap satu warnanya sedikit berbeza.","cart.sub":"Jumlah kecil","cart.free":"Penghantaran percuma","cart.gap":"{g} lagi untuk penghantaran percuma","inv.h":"Pesanan Kiln & Co.","inv.tag":"Invois","inv.ship":"Penghantaran","pay.h":"Pembayaran","pay.ship":"Penghantaran","pay.free":"Percuma","pay.tot":"Jumlah","pay.how":"Kaedah penghantaran","ship.std":"Biasa","ship.exp":"Ekspres","shipd.std":"sampai dalam 2–4 hari","shipd.exp":"sampai esok","pay.card":"Kaedah pembayaran","pay.addr":"Hantar ke","pay.addrv":"12 Harbour Road","pay.note":"Butiran kad hanya pergi kepada penyedia pembayaran. Kedai tidak pernah melihatnya.","pay.go":"Bayar {p}","ord.h":"Pesanan {o}","ord.trk":"Nombor jejak {t}","step.paid":"Dibayar","step.packed":"Dibungkus","step.shipped":"Dihantar","step.done":"Sampai","o.push":"Hantaran","o.orders":"Pesanan","o.inbox":"Sembang","kpi.chats":"Sembang hari ini","kpi.bot":"Diurus oleh bot","kpi.speed":"Purata balasan","kpi.orders":"Pesanan hari ini","o.newpost":"Hantaran baharu","o.to":"Ke saluran {n} · {s} pelanggan","o.btnline":"Dengan butang di bawahnya: \"{b}\"","o.dm":"Juga hantar mesej kepada {n} pelanggan yang pernah guna bot, setiap satu dengan ayat tentang apa yang mereka beli dahulu","o.publish":"Terbitkan","o.justnow":"Baru diterbitkan","o.views":"Dilihat di saluran","o.sent":"Mesej dihantar","o.clicks":"Membuka bot","o.ordersfrom":"Pesanan daripadanya","o.sending":"Telegram membenarkan bot menghantar kira-kira {r} sesaat, jadi mesej dihantar satu demi satu…","o.sentall":"Kesemua {n} mesej sudah dihantar","o.past":"Hantaran sebelum ini","o.mini":"{v} tontonan · {c} membuka bot · {o} pesanan · {r}","os.paid":"Untuk dibungkus","os.packed":"Untuk dihantar","os.shipped":"Dalam perjalanan","os.done":"Sampai","o.none":"Tiada buat masa ini","o.packb":"Tanda sudah dibungkus","o.shipb":"Hantar","o.doneb":"Tanda sudah sampai","o.paidtag":"dibayar","o.src_push":"Daripada hantaran ini","o.src_chan":"Daripada saluran","o.src_bot":"Dipesan dalam bot","o.night":"Dipesan pada {t}","seed.b1":"Pesanan anda K2041 sudah sampai. Selamat menggunakan, dan mesej saya bila-bila masa.","seed.c1":"Tanya tentang mesin basuh pinggan","seed.c1u":"Pinggan boleh masuk mesin basuh pinggan?","seed.c2":"Jejak K2084","seed.c2u":"K2084 di mana?","seed.c2b":"K2084 dihantar malam tadi, nombor jejak KC 7310 2084, sampai dalam 2–4 hari.","seed.c3":"Mahu 40 mangkuk untuk restoran; pemilik membalas","seed.c3u":"Boleh restoran kami pesan 40 mangkuk nasi?","seed.c3h":"Boleh, 40 boleh siap pada pertengahan bulan depan. Saya hantar sebut harga."}};
+/* 窑记 Kiln & Co.: a small studio that throws and glazes its own tableware and sells it on Telegram, a channel for new pieces and a bot that sells.
+   The pieces and their glazes, the pictures, the channel's earlier posts, the week's orders and the other customers' chats. */
+const GOODS = [
+  { k: 'mug', p: 28, cs: ['ash', 'oat', 'ink'], left: 40 },
+  { k: 'bowl', p: 22, cs: ['oat', 'ink', 'moss'], left: 26 },
+  { k: 'plate', p: 34, cs: ['ash', 'oat'], left: 18 },
+  { k: 'vase', p: 30, cs: ['ink', 'moss', 'rust'], left: 3 },
+  { k: 'coaster', p: 8, cs: [], left: 60 },
+];
+const GD = Object.fromEntries(GOODS.map(g => [g.k, g]));
+const GLAZE = { ash: ['#BCB8AD', '#8D887E'], oat: ['#F2EADB', '#D6C9B1'], ink: ['#3D5B7C', '#22374F'], moss: ['#8E9B67', '#5D693D'], rust: ['#C47D50', '#8C4C29'] };
+const CLAY = '#C9A27E';
+const FREE = 60, SHIP = 6, EXP = 12;        // shipping is free from $60, otherwise $6; next day is $12
+const SUBS = 1240, DMS = 600, RATE = 30;    // the channel's subscribers; customers who have used the bot; a bot may send about 30 messages a second
+const SAYS = {
+  mug: ['马克杯', '杯子', '杯', 'mug', 'cup', 'cawan'],
+  bowl: ['饭碗', '碗', 'bowl', 'mangkuk'],
+  plate: ['平盘', '盘子', '盘', '碟', 'plate', 'pinggan'],
+  vase: ['花瓶', '瓶', 'vase', 'pasu'],
+  coaster: ['杯垫', 'coaster', 'alas cawan', 'lapik cawan'],
+};
+const GLSAY = {
+  ash: ['灰釉', '灰色', '灰', 'ash', 'grey', 'gray', 'kelabu'],
+  oat: ['米白', '奶白', '白色', '白', 'oat', 'cream', 'white', 'putih', 'krim'],
+  ink: ['墨蓝', '深蓝', '蓝色', '蓝', 'ink', 'blue', 'navy', 'biru'],
+  moss: ['苔绿', '绿色', '绿', 'moss', 'green', 'hijau', 'lumut'],
+  rust: ['铁锈红', '锈红', '红', 'rust', 'red', 'merah', 'karat'],
+};
+/* pictures: each piece drawn on linen, the glaze over bare clay with its drip line and speckles; the studio's mark */
+const ART = (() => {
+  const rnd = seed => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+  const dots = (n, x0, y0, w, h, c, seed) => { const r = rnd(seed); let o = ''; for (let i = 0; i < n; i++) o += `<circle cx="${(x0 + r() * w).toFixed(1)}" cy="${(y0 + r() * h).toFixed(1)}" r="${(.35 + r() * .75).toFixed(2)}" fill="${c}" opacity="${(.45 + r() * .4).toFixed(2)}"/>`; return o; };
+  const wave = (x, y, w, n, a) => { let d = `L${x} ${y}`; const s = w / n; for (let i = 0; i < n; i++) d += `q${(-s / 2).toFixed(2)} ${i % 2 ? -a : a} ${(-s).toFixed(2)} 0`; return d; };
+  const shadow = (rx, ry) => [1, .6, .35].map((k, i) => `<ellipse cx="0" cy="0" rx="${(rx * (1 + i * .2)).toFixed(1)}" ry="${(ry * (1 + i * .3)).toFixed(1)}" fill="#4A3424" opacity="${(.15 * k).toFixed(3)}"/>`).join('');
+  const scene = inner => `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="klin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F0E8"/><stop offset="1" stop-color="#E9E0D1"/></linearGradient></defs>
+    <rect width="160" height="120" fill="url(#klin)"/><rect y="88" width="160" height="32" fill="#DDD0BB"/><rect y="88" width="160" height="1.2" fill="#F8F3EB" opacity=".9"/>${inner}</svg>`;
+  const at = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
+  const mug = g => { const [a, b] = GLAZE[g], out = 'M-20 -46H20V-3a3 3 0 0 1-3 3H-17a3 3 0 0 1-3-3z';
+    return shadow(25, 4) + `<path d="M19 -37c10 0 12.5 4 12.5 11.5S27 -13 19 -13" fill="none" stroke="${b}" stroke-width="5.5" stroke-linecap="round"/>
+    <clipPath id="kcm"><path d="${out}"/></clipPath><path d="${out}" fill="${CLAY}"/><g clip-path="url(#kcm)"><path d="M-21 -47H21V-13${wave(21, -13, 42, 10, 1.6)}Z" fill="${a}"/>
+    <path d="M-9 -14c0 4 1 8 2.2 8s2-4 2-8zM8 -14c0 3 .8 6 1.8 6s1.6-3 1.6-6z" fill="${a}"/><path d="M-21 -47H21V-40c-14 3-28 3-42 0z" fill="${b}" opacity=".45"/>
+    ${dots(30, -18, -43, 36, 28, b, 7)}<path d="M13 -43c2.5 9 2.5 21 .8 29" stroke="#fff" stroke-width="2.6" opacity=".26" stroke-linecap="round" fill="none"/></g>
+    <ellipse cx="0" cy="-46" rx="20" ry="3.4" fill="${b}"/><ellipse cx="0" cy="-45.7" rx="17.4" ry="2.5" fill="#1E140C" opacity=".28"/>`; };
+  const bowl = g => { const [a, b] = GLAZE[g], out = 'M-31 -30C-31 -13 -19 -5 -9 -4L-8 0H8L9 -4C19 -5 31 -13 31 -30Z';
+    return shadow(22, 3.6) + `<clipPath id="kcb"><path d="${out}"/></clipPath><path d="${out}" fill="${CLAY}"/><g clip-path="url(#kcb)"><path d="M-32 -31H32V-10${wave(32, -10, 64, 12, 1.5)}Z" fill="${a}"/>
+    ${dots(34, -24, -27, 48, 15, b, 11)}<path d="M-23 -24c3 9 9 13 15 15" stroke="#fff" stroke-width="2.4" opacity=".25" stroke-linecap="round" fill="none"/></g>
+    <ellipse cx="0" cy="-30" rx="31" ry="5.2" fill="${b}"/><ellipse cx="0" cy="-29.6" rx="28" ry="4" fill="${a}"/><ellipse cx="0" cy="-29.3" rx="22" ry="2.6" fill="#1E140C" opacity=".12"/>`; };
+  const plate = g => { const [a, b] = GLAZE[g];
+    return shadow(42, 5) + `<ellipse cx="0" cy="-4" rx="45" ry="12.5" fill="${CLAY}"/><ellipse cx="0" cy="-6.6" rx="45" ry="12.5" fill="${a}"/>
+    <ellipse cx="0" cy="-6.4" rx="32" ry="8" fill="${b}" opacity=".4"/><ellipse cx="0" cy="-6.9" rx="30" ry="7.2" fill="${a}"/>
+    ${dots(40, -30, -12.5, 60, 11, b, 23)}<path d="M-31 -12.5c10-2.6 22-3 31-2.2" stroke="#fff" stroke-width="1.8" opacity=".34" fill="none" stroke-linecap="round"/>`; };
+  const vase = g => { const [a, b] = GLAZE[g], out = 'M-6 -62H6V-54C6 -46 17 -42 17 -26C17 -12 13 -2 9 0H-9C-13 -2 -17 -12 -17 -26C-17 -42 -6 -46 -6 -54Z';
+    return shadow(17, 3) + `<path d="M-1 -61c-4-10-9-15-15-17M1 -61c3-11 8-18 14-20M0 -60c0-8 1-14 3.5-20" stroke="#8C7A5B" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <circle cx="-16" cy="-78" r="2.6" fill="#D9B98A"/><circle cx="15" cy="-81" r="2.4" fill="#E6C9A0"/><circle cx="3.6" cy="-80.5" r="2.1" fill="#CFAE7E"/>
+    <clipPath id="kcv"><path d="${out}"/></clipPath><path d="${out}" fill="${CLAY}"/><g clip-path="url(#kcv)"><path d="M-18 -63H18V-9${wave(18, -9, 36, 8, 1.4)}Z" fill="${a}"/>
+    <path d="M-18 -63H18V-52H-18z" fill="${b}" opacity=".35"/>${dots(26, -14, -50, 28, 38, b, 31)}<path d="M9 -40c4 8 4 20 1 28" stroke="#fff" stroke-width="2.4" opacity=".25" stroke-linecap="round" fill="none"/></g>
+    <ellipse cx="0" cy="-62" rx="6" ry="1.4" fill="#1E140C" opacity=".35"/>`; };
+  const coaster = () => shadow(25, 3.4) + `<ellipse cx="0" cy="-1.5" rx="25" ry="7" fill="${CLAY}"/><ellipse cx="0" cy="-4.2" rx="25" ry="7" fill="#EFE7DA"/>
+    <ellipse cx="0" cy="-4.2" rx="19" ry="5" fill="none" stroke="#C8B699" stroke-width="1" opacity=".8"/>${dots(22, -16, -8, 32, 6, '#B9A68A', 41)}`;
+  const one = (k, g) => k === 'mug' ? at(80, 101, 1.22, mug(g)) : k === 'bowl' ? at(80, 99, 1.38, bowl(g)) : k === 'plate' ? at(80, 103, 1.3, plate(g))
+    : k === 'vase' ? at(80, 106, 1.04, vase(g)) : at(80, 103, 1.5, coaster()) + at(80, 95.5, .78, mug('oat'));
+  return {
+    pic: (k, g) => scene(one(k, g || (GD[k] && GD[k].cs[0]) || 'oat')),
+    trio: scene(at(40, 101, .95, mug('ash')) + at(80, 103, .95, mug('oat')) + at(120, 101, .95, mug('ink'))),
+    pair: scene(at(54, 101, 1, bowl('ink')) + at(112, 102, 1.02, mug('ink'))),
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#8C5A3C"/><path d="M11 30V20a9 9 0 0 1 18 0v10z" fill="#F6E9D8"/>
+      <path d="M20 28.2c-2.9 0-4.5-2-4.5-4.4 0-2.6 2.2-3.8 3-6.6 1.8 1.4 2.4 2.8 2.2 4.4 1-.6 1.6-1.6 1.8-2.6 1.5 1.4 2.2 3 2.2 4.6 0 2.6-1.8 4.6-4.7 4.6z" fill="#E07A3F"/><rect x="9" y="30" width="22" height="2.4" rx="1.2" fill="#F6E9D8"/></svg>`,
+  };
+})();
+const pic = ART.pic;
+/* the week so far: orders, the channel's earlier posts and how they did, the other customers' chats */
+const SEED = () => {
+  const L = (k, c, q) => ({ k, c, q }), today = (h, m, back) => Math.min(dayAt(0, h, m), now() - back * MIN);
+  const orders = [
+    { id: 'K2086', who: 'Lena', lines: [L('vase', 'moss', 1), L('bowl', 'ink', 2)], ship: 'std', st: 'paid', at: today(9, 30, 40), src: 'bot' },
+    { id: 'K2085', who: 'Noah', lines: [L('plate', 'oat', 2)], ship: 'std', st: 'packed', at: today(8, 12, 95), src: 'chan' },
+    { id: 'K2084', who: 'Ivy', lines: [L('mug', 'ash', 1), L('coaster', null, 2)], ship: 'std', st: 'shipped', at: dayAt(-1, 22, 41), src: 'chan', trk: 'KC 7310 2084', night: 1 },
+    { id: 'K2079', who: 'Omar', lines: [L('bowl', 'oat', 4)], ship: 'exp', st: 'done', at: dayAt(-3, 14, 5), src: 'bot' },
+  ];
+  orders.forEach(o => { const s = sumL(o.lines); o.tot = s + fee(s, o.ship); });
+  const post = (id, k, g, d, h, m) => ({ id, c: 'chan', who: 'b', kind: 'post', k: 'post.' + id, at: dayAt(d, h, m), meta: false, keep: 1,
+    data: { k, g, views: id === 'p1' ? 1130 : 980 }, btn: [{ a: 'start:' + k, l: 'btn.buybot', send: 'c.start', i: 'bag' }] });
+  const chan = [post('p1', 'plate', 'oat', -3, 19, 0), post('p2', 'vase', 'moss', -1, 20, 30)];
+  const bot = [{ id: 'o0', who: 'b', k: 'seed.b1', at: dayAt(-6, 15, 20) }];
+  const posts = [{ id: 'p2', k: 'vase', g: 'moss', at: dayAt(-1, 20, 30), views: 980, clicks: 64, orders: 9, rev: 270 },
+                 { id: 'p1', k: 'plate', g: 'oat', at: dayAt(-3, 19, 0), views: 1130, clicks: 88, orders: 14, rev: 476 }];
+  const inbox = [
+    { id: 'c1', name: 'Ivy', av: '#E77FA4', k: 'seed.c2', at: today(9, 5, 55), st: 'bot', msgs: [{ who: 'u', k: 'seed.c2u', at: today(9, 4, 56) }, { who: 'b', k: 'seed.c2b', at: today(9, 4, 56) + 700 }] },
+    { id: 'c2', name: 'Noah', av: '#4DABF7', k: 'seed.c1', at: today(7, 58, 130), st: 'bot', msgs: [{ who: 'u', k: 'seed.c1u', at: today(7, 57, 131) }, { who: 'b', k: 'b.care', at: today(7, 57, 131) + 700 }] },
+    { id: 'c3', name: 'Sam', av: '#69DB7C', k: 'seed.c3', at: dayAt(-1, 16, 40), st: 'done', msgs: [{ who: 'u', k: 'seed.c3u', at: dayAt(-1, 16, 31) }, { who: 'b', k: 'b.bulk', at: dayAt(-1, 16, 31) + 700 }, { who: 'h', k: 'seed.c3h', at: dayAt(-1, 16, 40) }] },
+  ];
+  return { orders, chan, bot, posts, inbox };
+};
+
+/* 窑记 Kiln & Co. on Telegram: a channel post for a new mug, the bot that sells it (a glaze, how many, free shipping, an invoice paid inside the chat),
+   the order's way to the door, and the studio's side: the post going out to the channel and to old customers, what it brought in, the orders, the chats. */
+const NAME = k => T('g.' + k), GLZ = c => T('gl.' + c);
+const sumL = ls => ls.reduce((s, l) => s + GD[l.k].p * l.q, 0);
+const fee = (sub, ship) => ship === 'exp' ? EXP : sub >= FREE ? 0 : SHIP;
+const lineN = (k, c) => c ? T('ln.c', { c: GLZ(c), n: NAME(k) }) : NAME(k);
+const lineS = l => lineN(l.k, l.c) + ' × ' + l.q;
+const kv = n => n < 1000 ? String(n) : (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+const fmtN = n => n.toLocaleString('en-US');
+const usd = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));   // in a sentence: $60, $8; on a card or a bill: $64.00
+const STEPS = ['paid', 'packed', 'shipped', 'done'];
+const VIEWS = [14, 22, 9, 31, 17, 26, 12, 19, 28, 15, 21, 11, 24, 18, 13, 27, 16, 20, 10, 23];
+const CMDS = ['shop', 'cart', 'orders', 'help', 'staff'];
+
+B.init = () => {
+  const s = SEED(); B.listOn = false; B.ship = 'std'; B.muted = false;
+  return { msgs: s.chan.concat(s.bot), conv: 'chan', seen: { chan: now(), bot: now() }, orders: s.orders, posts: s.posts, inbox: s.inbox,
+    cart: [], pick: null, inv: null, nextId: 2087, left: Object.fromEntries(GOODS.map(g => [g.k, g.left])), offer: false, src: null,
+    dmOn: true, ptext: null, posted: null, base: { chats: 46, bot: 43, today: 2 }, me: 'Alex', staff: 'Wen', past: { id: 'K2041', k: 'bowl', c: 'ink', q: 2 } };
+};
+B.filter = m => (m.c || 'bot') === B.st.conv;   // the phone shows one of two conversations: the channel or the bot
+B.ownf = m => !m.c;                              // the shop's inbox shows the one with the bot
+B.head = st => st.conv === 'chan' ? T('chan.subs', { n: fmtN(SUBS) }) : T('tg.bot');
+
+/* ---------- the bot ---------- */
+const qtyBtns = (k, c) => [[1, 2, 3, 4].map(q => ({ a: `q:${k}:${c || '-'}:${q}`, l: 'q.n', v: { n: q } }))];
+function show(st, k) {
+  const g = GD[k]; if (!g) return catalog(st);
+  st.pick = { k, c: null };
+  const btn = g.cs.length ? [g.cs.map(c => ({ a: `c:${k}:${c}`, l: 'gl.' + c }))] : qtyBtns(k, null);
+  btn.push([{ a: 'more', l: 'btn.more', i: 'bag' }]);
+  B.say(st, g.cs.length ? 'b.pickc' : 'b.pickq', null, { kind: 'prod', data: { k }, meta: false, btn });
+}
+function askQty(st, k, c) { st.pick = { k, c }; B.say(st, 'b.howmany', { n: lineN(k, c) }, { kind: 'pick', data: { k, c }, meta: false, btn: qtyBtns(k, c) }); }
+function catalog(st) { st.pick = null; B.say(st, 'b.cat', null, { kind: 'cat', btn: GOODS.map(g => [{ a: 'see:' + g.k, l: 'cat.n', v: { n: NAME(g.k), p: usd(g.p) } }]) }); }
+function cartMsg(st, key) {
+  const sub = sumL(st.cart), gap = FREE - sub, btn = [[{ a: 'checkout', l: 'btn.checkout', i: 'card' }], [{ a: 'more', l: 'btn.more', i: 'bag' }]];
+  st.offer = gap > 0 && gap <= GD.coaster.p && !st.cart.some(l => l.k === 'coaster');
+  if (st.offer) btn.unshift([{ a: 'add:coaster', l: 'btn.addc', v: { p: usd(GD.coaster.p) }, i: 'plus' }]);
+  B.say(st, key, null, { kind: 'cart', data: { lines: st.cart.map(l => ({ ...l })), sub }, btn });
+}
+function add(st, k, c, q) {
+  const g = GD[k]; if (!g) return catalog(st);
+  if (g.cs.length && !g.cs.includes(c)) return show(st, k);
+  q = Math.max(1, Math.min(q || 1, 20)); const have = st.left[k] - st.cart.filter(l => l.k === k).reduce((s, l) => s + l.q, 0);
+  if (have <= 0) return B.say(st, 'b.gone', { n: NAME(k) }, { btn: [[{ a: 'more', l: 'btn.more', i: 'bag' }]] });
+  if (q > have) { B.say(st, 'b.short', { n: NAME(k), q: have }); q = have; }
+  const l = st.cart.find(x => x.k === k && x.c === (c || null)); if (l) l.q += q; else st.cart.push({ k, c: c || null, q });
+  st.pick = null; cartMsg(st, 'b.added');
+}
+function checkout(st) {
+  if (!st.cart.length) return B.say(st, 'b.empty', null, { btn: [[{ a: 'more', l: 'btn.shop', i: 'bag' }]] });
+  const sub = sumL(st.cart); st.inv = { lines: st.cart.map(l => ({ ...l })), sub };
+  B.say(st, 'b.inv', null, { kind: 'inv', data: { ...st.inv }, btn: [[{ a: 'v.pay', l: 'btn.pay', v: { p: money(sub + fee(sub, 'std')) }, i: 'card' }]] });
+}
+function paid(st, sh) {
+  const iv = st.inv; if (!iv) return;
+  sh = sh === 'exp' ? 'exp' : 'std'; const tot = iv.sub + fee(iv.sub, sh), id = 'K' + st.nextId++;
+  const o = { id, who: st.me, lines: iv.lines, ship: sh, st: 'paid', at: st._t, live: 1, src: st.src || 'bot', tot };
+  st.orders.unshift(o); st.mine = id; st.cart = []; st.inv = null; st.offer = false;
+  iv.lines.forEach(l => { st.left[l.k] = Math.max(0, st.left[l.k] - l.q); });
+  if (st.posted && o.src === 'push') { st.posted.orders++; st.posted.rev += tot; }
+  B.sys(st, 'b.paidsys', { p: money(tot), n: T('app.name') });
+  B.say(st, 'b.ordered', { o: id, d: T('shipd.' + sh) }, { kind: 'ord', data: { id }, btn: [[{ a: 'track', l: 'btn.track', i: 'truck' }]] });
+}
+function status(st, id) {
+  const o = st.orders.find(x => x.id === (id || st.mine));
+  if (id && o && o.who !== st.me) return B.say(st, 'b.notyours');
+  if (o && o.who === st.me) return B.say(st, 'b.yours', { o: o.id }, { kind: 'ord', data: { id: o.id } });
+  B.say(st, 'b.pastord', { o: st.past.id, n: lineS(st.past) }, { btn: [[{ a: 'more', l: 'btn.shop', i: 'bag' }]] });
+}
+function hello(st) { B.say(st, 'b.hi', null, { btn: [[{ a: 'more', l: 'btn.shop', i: 'bag' }, { a: 'cmd:orders', l: 'btn.orders', i: 'box' }]] }); }
+const FAQ = ['ship', 'when', 'broken', 'returns', 'care', 'size', 'gift', 'hand', 'stock', 'price', 'track', 'staff', 'bulk'];
+function simple(st, it, k) {
+  const sub = sumL(st.cart);
+  switch (it) {
+    case 'ship': B.say(st, 'b.ship', { f: usd(FREE), s: usd(SHIP), e: usd(EXP) });
+      if (st.cart.length && sub < FREE) { const gap = FREE - sub, ok = gap <= GD.coaster.p && !st.cart.some(l => l.k === 'coaster'); st.offer = ok;
+        return B.say(st, ok ? 'b.shipgap' : 'b.shipgap2', { n: usd(sub), g: usd(gap), c: usd(GD.coaster.p), x: usd(GD.coaster.p - SHIP) },
+          { btn: [ok ? [{ a: 'add:coaster', l: 'btn.addc', v: { p: usd(GD.coaster.p) }, i: 'plus' }] : [{ a: 'more', l: 'btn.more', i: 'bag' }], [{ a: 'checkout', l: 'btn.checkout', i: 'card' }]] }); }
+      return st.cart.length ? B.say(st, 'b.shipok') : undefined;
+    case 'when': return B.say(st, 'b.when');
+    case 'broken': return B.say(st, 'b.broken', null, { btn: [[{ a: 'staff', l: 'btn.photo', i: 'cam' }]] });
+    case 'returns': return B.say(st, 'b.returns');
+    case 'care': return B.say(st, 'b.care');
+    case 'size': return k ? B.say(st, 'b.size1', { n: NAME(k), s: T('sz.' + k) }) : B.say(st, 'b.size');
+    case 'gift': return B.say(st, 'b.gift');
+    case 'hand': return B.say(st, 'b.hand');
+    case 'stock': return k ? B.say(st, 'b.stock1', { n: NAME(k), q: st.left[k] }) : B.say(st, 'b.stock', { q: st.left.vase });
+    case 'price': return k ? show(st, k) : catalog(st);
+    case 'track': return status(st);
+    case 'staff': B.say(st, 'b.staff'); return B.handoff(st);
+    case 'bulk': B.say(st, 'b.bulk'); return B.handoff(st);
+  }
+}
+function cmd(st, c) {
+  if (c === 'start') return hello(st);
+  if (c === 'shop') return catalog(st);
+  if (c === 'cart') return st.cart.length ? cartMsg(st, 'b.yourcart') : checkout(st);
+  if (c === 'orders') return status(st);
+  if (c === 'staff') return simple(st, 'staff');
+  B.say(st, 'b.help', null, { btn: [[{ a: 'faq:ship', l: 'faq.ship' }, { a: 'faq:when', l: 'faq.when' }], [{ a: 'faq:broken', l: 'faq.broken' }, { a: 'faq:returns', l: 'faq.returns' }], [{ a: 'faq:care', l: 'faq.care' }]] });
+}
+const INTENTS = {   /* the first of two equal matches wins: "what if it arrives broken" is about breaking, not about when */
+  broken: ['碎', '破了', '裂', '坏了', 'broken', 'broke', 'cracked', 'chipped', 'damaged', 'pecah', 'retak', 'rosak'],
+  ship: ['包邮', '免运', '运费', '邮费', '寄费', 'free shipping', 'shipping', 'postage', 'delivery fee', 'penghantaran percuma', 'kos penghantaran', 'caj pos', 'pos percuma'],
+  when: ['几天到', '多久', '多快', '什么时候到', '几时到', 'how long', 'how soon', 'when will', 'arrive', 'berapa lama', 'bila sampai', 'bila tiba'],
+  returns: ['退货', '退款', '退', '换货', 'return', 'refund', 'exchange', 'pulangkan', 'bayaran balik', 'tukar barang'],
+  care: ['洗碗机', '微波炉', '烤箱', 'dishwasher', 'microwave', 'oven', 'mesin basuh pinggan', 'ketuhar'],
+  size: ['多大', '容量', '尺寸', '毫升', '多高', 'size', 'how big', 'capacity', 'how tall', 'saiz', 'besar mana', 'muat'],
+  gift: ['送礼', '礼物', '包装', '送人', 'gift', 'wrap', 'present', 'hadiah', 'balut'],
+  hand: ['手工', '手作', '一样吗', '不一样', 'handmade', 'hand made', 'same', 'different', 'buatan tangan', 'sama ke', 'berbeza'],
+  stock: ['还有吗', '有货', '库存', '还剩', '剩几', 'in stock', 'sold out', 'stok', 'ada lagi', 'habis'],
+  price: ['多少钱', '价格', '价钱', '几块', 'price', 'how much', 'cost', 'harga', 'berapa harga'],
+  track: ['我的订单', '物流', '到哪', '快递', '单号', 'my order', 'track', 'tracking', 'where is my', 'pesanan saya', 'jejak'],
+  staff: ['真人', '店员', '人工', '客服', '老板', 'human', 'staff', 'person', 'someone', 'manusia', 'staf', 'pemilik'],
+  bulk: ['批发', '餐厅', '大量', 'wholesale', 'bulk', 'restaurant', 'cafe', 'borong', 'restoran'],
+  cart: ['购物车', '买了什么', 'cart', 'basket', 'troli', 'bakul'],
+  checkout: ['结账', '买单', '付款', '付钱', 'checkout', 'check out', 'pay', 'bayar'],
+  shop: ['看看', '商品', '目录', '都有什么', '有什么', '新品', 'shop', 'catalogue', 'catalog', 'products', 'what do you have', 'katalog', 'produk', 'barang', 'apa ada'],
+  thanks: ['谢谢', '感谢', '多谢', 'thank', 'thanks', 'terima kasih'],
+  hi: ['你好', '您好', '哈喽', '嗨', 'hello', 'hi', 'hey', 'hai', 'helo'],
+  yes: ['好的', '好啊', '要', '可以', '行', 'ok', 'okay', 'yes', 'sure', 'ya', 'boleh', 'baik', 'nak'],
+};
+/* a count in a sentence, not a size, an order number or a price */
+const qtyIn = t => { const n = N.qty(String(t).replace(/\d+(\.\d+)?\s?(ml|cm|mm|毫升|厘米|公分|%)/gi, ' ').replace(/K\s?\d{4}/gi, ' ').replace(/\$\s?\d+(\.\d+)?/g, ' ')); return n && n <= 20 ? n : null; };
+function understand(st, text) {
+  const t = text.trim();
+  if (/^\/\w+/.test(t)) { const c = t.slice(1).split(/[\s@]/)[0].toLowerCase(); return cmd(st, [...CMDS, 'start'].includes(c) ? c : 'help'); }
+  const on = N.order(t); if (on && on[0] === 'K') return status(st, on);
+  const it = N.best(t, INTENTS), k = N.best(t, SAYS), c = N.best(t, GLSAY), q = qtyIn(t);
+  if (FAQ.includes(it)) return simple(st, it, k);
+  if (k || c || (q && st.pick)) {
+    const kk = k || (st.pick && st.pick.k);
+    if (!kk) { const has = GOODS.filter(g => g.cs.includes(c));
+      return B.say(st, 'b.whichc', { c: GLZ(c) }, { btn: has.map(g => [{ a: `c:${g.k}:${c}`, l: 'cat.n', v: { n: lineN(g.k, c), p: usd(g.p) } }]) }); }
+    const g = GD[kk];
+    if (c && g.cs.length && !g.cs.includes(c)) return B.say(st, 'b.nocolor', { n: NAME(kk), c: GLZ(c), l: g.cs.map(GLZ).join(SEP()) }, { btn: [g.cs.map(x => ({ a: `c:${kk}:${x}`, l: 'gl.' + x }))] });
+    const cc = g.cs.includes(c) ? c : (st.pick && st.pick.k === kk ? st.pick.c : null);
+    if (g.cs.length && !cc) return show(st, kk);
+    if (!q) return askQty(st, kk, cc);
+    return add(st, kk, cc, q);
+  }
+  if (it === 'checkout') return checkout(st);
+  if (it === 'cart') return cmd(st, 'cart');
+  if (it === 'shop') return catalog(st);
+  if (it === 'yes' && st.offer) return add(st, 'coaster', null, 1);
+  if (it === 'thanks') return B.say(st, 'b.thanks');
+  if (it === 'hi') return hello(st);
+  B.say(st, 'b.unknown', null, { btn: [[{ a: 'more', l: 'btn.shop', i: 'bag' }, { a: 'staff', l: 'btn.staff', i: 'headset' }]] });
+}
+function tap(st, a) {
+  const [n, x, y, z] = a.split(':');
+  switch (n) {
+    case 'start': case 'dm': st.conv = 'bot'; B.listOn = false;   // the channel's button (a link into the bot) or the message the bot sent
+      st.src = (n === 'dm' || (st.posted && x === 'mug')) ? 'push' : 'chan';
+      if (st.src === 'push' && st.posted && !st.posted.came) { st.posted.came = 1; st.posted.clicks++; }
+      return show(st, x);
+    case 'see': return show(st, x);
+    case 'more': return catalog(st);
+    case 'cmd': return cmd(st, x);
+    case 'c': return askQty(st, x, y);
+    case 'q': return add(st, x, y === '-' ? null : y, +z);
+    case 'add': return add(st, x, null, 1);
+    case 'checkout': return checkout(st);
+    case 'paid': return paid(st, x);
+    case 'track': return status(st);
+    case 'faq': return simple(st, x);
+    case 'staff': return simple(st, 'staff');
+    case 'fb': if (x === 'good') return B.say(st, 'b.fbgood'); B.say(st, 'b.fbbad'); return B.handoff(st);
+  }
+}
+/* the post goes out: to the channel at once, to the old customers as a message of their own, about 30 a second */
+function publish(st) {
+  if (st.posted) return;
+  const p = st.posted = { at: st._t, views: 0, sent: 0, clicks: 0, orders: 0, rev: 0, dm: st.dmOn };
+  st.msgs.push({ id: 'pnew', c: 'chan', who: 'b', kind: 'post', meta: false, keep: 1, at: st._t + 500, k: 'post.new', text: st.ptext != null && st.ptext.trim() ? st.ptext : null,
+    data: { k: 'trio', live: 1 }, btn: [{ a: 'start:mug', l: 'btn.buybot', send: 'c.start', i: 'bag' }] });
+  if (p.dm) st.msgs.push({ id: 'dmnew', who: 'b', kind: 'dm', meta: false, keep: 1, at: st._t + 2600, k: 'b.dm', v: { n: st.me, p: usd(GD.mug.p) }, data: {}, btn: [{ a: 'dm:mug', l: 'btn.seemug', i: 'eye' }] });
+  const tick = i => B.after(1000, () => { if (B.st.posted !== p) return;
+    p.sent = Math.min(DMS, p.sent + (p.dm ? RATE : 0)); p.views += VIEWS[i % VIEWS.length]; tickPaint(p); if (i < 19) tick(i + 1); });
+  tick(0);
+}
+/* a tick only changes numbers: the shop's side is drawn again, on the phone only the post's view count changes */
+function tickPaint(p) { drawOwner(); const v = $('[data-id="pnew"] .pv b'); if (v) v.textContent = kv(p.views); if (B.after_paint) B.after_paint(); }
+B.apply = (st, ev) => {
+  if (ev.type === 'u.text') return understand(st, ev.text);
+  if (ev.type === 'u.tap') return tap(st, ev.a);
+  if (ev.type === 'o.post') return publish(st);
+  if (ev.type === 'o.dm') { st.dmOn = !st.dmOn; return; }
+  const o = st.orders.find(x => x.id === ev.arg), mine = o && o.id === st.mine; if (!o) return;
+  if (ev.type === 'o.pack' && o.st === 'paid') { o.st = 'packed'; if (mine) B.say(st, 'b.packed'); }
+  else if (ev.type === 'o.ship' && o.st === 'packed') { o.st = 'shipped'; o.trk = 'KC 7310 ' + o.id.slice(1);
+    if (mine) B.say(st, 'b.shipped', { t: o.trk, d: T('shipd.' + o.ship) }, { kind: 'ord', data: { id: o.id }, btn: [[{ a: 'track', l: 'btn.track', i: 'truck' }]] }); }
+  else if (ev.type === 'o.done' && o.st === 'shipped') { o.st = 'done'; if (mine) B.say(st, 'b.delivered', null, { btn: [[{ a: 'fb:good', l: 'btn.good' }, { a: 'fb:bad', l: 'btn.bad' }]] }); }
+};
+
+/* ---------- Telegram's messages: a channel post, a photo with a caption, an album, the cart, an invoice, the order ---------- */
+const tm = m => `<span class="mt">${hm(m.at)}</span>`;
+const cap = s => { const [h, ...r] = String(s).split('\n'); return `<b class="ph">${esc(h)}</b>${r.length ? '\n' + esc(r.join('\n')) : ''}`; };
+B.kinds.post = (m, st) => { const d = m.data, v = d.live ? (st.posted ? st.posted.views : 0) : d.views;
+  return `<div class="pimg">${d.k === 'trio' ? ART.trio : pic(d.k, d.g)}</div><div class="tx">${cap(m.text != null ? m.text : T(m.k, m.v))}<span class="mt"><i class="pv">${I('eye', 's')}<b>${kv(v)}</b></i>${hm(m.at)}</span></div>`; };
+B.kinds.dm = m => `<div class="pimg">${ART.pair}</div><div class="tx">${T(m.k, m.v)}${tm(m)}</div>`;
+B.kinds.prod = (m, st) => { const k = m.data.k, g = GD[k], low = st.left[k] <= 5;
+  return `<div class="pimg">${pic(k)}</div><div class="tx"><b class="ph">${esc(NAME(k))}</b> <em class="pp">${usd(g.p)}</em>\n${esc(T('gd.' + k))}${low ? `\n<span class="lowst">${esc(T('b.low', { q: st.left[k] }))}</span>` : ''}\n${T(m.k)}${tm(m)}</div>`; };
+B.kinds.pick = m => `<div class="pimg sm">${pic(m.data.k, m.data.c)}</div><div class="tx">${T(m.k, m.v)}${tm(m)}</div>`;
+B.kinds.cat = m => `<div class="alb">${['mug', 'bowl', 'plate', 'vase'].map(k => `<i>${pic(k)}</i>`).join('')}</div><div class="tx">${T(m.k)}</div>`;
+const lines = ls => `<ul class="ln">${ls.map(l => `<li><span class="lt">${pic(l.k, l.c)}</span><span>${esc(lineS(l))}</span><em>${money(GD[l.k].p * l.q)}</em></li>`).join('')}</ul>`;
+B.kinds.cart = m => { const d = m.data, gap = FREE - d.sub;
+  return `<div class="tx">${T(m.k, m.v)}</div><div class="crd">${lines(d.lines)}<p class="tot"><span>${esc(T('cart.sub'))}</span><b>${money(d.sub)}</b></p>
+   <div class="fsb" role="img" aria-label="${esc(gap > 0 ? T('cart.gap', { g: usd(gap) }) : T('cart.free'))}"><i style="width:${Math.min(100, d.sub / FREE * 100).toFixed(1)}%"></i></div>
+   <p class="fsl${gap > 0 ? '' : ' ok'}">${gap > 0 ? esc(T('cart.gap', { g: usd(gap) })) : I('check', 's') + esc(T('cart.free'))}</p></div>`; };
+B.kinds.inv = m => { const d = m.data, f = fee(d.sub, 'std');
+  return `<div class="tx">${T(m.k)}</div><div class="invc"><div class="pimg">${pic(d.lines[0].k, d.lines[0].c)}</div><div class="ivb"><b>${esc(T('inv.h'))}</b><p>${esc(d.lines.map(lineS).join(SEP()))}</p>
+   <p class="ivs">${esc(f ? T('inv.ship') + ' ' + money(f) : T('cart.free'))}</p><p class="ivp"><b>${money(d.sub + f)}</b><small>${esc(T('inv.tag'))}</small></p></div></div>`; };
+B.kinds.ord = (m, st) => { const o = st.orders.find(x => x.id === m.data.id); if (!o) return `<div class="tx">${T(m.k, m.v)}</div>`;
+  const at = STEPS.indexOf(o.st);
+  return `<div class="tx">${T(m.k, m.v)}</div><div class="crd ordc"><p class="oc1"><b>${esc(T('ord.h', { o: o.id }))}</b><em>${money(o.tot)}</em></p><p class="oc2">${esc(o.lines.map(lineS).join(SEP()))}</p>
+   <ol class="steps">${STEPS.map((s, i) => `<li class="${i < at ? 'ok' : i === at ? 'now' : ''}"><i></i><span>${esc(T('step.' + s))}</span></li>`).join('')}</ol>${o.trk ? `<p class="oc3">${I('truck', 's')}${esc(T('ord.trk', { t: o.trk }))}</p>` : ''}</div>`; };
+B.okinds = { post: m => esc(T(m.k).split('\n')[0]), dm: m => esc(T(m.k, m.v)), prod: m => esc(NAME(m.data.k) + ' · ' + money(GD[m.data.k].p)), pick: m => esc(T(m.k, m.v)), cat: m => esc(T(m.k)),
+  cart: m => esc(m.data.lines.map(lineS).join(' / ') + ' · ' + money(m.data.sub)), inv: m => esc(T('inv.tag') + ' · ' + money(m.data.sub + fee(m.data.sub, 'std'))),
+  ord: (m, st) => { const o = st.orders.find(x => x.id === m.data.id); return esc(T(m.k, m.v) + (o ? ' ' + T('step.' + o.st) : '')); } };
+
+/* paying inside Telegram: the checkout sheet, the way to ship, the card the customer keeps on Telegram */
+const paySheet = () => { const st = B.st, iv = st.inv, sh = B.ship, f = fee(iv.sub, sh), tot = iv.sub + f;
+  return `<h3>${esc(T('pay.h'))}</h3><div class="sbody paysheet">
+   <div class="pitem"><span class="pth">${pic(iv.lines[0].k, iv.lines[0].c)}</span><div><b>${esc(T('inv.h'))}</b><small>${esc(T('app.name'))}</small></div></div>
+   <ul class="plines">${iv.lines.map(l => `<li><span>${esc(lineS(l))}</span><em>${money(GD[l.k].p * l.q)}</em></li>`).join('')}
+    <li><span>${esc(T('pay.ship'))}</span><em>${f ? money(f) : esc(T('pay.free'))}</em></li><li class="ptot"><span>${esc(T('pay.tot'))}</span><em>${money(tot)}</em></li></ul>
+   <p class="shd">${esc(T('pay.how'))}</p>
+   <div class="pship">${['std', 'exp'].map(x => `<button type="button" data-a="v.ship:${x}" aria-pressed="${x === sh}"><i></i><span><b>${esc(T('ship.' + x))}</b><small>${esc(T('shipd.' + x))}</small></span><em>${fee(iv.sub, x) ? money(fee(iv.sub, x)) : esc(T('pay.free'))}</em></button>`).join('')}</div>
+   <div class="prow">${I('card', 's')}<span>${esc(T('pay.card'))}</span><b>•••• 1024</b></div>
+   <div class="prow">${I('pin', 's')}<span>${esc(T('pay.addr'))}</span><b>${esc(st.me + ', ' + T('pay.addrv'))}</b></div>
+   <p class="pnote">${I('lock', 's')}${esc(T('pay.note'))}</p></div>
+   <div class="sfoot"><button type="button" data-a="paid:${sh}" data-l="">${esc(T('pay.go', { p: money(tot) }))}</button></div>`; };
+B.ui.pay = () => { if (!B.st.inv) return; B.ship = 'std'; B.sheet(paySheet()); };
+B.ui.ship = r => { B.ship = r[0] === 'exp' ? 'exp' : 'std'; if (B.sheetEl) { B.sheetEl.innerHTML = '<i class="grab"></i>' + paySheet(); const b = $(`[data-a="v.ship:${B.ship}"]`, B.sheetEl); if (b) b.focus({ preventScroll: true }); } };
+/* the bot's Menu button: the commands it knows */
+B.ui.cmds = () => B.sheet(`<h3>${esc(T('tg.cmds'))}</h3><div class="sbody">${CMDS.map(c => `<button type="button" class="opt cmd" data-a="cmd:${c}" data-l="c.${c}"><b>/${c}</b><small>${esc(T('cmd.' + c))}</small></button>`).join('')}</div>`);
+
+/* ---------- two conversations on one phone: the chat list behind the back arrow ---------- */
+const unread = (st, c) => st.msgs.filter(m => (m.c || 'bot') === c && m.who === 'b' && m.at > st.seen[c] && m.at <= now()).length;
+const lastOf = (st, c) => { const ms = st.msgs.filter(m => (m.c || 'bot') === c && m.who !== 's' && m.at <= now()); return ms[ms.length - 1]; };
+const preview = m => { const s = String(m.text != null ? m.text : T(m.k, m.v)).replace(/<[^>]+>/g, '').split('\n')[0];
+  return (['post', 'dm', 'prod', 'pick', 'cat'].includes(m.kind) ? I('img', 's') : '') + `<span>${esc(m.kind === 'prod' ? NAME(m.data.k) : s)}</span>`; };
+B.ui.back = () => { B.listOn = !B.listOn; B.paint(); if (B.listOn) { const r = $('#tglist .tgrow'); if (r) r.focus({ preventScroll: true }); } };
+B.ui.open = r => { B.listOn = false; B.st.conv = r[0] === 'chan' ? 'chan' : 'bot'; atBottom = true; B.paint(); };
+B.ui.mute = () => { B.muted = !B.muted; B.paint(); };
+function drawList(st) {
+  let el = $('#tglist');
+  if (!B.listOn) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'tglist'; el.setAttribute('role', 'dialog'); $('#phone').appendChild(el); }
+  const row = c => { const m = lastOf(st, c), n = unread(st, c);
+    return `<button type="button" class="tgrow" data-a="v.open:${c}"><span class="tgav">${ART.logo}</span><span class="tgb"><span class="tg1"><b>${c === 'chan' ? I('mega', 's') : ''}<span>${esc(T(c === 'chan' ? 'chan.name' : 'app.name'))}</span></b><small>${m ? esc(ago(m.at)) : ''}</small></span>
+      <span class="tg2">${m ? preview(m) : ''}${n ? `<i class="ub">${n}</i>` : ''}</span></span></button>`; };
+  el.innerHTML = `<div class="tghd"><span class="tgx">${I('menu')}</span><b>${esc(T('tg.chats'))}</b><span class="tgx">${I('pen')}</span></div><div class="tgsr">${I('search', 's')}<span>${esc(T('tg.search'))}</span></div>
+    ${row('chan')}${row('bot')}<p class="tghint">${esc(T('tg.hint'))}</p>`;
+}
+B.chatx = st => {
+  document.documentElement.dataset.conv = st.conv;
+  if (!B.listOn) st.seen[st.conv] = now();
+  const nm = $('.cn b'); if (nm) nm.textContent = T(st.conv === 'chan' ? 'chan.name' : 'app.name');
+  const n = unread(st, st.conv === 'chan' ? 'bot' : 'chan'), bk = $('.chd [data-a="v.back"]');
+  if (bk) { bk.innerHTML = I('left') + (n ? `<i class="ub">${n}</i>` : ''); bk.removeAttribute('aria-hidden'); bk.tabIndex = 0; bk.setAttribute('aria-label', T('tg.chats')); }
+  const mb = $('.chbar [data-w]'); if (mb) mb.textContent = T(B.muted ? 'chan.unmute' : 'chan.mute');
+  drawList(st);
+};
+document.addEventListener('input', e => { if (e.target.id === 'ptext' && B.st) B.st.ptext = e.target.value; });
+B.beforeSay = () => { B.st.conv = 'bot'; B.listOn = false; };   // a sentence typed in from the page goes to the bot
+
+/* ---------- the studio's side ---------- */
+const oCard = o => {
+  const act = { paid: ['pack', 'o.packb'], packed: ['ship', 'o.shipb'], shipped: ['done', 'o.doneb'] }[o.st];
+  const src = { push: ['mega', 'o.src_push'], chan: ['mega', 'o.src_chan'], bot: ['bot', 'o.src_bot'] }[o.src];
+  return `<div class="ocard${o.live && o.st === 'paid' ? ' new' : ''}${o.st === 'done' ? ' done' : ''}"><div class="oh"><b>${esc(o.id)}</b><span>${esc(o.who)}</span><small>${esc(ago(o.at))}</small></div>
+   <div class="olines">${o.lines.map(l => esc(lineS(l))).join('<br>')}</div>
+   <div class="otags"><span class="otag">${money(o.tot)} · ${esc(T('o.paidtag'))}</span><span class="otag">${I('truck', 's')}${esc(T('ship.' + o.ship))}</span><span class="otag ${o.src === 'push' ? 'hot' : 'bot'}">${I(src[0], 's')}${esc(T(src[1]))}</span>${o.night ? `<span class="otag">${I('clock', 's')}${esc(T('o.night', { t: hm(o.at) }))}</span>` : ''}</div>
+   ${o.trk ? `<p class="otrk">${I('box', 's')}${esc(T('ord.trk', { t: o.trk }))}</p>` : ''}${act ? `<div class="oact"><button type="button" class="obtn" data-o="${act[0]}:${o.id}">${esc(T(act[1]))}</button></div>` : ''}</div>`;
+};
+B.owner = {
+  tabs: [{ id: 'push', l: 'o.push', i: 'mega' },
+         { id: 'orders', l: 'o.orders', i: 'box', badge: st => st.orders.filter(o => o.st === 'paid').length },
+         { id: 'inbox', l: 'o.inbox', i: 'chats', badge: st => (st.hand.on && !st.hand.taken ? 1 : 0) }],
+  kpi: st => { const chats = st.base.chats + 1, bot = st.base.bot + (st.stat.hand ? 0 : 1);
+    return [{ v: String(chats), l: 'kpi.chats' }, { v: Math.round(bot / chats * 100) + '%', l: 'kpi.bot' },
+            { v: st.stat.n ? T('k.sec', { n: (st.stat.sum / st.stat.n / 1000).toFixed(1) }) : '—', l: 'kpi.speed' }, { v: String(st.base.today + st.orders.filter(o => o.live).length), l: 'kpi.orders' }]; },
+  alert: st => st.orders.some(o => o.live && o.st === 'paid'),
+  render(tab, st) {
+    if (tab === 'push') { const p = st.posted;
+      const comp = p ? '' : `<div class="pcomp"><div class="pch">${I('mega', 's')}<b>${esc(T('o.newpost'))}</b><small>${esc(T('o.to', { n: T('chan.name'), s: fmtN(SUBS) }))}</small></div>
+        <div class="pcpic">${ART.trio.replace('xMidYMid slice', 'xMidYMax slice')}</div><textarea id="ptext" rows="4" aria-label="${esc(T('o.newpost'))}">${esc(st.ptext != null ? st.ptext : T('post.new'))}</textarea>
+        <p class="pcbtn">${I('bag', 's')}${esc(T('o.btnline', { b: T('btn.buybot') }))}</p>
+        <button type="button" class="tog" role="switch" aria-checked="${st.dmOn}" data-o="dm"><i></i><span>${esc(T('o.dm', { n: fmtN(DMS) }))}</span></button>
+        <div class="oact"><button type="button" class="obtn" data-o="post">${I('send', 's')}${esc(T('o.publish'))}</button></div></div>`;
+      const live = !p ? '' : `<div class="ocard new pst"><div class="oh"><b>${esc(T('o.justnow'))}</b><span>${esc((st.ptext && st.ptext.trim() ? st.ptext : T('post.new')).split('\n')[0])}</span><small>${hm(p.at)}</small></div>
+        <div class="pgrid"><div><b>${fmtN(p.views)}</b><span>${esc(T('o.views'))}</span></div><div><b>${p.dm ? fmtN(p.sent) + ' / ' + fmtN(DMS) : '—'}</b><span>${esc(T('o.sent'))}</span></div>
+        <div><b>${p.clicks}</b><span>${esc(T('o.clicks'))}</span></div><div><b>${p.orders ? p.orders + ' · ' + money(p.rev) : '0'}</b><span>${esc(T('o.ordersfrom'))}</span></div></div>
+        ${p.dm ? `<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${DMS}" aria-valuenow="${p.sent}" aria-label="${esc(T('o.sent'))}"><i style="width:${(p.sent / DMS * 100).toFixed(1)}%"></i></div>
+        <p class="pnote2">${esc(T(p.sent < DMS ? 'o.sending' : 'o.sentall', { r: RATE, n: fmtN(DMS) }))}</p>` : ''}</div>`;
+      return comp + live + `<p class="osec">${esc(T('o.past'))}</p>` + st.posts.map(x => `<div class="ocard pold"><span class="pth">${pic(x.k, x.g)}</span><div><p class="oh"><b>${esc(T('post.' + x.id).split('\n')[0])}</b><small>${esc(ago(x.at))}</small></p>
+        <p class="pmini">${esc(T('o.mini', { v: fmtN(x.views), c: x.clicks, o: x.orders, r: money(x.rev) }))}</p></div></div>`).join(''); }
+    if (tab === 'orders') return STEPS.map(s => { const os = st.orders.filter(o => o.st === s);
+      return `<p class="osec">${esc(T('os.' + s))}<em>${os.length}</em></p>` + (os.length ? os.map(oCard).join('') : `<p class="oempty">${esc(T('o.none'))}</p>`); }).join('');
+    return '';
+  },
+};
+
+/* ---------- the tour: publish the new mug, buy two in ink blue from the channel, ask about free shipping, take the coaster, pay, ship ---------- */
+const TYPE = { zh: ['满多少包邮？', '寄到的时候碎了怎么办？'], en: ['how much for free shipping?', 'what if it arrives broken?'], ms: ['berapa untuk penghantaran percuma?', 'kalau sampai pecah macam mana?'] };
+B.tour = async A => {
+  const q = () => A.quiet(), own = async () => { if (!B.duo) await A.tap('[data-sv="owner"]', 500); }, chat = async () => { if (!B.duo) await A.tap('[data-sv="chat"]', 500); };
+  await own(); await A.tap('[data-o="post"]', 1600); await chat(); await A.wait(1800);
+  await A.tap('[data-a="start:mug"]!last'); await q();
+  await A.tap('[data-a="c:mug:ink"]!last'); await q(); await A.tap('[data-a="q:mug:ink:2"]!last'); await q();
+  await A.type(TYPE[B.lang][0]); await q(); await A.tap('[data-a="add:coaster"]!last'); await q();
+  await A.tap('[data-a="checkout"]!last'); await q(); await A.tap('[data-a="v.pay"]!last', 800); await A.tap('.sheet [data-a^="paid:"]'); await q();
+  await own(); await A.tap('[data-o="v.tab:orders"]', 900); const id = B.st.mine;
+  await A.tap(`[data-o="pack:${id}"]`, 1100); await A.tap(`[data-o="ship:${id}"]`, 1200); await chat(); await q();
+  await A.type(TYPE[B.lang][1]); await q();
+  await own(); await A.tap('[data-o="v.tab:push"]', 2600);
+};
+/* ?s=: a part of the story, already told (for pictures and the film) */
+const quick = list => { for (const [t, d] of list) B.run(t, d); B.st.msgs.forEach(m => { m.at = Math.min(m.at, now() - 1); }); B.paint(); };
+const sent = () => { const p = B.st.posted; B.timers.forEach(clearTimeout); B.timers = []; if (p) { p.sent = p.dm ? DMS : 0; p.views = VIEWS.reduce((a, b) => a + b, 0); } B.paint(); };
+B.jumps = {
+  post: () => { quick([['o.post', { arg: '' }]]); sent(); },
+  prod: () => { B.jumps.post(); quick([['u.tap', { a: 'start:mug', l: 'c.start' }]]); },
+  cart: () => { B.jumps.prod(); quick([['u.tap', { a: 'c:mug:ink' }], ['u.tap', { a: 'q:mug:ink:2' }], ['u.text', { text: TYPE[B.lang][0] }]]); },
+  inv: () => { B.jumps.cart(); quick([['u.tap', { a: 'add:coaster' }], ['u.tap', { a: 'checkout' }]]); },
+  paid: () => { B.jumps.inv(); quick([['u.tap', { a: 'paid:std' }]]); },
+  shipped: () => { B.jumps.paid(); const id = B.st.mine; quick([['o.pack', { arg: id }], ['o.ship', { arg: id }]]); },
+  broken: () => { B.jumps.shipped(); quick([['u.text', { text: TYPE[B.lang][1] }]]); },
+  list: () => { B.jumps.post(); B.listOn = true; B.paint(); },
+};
+B.boot({ id: 'kiln', brand: ART.logo, skin: { id: 'tg', sub: 'tg.bot', inline: true, icons: ['search', 'dots'],
+  left: `<button type="button" class="tgm" data-a="v.cmds">${I('menu', 's')}<span data-w="tg.menu"></span></button>`,
+  after: `<div class="chbar"><button type="button" data-a="v.mute">${I('bell', 's')}<span data-w="chan.mute"></span></button></div>` } });
+
+</script>
+</body>
+</html>

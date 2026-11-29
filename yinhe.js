@@ -2,6 +2,7 @@
 (() => {
 'use strict';
 const Y = window.YH || {};
+const PMBASE = new URL('pm/', (document.currentScript && document.currentScript.src) || location.href).href;   // the planet maps, in pm/ beside this file
 const MOB = !!Y.mobile, RED = !!Y.reduced;
 
 // ======================================================================
@@ -227,7 +228,7 @@ function contrastMap(pts) {
 const G = {};
 // the galaxy as a picture seen from above: light (rgb) and dust (a), solved per texel from the ellipses
 const GMAP = MOB ? 512 : 1024, GEXTM = 104;
-const GBAKE = prog(`attribute vec2 q; varying vec2 uv; void main(){ uv = q; gl_Position = vec4(q, 0.0, 1.0); }`, `varying vec2 uv;
+const GBAKE_SRC = [`attribute vec2 q; varying vec2 uv; void main(){ uv = q; gl_Position = vec4(q, 0.0, 1.0); }`, `varying vec2 uv;
 uniform float RC, RG, RF, E1, E2, OFF, EXT;
 float exF(float a){ return a < RC ? 1.0 + (a/RC)*(E1 - 1.0) : a < RG ? E1 + (a - RC)/(RG - RC)*(E2 - E1) : a < RF ? E2 + (a - RG)/(RF - RG)*(1.0 - E2) : 1.0; }
 float rho(float a, float ph, float sh){ float b = a*exF(a), d = ph - (a*OFF + sh); float c = cos(d), s = sin(d); return a*b/sqrt(b*b*c*c + a*a*s*s); }
@@ -267,8 +268,13 @@ void main(){
   float lane = pow(clamp(Ad, 0.2, 4.0), 2.0)*(0.12 + 2.4*nr*nr*nr)*smoothstep(0.22, 0.58, nb);
   float dust = dd*(lane + 0.22*smoothstep(0.48, 0.82, nf)*nr);
   gl_FragColor = vec4(sqrt(clamp(E/6.0, 0.0, 1.0)), sqrt(clamp(dust/2.5, 0.0, 1.0)));
-}`);
-// the map is painted a band at a time over the first frames, so no single GPU job is long
+}`];
+// The galaxy map is painted at build time with GBAKE_SRC, like the planet maps (bake_planets.py: preparing that program took 0.9-3.6 s on an Intel
+// laptop chip, 2026-11-30), and copied in here from pm/g1024 (g512 on a phone): colour in one picture, the dust in the other.
+let GBAKE = null;
+const PGASM = prog(`attribute vec2 q; varying vec2 s; void main(){ s = q*0.5 + 0.5; gl_Position = vec4(q, 0.0, 1.0); }`, `varying vec2 s; uniform sampler2D tc, tg;
+void main(){ gl_FragColor = vec4(texture2D(tc, s).rgb, texture2D(tg, s).r); }`);
+// build time: the map is painted a band at a time over the first frames, so no single GPU job is long
 const MAPB = { band: 0, n: 8, F: null };
 {
   const T = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, T);
@@ -281,14 +287,25 @@ const MAPB = { band: 0, n: 8, F: null };
 }
 function bakeMap() {
   if (MAPB.band >= MAPB.n) return true;
-  const h = GMAP / MAPB.n, y0 = MAPB.band * h;
-  gl.bindFramebuffer(gl.FRAMEBUFFER, MAPB.F); gl.viewport(0, 0, GMAP, GMAP); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-  gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, GMAP, h);
-  const u = use(GBAKE); attr(GBAKE, 'q', TRI, 2);
-  gl.uniform1f(u.RC, RC); gl.uniform1f(u.RG, RG); gl.uniform1f(u.RF, RF); gl.uniform1f(u.E1, E1); gl.uniform1f(u.E2, E2); gl.uniform1f(u.OFF, OFF); gl.uniform1f(u.EXT, GEXTM);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  if (++MAPB.band < MAPB.n) return false;
+  if (!BAKING) {
+    const M = pmGet('g' + GMAP);
+    if (M.bad) { fail(new Error('galaxy map')); return false; }
+    if (!M.ready) return false;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, MAPB.F); gl.viewport(0, 0, GMAP, GMAP); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    const u = use(PGASM); attr(PGASM, 'q', TRI, 2);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, M.g); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, M.c);
+    gl.uniform1i(u.tc, 0); gl.uniform1i(u.tg, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); pmFree('g' + GMAP); MAPB.band = MAPB.n;
+  } else {
+    const h = GMAP / MAPB.n, y0 = MAPB.band * h;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, MAPB.F); gl.viewport(0, 0, GMAP, GMAP); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, GMAP, h);
+    const P = GBAKE || (GBAKE = prog(GBAKE_SRC[0], GBAKE_SRC[1])), u = use(P); attr(P, 'q', TRI, 2);
+    gl.uniform1f(u.RC, RC); gl.uniform1f(u.RG, RG); gl.uniform1f(u.RF, RF); gl.uniform1f(u.E1, E1); gl.uniform1f(u.E2, E2); gl.uniform1f(u.OFF, OFF); gl.uniform1f(u.EXT, GEXTM);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (++MAPB.band < MAPB.n) return false;
+  }
   gl.deleteFramebuffer(MAPB.F); MAPB.F = null;
   gl.bindTexture(gl.TEXTURE_2D, G.map); gl.generateMipmap(gl.TEXTURE_2D);
   return true;
@@ -453,7 +470,7 @@ const mat3 RO = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
 float fbm(vec3 p, float oc){ float s = 0.0, a = 0.5, w = 0.0; for (int i = 0; i < 9; i++) { if (float(i) >= oc) break; s += a*vn(p); w += a; p = RO*p*2.03 + 1.3; a *= 0.5; } return s/w; }
 float ridged(vec3 p, float oc){ float s = 0.0, a = 0.5, w = 0.0, pr = 1.0; for (int i = 0; i < 9; i++) { if (float(i) >= oc) break; float n = 1.0 - abs(vn(p)*2.0 - 1.0); n *= n; s += a*n*pr; pr = n; w += a; p = RO*p*2.1 + 2.7; a *= 0.5; } return s/w; }
 `;
-const PBAKE = prog(`attribute vec2 q; varying vec2 uv; void main(){ uv = q; gl_Position = vec4(q, 0.0, 1.0); }`, `varying vec2 uv;
+const PBAKE_SRC = [`attribute vec2 q; varying vec2 uv; void main(){ uv = q; gl_Position = vec4(q, 0.0, 1.0); }`, `varying vec2 uv;
 uniform float face, type, outB;
 uniform vec3 seed, C0, C1, C2, C3, C4, C5;
 uniform vec4 P, Q, ST;
@@ -695,7 +712,7 @@ void main(){
     }
   }
   gl_FragColor = vec4(cl, clamp(em, 0.0, 1.0), 0.0, 1.0);
-}`);
+}`];
 const PDRAW = prog(`attribute vec2 q; uniform mat4 vp; uniform vec3 cen, cr, cu; uniform float ext; varying vec3 wp;
 void main(){ wp = cen + (cr*q.x + cu*q.y)*ext; gl_Position = vp*vec4(wp, 1.0); }`, `varying vec3 wp;
 uniform vec3 cen, eye, L, Lc, emitC, ringC, ringN; uniform vec4 atm, ring;
@@ -849,7 +866,7 @@ const PL = [];
   }
 }
 function planetPos(p, rot = S.rot) { const t = p.th + rot; return [Math.cos(t) * p.R, p.y, Math.sin(t) * p.R]; }
-// cube textures and baking
+// cube textures and the planet maps
 const CFB = gl.createFramebuffer();
 function cubeTex(size) {
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t);
@@ -858,45 +875,122 @@ function cubeTex(size) {
   gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return { t, size };
 }
-function bakeFace(p, cube, face, outB) {
-  const W = p.W;
+// The planet maps (colour + height; clouds + lights) are painted once at build time with PBAKE_SRC (th/yinhe/bake_planets.py) and kept as
+// pictures in pm/. Painting them on the visitor's computer makes the graphics chip prepare one huge program first: 2 min 17 s on an Intel
+// laptop chip (measured 2026-11-30), and the whole browser hangs while it does. Here the pictures are only copied into each planet's cube
+// maps by PASM, which is ready at once.
+//   pm/L: every planet at 128 (a 6 x 3 grid of planets); pm/h<i>: one planet at 512; pm/x<i>: one planet at 1024 (a craft page's own planet).
+//   Each is two pictures: <name> the colour, 3 x 2 faces; <name>-g the height (3 x 2 faces, top), the clouds and the lights (3 x 2 each, half size, below).
+let PBAKE = null;
+const BAKING = typeof window.__dnBake === 'function';
+const PMV = '170eeee9ed', PMC = {}, MAXT = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+const LN = MOB || MAXT < 2304 ? 'p64' : 'p128';   // the small maps: 64 on a phone (and where a texture cannot be 2304 wide), else 128
+const PASM = prog(`attribute vec2 q; varying vec2 s; void main(){ s = q*0.5 + 0.5; gl_Position = vec4(q, 0.0, 1.0); }`, `varying vec2 s;
+uniform sampler2D tc, tg; uniform float face, outB; uniform vec4 rc, rg;
+void main(){
+  vec2 f = vec2(mod(face, 3.0), floor(face/3.0 + 0.01)), u = f + s;
+  if (outB < 0.5) { gl_FragColor = vec4(texture2D(tc, rc.xy + rc.zw*u/vec2(3.0, 2.0)).rgb, texture2D(tg, rg.xy + rg.zw*u/3.0).r); return; }
+  vec2 b = u*0.5;
+  gl_FragColor = vec4(texture2D(tg, rg.xy + rg.zw*vec2(b.x, 2.0 + b.y)/3.0).r, texture2D(tg, rg.xy + rg.zw*vec2(1.5 + b.x, 2.0 + b.y)/3.0).r, 0.0, 1.0);
+}`);
+function pmTex(im) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+// one set of pictures: asked for once, ready when both have come; one that does not come is marked bad (the caller decides what then)
+function pmGet(name) {
+  if (PMC[name]) return PMC[name];
+  const P = PMC[name] = { ready: false, bad: false, c: null, g: null };
+  const one = n => new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = () => no(new Error('planet map ' + n)); im.src = PMBASE + n + '.webp?v=' + PMV; });
+  Promise.all([one(name), one(name + '-g')]).then(([c, g]) => { if (S.dead) return; P.c = pmTex(c); P.g = pmTex(g); P.ready = true; }, () => { P.bad = true; });
+  return P;
+}
+if (!BAKING) { pmGet('g' + GMAP); pmGet(LN); }   // asked for at once: the galaxy, and its planets with it
+function pmFree(name) { const P = PMC[name]; if (!P) return; if (P.c) gl.deleteTexture(P.c); if (P.g) gl.deleteTexture(P.g); delete PMC[name]; }
+const pmRect = (name, p) => name === LN ? [(p.i % 6) / 6, Math.floor(p.i / 6) / 3, 1 / 6, 1 / 3] : [0, 0, 1, 1];
+function bakeFace(p, cube, face, outB, src) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, CFB);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + face, cube.t, 0);
   gl.viewport(0, 0, cube.size, cube.size); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-  const u = use(PBAKE); attr(PBAKE, 'q', TRI, 2);
-  gl.uniform1f(u.face, face); gl.uniform1f(u.type, W.type); gl.uniform1f(u.outB, outB ? 1 : 0); gl.uniform3fv(u.seed, p.seed);
-  for (let k = 0; k < 6; k++) gl.uniform3fv(u['C' + k], C(W.c[k]));
-  gl.uniform4fv(u.P, W.P); gl.uniform4fv(u.Q, W.Q); gl.uniform4fv(u.ST, W.st || [0, 0, 1, 0]);
+  if (BAKING) {   // build time only: the real painting program
+    const W = p.W, P = PBAKE || (PBAKE = prog(PBAKE_SRC[0], PBAKE_SRC[1])), u = use(P); attr(P, 'q', TRI, 2);
+    gl.uniform1f(u.face, face); gl.uniform1f(u.type, W.type); gl.uniform1f(u.outB, outB ? 1 : 0); gl.uniform3fv(u.seed, p.seed);
+    for (let k = 0; k < 6; k++) gl.uniform3fv(u['C' + k], C(W.c[k]));
+    gl.uniform4fv(u.P, W.P); gl.uniform4fv(u.Q, W.Q); gl.uniform4fv(u.ST, W.st || [0, 0, 1, 0]);
+  } else {
+    const M = PMC[src], r = pmRect(src, p), u = use(PASM); attr(PASM, 'q', TRI, 2);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, M.g); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, M.c);
+    gl.uniform1i(u.tc, 0); gl.uniform1i(u.tg, 1); gl.uniform1f(u.face, face); gl.uniform1f(u.outB, outB ? 1 : 0); gl.uniform4fv(u.rc, r); gl.uniform4fv(u.rg, r);
+  }
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
-function bakeAll(p, sa, sb) {
+function bakeAll(p, sa, sb, src) {
   const A = cubeTex(sa), B = cubeTex(sb);
-  for (let f = 0; f < 6; f++) { bakeFace(p, A, f, false); bakeFace(p, B, f, true); }
+  for (let f = 0; f < 6; f++) { bakeFace(p, A, f, false, src); bakeFace(p, B, f, true, src); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.bindTexture(gl.TEXTURE_CUBE_MAP, A.t); gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
   gl.bindTexture(gl.TEXTURE_CUBE_MAP, B.t); gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
   return { A, B };
 }
-const LO = MOB ? [64, 32] : [128, 64], HIRES = MOB ? [256, 128] : [512, 256];
+const LO = MOB ? [64, 32] : [128, 64], HIRES = MOB ? [256, 128] : [512, 256], HIS = MOB ? 'm' : 'h';   // every map has pictures of its own size (m = 256): copied texel for texel
 let loNext = 0;
-function bakeLo() { for (let n = 0; n < 2 && loNext < PL.length; n++, loNext++) PL[loNext].lo = bakeAll(PL[loNext], LO[0], LO[1]); }
-// the sharp versions are baked a face at a time for the planets close to the camera
+// the small maps of every planet, from pm/L (pm/l), two planets a frame; without them there are no planets: the 3D steps aside for the still picture
+function bakeLo() {
+  if (!BAKING) { const M = pmGet(LN); if (M.bad) { fail(new Error('planet maps: ' + LN)); return; } if (!M.ready) return; }
+  for (let n = 0; n < 2 && loNext < PL.length; n++, loNext++) PL[loNext].lo = bakeAll(PL[loNext], LO[0], LO[1], LN);
+  if (loNext >= PL.length && !BAKING && !(S.land && S.land.src === LN && !PL[S.land.i].hiTex)) pmFree(LN);
+}
+// the sharp versions, for the planets close to the camera: their pm/h<i> pictures are asked for, then copied in a face at a time
 const HQ = { jobs: [], slots: [] };
 function wantHi(p) {
   if (p.hiTex || HQ.jobs.some(j => j.p === p)) return;
   if (HQ.slots.length >= 2) { const old = HQ.slots.shift(); old.p.hiTex = null; gl.deleteTexture(old.A.t); gl.deleteTexture(old.B.t); }
-  const job = { p, A: cubeTex(HIRES[0]), B: cubeTex(HIRES[1]), k: 0 }; HQ.jobs.push(job);
+  const job = { p, A: cubeTex(HIRES[0]), B: cubeTex(HIRES[1]), k: 0, src: HIS + p.i }; HQ.jobs.push(job);
+  if (!BAKING) pmGet(job.src);
 }
 function bakeStep() {
   const job = HQ.jobs[0]; if (!job) return;
-  for (let n = 0; n < 2 && job.k < 12; n++, job.k++) bakeFace(job.p, job.k < 6 ? job.A : job.B, job.k % 6, job.k >= 6);
+  if (!BAKING) {
+    const M = pmGet(job.src);
+    if (M.bad) { gl.deleteTexture(job.A.t); gl.deleteTexture(job.B.t); HQ.jobs.shift(); pmFree(job.src); return; }   // no sharp map: the small one stays
+    if (!M.ready) return;
+  }
+  for (let n = 0; n < 2 && job.k < 12; n++, job.k++) bakeFace(job.p, job.k < 6 ? job.A : job.B, job.k % 6, job.k >= 6, job.src);
   if (job.k >= 12) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, job.A.t); gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, job.B.t); gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
     job.p.hiTex = { A: job.A, B: job.B }; HQ.slots.push({ p: job.p, A: job.A, B: job.B }); HQ.jobs.shift();
+    if (!BAKING && !(S.land && S.land.src === job.src)) pmFree(job.src);
   }
 }
+// build time only (th/yinhe/bake_planets.py): paint one planet's two cube maps with the real program and read the faces back
+if (BAKING) window.__dnBake({
+  n: PL.length, cur: null,
+  paint(i, a, b) { this.free(); const p = PL[i], A = cubeTex(a), B = cubeTex(b); for (let f = 0; f < 12; f++) bakeFace(p, f < 6 ? A : B, f % 6, f >= 6); this.cur = { A, B }; return true; },
+  read(k) {
+    const c = k < 6 ? this.cur.A : this.cur.B, s = c.size, px = new Uint8Array(s * s * 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, CFB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + (k % 6), c.t, 0);
+    gl.readPixels(0, 0, s, s, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    let bin = ''; for (let o = 0; o < px.length; o += 32768) bin += String.fromCharCode.apply(null, px.subarray(o, o + 32768)); return btoa(bin);
+  },
+  free() { if (this.cur) { gl.deleteTexture(this.cur.A.t); gl.deleteTexture(this.cur.B.t); this.cur = null; } },
+  map(size) {   // the galaxy map at size x size, read back
+    const T = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, T); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const F = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, F); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T, 0);
+    gl.viewport(0, 0, size, size); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    const P = GBAKE || (GBAKE = prog(GBAKE_SRC[0], GBAKE_SRC[1])), u = use(P); attr(P, 'q', TRI, 2);
+    gl.uniform1f(u.RC, RC); gl.uniform1f(u.RG, RG); gl.uniform1f(u.RF, RF); gl.uniform1f(u.E1, E1); gl.uniform1f(u.E2, E2); gl.uniform1f(u.OFF, OFF); gl.uniform1f(u.EXT, GEXTM);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const px = new Uint8Array(size * size * 4); gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(F); gl.deleteTexture(T);
+    let bin = ''; for (let o = 0; o < px.length; o += 32768) bin += String.fromCharCode.apply(null, px.subarray(o, o + 32768)); return btoa(bin);
+  }
+});
 function m3(a) { return new Float32Array(a); }
 // the spin angle at which a body shows its signature side (body +z) to the camera at its stop
 function faceAng(p) { const d = rotYv(p.D0, S.rot), yv = p.axis, xr = nrm(cross([0, 0, 1], yv)), zr = cross(xr, yv); return Math.atan2(dot(xr, d), dot(zr, d)); }
@@ -1436,13 +1530,22 @@ function l3frame(P, hidden) {
 const HILAND = MOB ? [512, 256] : [1024, 512];
 function landBaked() {
   const p = PL[S.land.i]; if (p.hiTex) return true;
-  const job = S.land.job || (S.land.job = { p, A: cubeTex(HILAND[0]), B: cubeTex(HILAND[1]), k: 0 });
-  for (let n = 0; n < 2 && job.k < 12; n++, job.k++) bakeFace(p, job.k < 6 ? job.A : job.B, job.k % 6, job.k >= 6);
+  const L = S.land;
+  if (!BAKING) {
+    if (L.src === undefined) L.src = (MOB || MAXT < 3072 ? 'h' : 'x') + p.i;
+    const M = pmGet(L.src);
+    if (M.bad) { pmFree(L.src); L.src = L.src[0] === 'x' ? 'h' + p.i : L.src[0] === 'h' ? LN : null; if (!L.src) fail(new Error('planet maps: land')); return false; }
+    if (!M.ready) return false;
+  }
+  const job = L.job || (L.job = { p, A: cubeTex(HILAND[0]), B: cubeTex(HILAND[1]), k: 0 });
+  for (let n = 0; n < 2 && job.k < 12; n++, job.k++) bakeFace(p, job.k < 6 ? job.A : job.B, job.k % 6, job.k >= 6, L.src);
   if (job.k < 12) return false;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.bindTexture(gl.TEXTURE_CUBE_MAP, job.A.t); gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
   gl.bindTexture(gl.TEXTURE_CUBE_MAP, job.B.t); gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
-  p.hiTex = { A: job.A, B: job.B }; return true;
+  p.hiTex = { A: job.A, B: job.B };
+  if (!BAKING && L.src !== LN) { pmFree(L.src); L.src = ''; }
+  return true;
 }
 function poseFilm() { const P = poseCraft(N - 1); P.e = mix(P.e, P.c, 0.35); P.lift = 0; return P; }
 // the works ride on a ring above the disc; the camera orbits outside it, looking in at one at a time

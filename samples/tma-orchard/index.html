@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5EFE4">
+<title>鲜果团 Orchard Club</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23F3E6CD'/%3E%3Cg fill='%232F7D3B'%3E%3Ccircle cx='13.500' cy='25.500' r='7.200'/%3E%3Ccircle cx='26.500' cy='25.500' r='7.200'/%3E%3Ccircle cx='20' cy='15.500' r='7.200'/%3E%3Cpath d='M20 9.500c1.500-5 5.500-6.500 10-5.500-1 4.500-4.500 6.500-10 5.500z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* the frame of every Telegram mini app sample: a phone, Telegram's chat on it, and the mini app that rises over the chat.
+   Colours are Telegram's own on iOS (light and dark); the type is the phone's system type; spacing sits on a 4 px grid. */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;
+  --bg:#FFFFFF;--sbg:#F2F2F7;--ink:#000000;--hint:#8E8E93;--ink2:#3C3C43;--acc:#3390EC;--onacc:#FFFFFF;--out:#E3FECA;--inb:#FFFFFF;--outmt:#3F9A3B;--sep:rgba(60,60,67,.16);--fill:rgba(118,118,128,.12);
+  --red:#FF3B30;--grn:#34C759;--gold:#F5A623;--alert:rgba(248,248,250,.96);--menu:rgba(252,252,253,.96);--chbar:rgba(249,249,249,.94);--wall:#B9D2A0;--walli:rgba(40,70,30,.13);
+  --ease:cubic-bezier(.22,1,.36,1);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--tabh:56px}
+html[data-theme=dark]{--bg:#1C1C1E;--sbg:#000000;--ink:#FFFFFF;--hint:#8D8E93;--ink2:#C7C7CC;--acc:#3E88F7;--out:#2B5278;--inb:#262628;--outmt:#A9C6E6;--sep:rgba(84,84,88,.56);--fill:rgba(118,118,128,.24);
+  --red:#FF453A;--grn:#30D158;--alert:rgba(40,40,43,.96);--menu:rgba(46,46,48,.96);--chbar:rgba(28,28,30,.94);--wall:#0F1114;--walli:rgba(255,255,255,.07)}
+html.emb{--sat:44px;--sab:20px}
+body{height:100dvh;overflow:hidden;background:#0E1016;color:var(--ink);font:400 16px/1.375 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+input,textarea{font:inherit;font-size:16px;color:inherit;border:0;background:none;outline:0;min-width:0}
+a{color:inherit}
+h1,h2,h3,h4,b,strong{font-weight:600}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.i.s{width:16px;height:16px}.i.m{width:20px;height:20px}.i.l{width:28px;height:28px}
+.i .f{fill:currentColor;stroke:none}
+.star{display:inline-block;width:1em;height:1em;vertical-align:-.125em;fill:var(--gold);stroke:none}
+.star path{fill:var(--gold)}
+.stars{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:600}
+
+/* the phone is a container called `phone`: a sample that must fit a short or a narrow phone asks the phone, never the browser window
+   (@container phone (max-height:700px){…}); on a desktop page the phone is smaller than the window, so @media would answer for the wrong thing */
+#app{position:relative;height:100%;max-width:430px;margin:0 auto;background:#000;overflow:hidden;isolation:isolate;container:phone/size}
+#app.buzz{animation:buzz .22s linear}#app.buzz2{animation:buzz .44s linear}
+@keyframes buzz{0%,100%{transform:none}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+
+/* ---------- the chat ---------- */
+#chat{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--wall);transform-origin:50% 0;transition:transform .42s var(--ease),filter .42s var(--ease),border-radius .42s}
+#app.opened #chat{transform:translateY(calc(var(--sat) - 4px)) scale(.92);filter:brightness(.5);border-radius:12px;overflow:hidden}
+.chd{flex:none;display:flex;align-items:center;gap:8px;height:calc(var(--sat) + 52px);padding:var(--sat) 8px 0 4px;background:var(--chbar);border-bottom:1px solid var(--sep);z-index:2}
+.cbk{flex:none;display:grid;place-items:center;width:32px;height:44px;color:var(--acc)}
+.cn{flex:1;min-width:0;text-align:center}
+.cn b{display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cn .vfy{color:var(--acc)}
+.cn small{display:block;font-size:13px;line-height:16px;color:var(--hint)}.cn small.on{color:var(--acc)}
+.cav,.av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;color:#fff;font-weight:600;font-size:17px}
+.cav>svg,.cav>.av{width:100%;height:100%}
+.av.sm{width:32px;height:32px;font-size:14px}
+#msgs{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  background:radial-gradient(90% 60% at 0 0,#DBDDBB 0,transparent 70%),radial-gradient(90% 60% at 100% 8%,#88B884 0,transparent 70%),radial-gradient(100% 60% at 0 100%,#6BA587 0,transparent 70%),radial-gradient(100% 60% at 100% 100%,#D5D88D 0,transparent 70%),var(--wall);background-attachment:local}
+html[data-theme=dark] #msgs{background:var(--wall)}
+#msgs::-webkit-scrollbar,.body::-webkit-scrollbar,.sbody::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+.wall{position:sticky;top:0;display:block;width:100%;height:100%;margin-bottom:-100%;color:var(--walli);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.mlist{position:relative;display:flex;flex-direction:column;gap:4px;min-height:100%;justify-content:flex-end;padding:8px 8px 8px 12px}
+.sys{display:flex;justify-content:center;margin:4px 16px}
+.sys span{padding:4px 12px;border-radius:12px;background:rgba(0,0,0,.28);color:#fff;font-size:13px;line-height:16px;font-weight:500;text-align:center}
+.row{position:relative;display:flex;flex-direction:column;max-width:84%}
+.row.in{align-self:flex-start;align-items:flex-start}.row.out{align-self:flex-end;align-items:flex-end;margin-right:4px}
+/* in a group the sender's picture hangs on the bubble: it lines up with the message, also when buttons follow under it */
+.row.grp{padding-left:40px}.row.grp .bb>.av{position:absolute;left:-40px;bottom:0}
+.av.pic{background:none}.av.pic>*{display:block;width:100%;height:100%}
+.row.tl{margin-bottom:4px}
+.bb{position:relative;max-width:100%;border-radius:16px;background:var(--inb);color:var(--ink)}
+.row.out .bb{background:var(--out)}
+.row.in.tl .bb{border-bottom-left-radius:4px}.row.out.tl .bb{border-bottom-right-radius:4px}
+.tail{position:absolute;bottom:-3px;width:9px;height:20px;fill:var(--inb)}
+.row.in .tail{left:-8.500px}.row.out .tail{right:-8.500px;fill:var(--out)}
+.md{overflow:hidden;border-radius:16px 16px 0 0}.bb.hasmd{width:280px}.md svg{display:block;width:100%}
+.tx{display:flow-root;padding:8px 12px;font-size:16px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tx .hn{display:block;font-size:14px;line-height:20px}
+.tx .hn i{margin-left:8px;font-style:normal;font-weight:400;font-size:12px;color:var(--hint)}
+.mt{float:right;display:inline-flex;align-items:center;gap:2px;margin:8px -4px -4px 12px;font-size:11px;line-height:16px;color:var(--hint)}
+.row.out .mt{color:var(--outmt)}.mt .i{width:16px;height:16px;stroke-width:1.5}
+.kb{display:flex;flex-direction:column;gap:4px;width:100%;min-width:232px;margin-top:4px}
+.kr{display:flex;gap:4px}
+.kb button{position:relative;flex:1;min-width:0;min-height:40px;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;font-size:15px;line-height:20px;font-weight:500;text-align:center;transition:background .16s}
+.kb button:active{background:rgba(0,0,0,.42)}
+html[data-theme=dark] .kb button{background:rgba(255,255,255,.14)}
+.wag{position:absolute;right:4px;top:4px;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.2;opacity:.8}
+.row.pop,.sys.pop{animation:rise .32s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.typ .bb{display:flex;gap:4px;padding:16px}
+.typ .bb>i{width:8px;height:8px;border-radius:50%;background:var(--hint);animation:typ 1.1s infinite}
+.typ .bb>i:nth-child(2){animation-delay:.15s}.typ .bb>i:nth-child(3){animation-delay:.3s}
+@keyframes typ{0%,60%,100%{opacity:.35}30%{opacity:1}}
+.cbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 8px calc(var(--sab) + 8px);background:var(--chbar);border-top:1px solid var(--sep)}
+.cmenu{flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 8px;border-radius:18px;background:var(--acc);color:var(--onacc);font-size:15px;font-weight:600;white-space:nowrap;transition:transform .16s}
+.cmenu:active{transform:scale(.97)}
+.cin{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 8px 0 12px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--sep);color:var(--hint);font-size:16px}
+.cin span{white-space:nowrap;overflow:hidden}
+.cx{flex:none;display:grid;place-items:center;width:28px;height:36px;color:var(--hint)}
+
+/* ---------- the mini app: a sheet from the bottom ---------- */
+#tma{--safe-top:0px;--safe-bottom:0px;--hd:var(--sbg);--hdi:var(--ink);--bt:var(--sbg);position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat) + 8px);z-index:10;display:flex;flex-direction:column;overflow:hidden;border-radius:12px 12px 0 0;background:var(--sbg);color:var(--ink);
+  transform:translateY(104%);visibility:hidden;transition:transform .42s var(--ease),visibility 0s .42s,top .3s var(--ease),border-radius .3s}
+#tma.in{transform:none;visibility:visible;transition:transform .42s var(--ease),visibility 0s,top .3s var(--ease),border-radius .3s}
+#tma.full{top:0;border-radius:0;--safe-top:calc(var(--sat) + 48px)}
+#tma.nobtn{--safe-bottom:var(--sab)}
+.tbar{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 4px 0 8px;background:var(--hd);color:var(--hdi);transition:background .25s;touch-action:none;z-index:3}
+#tma.full .tbar{display:none}
+.tbar .tl{display:flex;align-items:center;min-width:44px;height:44px;padding:0 8px;font-size:17px;border-radius:8px;z-index:1}
+.tbar .tl.bk{padding-left:0}.tbar .tl .i{margin-right:-2px}
+.tbar .tr{display:grid;place-items:center;width:44px;height:44px;z-index:1}
+.tbar .tr .i{width:28px;height:28px;padding:2px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}
+.tt{position:absolute;left:96px;right:96px;top:8px;text-align:center;pointer-events:none}
+.tt b{display:block;font-size:17px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt small{display:block;font-size:13px;line-height:16px;opacity:.55}
+.ffab{position:absolute;left:12px;right:12px;top:calc(var(--sat) + 8px);z-index:6;display:none;justify-content:space-between;pointer-events:none}
+#tma.full .ffab{display:flex}
+.ffab button{position:relative;display:flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 8px;border-radius:16px;background:rgba(0,0,0,.36);color:#fff;font-size:14px;font-weight:600;pointer-events:auto;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.ffab button::before{content:"";position:absolute;inset:-6px 0}
+.ffab .i{width:20px;height:20px}.ffab .fr{padding:0 12px}
+#view{position:relative;z-index:0;flex:1;min-height:0;border-bottom:0 solid var(--chin,var(--sbg))}
+/* a screen with no button and no row of tabs under it stops above the bar at the bottom of the phone (the kit sets .chin): its last line never lies under
+   that bar. A screen that runs to the very edge instead (tabs, or full screen with a bleed body) reads --safe-bottom to know how much to leave */
+#tma.chin #view{border-bottom-width:var(--sab);--safe-bottom:0px}
+#scn{position:absolute;inset:0;z-index:8;pointer-events:none}
+#stack{position:absolute;inset:0;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--sbg)}
+.scr>.body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:var(--safe-top);padding-bottom:calc(var(--safe-bottom) + 24px)}
+.scr>.body.bleed{padding-top:0}
+#view.tabs .scr.tabscr>.body{padding-bottom:calc(var(--tabh) + var(--safe-bottom) + 24px)}
+.scr.push{z-index:2;transform:translateX(100%);transition:transform .36s var(--ease);box-shadow:-8px 0 24px rgba(0,0,0,.06)}
+.scr.push.in{transform:none}
+.scr.under{transform:translateX(-24%);transition:transform .36s var(--ease)}
+.hs{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.hs>*{flex:none;scroll-snap-align:start}
+#tabs{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;height:calc(var(--tabh) + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:var(--bg);border-top:1px solid var(--sep)}
+#tabs button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;line-height:12px;color:var(--hint)}
+#tabs button[aria-current=page]{color:var(--acc)}
+#tabs .dot{position:absolute;top:4px;left:50%;margin-left:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font-size:11px;line-height:16px;font-weight:600;font-style:normal;text-align:center}
+/* Telegram's two buttons under the mini app */
+#btns{flex:none;display:flex;gap:8px;padding:8px 16px calc(var(--sab) + 8px);background:var(--bt);border-top:1px solid var(--sep);z-index:3}
+#btns.pos-top,#btns.pos-bottom{flex-direction:column}
+#btns button{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:4px 12px;border-radius:12px;font-size:17px;line-height:22px;font-weight:600;text-align:center;overflow:hidden;transition:transform .16s,opacity .16s}
+#btns.pos-left .secb,#btns.pos-right .secb{flex:0 1 auto;padding:4px 16px}
+#btns button:active{transform:scale(.98)}
+#btns .mainb{background:var(--acc);color:var(--onacc)}
+#btns .secb{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#btns button:disabled{opacity:.5;cursor:default}
+#btns .prog>span{opacity:.7}
+.shine::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:32%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);animation:shine 2.8s var(--ease) infinite}
+@keyframes shine{0%,40%{transform:translateX(0)}100%{transform:translateX(480%)}}
+.spn{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;opacity:.9;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Telegram's loading picture */
+/* it lies under Telegram's bar (in full screen: under the two floating buttons) and takes its colour from the mini app's first screen, see loadLook() */
+.tload{position:absolute;inset:56px 0 0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:var(--sbg);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#tma.full .tload{top:0}
+.tload.on{opacity:1;visibility:visible;transition:none}
+.ldi{position:relative;display:block;width:96px;height:96px;border-radius:50%;overflow:hidden;filter:grayscale(1);opacity:.32}
+.ldi>*{width:100%;height:100%;font-size:40px}
+.ldb{position:relative;width:96px;height:4px;border-radius:2px;background:var(--fill);overflow:hidden}
+.ldb::after{content:"";position:absolute;inset:0;width:40%;border-radius:2px;background:var(--hint);animation:ldb 1s var(--ease) infinite}
+@keyframes ldb{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+/* the mark of a buzz. It belongs to the phone and never lies on the mini app's own words: on the phone drawn on a page it sits where a phone has its island,
+   between the clock and the battery; on a real phone it takes the small line under the bar's title, and in full screen the gap between the two floating buttons */
+#hap{position:absolute;left:50%;top:calc(var(--sat) + 40px);z-index:75;display:flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 4px;border-radius:10px;background:#000;color:#fff;font-size:12px;line-height:1;font-weight:600;white-space:nowrap;transform:translate(-50%,-4px);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s var(--ease)}
+#hap .i{width:16px;height:16px}
+#hap.on{opacity:1;transform:translate(-50%,0)}
+#app.full #hap,html.emb #hap{height:28px;padding:0 12px 0 8px;border-radius:14px;font-size:13px}
+#app.full #hap .i,html.emb #hap .i{width:20px;height:20px}
+#app.full #hap{top:calc(var(--sat) + 10px)}
+html.emb #hap,html.emb #app.full #hap{top:8px}
+#toast{position:absolute;left:16px;right:16px;bottom:calc(var(--sab) + 80px);z-index:55;display:flex;align-items:center;gap:8px;min-height:48px;padding:12px 16px;border-radius:12px;background:rgba(32,34,38,.94);color:#fff;font-size:15px;line-height:20px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s var(--ease)}
+#toast.on{opacity:1;transform:none}
+
+/* ---------- the phone itself ---------- */
+.sb{position:absolute;left:0;right:0;top:0;height:44px;z-index:70;display:none;align-items:center;justify-content:space-between;padding:8px 28px 0 32px;font:600 15px/1 var(--font);color:#000;pointer-events:none;transition:color .3s}
+html.emb .sb{display:flex}
+.sb span{display:flex;gap:8px;align-items:center}.sb svg{height:12px;width:auto;fill:currentColor}
+/* its colour is set by homebar() in the kit: the ink of whatever lies under it */
+.homebar{position:absolute;left:50%;bottom:8px;width:128px;height:4px;margin-left:-64px;border-radius:2px;background:var(--ink);opacity:.3;z-index:71;display:none;pointer-events:none;transition:background .2s}
+.homebar.lt{opacity:.5}
+html.emb .homebar{display:block}
+.finger{position:absolute;left:50%;top:60%;z-index:80;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.32);border:2px solid rgba(255,255,255,.92);box-shadow:0 2px 12px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.14);pointer-events:none;opacity:0;transition:left .55s var(--ease),top .55s var(--ease),opacity .25s,transform .14s}
+.finger.on{opacity:1}.finger.down{transform:scale(.72);background:rgba(255,255,255,.56)}
+/* while it drags or pinches the finger is moved picture by picture, so it must not glide on its own */
+.finger.drag{transition:opacity .25s,transform .14s}
+.outnote{display:none}
+/* the phone drawn on a desk. A real phone lying on its side is wide too, but not tall: it is told apart by its height */
+@media (min-width:700px) and (min-height:541px){
+  html:not(.inframe) body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+  html:not(.inframe) #app{flex:none;width:390px;height:min(844px,calc(100dvh - 88px));border-radius:44px;box-shadow:0 0 0 10px #0C0E12,0 0 0 11px rgba(255,255,255,.14),0 40px 80px -24px rgba(0,0,0,.5)}
+  html:not(.inframe) .outnote{display:block;font-size:13px;color:rgba(255,255,255,.72);text-align:center}
+  html:not(.inframe) .outnote a{text-underline-offset:3px}
+}
+/* a real phone lying on its side: the page keeps the whole screen and the mini app lies across it, as it does in Telegram */
+@media (orientation:landscape) and (max-height:540px){
+  html:not(.inframe) #app{max-width:none}
+}
+html.inframe body{background:#000}
+/* at checking speed nothing waits for the browser to draw a picture: a transition of even 1 ms stands at its start until one is drawn, and on a busy machine
+   that is after the measuring. So there is no transition at all, and every animation is already over when it starts (it began a second ago and lasts 1 ms) */
+html.fast *,html.fast *::before,html.fast *::after{transition:none!important;animation-duration:1ms!important;animation-delay:-1s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Telegram's sheets and pop-ups (all of them inside the mini app), and the parts a mini app's own screens are built from */
+#lay{position:absolute;inset:0;z-index:40;overflow:hidden;pointer-events:none}
+.ly{position:absolute;inset:0;display:flex;pointer-events:none}
+.ly.in{pointer-events:auto}
+.lsh{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s}
+.ly.in .lsh{opacity:1}
+.ly.dk .lsh{background:rgba(0,0,0,.6)}
+.ly.m .lsh{background:rgba(0,0,0,.08)}
+.ly.c{align-items:center;justify-content:center;padding:24px}
+.ly.b{align-items:flex-end}
+/* an alert the way the phone draws it */
+.alert{position:relative;width:272px;max-width:100%;max-height:100%;overflow:hidden;border-radius:14px;background:var(--alert);color:var(--ink);text-align:center;opacity:0;transform:scale(1.08);transition:opacity .2s,transform .2s var(--ease);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.ly.in .alert{opacity:1;transform:none}
+.alert h3{padding:20px 16px 0;font-size:17px;line-height:22px}
+.alert p{padding:4px 16px 0;font-size:13px;line-height:18px}
+.alert h3:last-of-type+.ab,.alert p+.ab{margin-top:20px}
+.ab{display:flex;border-top:1px solid var(--sep)}
+.ab.col{flex-direction:column}
+.ab button{flex:1;min-width:0;min-height:44px;padding:8px;font-size:17px;line-height:22px;color:var(--acc);text-align:center}
+.ab button+button{border-left:1px solid var(--sep)}
+.ab.col button+button{border-left:0;border-top:1px solid var(--sep)}
+.ab .cancel{font-weight:600}.ab .destructive{color:var(--red)}
+.ab button:active{background:var(--fill)}
+/* the list behind the three dots */
+.menu{position:absolute;right:8px;top:52px;width:248px;max-width:calc(100% - 16px);border-radius:12px;overflow:hidden;background:var(--menu);color:var(--ink);box-shadow:0 8px 40px rgba(0,0,0,.2);opacity:0;transform:scale(.6);transform-origin:100% 0;transition:opacity .18s,transform .22s var(--ease);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#tma.full .menu{top:calc(var(--sat) + 48px)}
+.ly.in .menu{opacity:1;transform:none}
+.menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 16px;font-size:17px;line-height:22px}
+.menu button+button{border-top:1px solid var(--sep)}
+.menu button:active{background:var(--fill)}
+/* a sheet from the bottom of the mini app */
+.sht{position:relative;display:flex;flex-direction:column;width:100%;max-height:calc(100% - 24px);border-radius:16px 16px 0 0;background:var(--bg);color:var(--ink);transform:translateY(104%);transition:transform .36s var(--ease);overflow:hidden auto;scrollbar-width:none}
+.sht::-webkit-scrollbar{display:none}
+.sht>*{flex-shrink:0}
+.ly.in .sht{transform:none}
+.sht>header{flex:none;position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 56px}
+.sht h3{font-size:17px;line-height:22px;text-align:center}
+.shx{position:absolute;left:12px;top:12px;z-index:2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--fill);color:var(--hint)}
+.shx::before{content:"";position:absolute;inset:-6px}
+.shx .i{width:20px;height:20px;stroke-width:2}
+.sht .sbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 16px 8px}
+.sht>footer{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 16px calc(var(--sab) + 12px)}
+.tgb{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:4px 16px;border-radius:12px;background:var(--acc);color:var(--onacc);font-size:17px;line-height:22px;font-weight:600;text-align:center;transition:transform .16s,opacity .16s}
+.tgb:active{transform:scale(.98)}.tgb:disabled{opacity:.4;cursor:default}
+.tgb .spn{display:none}.tgb.prog .spn{display:block}.tgb.prog>span{opacity:.7}
+.tgb .star path{fill:#FFD66B}
+.demo{display:block;font-size:13px;line-height:16px;color:var(--hint);text-align:center}
+.okv{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .2s}
+.ok>.okv{opacity:1;visibility:visible}
+.okv>.i,.okv>.star{width:64px;height:64px}
+.okv>.i{padding:16px;border-radius:50%;background:var(--grn);color:#fff;stroke-width:2.5}
+.ok>.okv>.i,.ok>.okv>.star,.ok>.okv>.ring{animation:okin .5s var(--ease) both}
+@keyframes okin{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.okv b{font-size:20px;line-height:24px}
+/* paying with Stars */
+.stp{align-items:center;padding-top:56px;text-align:center}
+.stp>footer{align-self:stretch;margin-top:20px}
+.bal{position:absolute;right:16px;top:12px;display:flex;align-items:center;gap:8px;height:32px;font-size:15px}
+.bal small{font-size:13px;color:var(--hint)}
+.sart{position:relative;width:96px;height:96px}
+.ipic{display:block;width:100%;height:100%;border-radius:24px;overflow:hidden;background:var(--sbg)}
+.ipic>*{width:100%;height:100%}
+.sart>i{position:absolute;right:-8px;bottom:-8px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--bg)}
+.sart>i .star{width:24px;height:24px}
+.stp h3{margin-top:20px;font-size:20px;line-height:24px}
+.stp>p{margin-top:8px;padding:0 24px;font-size:15px;line-height:20px;color:var(--ink2)}
+/* paying by card */
+.ihead{display:flex;gap:12px;padding:4px 0 16px}
+.ihead .ipic{flex:none;width:72px;height:72px;border-radius:12px}
+.ihead div{min-width:0}
+.ihead b{display:block;font-size:17px;line-height:22px}
+.ihead small{display:block;font-size:14px;line-height:20px;color:var(--ink2)}
+.ihead em{display:block;font-style:normal;font-size:13px;line-height:16px;color:var(--hint)}
+.ilines{padding:12px 0;border-top:1px solid var(--sep)}
+.ilines p{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:15px;line-height:20px;color:var(--ink2)}
+.ilines p b{font-weight:400;color:var(--ink)}
+.ilines .tot{padding-top:8px;font-size:17px;line-height:22px;color:var(--ink)}.ilines .tot span,.ilines .tot b{font-weight:600}
+.irow{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--sep);font-size:16px}
+.irow .i{color:var(--acc)}.irow span{flex:1}.irow em{font-style:normal;color:var(--hint);font-size:15px}
+/* Face ID */
+.hud{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;width:160px;padding:24px 16px 20px;border-radius:20px;background:rgba(40,40,44,.92);color:#fff;text-align:center;opacity:0;transform:scale(.9);transition:opacity .2s,transform .2s var(--ease)}
+.ly.in .hud{opacity:1;transform:none}
+.hud b{font-size:17px;line-height:22px}.hud small{font-size:13px;line-height:16px;opacity:.7}
+.fid{position:relative;display:grid;place-items:center;width:64px;height:64px;overflow:hidden}
+.fid .i{grid-area:1/1;width:64px;height:64px;stroke-width:1.25;transition:opacity .2s,transform .3s var(--ease)}
+.fid .ck{opacity:0;transform:scale(.5);color:var(--grn);stroke-width:2}
+.fid>i{position:absolute;left:8px;right:8px;top:0;height:2px;border-radius:1px;background:var(--acc);animation:fscan 1s ease-in-out infinite alternate}
+@keyframes fscan{from{transform:translateY(8px)}to{transform:translateY(54px)}}
+.hud.ok .fid .i:first-child,.hud.ok .fid>i{opacity:0}.hud.ok .fid .ck{opacity:1;transform:none}
+/* dark, full-height sheets: scanner, story, home screen */
+.scan,.story,.hscr{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;height:100%;color:#fff;opacity:0;transition:opacity .25s;overflow:hidden}
+.ly.in>.scan,.ly.in>.story,.ly.in>.hscr{opacity:1}
+.scan>header,.story>header{position:relative;z-index:2;flex:none;display:flex;align-items:center;justify-content:center;width:100%;height:56px;margin-top:var(--safe-top)}
+.scan>header b,.story>header b{font-size:17px}
+.pill{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 8px;border-radius:16px;background:rgba(255,255,255,.16);font-size:14px;font-weight:600}
+.pill::before{content:"";position:absolute;inset:-6px 0}
+.scan{background:#101114}
+.scene{position:absolute;inset:0;background:linear-gradient(160deg,#2B2A28,#17181B 60%,#0D0E10)}
+.paper{position:absolute;inset:0;width:min(168px,36cqh);height:min(168px,36cqh);margin:auto;padding:min(16px,3cqh);border-radius:8px;background:#F4F1EA;box-shadow:0 12px 32px rgba(0,0,0,.5);transform:translate(64px,96px) rotate(9deg) scale(.86);animation:paper 1.5s var(--ease) both}
+.paper svg{width:100%;height:100%}
+@keyframes paper{to{transform:rotate(-2deg)}}
+.vf{position:relative;z-index:1;flex:none;width:min(224px,48cqh);height:min(224px,48cqh);margin:auto 0 0;box-shadow:0 0 0 2000px rgba(0,0,0,.5);border-radius:20px}
+.vf>i{position:absolute;width:32px;height:32px;border:4px solid #fff;transition:border-color .2s}
+.vf>i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-radius:20px 0 0 0}
+.vf>i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-radius:0 20px 0 0}
+.vf>i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-radius:0 0 0 20px}
+.vf>i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-radius:0 0 20px 0}
+.vf>u{position:absolute;left:16px;right:16px;top:7%;height:2px;border-radius:1px;background:#fff;opacity:.8;animation:vscan 1.3s ease-in-out infinite alternate}
+@keyframes vscan{from{top:7%}to{top:92%}}
+.scan>p{position:relative;z-index:1;flex:none;margin:min(24px,4cqh) 0 auto;padding:0 32px;font-size:15px;line-height:20px;text-align:center}
+.scan.hit .vf>i{border-color:var(--grn)}.scan.hit .vf>u{opacity:0}
+.story{background:#0B0B0D}
+.scard{position:relative;flex:1;min-height:0;aspect-ratio:9/16;max-width:calc(100% - 48px);margin:8px 0 16px;border-radius:16px;overflow:hidden;background:#1C1C1E;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;gap:12px}
+.smedia{position:absolute;inset:0}.smedia>*{width:100%;height:100%;object-fit:cover}
+.scard>p{position:relative;font-size:20px;line-height:24px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.slink{position:relative;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 8px;border-radius:8px;background:#fff;color:var(--acc);font-size:15px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden}
+.story>footer{flex:none;display:flex;align-items:center;gap:12px;width:100%;padding:0 16px calc(var(--sab) + 12px)}
+.story .who{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 12px;border-radius:12px;background:rgba(255,255,255,.12);font-size:15px;font-weight:600;white-space:nowrap}
+.story .tgb{flex:1;min-width:0}
+.story>.okv{background:#0B0B0D;color:#fff}
+.ring{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;padding:4px;background:conic-gradient(var(--acc),#6CC5F7,var(--acc))}
+.ring .av{width:100%;height:100%;font-size:36px;box-shadow:0 0 0 4px #0B0B0D}
+.hscr{justify-content:center;gap:32px;background:linear-gradient(170deg,#3B4A63,#1D2330 60%,#12151C)}
+.hgrid{display:grid;grid-template-columns:repeat(4,56px);gap:24px 20px}
+.hgrid span{display:flex;flex-direction:column;align-items:center;gap:8px}
+.hgrid i{display:block;width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,.14);overflow:hidden}
+.hgrid i>*{width:100%;height:100%;border-radius:0}
+.hgrid small{width:64px;height:12px;font-size:11px;line-height:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hgrid span:not(.new) small{width:32px;height:4px;margin:4px 0;border-radius:2px;background:rgba(255,255,255,.14)}
+.hgrid .new i{animation:drop .6s var(--ease) .3s both}
+@keyframes drop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+.hscr>b{display:flex;align-items:center;gap:8px;font-size:17px}
+/* a scene of the mini app's own, across its whole screen (K.scene): the mini app's colours, not Telegram's */
+.ly.app .lsh{display:none}
+.scn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;width:100%;height:100%;padding:calc(var(--safe-top) + 16px) 24px calc(var(--safe-bottom) + 24px);background:var(--sbg);color:var(--ink);opacity:0;transition:opacity .25s;overflow:hidden}
+.ly.in>.scn{opacity:1}
+/* share to a chat */
+.shr{height:calc(100% - 24px)}
+.srch{flex:none;display:flex;align-items:center;gap:8px;height:36px;margin:0 16px 8px;padding:0 8px;border-radius:10px;background:var(--fill);color:var(--hint)}
+.srch input{flex:1;height:36px;color:var(--ink)}.srch input::placeholder{color:var(--hint)}.srch input:focus-visible{outline:none}
+.srch:focus-within{box-shadow:0 0 0 2px var(--acc)}
+.sprev{flex:none;display:flex;align-items:center;gap:12px;margin:0 16px 8px;padding:8px 12px 8px 8px;border-radius:12px;background:var(--sbg);border-left:4px solid var(--acc)}
+.sprev span{flex:none;width:40px;height:40px;border-radius:8px;overflow:hidden}.sprev span>*{width:100%;height:100%}
+.sprev p{min-width:0;font-size:14px;line-height:20px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.crow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0}
+.crow+.crow{box-shadow:inset 0 1px 0 var(--sep)}
+.crow span:not(.av){flex:1;min-width:0}
+.crow b{display:block;font-size:16px;line-height:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow small{display:block;font-size:13px;line-height:16px;color:var(--hint)}
+.rd{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hint);color:transparent}
+.rd .i{stroke-width:3}
+.crow[aria-pressed=true] .rd{background:var(--acc);box-shadow:none;color:#fff}
+/* emoji status, settings */
+.est{align-items:center;padding-top:56px;text-align:center}
+.est>footer{align-self:stretch;margin-top:20px}
+.eprev{display:flex;align-items:center;gap:8px;height:56px;padding:0 16px 0 8px;border-radius:28px;background:var(--sbg)}
+.eprev b{font-size:17px}.eico{display:grid;place-items:center;width:24px;height:24px;color:var(--acc);animation:okin .5s var(--ease) .3s both}
+.eico>*{width:24px;height:24px}
+.est h3{margin-top:20px;font-size:20px;line-height:24px}
+.est>p{margin-top:8px;padding:0 24px;font-size:15px;line-height:20px;color:var(--ink2)}
+.set .sbody{padding-bottom:calc(var(--sab) + 24px)}
+.lbl{margin:12px 4px 8px;font-size:13px;line-height:16px;color:var(--hint)}
+
+/* ---------- parts for a mini app's own screens ---------- */
+.pad{padding:0 16px}
+.h1{font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:20px;line-height:24px;font-weight:600}
+.sub{font-size:15px;line-height:20px;color:var(--hint)}
+.sec{margin:24px 16px 0}
+.sec>.lbl{margin:0 16px 8px}
+.sec>.note{margin:8px 16px 0;font-size:13px;line-height:16px;color:var(--hint)}
+.card{border-radius:12px;background:var(--bg);overflow:hidden}
+.cell{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 16px;font-size:17px;line-height:22px;text-align:left}
+.cell+.cell::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--sep)}
+.cell>span{flex:1;min-width:0}
+.cell b{display:block;font-weight:400}
+.cell small{display:block;font-size:14px;line-height:20px;color:var(--hint)}
+.cell em{flex:none;font-style:normal;color:var(--hint);white-space:nowrap}
+.cell>.i:first-child{color:var(--acc)}
+.cell>.i.s:last-child{color:var(--hint);opacity:.6}
+button.cell:active{background:var(--fill)}
+.cell input{flex:1;height:32px;font-size:17px}.cell input::placeholder{color:var(--hint)}.cell input:focus-visible{outline:none}
+.seg{display:flex;padding:2px;border-radius:10px;background:var(--fill)}
+.seg button{flex:1;min-width:0;min-height:32px;padding:4px 4px;border-radius:8px;font-size:14px;line-height:20px;font-weight:500;text-align:center;transition:background .16s}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+html[data-theme=dark] .seg button[aria-pressed=true]{background:#636366}
+.switch{flex:none;position:relative;width:52px;height:32px;border-radius:16px;background:var(--fill);transition:background .2s}
+.switch i{position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.switch[aria-checked=true]{background:var(--grn)}.switch[aria-checked=true] i{transform:translateX(20px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--acc);color:var(--onacc);font-size:16px;font-weight:600;white-space:nowrap;transition:transform .16s}
+.btn:active{transform:scale(.98)}
+.btn.tint{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.btn.wide{display:flex;width:100%}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:12px;background:var(--fill);color:var(--ink2);font-size:13px;font-weight:500;white-space:nowrap}
+.chip.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.qty{flex:none;display:flex;align-items:center;height:36px;border-radius:10px;background:var(--fill)}
+.qty button{display:grid;place-items:center;width:40px;height:36px;color:var(--acc)}.qty button:disabled{opacity:.3}
+.qty b{min-width:24px;text-align:center;font-size:17px}
+.steps{list-style:none;padding:8px 16px}
+.steps li{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;color:var(--hint)}
+.steps li>i{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--sep);background:var(--bg)}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:9px;top:32px;width:2px;height:24px;background:var(--sep)}
+.steps li.done>i{background:var(--acc);box-shadow:none;color:#fff}.steps li.done::after{background:var(--acc)}
+.steps li.done,.steps li.now{color:var(--ink)}
+.steps li.now>i{box-shadow:inset 0 0 0 6px var(--acc)}
+.steps li>i .i{width:12px;height:12px;stroke-width:3}
+.steps b{flex:1;font-size:16px;font-weight:400}.steps li.now b{font-weight:600}
+.steps small{font-size:14px;color:var(--hint)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 32px;text-align:center;color:var(--hint)}
+.empty .i{width:48px;height:48px;opacity:.6}.empty b{font-size:17px;color:var(--ink)}
+.qrc{border-radius:8px}
+
+/* Orchard Club: a fruit market early in the morning. Warm paper for the surfaces, kraft for the price tags, wood for the crates;
+   the fruit carries the colour, and one leaf green marks what to do next. Telegram's own parts (bars, sheets, pop-ups) keep Telegram's look. */
+#tma{--oc-page:#F5EFE4;--oc-card:#FDFAF4;--oc-ink:#231D15;--oc-ink2:#5C5145;--oc-mute:#766B5C;--oc-line:rgba(35,29,21,.1);--oc-fill:rgba(118,98,66,.12);
+  --oc-leaf:#2F7D3B;--oc-leaft:#2A7035;--oc-tint:rgba(47,125,59,.13);--oc-kraft:#DDC49C;--oc-kraft2:#EFE2C9;--oc-kink:#35261A;--oc-cream:#F6EAD2;
+  --m-land:#EADDC5;--m-blk:#DECDAE;--m-st:#FBF6EA;--m-case:#D2C09E;--m-water:#B9D3DA;--m-bank:#A5C1C9;--m-park:#CFE0A6;--m-tree:#9CBE6A;--m-plaza:#F3E9D4;--m-lab:#6B5E4D}
+html[data-theme=dark] #tma{--oc-page:#171512;--oc-card:#211E1A;--oc-ink:#F0E9DC;--oc-ink2:#B9B0A2;--oc-mute:#948B7D;--oc-line:rgba(240,233,220,.1);--oc-fill:rgba(240,233,220,.1);
+  --oc-leaft:#86C98A;--oc-tint:rgba(134,201,138,.16);--oc-kraft:#CDB48C;--oc-kraft2:#DDD0B6;--oc-cream:#D9CDB5;
+  --m-land:#25221C;--m-blk:#302B24;--m-st:#403A31;--m-case:#1B1915;--m-water:#1F3A42;--m-bank:#18292F;--m-park:#283A20;--m-tree:#3A562C;--m-plaza:#2E2A23;--m-lab:#A69C8E}
+#stack .scr{--bg:var(--oc-card);--sbg:var(--oc-page);--ink:var(--oc-ink);--ink2:var(--oc-ink2);--hint:var(--oc-mute);--sep:var(--oc-line);--fill:var(--oc-fill);--acc:var(--oc-leaf);color:var(--ink)}
+#stack .cell>.i:first-child,#stack .empty .i{color:var(--oc-leaft)}
+#stack .btn:disabled{background:var(--fill);color:var(--hint);cursor:default}
+.oc-defs{position:absolute;width:0;height:0;overflow:hidden}
+.ofr,.ocr{display:block;width:100%;height:100%}
+
+/* the three places: green fruit, and the colour rises when a place is taken */
+.sls{display:inline-flex;flex:none;gap:2px}
+.sl{position:relative;display:block;flex:none;width:28px;height:28px;font-style:normal}
+.sl svg{width:100%;height:100%}
+.sl>svg{opacity:.62}
+.sl>u{position:absolute;inset:0;clip-path:inset(100% 0 0 0);text-decoration:none}
+.sl.on>u{clip-path:inset(0)}
+.sl.fresh>u{animation:ripen .9s var(--ease) .25s both}
+@keyframes ripen{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+.sls.mid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;gap:0;width:100%}.sls.mid .sl{width:64px;height:64px}
+
+/* prices on kraft tags, written by hand */
+.hand{display:block;flex:none}
+.ptag{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;flex:none;padding:4px 12px 4px 20px;background:var(--oc-kraft);color:var(--oc-kink);
+  clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);-webkit-mask:radial-gradient(circle 3px at 11px 50%,transparent 96%,#000);mask:radial-gradient(circle 3px at 11px 50%,transparent 96%,#000)}
+.ptag small{font-size:12px;line-height:16px;font-weight:500;white-space:nowrap}
+.ptag.solo{background:var(--oc-kraft2)}.ptag.solo .hand{opacity:.72}.ptag.solo small{opacity:.78}
+
+/* the stall */
+.awn{display:block;width:100%;height:24px}
+.awn .a1{fill:var(--oc-leaf)}.awn .a2{fill:var(--oc-cream)}
+.hd{padding-top:12px}.hd .sub{margin-top:4px}
+.deals{display:flex;flex-direction:column;gap:12px;margin:20px 16px 0}
+.deal{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:16px;background:var(--bg);text-align:left;transition:transform .16s var(--ease)}
+.deal:active{transform:scale(.99)}
+.da{flex:none;width:104px;height:104px;border-radius:8px;overflow:hidden}
+.dt{flex:1;min-width:0;display:flex;flex-direction:column}
+.dn{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dn b{min-width:0;font-size:20px;line-height:24px}
+.dn em{flex:none;font-style:normal;font-size:14px;line-height:20px;font-weight:600;color:var(--oc-leaft)}
+.dt>small{margin-top:2px;font-size:14px;line-height:20px;color:var(--hint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
+.cell.tm .sls{margin-right:4px}
+.deals.more{margin-top:0}
+.deal.big{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden}
+.deal.big .da{width:100%;height:200px;border-radius:0}
+@container phone (max-height:700px){.deal.big .da{height:168px}}
+.deal.big .dt{padding:12px 16px 16px}
+.deal.big .dn b{font-size:24px;line-height:28px}
+.deal.big .tags{gap:12px;margin-top:12px}
+.deal.big .ptag{padding:4px 16px 4px 24px}
+
+/* one fruit */
+.hero{height:240px;overflow:hidden}
+@container phone (max-height:700px){.hero{height:176px}}
+.it{padding-top:16px}.it .sub{margin-top:4px}
+.lead{margin-top:12px;font-size:17px;line-height:24px}
+.prices{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-top:16px}
+.prices .ptag{padding:8px 16px 8px 24px}
+.prices .ptag small{font-size:13px}
+.save{align-self:center;font-style:normal;font-size:15px;line-height:20px;font-weight:600;color:var(--oc-leaft)}
+.pl{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px}
+.pl p{font-size:14px;line-height:20px;color:var(--ink2)}
+
+/* one team: three fruit on a bough */
+.tree{position:relative;margin:8px 16px 0;padding:0 8px 16px;border-radius:16px;background:var(--bg);overflow:hidden}
+.bough{display:block;width:calc(100% + 16px);height:16px;margin:0 -8px}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:-8px}
+.bs{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center;transform-origin:50% 0}
+.bs .stem{display:block;margin-bottom:-4px}
+.bs .sl{width:84px;height:84px}
+.bs>b{margin-top:8px;max-width:100%;font-size:16px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bs>small{min-height:16px;font-size:13px;line-height:16px;color:var(--hint)}
+.bs:not(.on)>b{color:var(--hint);font-weight:400}
+button.bs>small{color:var(--oc-leaft);font-weight:600}
+.bs.fresh{animation:sway 1.4s var(--ease) .3s both}
+.tree.cheer .bs{animation:sway 1.4s var(--ease) 1s both}.tree.cheer .bs:nth-child(2){animation-delay:1.1s}.tree.cheer .bs.fresh{animation-delay:.3s}
+@keyframes sway{0%{transform:rotate(0)}30%{transform:rotate(3.5deg)}60%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+.stamp{position:absolute;right:16px;top:20px;padding:4px 12px;border:2px solid var(--oc-leaft);border-radius:8px;color:var(--oc-leaft);font-size:17px;line-height:24px;font-weight:700;transform:rotate(-8deg);background:color-mix(in srgb,var(--bg) 86%,transparent)}
+.stamp.fresh{animation:stamp .5s var(--ease) 1s both}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.6)}to{opacity:1;transform:rotate(-8deg)}}
+.st{position:relative;padding-top:20px}.st .sub{margin-top:4px}
+.cdl{display:flex;align-items:baseline;gap:8px;margin-top:4px;font-size:15px;line-height:20px;color:var(--hint)}
+.cd{font-variant-numeric:tabular-nums}
+.cd.big{font-size:20px;line-height:24px;font-weight:600;color:var(--ink)}
+.th,.rav{flex:none;display:block;width:48px;height:48px;border-radius:8px;overflow:hidden}
+.rav{display:grid;place-items:center;border-radius:50%;background:var(--oc-tint);color:var(--oc-leaft)}
+.cell em.pr{display:flex;flex-direction:column;align-items:flex-end;color:var(--ink)}
+.cell em.pr small{font-size:13px;line-height:16px}
+.cell em.ink{color:var(--ink)}
+
+/* the rider's map, and the same streets on the nearby screen */
+.mapw{position:relative;height:404px;overflow:hidden;background:var(--m-land)}
+@container phone (max-height:700px){.mapw{height:336px}}
+.sheet{position:relative;margin-top:-16px;padding-top:20px;border-radius:16px 16px 0 0;background:var(--sbg)}
+.tk .sub{margin-top:4px}
+.sheet .steps{border-top:1px solid var(--sep)}
+.nmap{height:200px;margin:8px 16px 0;border-radius:16px;overflow:hidden;background:var(--m-land)}
+.omap{display:block;width:100%;height:100%}
+.m-land{fill:var(--m-land)}.m-blk{fill:var(--m-blk)}.m-park{fill:var(--m-park)}.m-tree{fill:var(--m-tree)}.m-plaza{fill:var(--m-plaza)}
+.m-walk{fill:none;stroke:var(--m-plaza);stroke-width:3;stroke-linecap:round;opacity:.8}
+.m-bank{fill:none;stroke:var(--m-bank);stroke-width:28;stroke-linecap:round}.m-water{fill:none;stroke:var(--m-water);stroke-width:24;stroke-linecap:round}
+.m-wave{fill:none;stroke:var(--m-st);stroke-width:1.5;stroke-linecap:round;opacity:.6}
+.m-rail{fill:none;stroke:var(--m-case);stroke-width:2;stroke-linecap:round}
+.m-case{fill:none;stroke:var(--m-case)}.m-st{fill:none;stroke:var(--m-st)}
+.m-lab{font-size:11px;font-weight:500;fill:var(--m-lab)}
+.m-chip{font-size:12px;font-weight:600;fill:var(--oc-ink);paint-order:stroke;stroke:var(--m-st);stroke-width:4px;stroke-linejoin:round}
+.m-rt0{fill:none;stroke:var(--oc-leaf);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 10;opacity:.7}
+.m-rt1{fill:none;stroke:var(--oc-leaf);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.m-dot circle{fill:var(--oc-card);stroke:var(--oc-ink);stroke-width:2}
+.m-dot g{fill:none;stroke:var(--oc-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.m-dot.to circle{fill:var(--oc-ink)}.m-dot.to g{stroke:var(--oc-card)}
+.m-rd circle{fill:var(--oc-leaf);stroke:#fff;stroke-width:3}
+.m-rd .m-bk{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.m-pin{fill:var(--oc-card);stroke:var(--oc-line);stroke-width:1}
+.m-ping{fill:none;stroke:var(--oc-leaf);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ping 1.1s var(--ease) 2 both}
+@keyframes ping{from{transform:scale(1);opacity:.7}to{transform:scale(3.2);opacity:0}}
+.m-me0{fill:var(--oc-leaf);opacity:.18}.m-me{fill:var(--oc-leaf);stroke:#fff;stroke-width:3}
+
+/* teams nearby */
+.nh{padding-top:20px}.nh .sub{margin-top:4px}
+.nrow{position:relative;display:flex;align-items:center;gap:8px;padding:0 12px 0 0}
+.nrow .sl{width:24px;height:24px}
+.nrow+.nrow::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--sep)}
+.nopen{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:12px 0 12px 12px;text-align:left}
+.nopen>span:last-child{flex:1;min-width:0}
+.nopen b{display:block;font-size:17px;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nopen small{display:block;font-size:14px;line-height:20px;color:var(--hint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nopen small.nd{color:var(--oc-leaft);font-weight:500;white-space:normal}
+.nj{flex:none;min-height:36px;padding:0 12px;border-radius:10px;font-size:15px}
+
+/* in the chat: the team's card, the delivered crate, the notice from the bot */
+.md .ocr{height:156px}
+.gc{padding:12px 12px 8px;background:#F6ECD8;color:#35261A}
+.gct{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gct b{min-width:0;font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gct span{flex:none;display:flex;align-items:center;gap:4px;font-size:13px;line-height:16px}
+.gct span.rv{flex-direction:row-reverse}
+.gcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+.gcs span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.gcs .sl{width:52px;height:52px}
+.md .gc svg{width:100%}.md .gc .hand{width:auto}
+.gcs small{max-width:100%;font-size:13px;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(53,38,26,.12);font-size:13px;line-height:16px}
+.gcf b{color:#2A7035}
+.dv{position:relative}
+.dv .stamp{top:auto;right:12px;bottom:12px;border-color:#2A7035;color:#2A7035;background:rgba(246,236,216,.9)}
+.oc-ban{position:absolute;left:8px;right:8px;top:calc(var(--sat) + 4px);z-index:6;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;border-radius:20px;background:var(--alert);color:var(--ink);
+  box-shadow:0 8px 32px rgba(0,0,0,.2);text-align:left;transform:translateY(-160%);visibility:hidden;transition:transform .42s var(--ease),visibility 0s .42s;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.oc-ban.on{transform:none;visibility:visible;transition:transform .42s var(--ease),visibility 0s}
+#app.opened .oc-ban{visibility:hidden}
+.oba{flex:none;width:40px;height:40px;border-radius:10px;overflow:hidden}.oba svg{width:100%;height:100%}
+.obt{flex:1;min-width:0}
+.obt b{display:block;font-size:15px;line-height:20px}
+.obt small{display:block;font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc-ban em{flex:none;align-self:flex-start;font-style:normal;font-size:13px;line-height:20px;color:var(--hint)}
+/* ribbons */
+.oc-conf{position:absolute;inset:0;z-index:30;width:100%;height:100%;pointer-events:none}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<p class="outnote"></p>
+<script>
+/* one set of line icons for the Telegram mini app samples: 24 px box, drawn with the stroke each app sets (the app and chatbot kits' sets, and Telegram's own parts) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+};
+
+'use strict';
+/* The kit under every Telegram mini app sample: a Telegram chat, the mini app that rises over it, Telegram's own buttons and sheets
+   (every one answers with a Promise and stays inside the mini app), words in three languages, and a tour that plays by itself.
+   ?lang=zh|en|ms  ?auto=1 (the tour)  ?s=<screen> (open on one screen)  ?fast=1 (for checks)  ?emb=1 (inside another page: nothing outside the phone) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const K = { id: '', lang: 'zh', W: {}, QR: {}, S: {}, acts: {}, ins: {}, stack: [], cur: null, tabs: [], root: 'home', jumps: {}, timers: [], layers: [],
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  open: false, full: false, fullMan: null, theme: 'light', hdr: 'sbg', btm: 'sbg', stars: 1250, homeAdded: false, hapN: 0, hapLast: '', loadMs: 1000, motion: '' };
+K.quick = K.fast || K.calm;
+const T = (k, v) => { let s = (K.W[K.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const val = (x, p) => typeof x === 'function' ? x(p) : x;
+const num = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/* money: $3,500.00 — thousands are set apart, cents always shown */
+const money = n => { const c = Math.round(Math.abs(n) * 100); return (n < 0 && c ? '-$' : '$') + num(Math.floor(c / 100)) + '.' + pad2(c % 100); };
+const pad2 = n => String(n).padStart(2, '0');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const tri = (zh, en, ms) => ({ zh, en, ms });
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[K.lang] != null ? o[K.lang] : o.en));
+const dstr = (d, o) => new Intl.DateTimeFormat({ zh: 'zh-CN', en: 'en-GB', ms: 'ms' }[K.lang], o).format(d);
+const dayS = d => dstr(d, { month: 'short', day: 'numeric', weekday: 'short' });
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
+const STAR = c => `<svg class="star${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON.tstar}</svg>`;
+const stars = n => `<span class="stars">${STAR()}${num(n)}</span>`;
+/* text people wrote: **bold**, [*] is Telegram's star */
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[\*\]/g, STAR());
+const sw = (on, act, label) => `<button type="button" class="switch" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-a="${act}"><i></i></button>`;
+const qr = (k, size) => { const q = K.QR[k]; return `<svg class="qrc" viewBox="-2 -2 ${q.n + 4} ${q.n + 4}" width="${size}" height="${size}" role="img" aria-label="QR"><rect x="-2" y="-2" width="${q.n + 4}" height="${q.n + 4}" fill="#fff"/><path d="${q.d}" fill="#111"/></svg>`; };
+const raf2 = f => K.quick ? f() : requestAnimationFrame(() => requestAnimationFrame(f));
+const later = (ms, f) => setTimeout(f, K.quick ? 0 : ms);
+/* a drawing that only looks like a QR code: for the scanner's pretend camera */
+const fakeQR = seed => { let s = seed || 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, n = 21; let d = '';
+  const eye = (x, y) => `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if ((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) continue; if (rnd() > .52) d += `M${x} ${y}h1v1h-1z`; }
+  return `<svg viewBox="-2 -2 25 25" aria-hidden="true"><rect x="-2" y="-2" width="25" height="25" rx="1.5" fill="#fff"/><path fill-rule="evenodd" fill="#111" d="${eye(0, 0)}${eye(14, 0)}${eye(0, 14)}${d}"/></svg>`; };
+
+K.on = (n, f) => { K.acts[n] = f; };
+K.def = (n, o) => { K.S[n] = o; };
+K.after = (ms, f) => { const id = setTimeout(f, K.fast ? ms / 10 : ms); K.timers.push(id); return id; };
+K.every = (ms, f) => { const id = setInterval(f, ms); K.timers.push(id); return id; };
+K.sleep = ms => new Promise(r => K.after(ms, r));
+
+/* ---------- screens inside the mini app ---------- */
+function paint(el, name, p) {
+  const o = K.S[name], b = $('.body', el), y = b ? b.scrollTop : 0;
+  const keep = $$('[data-keep]', el).map(n => [n.dataset.keep, n.scrollLeft, n.scrollTop]);
+  el.innerHTML = o.render(p || {});
+  const nb = $('.body', el); if (nb && y) nb.scrollTop = y;
+  keep.forEach(([k, x, yy]) => { const n = $(`[data-keep="${k}"]`, el); if (n) { n.scrollLeft = x; n.scrollTop = yy; } });
+  el._dirty = false;
+  if (o.after) o.after(el, p || {});
+}
+const tabEl = n => $(`#stack>.tabscr[data-s="${n}"]`);
+K.topEl = () => K.stack.length ? K.stack[K.stack.length - 1].el : tabEl(K.cur);
+K.topName = () => K.stack.length ? K.stack[K.stack.length - 1].name : K.cur;
+K.topP = () => K.stack.length ? K.stack[K.stack.length - 1].p : {};
+const lum = c => { c = String(c || '').trim(); const m = /^#?([0-9a-f]{6})$/i.exec(c), q = m ? null : /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(c), r = m || q ? null : /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s\/]+([\d.]+%?))?\s*\)$/i.exec(c);
+  if (r && r[4] != null && parseFloat(r[4]) === 0) return null;      /* see-through: no colour of its own */
+  const v = m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4), 16)] : q ? [1, 2, 3].map(i => parseInt(q[i] + q[i], 16)) : r ? [+r[1], +r[2], +r[3]] : null;
+  return v ? (.299 * v[0] + .587 * v[1] + .114 * v[2]) / 255 : null; };
+const col = c => c === 'bg' ? 'var(--bg)' : c === 'sbg' || !c ? 'var(--sbg)' : c;
+/* Telegram's own parts around the screen: the bar on top, the two buttons below, full screen, the colours */
+function chrome() {
+  const tma = $('#tma'); if (!tma) return;
+  const o = K.S[K.topName()] || {}, p = K.topP(), deep = K.stack.length > 0;
+  const tl = $('.tbar .tl'); tl.innerHTML = deep ? I('left') + `<span>${esc(T('k.back'))}</span>` : `<span>${esc(T('k.close'))}</span>`; tl.classList.toggle('bk', deep);
+  $('.ffab .fl').innerHTML = I(deep ? 'left' : 'x') + `<span>${esc(T(deep ? 'k.back' : 'k.close'))}</span>`;
+  $('.tt b').textContent = val(o.title, p) || T('app.title'); $('.tt small').textContent = T('k.miniapp');
+  $('.tbar .tr').setAttribute('aria-label', T('k.more')); $('.ffab .fr').setAttribute('aria-label', T('k.more'));
+  K.full = K.open && (K.fullMan != null ? K.fullMan : !!o.full); tma.classList.toggle('full', K.full); $('#app').classList.toggle('full', K.full);
+  const hd = o.header || K.hdr, hl = lum(hd); tma.style.setProperty('--hd', col(hd)); tma.style.setProperty('--hdi', hl == null ? 'var(--ink)' : hl > .6 ? '#000' : '#fff');
+  const bc = o.bottom || K.btm, tel = K.topEl(); tma.style.setProperty('--bt', col(bc));
+  tma.style.setProperty('--chin', bc !== 'sbg' || !tel ? col(bc) : getComputedStyle(tel).backgroundColor);
+  const m = val(o.main, p), s = val(o.second, p), bt = $('#btns');
+  const one = (b, cls) => `<button type="button" class="${cls}${b.shine ? ' shine' : ''}${b.progress ? ' prog' : ''}" data-a="${esc(b.act || 'k.noop')}"${b.disabled || b.progress ? ' disabled' : ''} style="${b.color ? 'background:' + b.color + ';' : ''}${b.textColor ? 'color:' + b.textColor : ''}"><span>${fmt(b.text)}</span>${b.progress ? '<i class="spn"></i>' : ''}</button>`;
+  const pos = (s && s.position) || 'left', sig = JSON.stringify([m, s]);
+  if (bt._sig !== sig) { bt._sig = sig; bt.className = 'pos-' + pos; bt.hidden = !(m || s);
+    bt.innerHTML = (pos === 'left' || pos === 'top' ? [s && one(s, 'secb'), m && one(m, 'mainb')] : [m && one(m, 'mainb'), s && one(s, 'secb')]).filter(Boolean).join(''); }
+  tma.classList.toggle('nobtn', !(m || s));
+  /* a screen with no button and no row of tabs under it stops above the bar at the bottom of the phone, so no line of it ever lies under that bar.
+     Only a screen that asks for the whole glass (full screen, and its body marked bleed: a game, a map) runs to the very edge */
+  const body = tel && $('.body', tel); tma.classList.toggle('chin', !(m || s) && !(K.tabs.length > 1 && !deep) && !(K.full && body && body.classList.contains('bleed')));
+  drawTabs(); sbar();
+}
+/* the phone's clock and battery: white over the darkened chat, else whatever reads on what is under it */
+function sbar() {
+  const sb = $('.sb'); if (!sb) return; const o = K.S[K.topName()] || {};
+  let c = K.theme === 'dark' ? '#fff' : '#000';
+  if (K.open && !K.full) c = '#fff'; else if (K.open && K.full) { const l = lum(o.header || K.hdr); if (l != null) c = l > .6 ? '#000' : '#fff'; if (o.sb) c = o.sb; }
+  sb.style.color = c; homebar();
+}
+/* the bar at the bottom of the phone takes the ink of what lies under it: the mini app's own ink over its screens and buttons (so it shows on a dark
+   sample), Telegram's ink over one of Telegram's sheets, white over a dark one. If that ink would not show on what is really there, black or white is taken */
+function homebar() {
+  const hb = $('.homebar'); if (!hb) return; let ink = '';
+  if (K.open) {
+    const o = K.S[K.topName()] || {}, top = K.layers[K.layers.length - 1], cl = top ? top.el.classList : null, bt = $('#btns'), tb = $('#tabs');
+    if (cl && cl.contains('dk')) ink = '#fff';                      /* Telegram's dark layers: the scanner, a story, the home screen, Face ID */
+    else if (!(cl && cl.contains('b'))) {                           /* (over one of Telegram's sheets: Telegram's own ink, which the style sheet gives) */
+      const el = cl && cl.contains('app') ? $('.scn', top.el) : bt && !bt.hidden ? bt : tb && !tb.hidden ? tb : K.topEl();
+      if (el) { const cs = getComputedStyle(el); let bg = lum(cs.backgroundColor); ink = o.sb && K.full && !cl ? o.sb : cs.getPropertyValue('--ink').trim();
+        if (bg != null && cl && cl.contains('c')) bg *= .6;       /* under a pop-up the page is dimmed */
+        const li = lum(ink); if (bg != null && (li == null || Math.abs(li - bg) < .35)) ink = bg > .5 ? '#000' : '#fff'; }
+    }
+  }
+  hb.style.background = ink; const l = lum(ink); hb.classList.toggle('lt', l != null && l > .6);
+}
+function drawTabs() {
+  const tb = $('#tabs'); if (!tb) return; tb.hidden = K.tabs.length < 2 || K.stack.length > 0; $('#view').classList.toggle('tabs', !tb.hidden);
+  if (tb.hidden) return;
+  tb.innerHTML = K.tabs.map(t => { const o = K.S[t]; const n = o.badge ? o.badge() : 0;
+    return `<button type="button" data-tab="${t}"${t === K.cur ? ' aria-current="page"' : ''}>${I(o.icon)}<span>${esc(T(o.label))}</span>${n ? `<i class="dot">${n}</i>` : ''}</button>`; }).join('');
+}
+K.tab = (name, quiet) => {
+  while (K.stack.length) { const t = K.stack.pop(); (K.S[t.name].hide || (() => { }))(t.el); t.el.remove(); }
+  K.cur = name;
+  $$('#stack>.tabscr').forEach(el => { const on = el.dataset.s === name; el.hidden = !on; el.classList.remove('under'); if (on && el._dirty !== false) paint(el, name); });
+  chrome();
+  const o = K.S[name], el = tabEl(name); if (!quiet && o.show) o.show(el);
+};
+K.go = (name, p, now) => {
+  const o = K.S[name], el = document.createElement('section');
+  el.className = 'scr push ' + (o.cls || ''); el.dataset.s = name;
+  const under = K.topEl();
+  $('#stack').appendChild(el); paint(el, name, p);
+  K.stack.push({ name, p: p || {}, el });
+  const inn = () => { el.classList.add('in'); if (under) under.classList.add('under'); };
+  if (now || K.quick) { el.style.transition = 'none'; inn(); requestAnimationFrame(() => { el.style.transition = ''; }); } else raf2(inn);
+  chrome(); if (o.show) o.show(el, p || {});
+  return el;
+};
+K.back = () => {
+  const t = K.stack.pop(); if (!t) return;
+  t.el.classList.remove('in'); (K.S[t.name].hide || (() => { }))(t.el);
+  later(360, () => t.el.remove());
+  const u = K.topEl(); if (u) { u.classList.remove('under'); if (u._dirty) paint(u, K.topName(), K.topP()); }
+  chrome();
+};
+/* swap the screen on top for another one (after paying: the product turns into the order) */
+K.swap = (name, p) => { const t = K.stack.pop(); if (t) { (K.S[t.name].hide || (() => { }))(t.el); t.el.remove(); } const u = K.topEl(); if (u) u.classList.remove('under'); return K.go(name, p, true); };
+K.dirty = () => $$('#stack>.scr').forEach(el => { el._dirty = true; });
+K.draw = () => { K.dirty(); const el = K.topEl(); if (K.open && el) paint(el, K.topName(), K.topP()); chrome(); };
+K.toast = (m, icon) => {
+  let t = $('#toast'); const home = K.open ? $('#tma') : $('#chat'); if (t.parentElement !== home) home.appendChild(t);
+  t.innerHTML = (icon ? I(icon, 'm') : '') + `<span>${fmt(m)}</span>`; t.classList.add('on'); clearTimeout(K._tt); K._tt = setTimeout(() => t.classList.remove('on'), 2200);
+};
+K.setLang = l => {
+  if (!LANGS.includes(l)) return; K.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  const on = $('.outnote'); if (on) on.innerHTML = T('k.out');
+  K.chat.draw(); if (K.open) K.draw();
+};
+
+/* ---------- the chat under the mini app ---------- */
+const AV = ['#FF885E,#FF516A', '#FFCD6A,#FFA85C', '#82B1FF,#665FFF', '#A0DE7E,#54CB68', '#53EDD6,#28C9B7', '#72D5FD,#2A9EF1', '#E0A2F3,#D669ED'];
+const avatar = (name, c, cls) => `<span class="av ${cls || ''}" style="background:linear-gradient(${AV[(c || 0) % 7]})">${esc(String(name).trim().slice(0, 1).toUpperCase())}</span>`;
+const TAILIN = '<svg class="tail" viewBox="0 0 9 20" aria-hidden="true"><path d="M3 17h6V0c-.193 2.84-.876 5.767-2.05 8.782-.904 2.325-2.446 4.485-4.625 6.48A1 1 0 003 17z"/></svg>';
+const TAILOUT = '<svg class="tail" viewBox="0 0 9 20" aria-hidden="true"><path d="M6 17H0V0c.193 2.84.876 5.767 2.05 8.782.904 2.325 2.446 4.485 4.625 6.48A1 1 0 016 17z"/></svg>';
+const APPGLYPH = '<svg class="wag" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="2.5" width="9" height="7" rx="1.5"/><path d="M1.500 4.800h9"/></svg>';
+function wall() {   /* the doodles on Telegram's chat wallpaper, drawn from our own icons */
+  const names = ['star', 'heart', 'bell', 'gift', 'plane', 'leaf', 'cup', 'cam', 'bolt', 'paw', 'moon', 'flag', 'bike', 'smile', 'chat', 'clock', 'mic', 'img', 'lock', 'pin', 'ticket', 'sun', 'tag', 'box'].filter(n => ICON[n]);
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; let g = '';
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) { const n = names[(r * 4 + c) % names.length], x = c * 60 + (r % 2 ? 30 : 0) + rnd() * 16, y = r * 56 + rnd() * 14, k = .9 + rnd() * .5;
+    g += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(rnd() * 50 - 25).toFixed(0)} 12 12) scale(${k.toFixed(2)})">${ICON[n].replace(/ class="f"/g, '')}</g>`; }
+  return `<svg class="wall" aria-hidden="true"><defs><pattern id="wallp" width="240" height="336" patternUnits="userSpaceOnUse">${g}</pattern></defs><rect width="100%" height="100%" fill="url(#wallp)"/></svg>`;
+}
+K.chat = { defs: {}, log: {}, cur: 'bot', fresh: -1, typing: false,
+  def(id, o) { if (typeof id !== 'string') { o = id; id = 'bot'; } K.chat.defs[id] = o; K.chat.log[id] = []; },
+  /* a chat with several people in it: every chat but the bot's own, unless its def says group: true or false */
+  group(id) { const d = K.chat.defs[id || K.chat.cur] || {}; return d.group != null ? !!d.group : (id || K.chat.cur) !== 'bot'; },
+  /* post({from:'bot'|'me'|{n, c, av, bot}, text, media, kb:[[{text, act}|{text, open}]]}) or post({sys}) : resolves once the message stands in the chat.
+     In a group every sender but me has a name and a picture; the bot (from:'bot', or {bot: true}) keeps its own picture there */
+  post(m) {
+    const id = m.chat || K.chat.cur, log = K.chat.log[id]; m.t = m.t || new Date();
+    const put = () => { log.push(m); if (id === K.chat.cur) { K.chat.fresh = log.length - 1; K.chat.typing = false; K.chat.draw(); } };
+    if (m.from === 'me' || m.sys || m.now || K.open || id !== K.chat.cur) { put(); return Promise.resolve(m); }
+    K.chat.typing = true; K.chat.draw();
+    return new Promise(res => K.after(m.wait || 900, () => { put(); res(m); }));
+  },
+  /* back to the chat: the mini app goes down if it is up */
+  show(id) { if (id && id !== K.chat.cur) { K.chat.cur = id; K.chat.fresh = -1; } K.chat.draw(); return K.open ? K.tg.close() : Promise.resolve(); },
+  draw() {
+    const d = K.chat.defs[K.chat.cur], log = K.chat.log[K.chat.cur] || [], box = $('#msgs .mlist'), grp = K.chat.group(); if (!d || !box) return;
+    $('.chd .cn b').innerHTML = esc(val(d.title)) + (d.verified ? I('verified', 's vfy') : '');
+    $('.chd .cn small').textContent = K.chat.typing ? T('k.typing') : (val(d.sub) || T('k.bot')); $('.chd .cn small').classList.toggle('on', K.chat.typing);
+    $('.chd .cav').innerHTML = val(d.avatar) || avatar(val(d.title), d.c);
+    const mb = $('.cbar .cmenu'); mb.hidden = d.menu === false; mb.innerHTML = I('menu', 'm') + `<span>${esc(val(d.menu) || T('k.open'))}</span>`;
+    $('.cin span').textContent = T('k.msg');
+    const one = (m, i) => {
+      if (m.sys) return `<div class="sys${i === K.chat.fresh ? ' pop' : ''}"><span>${fmt(val(m.sys))}</span></div>`;
+      const out = m.from === 'me', nx = log[i + 1], last = !nx || nx.sys || JSON.stringify(nx.from) !== JSON.stringify(m.from);
+      let who = typeof m.from === 'object' ? m.from : null; if (!who && grp && m.from === 'bot') who = { bot: true };
+      const isBot = who && who.bot, nm = who && (who.n || botName()), tint = who && (isBot ? 'var(--acc)' : AV[(who.c || 0) % 7].split(',')[1]);
+      /* the picture hangs on the bubble, so it lines up with the message and not with the buttons under it */
+      const pic = who && last ? (isBot || who.av ? `<span class="av sm pic">${who.av || botAv()}</span>` : avatar(nm, who.c, 'sm')) : '';
+      const kb = m.kb ? `<div class="kb">${val(m.kb).map(r => `<div class="kr">${r.map(b => `<button type="button" data-a="${b.open ? 'k.open:' + (b.open === true ? '' : b.open) : esc(b.act || 'k.noop')}"><span>${fmt(val(b.text))}</span>${b.open ? APPGLYPH : ''}</button>`).join('')}</div>`).join('')}</div>` : '';
+      return `<div class="row ${out ? 'out' : 'in'}${last ? ' tl' : ''}${who ? ' grp' : ''}${i === K.chat.fresh ? ' pop' : ''}"><div class="bb${m.media ? ' hasmd' : ''}">${pic}${m.media ? `<div class="md">${val(m.media)}</div>` : ''}<div class="tx">${who ? `<b class="hn" style="color:${tint}">${esc(nm)}${isBot ? `<i>${esc(T('k.bot'))}</i>` : ''}</b>` : ''}${fmt(val(m.text) || '')}<span class="mt">${hm(m.t)}${out ? I('ticks') : ''}</span></div>${last ? (out ? TAILOUT : TAILIN) : ''}</div>${kb}</div>`;
+    };
+    box.innerHTML = `<div class="sys"><span>${esc(T('k.today'))}</span></div>` + log.map(one).join('') + (K.chat.typing ? `<div class="row in tl typ"><div class="bb"><i></i><i></i><i></i>${TAILIN}</div></div>` : '');
+    const sc = $('#msgs'); sc.scrollTop = sc.scrollHeight;
+  }
+};
+
+/* ---------- Telegram's sheets and pop-ups: each one lives inside the mini app and answers with a Promise ---------- */
+function layer(cls, html, h, o) {
+  h = h || {}; o = o || {};
+  return new Promise(res => {
+    if (!K.open) return res(o.esc);
+    const el = document.createElement('div'); el.className = 'ly ' + cls; el.innerHTML = '<div class="lsh" data-l="_x"></div>' + val(html);
+    const c = { el, h, html, gone: false, done(v) { if (c.gone) return; c.gone = true; const i = K.layers.indexOf(c); if (i >= 0) K.layers.splice(i, 1); el.classList.remove('in'); later(320, () => el.remove()); homebar(); res(v); },
+      redraw() { el.innerHTML = '<div class="lsh" data-l="_x"></div>' + val(html); } };
+    h._x = () => { if (!o.lock && !c.busy) c.done(o.esc); };
+    $(o.host || '#lay').appendChild(el); K.layers.push(c); homebar();
+    raf2(() => el.classList.add('in')); if (o.start) o.start(c);
+  });
+}
+const closeLayers = () => { K.layers.splice(0).forEach(c => { c.gone = true; c.el.remove(); }); homebar(); };
+/* Telegram's loading picture stands on the colour the bot has set for its mini app: here, the colour of the first screen, with that screen's own greys.
+   A dark sample then never flashes white before its first screen */
+function loadLook(ld) {
+  const el = tabEl(K.tabs[0]) || K.topEl(); if (!el) return; const cs = getComputedStyle(el);
+  ld.style.background = lum(cs.backgroundColor) == null ? '' : cs.backgroundColor;
+  ['--fill', '--hint'].forEach(k => { const v = cs.getPropertyValue(k).trim(); if (v) ld.style.setProperty(k, v); else ld.style.removeProperty(k); });
+}
+const botName = () => val((K.chat.defs.bot || {}).title) || T('app.title');
+const botAv = () => val((K.chat.defs.bot || {}).avatar) || avatar(botName(), 5);
+const alertBox = (title, msg, btns) => `<div class="alert" role="alertdialog" aria-modal="true">${title ? `<h3>${fmt(title)}</h3>` : ''}${msg ? `<p>${fmt(msg)}</p>` : ''}<div class="ab${btns.length > 2 ? ' col' : ''}">${btns.map(b => `<button type="button" class="${b.type || ''}" data-l="r:${esc(b.id)}">${esc(b.text)}</button>`).join('')}</div></div>`;
+const MODE = { phone: 'k.ask_phone', write: 'k.ask_write', location: 'k.ask_loc', motion: 'k.ask_motion', camera: 'k.ask_cam' };
+K.tg = {
+  /* open the mini app from the chat: it rises from the bottom and shows Telegram's loading picture first */
+  open(name, p, now) {
+    return new Promise(res => {
+      if (K.open) { if (name && name !== K.topName()) K.go(name, p); return res(); }
+      K.open = true; K.fullMan = null; const tma = $('#tma'), ld = $('.tload');
+      $('#app').classList.add('opened'); tma.setAttribute('aria-hidden', 'false'); loadLook(ld); ld.classList.add('on'); ld.innerHTML = `<span class="ldi">${botAv()}</span><i class="ldb"></i>`;
+      if (now) tma.style.transition = 'none'; tma.classList.add('in'); if (now) requestAnimationFrame(() => { tma.style.transition = ''; });
+      $$('#stack>.tabscr').forEach(el => { el._dirty = true; }); chrome();
+      const fin = () => { if (!K.open) return res(); K.tab(K.tabs[0]); if (name && name !== K.tabs[0] && K.S[name]) K.go(name, p, true); ld.classList.remove('on'); res(); };
+      if (now) fin(); else K.after(K.loadMs, fin);
+    });
+  },
+  close() {
+    return new Promise(res => {
+      if (!K.open) return res(); closeLayers();
+      K.open = false; K.full = false; K.fullMan = null; const tma = $('#tma');
+      $('#app').classList.remove('opened'); tma.classList.remove('in'); tma.setAttribute('aria-hidden', 'true'); sbar();
+      K.chat.draw();
+      later(420, () => { if (!K.open) { while (K.stack.length) { const t = K.stack.pop(); (K.S[t.name].hide || (() => { }))(t.el); t.el.remove(); } tma.classList.remove('full'); $('#app').classList.remove('full'); if (K.onclose) K.onclose(); } res(); });
+    });
+  },
+  reload() { const ld = $('.tload'); closeLayers(); loadLook(ld); ld.classList.add('on'); return new Promise(res => K.after(700, () => { if (K.open) { $$('#stack>.tabscr').forEach(el => { el._dirty = true; }); K.tab(K.tabs[0]); } ld.classList.remove('on'); res(); })); },
+  /* full(true|false|null): into full screen, out of it, or back to what the screen on top asks for. When the mode really changes, what is on the screens is
+     drawn again (a button that says "full screen" must now say "leave full screen"): the screen on top through its onfull(el, on) if it has one, else
+     by painting it again; the screens under it when they come back */
+  full(on) {
+    const was = K.full; K.fullMan = on == null ? null : !!on; chrome();
+    if (K.full !== was && K.open) { K.dirty(); const el = K.topEl(), n = K.topName(), o = K.S[n] || {};
+      if (el) { if (o.onfull) { el._dirty = false; o.onfull(el, K.full); } else paint(el, n, K.topP()); } chrome(); }
+    return Promise.resolve(K.full);
+  },
+  header(c) { K.hdr = c || 'sbg'; chrome(); return Promise.resolve(); },
+  bottomColor(c) { K.btm = c || 'sbg'; chrome(); return Promise.resolve(); },
+  theme(t) { K.theme = t === 'dark' || t === 'light' ? t : (K.theme === 'dark' ? 'light' : 'dark'); document.documentElement.dataset.theme = K.theme; chrome(); if (K.open && K.ontheme) K.ontheme(K.theme); return Promise.resolve(K.theme); },
+  /* a buzz nobody can feel through a screen: the phone shivers and a small mark says so */
+  haptic(kind) {
+    kind = kind || 'light'; K.hapN++; K.hapLast = kind; const app = $('#app'), h = $('#hap'); if (!h) return Promise.resolve();
+    h.innerHTML = I('haptic', 'm') + `<span>${esc(T('k.haptic'))}</span>`; h.className = 'on';
+    app.classList.remove('buzz', 'buzz2'); void app.offsetWidth; app.classList.add(/heavy|error|warning|rigid/.test(kind) ? 'buzz2' : 'buzz');
+    clearTimeout(K._ht); K._ht = setTimeout(() => { h.className = ''; app.classList.remove('buzz', 'buzz2'); }, 800);
+    return Promise.resolve();
+  },
+  /* popup({title, message, buttons:[{id, text, type:'default'|'cancel'|'destructive'}]}) -> the id of the button, or null */
+  popup(o) {
+    const bs = (o.buttons && o.buttons.length ? o.buttons : [{ id: 'ok', type: 'ok' }]).map(b => ({ id: b.id == null ? b.type : b.id, type: b.type || 'default', text: b.text || T(b.type === 'cancel' ? 'k.cancel' : b.type === 'close' ? 'k.close' : 'k.ok') }));
+    return layer('c', alertBox(o.title, o.message, bs), { r: (c, a) => c.done(a[0]) }, { esc: null });
+  },
+  alert(message, title) { return K.tg.popup({ title, message }).then(() => undefined); },
+  confirm(message, title, yes) { return K.tg.popup({ title, message, buttons: [{ id: 'no', type: 'cancel' }, { id: 'yes', text: yes || T('k.ok') }] }).then(r => r === 'yes'); },
+  /* ask({kind:'phone'|'write'|'location'|'motion'|'camera'}) -> true or false. For 'motion' the tap on Allow also puts the phone's own question
+     (an iPhone hands out its lean only after it): true only if the phone agrees too */
+  ask(o) {
+    o = o || {}; const bs = [{ id: 'no', type: 'default', text: T('k.deny') }, { id: 'yes', type: 'cancel', text: T('k.allow') }];
+    return layer('c', alertBox(T(MODE[o.kind] || MODE.write, { bot: botName() }), o.text || '', bs), { r: (c, a, el, e) => {
+      if (a[0] !== 'yes' || o.kind !== 'motion') return c.done(a[0] === 'yes');
+      c.busy = true; K.tg.motion(e).then(ok => c.done(ok)); } }, { esc: false });
+  },
+  /* motion(e): the phone's own permission to read how it leans. It must be called from inside a tap (e is that tap's event). Phones that never ask
+     answer true at once; so does a tap the tour made, which no phone would count as a person's. K.motion keeps the answer: 'granted', 'denied' or 'free' */
+  motion(e) {
+    const D = window.DeviceOrientationEvent, need = D && typeof D.requestPermission === 'function';
+    if (!need || (e && e.isTrusted === false)) { if (!need) K.motion = 'free'; return Promise.resolve(true); }
+    let q; try { q = D.requestPermission(); } catch (x) { q = Promise.reject(x); }
+    return Promise.resolve(q).then(r => (K.motion = r === 'granted' ? 'granted' : 'denied') === 'granted', () => { K.motion = 'denied'; return false; });
+  },
+  /* invoice({currency:'stars'|'card', title, desc, photo, amount, items:[{label, amount}]}) -> 'paid' or 'cancelled' */
+  invoice(o) {
+    const card = o.currency === 'card', items = o.items || [{ label: o.title, amount: o.amount }], total = o.amount != null ? o.amount : items.reduce((s, x) => s + x.amount, 0);
+    const pic = `<span class="ipic">${o.photo || botAv()}</span>`;
+    const html = card
+      ? () => `<div class="sht chk" role="dialog" aria-modal="true"><header><button type="button" class="shx" data-l="_x" aria-label="${esc(T('k.close'))}">${I('x')}</button><h3>${esc(T('k.checkout'))}</h3></header>
+<div class="sbody"><div class="ihead">${pic}<div><b>${esc(o.title)}</b><small>${esc(o.desc || '')}</small><em>${esc(botName())}</em></div></div>
+<div class="ilines">${items.map(x => `<p><span>${esc(x.label)}</span><b>${money(x.amount)}</b></p>`).join('')}<p class="tot"><span>${esc(T('k.total'))}</span><b>${money(total)}</b></p></div>
+<div class="irow">${I('card')}<span>${esc(T('k.method'))}</span><em>${esc(T('k.democard'))}</em></div></div>
+<footer><button type="button" class="tgb" data-l="pay"><span>${esc(T('k.pay', { amt: money(total) }))}</span><i class="spn"></i></button><small class="demo">${esc(T('k.demo_pay'))}</small></footer>
+<div class="okv">${I('check')}<b>${esc(T('k.paid'))}</b></div></div>`
+      : () => `<div class="sht stp" role="dialog" aria-modal="true"><button type="button" class="shx" data-l="_x" aria-label="${esc(T('k.close'))}">${I('x')}</button><span class="bal"><small>${esc(T('k.bal'))}</small>${stars(K.stars)}</span>
+<div class="sart">${pic}<i>${STAR()}</i></div><h3>${esc(T('k.pay_title'))}</h3><p>${fmt(T('k.pay_ask', { n: num(total), bot: botName(), item: o.title }))}</p>
+<footer><button type="button" class="tgb" data-l="pay"><span>${esc(T('k.pay_btn'))}</span>${stars(total)}<i class="spn"></i></button><small class="demo">${esc(T('k.demo_pay'))}</small></footer>
+<div class="okv">${STAR()}<b>${esc(T('k.paid'))}</b></div></div>`;
+    return layer('b', html, { pay(c) { if (c.busy) return; c.busy = true; $('.tgb', c.el).classList.add('prog');
+      K.after(900, () => { if (c.gone) return; if (!card) K.stars -= total; $('.sht', c.el).classList.add('ok'); K.tg.haptic('success'); K.after(1100, () => c.done('paid')); }); } }, { esc: 'cancelled' });
+  },
+  /* bio({reason}) -> true once the face is read, false if the person backs out */
+  bio(o) {
+    o = o || {};
+    return layer('c dk', `<div class="hud" role="dialog" aria-modal="true"><span class="fid">${I('faceid')}<i></i>${I('check', 'ck')}</span><b>${esc(T('k.bio'))}</b>${o.reason ? `<small>${esc(o.reason)}</small>` : ''}</div>`, {},
+      { esc: false, start: c => K.after(1300, () => { if (c.gone) return; c.busy = true; $('.hud', c.el).classList.add('ok'); K.tg.haptic('success'); K.after(700, () => c.done(true)); }) });
+  },
+  /* scan({text, result, qr, seed}) -> what the code says (result), or null. The camera is a drawing: no real camera is asked for.
+     qr is a key of the sample's QR table (words.py: QR = {key: text}): that real code lies on the paper; without it a made-up pattern (seed picks which) */
+  scan(o) {
+    o = o || {};
+    return layer('f dk', `<div class="scan" role="dialog" aria-modal="true"><div class="scene"><i class="paper">${o.qr && K.QR[o.qr] ? qr(o.qr, 132) : fakeQR(o.seed)}</i></div>
+<header><button type="button" class="pill" data-l="_x">${I('x', 'm')}<span>${esc(T('k.close'))}</span></button><b>${esc(T('k.scan'))}</b></header>
+<div class="vf"><i></i><i></i><i></i><i></i><u></u></div><p>${esc(o.text || T('k.scan_hint'))}</p></div>`, {},
+      { esc: null, start: c => K.after(1700, () => { if (c.gone) return; c.busy = true; $('.scan', c.el).classList.add('hit'); K.tg.haptic('medium'); K.after(800, () => c.done(o.result || 'DEMO-0000')); }) });
+  },
+  /* share({text, media, chats}) -> the chat it went to ({id, name}), or null */
+  share(o) {
+    o = o || {}; const chats = o.chats || [{ id: 'saved', name: T('k.c_saved'), c: 5, sub: T('k.c_you') }, { id: 'alex', name: 'Alex', c: 0 }, { id: 'crew', name: T('k.c_crew'), c: 3, sub: T('k.c_n', { n: 6 }) }, { id: 'mia', name: 'Mia', c: 6 }, { id: 'fam', name: T('k.c_fam'), c: 1, sub: T('k.c_n', { n: 4 }) }, { id: 'noah', name: 'Noah', c: 2 }, { id: 'lena', name: 'Lena', c: 4 }];
+    let pick = null, q = '';
+    const list = () => chats.filter(x => !q || x.name.toLowerCase().includes(q)).map(x => `<button type="button" class="crow" data-l="pick:${x.id}" aria-pressed="${pick === x.id}">${avatar(x.name, x.c)}<span><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span><i class="rd">${I('check', 's')}</i></button>`).join('');
+    const html = () => `<div class="sht shr" role="dialog" aria-modal="true"><header><button type="button" class="shx" data-l="_x" aria-label="${esc(T('k.close'))}">${I('x')}</button><h3>${esc(T('k.share_title'))}</h3></header>
+<label class="srch">${I('search', 'm')}<input type="text" data-li="q" placeholder="${esc(T('k.search'))}" aria-label="${esc(T('k.search'))}"></label>
+${o.text || o.media ? `<div class="sprev">${o.media ? `<span>${o.media}</span>` : ''}<p>${fmt(o.text || '')}</p></div>` : ''}
+<div class="sbody clist">${list()}</div><footer><button type="button" class="tgb" data-l="send"${pick ? '' : ' disabled'}><span>${esc(T('k.send'))}</span></button></footer></div>`;
+    return layer('b', html, {
+      pick(c, a) { pick = pick === a[0] ? null : a[0]; $('.clist', c.el).innerHTML = list(); $('.tgb', c.el).disabled = !pick; },
+      q(c, a, el) { q = el.value.trim().toLowerCase(); $('.clist', c.el).innerHTML = list(); },
+      send(c) { const x = chats.find(y => y.id === pick); if (!x) return; c.done(x); K.tg.haptic('light'); K.toast(T('k.shared', { n: x.name }), 'check'); } }, { esc: null });
+  },
+  /* story({media, text, link}) -> true once it is posted */
+  story(o) {
+    o = o || {};
+    return layer('f dk', `<div class="story" role="dialog" aria-modal="true"><header><button type="button" class="pill" data-l="_x">${I('x', 'm')}<span>${esc(T('k.close'))}</span></button><b>${esc(T('k.story'))}</b></header>
+<div class="scard"><div class="smedia">${o.media || ''}</div>${o.text ? `<p>${fmt(o.text)}</p>` : ''}<span class="slink">${I('link', 's')}${esc(o.link || T('app.title'))}</span></div>
+<footer><span class="who">${I('users', 'm')}${esc(T('k.story_all'))}</span><button type="button" class="tgb" data-l="post"><span>${esc(T('k.story_post'))}</span></button></footer>
+<div class="okv"><span class="ring">${avatar(T('k.you'), 5)}</span><b>${esc(T('k.story_done'))}</b></div></div>`,
+      { post(c) { if (c.busy) return; c.busy = true; $('.story', c.el).classList.add('ok'); K.tg.haptic('success'); K.after(1300, () => c.done(true)); } }, { esc: false });
+  },
+  /* home() -> true once the icon stands on the home screen */
+  home() {
+    if (K.homeAdded) { K.toast(T('k.home_done'), 'check'); return Promise.resolve(true); }
+    return K.tg.confirm(T('k.home_text'), T('k.home_ask', { app: T('app.title') }), T('k.add')).then(yes => {
+      if (!yes) return false;
+      const cells = Array.from({ length: 12 }, (x, i) => i === 6 ? `<span class="new"><i>${botAv()}</i><small>${esc(T('app.short'))}</small></span>` : `<span><i></i><small></small></span>`).join('');
+      return layer('f dk', `<div class="hscr" role="dialog" aria-modal="true"><div class="hgrid">${cells}</div><b>${I('check', 'm')}${esc(T('k.home_done'))}</b></div>`, {},
+        { esc: true, lock: true, start: c => { K.homeAdded = true; K.after(500, () => K.tg.haptic('light')); K.after(1700, () => { c.done(true); K.draw(); }); } });
+    });
+  },
+  /* status({icon, text, duration}) -> true if the person lets the mini app set the little picture next to their name */
+  status(o) {
+    o = o || {};
+    return layer('b', `<div class="sht est" role="dialog" aria-modal="true"><button type="button" class="shx" data-l="_x" aria-label="${esc(T('k.close'))}">${I('x')}</button>
+<div class="eprev">${avatar(T('k.you'), 5)}<b>${esc(T('k.you'))}</b><i class="eico">${o.icon || I('sparkle')}</i></div><h3>${esc(T('k.status_title'))}</h3><p>${fmt(o.text || T('k.status_ask', { bot: botName() }))}</p>
+<footer><button type="button" class="tgb" data-l="yes"><span>${esc(T('k.confirm'))}</span></button></footer></div>`,
+      { yes(c) { K.tg.haptic('success'); c.done(true); } }, { esc: false });
+  },
+  /* the list behind the three dots */
+  more() {
+    const rows = [['reload', 'reload'], ['settings', 'gear'], ['home', K.homeAdded ? 'check' : 'homeadd'], ['share', 'share'], ['dark', K.theme === 'dark' ? 'sun' : 'moon'], ['about', 'info']];
+    return layer('m', `<div class="menu" role="menu">${rows.map(([id, ic]) => `<button type="button" role="menuitem" data-l="m:${id}"><span>${esc(T(id === 'dark' && K.theme === 'dark' ? 'k.m_light' : 'k.m_' + id))}</span>${I(ic, 'm')}</button>`).join('')}</div>`,
+      { m(c, a) { c.done(a[0]); const f = { reload: K.tg.reload, settings: () => K.acts['k.settings'] ? K.acts['k.settings']() : K.tg.settings(), home: K.tg.home, share: () => K.tg.share({ text: T('app.title') + ' · ' + T('k.miniapp') }), dark: () => K.tg.theme(), about: () => K.tg.popup({ title: T('app.title'), message: T('k.about') }) }[a[0]]; later(180, f); } }, { esc: null });
+  },
+  settings() {
+    const html = () => `<div class="sht set" role="dialog" aria-modal="true"><header><button type="button" class="shx" data-l="_x" aria-label="${esc(T('k.close'))}">${I('x')}</button><h3>${esc(T('k.m_settings'))}</h3></header>
+<div class="sbody"><p class="lbl">${esc(T('k.lang'))}</p><div class="seg">${[['zh', '中文'], ['en', 'English'], ['ms', 'Melayu']].map(([l, n]) => `<button type="button" data-l="lang:${l}" aria-pressed="${K.lang === l}">${n}</button>`).join('')}</div>
+<p class="lbl">${esc(T('k.look'))}</p><div class="seg">${[['light', 'k.m_light'], ['dark', 'k.m_dark']].map(([t, w]) => `<button type="button" data-l="th:${t}" aria-pressed="${K.theme === t}">${esc(T(w))}</button>`).join('')}</div></div></div>`;
+    return layer('b', html, { lang(c, a) { K.setLang(a[0]); c.redraw(); }, th(c, a) { K.tg.theme(a[0]); c.redraw(); } }, { esc: null });
+  },
+  /* tilt(f): f(x, y, src) from -1 to 1 as the phone leans, whichever way up it is held (x: its right side dips; y: it stands up towards the eye; 0, 0 is
+     a phone held at the usual 45 degrees). src is 'device' for the phone's own reading. Where no phone reports its lean a pointer stands in (src 'pointer'):
+     the mouse over the phone on a desktop, a finger on a phone, level again when it leaves. The first real reading ends that for good, so a finger that
+     drags something never fights the hand that holds the phone. Returns a function that stops it. */
+  tilt(f) {
+    let real = false, inside = false; const R = Math.PI / 180;
+    const dev = e => {
+      if (e.beta == null || e.gamma == null) return;
+      if (!real) { real = true; unptr(); }
+      /* which way is down, seen from the phone; then turned to the way the screen is held now */
+      const b = e.beta * R, g = e.gamma * R, gx = Math.cos(b) * Math.sin(g), gy = -Math.sin(b), gz = -Math.cos(b) * Math.cos(g), a = K.angle();
+      const sx = a === 90 ? -gy : a === 270 ? gy : a === 180 ? -gx : gx, sd = a === 90 ? -gx : a === 270 ? gx : a === 180 ? gy : -gy;
+      f(clamp(Math.atan2(sx, -gz) / R / 30, -1, 1), clamp((Math.atan2(sd, -gz) / R - 45) / 30, -1, 1), 'device');
+    };
+    const level = () => { if (inside) { inside = false; f(0, 0, 'pointer'); } };
+    const ptr = e => {
+      const r = $('#app').getBoundingClientRect(); if (!r.width || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return level();
+      inside = true; f(clamp(((e.clientX - r.left) / r.width - .5) * 2, -1, 1), clamp(((e.clientY - r.top) / r.height - .5) * 2, -1, 1), 'pointer');
+    };
+    const up = e => { if (e.pointerType !== 'mouse') level(); }, out = e => { if (!e.relatedTarget) level(); };
+    const unptr = () => { removeEventListener('pointermove', ptr); removeEventListener('pointerdown', ptr); removeEventListener('pointerup', up); removeEventListener('pointercancel', level); document.removeEventListener('pointerout', out); };
+    addEventListener('deviceorientation', dev); addEventListener('pointermove', ptr); addEventListener('pointerdown', ptr); addEventListener('pointerup', up); addEventListener('pointercancel', level); document.addEventListener('pointerout', out);
+    return () => { removeEventListener('deviceorientation', dev); unptr(); };
+  }
+};
+/* how far the screen is turned from the way the phone is built: 0, 90 (its top points left), 180 or 270 */
+K.angle = () => { const so = screen.orientation, a = so && typeof so.angle === 'number' ? so.angle : typeof window.orientation === 'number' ? window.orientation : 0; return ((Math.round(a / 90) * 90) % 360 + 360) % 360; };
+/* scene(html, {cls, label, start(c), h, lock, esc}): a scene of the mini app's own that takes its whole screen for a moment (a hand-over to another
+   phone, a cut between two parts of the story). It wears the mini app's colours, counts as a layer (the tour finds its buttons, checks measure it like a
+   sheet) and answers with a Promise of what c.done(v) is given. Nobody can tap it away unless lock is false */
+K.scene = (html, o) => { o = o || {};
+  return layer('f app ' + (o.cls || ''), () => `<div class="scn" role="dialog" aria-modal="true"${o.label ? ` aria-label="${esc(val(o.label))}"` : ''}>${val(html)}</div>`, o.h || {}, { host: '#scn', esc: o.esc, lock: o.lock !== false, start: o.start }); };
+K.on('k.noop', () => { });
+K.on('k.open', a => K.tg.open(a[0] || null));
+K.on('k.left', () => { if (K.stack.length) { const o = K.S[K.topName()]; if (o.back) o.back(); else K.back(); } else K.tg.close(); });
+K.on('k.more', () => K.tg.more());
+
+document.addEventListener('click', e => {
+  const l = e.target.closest('[data-l]');
+  if (l) { const c = K.layers.find(x => x.el.contains(l)); if (!c || l.disabled) return; const [n, ...r] = l.dataset.l.split(':'); if (c.h[n]) c.h[n](c, r, l, e); return; }
+  const a = e.target.closest('[data-a],[data-tab],[data-back]');
+  if (!a || a.disabled || a.getAttribute('aria-disabled') === 'true') return;
+  if (a.dataset.a) { const [n, ...r] = a.dataset.a.split(':'); const f = K.acts[n]; if (f) f(r, a, e); }
+  else if (a.dataset.tab) K.tab(a.dataset.tab);
+  else K.acts['k.left']();
+});
+document.addEventListener('input', e => { const d = e.target.dataset || {};
+  if (d.li) { const c = K.layers.find(x => x.el.contains(e.target)); if (c && c.h[d.li]) c.h[d.li](c, [], e.target); }
+  else if (d.in && K.ins[d.in]) K.ins[d.in](e.target.value, e.target); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const c = K.layers[K.layers.length - 1]; if (c) c.h._x(); else if (K.open) K.acts['k.left'](); });
+/* pull the mini app down by its bar to close it */
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('.tbar') || e.target.closest('button') || K.layers.length) return;
+  const el = $('#tma'), y0 = e.clientY; let dy = 0;
+  const mv = ev => { dy = Math.max(0, ev.clientY - y0); el.style.transition = 'none'; el.style.transform = `translateY(${dy}px)`; };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); el.style.transition = ''; el.style.transform = ''; if (dy > 120) K.tg.close(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+
+/* ---------- the tour: a finger that taps through the story, again and again, until somebody touches the screen ---------- */
+const A = { on: false, hook: null,
+  wait: ms => new Promise((res, rej) => setTimeout(() => A.on ? res() : rej(new Error('stop')), K.fast ? ms / 10 : ms)),
+  /* what to tap is looked for in the sheet on top first, then in the mini app, then in the chat */
+  roots() { const tops = K.layers.slice().reverse().map(c => c.el); return tops.concat(K.open ? [K.topEl(), $('#tabs'), $(K.full ? '.ffab' : '.tbar'), $('#btns')] : [$('#chat')]); },
+  look(sel) { for (const r of A.roots()) { if (!r) continue; const el = $$(sel, r).find(n => n.offsetParent !== null || n.getClientRects().length); if (el) return el; } return null; },
+  async find(sel, ms) { const t0 = Date.now(); for (;;) { const el = A.look(sel); if (el && !el.disabled) return el; if (Date.now() - t0 > (ms || 6000)) throw new Error('lost ' + sel); await A.wait(120); } },
+  async show(el) {
+    let sc = el.parentElement; const app = $('#app');
+    while (sc && sc !== app) { const cs = getComputedStyle(sc);
+      if (/(auto|scroll)/.test(cs.overflowY) && sc.scrollHeight > sc.clientHeight + 4) { const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect(); const d = (r.top + r.height / 2) - (s.top + s.height * .52); if (Math.abs(d) > s.height * .26) { sc.scrollBy({ top: d, behavior: K.quick ? 'auto' : 'smooth' }); await A.wait(520); } }
+      if (/(auto|scroll)/.test(cs.overflowX) && sc.scrollWidth > sc.clientWidth + 4) { const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect(); if (r.left < s.left + 8 || r.right > s.right - 8) { sc.scrollBy({ left: (r.left + r.width / 2) - (s.left + s.width / 2), behavior: K.quick ? 'auto' : 'smooth' }); await A.wait(480); } }
+      sc = sc.parentElement; }
+  },
+  /* a point on an element, in the phone's own pixels: at = [fx, fy] as parts of its width and height (its middle when left out) */
+  pt(el, at) { const app = $('#app'), r = el.getBoundingClientRect(), a = app.getBoundingClientRect(), z = a.width / app.offsetWidth || 1; at = at || [.5, .5]; return [(r.left + r.width * at[0] - a.left) / z, (r.top + r.height * at[1] - a.top) / z]; },
+  put(f, p) { f.style.left = p[0] + 'px'; f.style.top = p[1] + 'px'; },
+  /* fn(e) on every picture while e eases from 0 to 1 over ms; at checking speed it is called once, with 1. It stops with the tour */
+  tween(ms, fn) {
+    if (K.quick) { fn(1); return Promise.resolve(); }
+    return new Promise((res, rej) => { const t0 = performance.now(); let seen = -1;
+      const step = () => { if (!A.on) return rej(new Error('stop')); const t = Math.min(1, (performance.now() - t0) / ms); if (t === seen) return; seen = t;
+        fn(t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); if (t >= 1) return res();
+        let went = false; const go = () => { if (went) return; went = true; step(); }; requestAnimationFrame(go); setTimeout(go, 60); };      /* a page that is handed no pictures still gets there */
+      step(); });
+  },
+  async tap(sel, after) {
+    const el = typeof sel === 'string' ? await A.find(sel) : sel; await A.show(el);
+    const f = $('.finger'); A.put(f, A.pt(el)); f.classList.add('on');
+    await A.wait(620); if (A.hook) A.hook(typeof sel === 'string' ? sel : el.className);
+    f.classList.add('down'); await A.wait(150); if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); f.classList.remove('down');
+    await A.wait(after == null ? 800 : after);
+  },
+  /* drag(sel, {from, to, ms, on, start, end, after, name}): the finger comes down on the element at `from`, travels to `to` (both [fx, fy] as parts of
+     the element) and lifts. The finger makes no pointer events of its own: on(e, x, y) is called along the way (e from 0 to 1, x and y where the
+     finger is, as parts of the element), and the sample moves its own picture with it. start() runs as the finger lands, end() as it lifts */
+  async drag(sel, o) {
+    o = o || {}; const el = typeof sel === 'string' ? await A.find(sel) : sel; await A.show(el);
+    const f = $('.finger'), p0 = o.from || [.3, .5], p1 = o.to || [.7, .5], at = e => [p0[0] + (p1[0] - p0[0]) * e, p0[1] + (p1[1] - p0[1]) * e];
+    A.put(f, A.pt(el, p0)); f.classList.add('on'); await A.wait(620); if (A.hook) A.hook(o.name || 'drag');
+    try { f.classList.add('down', 'drag'); await A.wait(150); if (o.start) o.start();
+      await A.tween(o.ms || 900, e => { const p = at(e); A.put(f, A.pt(el, p)); if (o.on) o.on(e, p[0], p[1]); });
+      f.classList.remove('down'); if (o.end) o.end(); await A.wait(o.after == null ? 600 : o.after);
+    } finally { f.classList.remove('down', 'drag'); }
+  },
+  /* pinch(sel, {at, from, to, angle, ms, on, start, end, after, name}): two fingers on the element around `at` ([fx, fy]), the distance between them going
+     from `from` to `to` pixels (wider apart = closer in), along `angle` degrees. on(e, k) is called along the way: e from 0 to 1, k how many times
+     wider apart the fingers are than when they landed. The second finger is the kit's: it is gone again when the pinch ends, however it ends */
+  async pinch(sel, o) {
+    o = o || {}; const el = typeof sel === 'string' ? await A.find(sel) : sel; await A.show(el);
+    const f1 = $('.finger'), f2 = f1.cloneNode(false), d0 = (o.from || 56) / 2, d1 = (o.to || 232) / 2, an = (o.angle == null ? -45 : o.angle) * Math.PI / 180, ux = Math.cos(an), uy = Math.sin(an);
+    const set = d => { const c = A.pt(el, o.at); A.put(f1, [c[0] - d * ux, c[1] - d * uy]); A.put(f2, [c[0] + d * ux, c[1] + d * uy]); };
+    f2.classList.remove('on', 'down', 'drag'); $('#app').appendChild(f2);
+    try { set(d0); f1.classList.add('on'); f2.classList.add('on'); await A.wait(600); if (A.hook) A.hook(o.name || 'pinch');
+      f1.classList.add('down', 'drag'); f2.classList.add('down', 'drag'); await A.wait(180); if (o.start) o.start();
+      await A.tween(o.ms || 1200, e => { const d = d0 + (d1 - d0) * e; set(d); if (o.on) o.on(e, d / d0); });
+      f1.classList.remove('down'); f2.classList.remove('down', 'on'); if (o.end) o.end(); await A.wait(o.after == null ? 260 : o.after);
+    } finally { f2.remove(); f1.classList.remove('down', 'drag'); }
+  },
+  /* the finger steps aside: while there is something to watch, and when the story is over */
+  rest() { $$('.finger').forEach(f => f.classList.remove('on', 'down')); },
+  main: after => A.tap('#btns .mainb', after),
+  second: after => A.tap('#btns .secb', after),
+  /* wait until something is true (the bot has answered, a sheet has gone) */
+  async until(fn, ms) { const t0 = Date.now(); let aside = false; while (!fn()) { const d = Date.now() - t0; if (d > (ms || 8000)) throw new Error('never came: ' + String(fn).slice(0, 60));
+      if (!aside && d > 1400) { aside = true; A.rest(); }      /* a long wait: the finger does not sit on what is being watched */
+      await A.wait(120); } },
+  async scroll(dy, sel) { const b = sel ? await A.find(sel) : $('.body', K.topEl()); if (b) b.scrollBy({ top: dy, behavior: K.quick ? 'auto' : 'smooth' }); await A.wait(900); },
+  async type(sel, text) { const el = await A.find(sel); await A.show(el); for (const ch of text) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); await A.wait(70); } await A.wait(400); },
+  stop() { if (!A.on) return; A.on = false; document.documentElement.classList.remove('auto'); A.rest(); }
+};
+K.autoplay = async tour => {
+  A.on = true; document.documentElement.classList.add('auto');
+  while (A.on) {
+    try { await A.wait(900); await tour(A); await A.wait(2400); } catch (e) { if (!A.on) break; }
+    if (!A.on) break; K.reset();
+  }
+};
+['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, e => { if (e.isTrusted) A.stop(); }, { passive: true, capture: true }));
+
+/* back to the first moment: the chat as it was, the mini app down */
+K.reset = () => {
+  K.timers.forEach(id => { clearTimeout(id); clearInterval(id); }); K.timers = []; closeLayers();
+  const tma = $('#tma'); K.open = false; K.full = false; K.fullMan = null; K.homeAdded = false; K.stars = 1250; K.hdr = 'sbg'; K.btm = 'sbg';
+  while (K.stack.length) K.stack.pop().el.remove();
+  tma.style.transition = 'none'; tma.classList.remove('in', 'full'); tma.setAttribute('aria-hidden', 'true'); $('#app').classList.remove('opened', 'full'); requestAnimationFrame(() => { tma.style.transition = ''; });
+  $('.tload').classList.remove('on'); $('#toast').classList.remove('on'); $('#hap').className = ''; $('#btns')._sig = null; A.rest(); $$('.finger').slice(1).forEach(f => f.remove());
+  if (K.theme !== 'light') { K.theme = 'light'; document.documentElement.dataset.theme = 'light'; }
+  Object.keys(K.chat.log).forEach(k => { K.chat.log[k] = []; }); K.chat.cur = 'bot'; K.chat.fresh = -1; K.chat.typing = false;
+  K.init(); $$('#stack>.tabscr').forEach(el => { el._dirty = true; el.innerHTML = ''; }); K.cur = K.tabs[0]; K.chat.draw(); sbar();
+};
+K.boot = o => {
+  Object.assign(K, o); if (!K.tabs.length) K.tabs = [K.root];
+  /* however the story ends (played through, or stopped half way), the finger does not stay on the screen */
+  if (o.tour) K.tour = async a => { try { return await o.tour(a); } finally { A.rest(); } };
+  const de = document.documentElement, framed = self !== top || Q.get('emb') === '1';
+  if (framed) de.classList.add('inframe'); if (K.fast) de.classList.add('fast'); de.dataset.theme = K.theme;
+  /* the phone drawn on a desk needs a window as big as a desk: a real phone lying on its side is wide too, and there the page keeps the whole screen */
+  const wide = matchMedia('(min-width:700px) and (min-height:541px)');
+  const emb = () => de.classList.toggle('emb', framed || wide.matches); emb(); wide.addEventListener('change', emb);
+  $('#app').innerHTML = `<section id="chat"><header class="chd"><i class="cbk">${I('chev')}</i><div class="cn"><b></b><small></small></div><span class="cav"></span></header>
+<div id="msgs">${wall()}<div class="mlist"></div></div>
+<footer class="cbar"><button type="button" class="cmenu" data-a="k.open"></button><div class="cin" aria-hidden="true"><span></span>${I('smile')}</div><i class="cx">${I('clip')}</i><i class="cx">${I('mic')}</i></footer></section>
+<section id="tma" aria-hidden="true"><header class="tbar"><button type="button" class="tl" data-a="k.left"></button><div class="tt"><b></b><small></small></div><button type="button" class="tr" data-a="k.more">${I('more')}</button></header>
+<div class="ffab"><button type="button" class="fl" data-a="k.left"></button><button type="button" class="fr" data-a="k.more">${I('more')}</button></div>
+<div id="view"><div id="stack">${K.tabs.map(t => `<section class="scr tabscr" data-s="${t}" hidden></section>`).join('')}</div><nav id="tabs" hidden></nav><div id="scn"></div></div>
+<footer id="btns" hidden></footer><div class="tload"></div><div id="lay"></div></section>
+<div class="sb"><b id="sbt"></b><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5" width="3" height="7" rx=".8"/><rect x="10" y="2.5" width="3" height="9.5" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1-1.100A10.200 10.200 0 0 0 8 .7 10.200 10.200 0 0 0 1 3.500l1 1.100a8.700 8.700 0 0 1 6-2.400zm0 3.300c1.400 0 2.700.5 3.700 1.400l1-1.100A7 7 0 0 0 8 4a7 7 0 0 0-4.700 1.800l1 1.100c1-.9 2.300-1.400 3.700-1.400zm0 3.200c-.8 0-1.500.3-2 .8l2 2.300 2-2.300c-.5-.5-1.200-.8-2-.8z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.800"/><path d="M24 4v4c.8-.3 1.500-1.100 1.500-2S24.800 4.300 24 4z" opacity=".5"/></svg></span></div>
+<div id="toast" role="status"></div><div id="hap" aria-hidden="true"></div><i class="finger"></i><i class="homebar"></i>`;
+  const clock = () => { const d = new Date(); $('#sbt').textContent = d.getHours() + ':' + pad2(d.getMinutes()); }; clock(); setInterval(clock, 20000);
+  const ql = Q.get('lang'), nl = (navigator.language || '').slice(0, 2);
+  K.lang = LANGS.includes(ql) ? ql : (nl === 'zh' ? 'zh' : nl === 'ms' ? 'ms' : nl === 'en' ? 'en' : 'zh');
+  de.lang = HTMLLANG[K.lang]; document.title = T('app.title');
+  const on = $('.outnote'); if (on) on.innerHTML = T('k.out');
+  K.init(); K.cur = K.tabs[0]; K.chat.draw(); sbar();
+  addEventListener('message', e => { const l = e.data && e.data.lang; if (LANGS.includes(l) && l !== K.lang) K.setLang(l); });
+  const s = Q.get('s'); if (s && K.jumps[s]) K.jumps[s](); else if (s && K.S[s]) K.tg.open(s, {}, true);
+  if (Q.get('auto') === '1' && !K.calm && K.tour) K.autoplay(K.tour);
+};
+window.KIT = K; window.KITA = A;
+
+K.W = {"zh":{"k.back":"返回","k.close":"关闭","k.cancel":"取消","k.ok":"好","k.confirm":"确认","k.add":"添加","k.send":"发送","k.search":"搜索","k.more":"更多","k.miniapp":"小程序","k.bot":"机器人","k.typing":"正在输入…","k.open":"打开","k.msg":"消息","k.today":"今天","k.haptic":"震动","k.you":"你","k.m_reload":"重新载入","k.m_settings":"设置","k.m_home":"加到主屏幕","k.m_share":"分享","k.m_dark":"深色","k.m_light":"浅色","k.m_about":"关于","k.about":"这是一个样板小程序，里面的内容都是演示用的。Dinamics 制作。","k.lang":"语言","k.look":"外观","k.allow":"允许","k.deny":"不允许","k.ask_phone":"把你的手机号分享给 {bot}？","k.ask_write":"允许 {bot} 给你发消息？","k.ask_loc":"允许 {bot} 使用你的位置？","k.ask_motion":"允许 {bot} 读取手机的倾斜？","k.ask_cam":"允许 {bot} 使用相机？","k.checkout":"结账","k.total":"合计","k.method":"付款方式","k.democard":"演示卡 ··42","k.pay":"支付 {amt}","k.paid":"已付款","k.demo_pay":"演示付款，不会真的扣款","k.bal":"演示余额","k.pay_title":"确认购买","k.pay_ask":"用 **{n} 颗星星** 在 **{bot}** 购买 **{item}**？","k.pay_btn":"确认并支付","k.bio":"面容 ID","k.scan":"扫描二维码","k.scan_hint":"把二维码放进框里","k.share_title":"分享到","k.shared":"已发给 {n}","k.c_saved":"收藏夹","k.c_you":"只有你看得到","k.c_crew":"周末小队","k.c_fam":"一家人","k.c_n":"{n} 位成员","k.story":"快拍","k.story_all":"所有人","k.story_post":"发布快拍","k.story_done":"已发到你的快拍","k.home_ask":"把「{app}」加到主屏幕？","k.home_text":"以后从主屏幕一点就开，不用先找聊天。","k.home_done":"已加到主屏幕","k.status_title":"设置表情状态？","k.status_ask":"让 **{bot}** 把这个图案放在你的名字旁边。","k.out":"样板小程序 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/miniapp\">Dinamics</a> 制作","app.title":"鲜果团 Orchard Club","app.short":"鲜果团","b.sub":"机器人 · 样板","b.menu":"今天的团","b.hi":"今天开团的是**芒果**。单买一箱 {s}，三个人一起买每人 {p}。\n24 小时内凑满三位就发货，凑不满不收钱。","b.open":"看今天的团","b.one":"你的{fruit}团**只差一人**。{a} 和你已经在团里，再来一位就成团。","b.full":"你的{fruit}团**成团了**。{a}、{b} 和你，三位到齐。","b.nudge":"发给朋友","b.myteam":"看我的团","b.paid":"你向 {bot} 支付了 {amt}","b.conf":"收到。**{item}**正在档口装箱，骑手 {rider} 大约 {min} 分钟到。\n订单 {id}","b.track":"看骑手到哪了","b.done":"送到了。**{item}**放在你家门口，{rider} 已经离开。\n订单 {id}","b.again":"再开一个团","b.ban1":"你的{fruit}团只差一人","b.ban2":"送到了，{item}在你家门口","g.nb":"楼里邻居","g.mine":"{fruit}三人团：每人 {p}，单买要 {s}。点下面的按钮就加入。","g.join":"加入这个团","g.full":"成团了 · 打开","g.say1":"{fruit}我要，算我一个","g.say2":"我来，现在就点","g.joined":"{n} 加入了团 · {k}/3","g.joined3":"{n} 加入了团 · {k}/3，成团","g.nudge":"还差一位就成团，谁要{fruit}","c.team":"{fruit} · 三人团","c.need":"还差 {n} 人","c.done":"成团了","c.free":"空位","c.left":"还剩","h.today":"今天的团","h.sub":"{d} · 三个人一起买，每人省三分之一","h.more":"今天也在开团","h.solo":"单买","h.team":"三人团","h.save":"省 {p}","h.mine":"我的团","h.order":"我的订单","h.near":"附近的团","h.nears":"看看邻居在拼什么，直接加入","h.how":"怎么拼","h.how1":"开团，或者加入一个团","h.how1s":"三个位置，一人占一个","h.how2":"发到群里","h.how2s":"朋友点一下卡片上的按钮就加入","h.how3":"成团才付款","h.how3s":"24 小时凑不满，不收钱","h.demo":"样板店，水果、价格、人名、距离和时间都是演示用的","f.mango":"芒果","f.mango.x":"芒果","f.mango.u":"一箱 6 个 · 约 2.4 kg","f.mango.l":"留在树上熟的，今天清晨到档。果肉细，没有筋。","f.berry":"草莓","f.berry.x":"草莓","f.berry.u":"两盒 · 共 500 g","f.berry.l":"清晨摘的，红到蒂，不用蘸糖。","f.grape":"葡萄","f.grape.x":"葡萄","f.grape.u":"一箱 · 约 2 kg","f.grape.l":"无籽，皮薄，整串剪下来装箱。","f.orange":"橙子","f.orange.x":"橙子","f.orange.u":"一箱 12 个","f.orange.l":"汁多，榨汁和直接吃都合适。","i.each":"每人","i.teach":"三人团 · 每人","i.save":"每人省 {p}","i.slots":"三个团位","i.slots_s":"你开团占一个，再来两位就成团。果子青的是空位，有人加入就熟一颗。","i.start":"开团 · 每人 {p}","i.solo":"单买 {p}","t.h_one":"只差 1 人","t.h_done":"三位到齐","t.until":"后截止","t.formed_s":"成团了。付款后档口马上装箱","t.full_s":"这个团已经满了，回去看看别的团","t.paid_s":"已付款，骑手在路上","t.r_open":"开团","t.r_in":"已加入","t.r_free":"邀请朋友","t.stamp":"成团","t.by":"{n} 开的团","t.sent":"已发到 {g}","t.share":"发到群里","t.share2":"再发给朋友","t.pay":"付款 {p}","t.join":"加入这个团 · 每人 {p}","t.sharetext":"{fruit}三人团：每人 {p}，单买要 {s}","p.l3":"{fruit} · 三人团价","p.l1":"{fruit} · 单买","p.ship0":"骑手配送 · 成团免运费","p.ship":"骑手配送","r.title":"订单 {id}","r.none":"成团付款后，骑手会出现在这张图上","r.map":"街区图：从水果档到你家的路线","r.pack":"档口在装箱","r.eta":"还有 {n} 分钟","r.arrived":"送到了","r.sub0":"装好就出发，骑手 {rider} 已经在档口等","r.sub1":"{rider} 过了运河上的桥就到你家","r.sub2":"放在你家门口了，趁新鲜吃","r.rider":"骑手 {rider}","r.rider_s":"电动车 · 保冷箱","r.s1":"已付款","r.s2":"档口装箱","r.s3":"骑手出发","r.s4":"送到门口","r.now":"现在","r.sum":"这一单","r.fast":"演示里时间走得快","r.near":"附近的团","r.tochat":"回到聊天","r.market":"早市","r.canal":"运河","r.stall":"水果档","r.home":"你家","n.why":"只用来排出离你近的团。演示里不会真的读取位置。","n.sub":"离你 1 公里内，{n} 个团正在拼","n.by":"{n} 开的 · {d}","n.each":"每人 {p}","n.need":"还差 {n} 人","n.join":"加入","n.in":"已加入","n.joined":"已加入{fruit}团，还差 {n} 人","n.off":"没有位置，排不出附近的团","n.off_s":"允许之后，这里会列出离你最近的团","n.allow":"允许使用位置"},"en":{"k.back":"Back","k.close":"Close","k.cancel":"Cancel","k.ok":"OK","k.confirm":"Confirm","k.add":"Add","k.send":"Send","k.search":"Search","k.more":"More","k.miniapp":"mini app","k.bot":"bot","k.typing":"typing…","k.open":"Open","k.msg":"Message","k.today":"Today","k.haptic":"Haptic","k.you":"You","k.m_reload":"Reload Page","k.m_settings":"Settings","k.m_home":"Add to Home Screen","k.m_share":"Share","k.m_dark":"Dark","k.m_light":"Light","k.m_about":"About","k.about":"A sample mini app. Everything in it is demo content. Made by Dinamics.","k.lang":"Language","k.look":"Appearance","k.allow":"Allow","k.deny":"Don’t Allow","k.ask_phone":"Share your phone number with {bot}?","k.ask_write":"Allow {bot} to send you messages?","k.ask_loc":"Allow {bot} to use your location?","k.ask_motion":"Allow {bot} to read how the phone is tilted?","k.ask_cam":"Allow {bot} to use the camera?","k.checkout":"Checkout","k.total":"Total","k.method":"Payment method","k.democard":"Demo card ··42","k.pay":"Pay {amt}","k.paid":"Paid","k.demo_pay":"Demo payment, nothing is charged","k.bal":"Demo balance","k.pay_title":"Confirm Your Purchase","k.pay_ask":"Do you want to buy **{item}** in **{bot}** for **{n} Stars**?","k.pay_btn":"Confirm and Pay","k.bio":"Face ID","k.scan":"Scan QR Code","k.scan_hint":"Point the camera at the QR code","k.share_title":"Share to","k.shared":"Sent to {n}","k.c_saved":"Saved Messages","k.c_you":"only you can see this","k.c_crew":"Weekend Crew","k.c_fam":"Family","k.c_n":"{n} members","k.story":"Story","k.story_all":"Everyone","k.story_post":"Post Story","k.story_done":"Posted to your story","k.home_ask":"Add “{app}” to Home Screen?","k.home_text":"Open it with one tap from the home screen, without finding the chat first.","k.home_done":"Added to Home Screen","k.status_title":"Set Emoji Status?","k.status_ask":"Let **{bot}** put this picture next to your name.","k.out":"A sample mini app with demo content · made by <a href=\"https://dinamics.dev/craft/miniapp\">Dinamics</a>","app.title":"Orchard Club","app.short":"Orchard","b.sub":"bot · sample","b.menu":"Today’s teams","b.hi":"Today’s team buy is **mangoes**. A crate is {s} on your own, or {p} each when three people buy together.\nFill all three places within 24 hours and it ships. If the team does not fill, nobody is charged.","b.open":"See today’s teams","b.one":"Your team for {fruit} needs **one more**. {a} and you are in. One more person and the team is full.","b.full":"Your team for {fruit} **is full**. {a}, {b} and you are all in.","b.nudge":"Send to a friend","b.myteam":"Open my team","b.paid":"You paid {bot} {amt}","b.conf":"Got it. **{item}** are being packed at the stall. {rider} will be at your door in about {min} minutes.\nOrder {id}","b.track":"Where is the rider","b.done":"Delivered. **{item}** are at your door and {rider} has left.\nOrder {id}","b.again":"Start another team","b.ban1":"Your team for {fruit} needs one more","b.ban2":"Delivered. The {item} are at your door","g.nb":"Neighbours","g.mine":"A team of three for {fruit}: {p} each, {s} on your own. Tap the button below to join.","g.join":"Join this team","g.full":"Team is full · Open","g.say1":"I want {fruit}, count me in","g.say2":"I’m in, tapping it now","g.joined":"{n} joined the team · {k}/3","g.joined3":"{n} joined the team · {k}/3, it is full","g.nudge":"One place left. Who wants {fruit}","c.team":"{fruit} · team of 3","c.need":"{n} more needed","c.done":"Team is full","c.free":"Open","c.left":"Time left","h.today":"Today’s teams","h.sub":"{d} · buy as three, each pays a third less","h.more":"Also open today","h.solo":"Solo","h.team":"Team of 3","h.save":"save {p}","h.mine":"My teams","h.order":"My order","h.near":"Teams nearby","h.nears":"See what the neighbours are buying and join in","h.how":"How a team works","h.how1":"Start a team or join one","h.how1s":"Three places, one each","h.how2":"Send it to a group chat","h.how2s":"Friends join with the button on the card","h.how3":"Pay once the team is full","h.how3s":"Not full in 24 hours, nobody is charged","h.demo":"A sample shop. Fruit, prices, names, distances and times are demo content","f.mango":"Mangoes","f.mango.x":"mangoes","f.mango.u":"Crate of 6 · about 2.4 kg","f.mango.l":"Ripened on the tree and at the stall since dawn. Smooth flesh, no fibres.","f.berry":"Strawberries","f.berry.x":"strawberries","f.berry.u":"Two punnets · 500 g","f.berry.l":"Picked this morning, red right up to the stem. No sugar needed.","f.grape":"Grapes","f.grape.x":"grapes","f.grape.u":"One box · about 2 kg","f.grape.l":"Seedless, thin-skinned, cut and boxed as whole bunches.","f.orange":"Oranges","f.orange.x":"oranges","f.orange.u":"Crate of 12","f.orange.l":"Full of juice. Good for squeezing, good for eating.","i.each":"each","i.teach":"Team of 3 · each","i.save":"Each saves {p}","i.slots":"Three places","i.slots_s":"Starting the team takes one place. Two more people fill it. A green fruit is an open place, and it ripens when somebody joins.","i.start":"Start a team · {p}","i.solo":"Solo {p}","t.h_one":"One more to go","t.h_done":"All three are in","t.until":"left to fill the team","t.formed_s":"The team is full. Pay and the stall packs it right away","t.full_s":"This team is already full. Have a look at the others","t.paid_s":"Paid. The rider is on the way","t.r_open":"Started it","t.r_in":"Joined","t.r_free":"Invite","t.stamp":"Full","t.by":"Started by {n}","t.sent":"Sent to {g}","t.share":"Send to a group","t.share2":"Send to friends again","t.pay":"Pay {p}","t.join":"Join this team · {p} each","t.sharetext":"A team of three for {fruit}: {p} each, {s} on your own","p.l3":"{fruit} · team price","p.l1":"{fruit} · solo","p.ship0":"Rider delivery · free for teams","p.ship":"Rider delivery","r.title":"Order {id}","r.none":"Once a team is full and paid, the rider shows up on this map","r.map":"Street map: the route from the fruit stall to your door","r.pack":"The stall is packing","r.eta":"{n} min away","r.arrived":"Delivered","r.sub0":"It leaves the moment it is packed. {rider} is waiting at the stall","r.sub1":"{rider} crosses the canal bridge and is at your door","r.sub2":"It is at your door. Best eaten fresh","r.rider":"Rider {rider}","r.rider_s":"E-bike · cool box","r.s1":"Paid","r.s2":"Packed at the stall","r.s3":"Rider on the way","r.s4":"At your door","r.now":"now","r.sum":"This order","r.fast":"time runs fast in the demo","r.near":"Nearby","r.tochat":"Back to chat","r.market":"Morning market","r.canal":"Canal","r.stall":"Fruit stall","r.home":"Your door","n.why":"Only used to sort teams by distance. The demo does not read a real location.","n.sub":"{n} teams filling up within 1 km of you","n.by":"by {n} · {d}","n.each":"{p} each","n.need":"needs {n}","n.join":"Join","n.in":"Joined","n.joined":"You are in the team for {fruit}. {n} more needed","n.off":"No location, no nearby list","n.off_s":"Allow it and the teams closest to you are listed here","n.allow":"Allow location"},"ms":{"k.back":"Kembali","k.close":"Tutup","k.cancel":"Batal","k.ok":"OK","k.confirm":"Sahkan","k.add":"Tambah","k.send":"Hantar","k.search":"Cari","k.more":"Lagi","k.miniapp":"aplikasi mini","k.bot":"bot","k.typing":"sedang menaip…","k.open":"Buka","k.msg":"Mesej","k.today":"Hari ini","k.haptic":"Getaran","k.you":"Anda","k.m_reload":"Muat Semula","k.m_settings":"Tetapan","k.m_home":"Tambah ke Skrin Utama","k.m_share":"Kongsi","k.m_dark":"Gelap","k.m_light":"Cerah","k.m_about":"Perihal","k.about":"Aplikasi mini contoh. Semua kandungannya ialah demo. Dibina oleh Dinamics.","k.lang":"Bahasa","k.look":"Penampilan","k.allow":"Benarkan","k.deny":"Jangan Benarkan","k.ask_phone":"Kongsi nombor telefon anda dengan {bot}?","k.ask_write":"Benarkan {bot} menghantar mesej kepada anda?","k.ask_loc":"Benarkan {bot} menggunakan lokasi anda?","k.ask_motion":"Benarkan {bot} membaca kecondongan telefon?","k.ask_cam":"Benarkan {bot} menggunakan kamera?","k.checkout":"Pembayaran","k.total":"Jumlah","k.method":"Kaedah bayaran","k.democard":"Kad demo ··42","k.pay":"Bayar {amt}","k.paid":"Dibayar","k.demo_pay":"Bayaran demo, tiada caj dikenakan","k.bal":"Baki demo","k.pay_title":"Sahkan Pembelian","k.pay_ask":"Beli **{item}** di **{bot}** dengan **{n} Bintang**?","k.pay_btn":"Sahkan dan Bayar","k.bio":"Face ID","k.scan":"Imbas Kod QR","k.scan_hint":"Halakan kamera pada kod QR","k.share_title":"Kongsi ke","k.shared":"Dihantar kepada {n}","k.c_saved":"Mesej Tersimpan","k.c_you":"hanya anda yang nampak","k.c_crew":"Geng Hujung Minggu","k.c_fam":"Keluarga","k.c_n":"{n} ahli","k.story":"Cerita","k.story_all":"Semua orang","k.story_post":"Siar Cerita","k.story_done":"Disiarkan ke cerita anda","k.home_ask":"Tambah “{app}” ke Skrin Utama?","k.home_text":"Buka dengan satu ketikan dari skrin utama, tanpa mencari sembang dahulu.","k.home_done":"Ditambah ke Skrin Utama","k.status_title":"Tetapkan Status Emoji?","k.status_ask":"Benarkan **{bot}** meletakkan gambar ini di sebelah nama anda.","k.out":"Aplikasi mini contoh dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/miniapp\">Dinamics</a>","app.title":"Orchard Club","app.short":"Orchard","b.sub":"bot · contoh","b.menu":"Pasukan hari ini","b.hi":"Belian berpasukan hari ini: **mangga**. Sepeti {s} jika beli sendiri, atau {p} seorang jika tiga orang beli bersama.\nPenuhkan tiga tempat dalam 24 jam dan ia dihantar. Jika pasukan tidak penuh, tiada sesiapa dicaj.","b.open":"Lihat pasukan hari ini","b.one":"Pasukan {fruit} anda perlukan **seorang lagi**. {a} dan anda sudah masuk. Seorang lagi dan pasukan penuh.","b.full":"Pasukan {fruit} anda **sudah penuh**. {a}, {b} dan anda semuanya sudah masuk.","b.nudge":"Hantar kepada rakan","b.myteam":"Buka pasukan saya","b.paid":"Anda membayar {bot} {amt}","b.conf":"Diterima. **{item}** sedang dibungkus di gerai. {rider} akan tiba di pintu anda dalam kira-kira {min} minit.\nPesanan {id}","b.track":"Di mana penghantar","b.done":"Sudah sampai. **{item}** ada di depan pintu anda dan {rider} telah beredar.\nPesanan {id}","b.again":"Mulakan pasukan lain","b.ban1":"Pasukan {fruit} anda perlukan seorang lagi","b.ban2":"Sudah sampai. {item} ada di depan pintu anda","g.nb":"Jiran tetangga","g.mine":"Pasukan bertiga untuk {fruit}: {p} seorang, {s} jika beli sendiri. Ketik butang di bawah untuk sertai.","g.join":"Sertai pasukan ini","g.full":"Pasukan penuh · Buka","g.say1":"Saya nak {fruit}, kira saya sekali","g.say2":"Saya ikut, saya ketik sekarang","g.joined":"{n} menyertai pasukan · {k}/3","g.joined3":"{n} menyertai pasukan · {k}/3, sudah penuh","g.nudge":"Tinggal satu tempat. Siapa nak {fruit}","c.team":"{fruit} · bertiga","c.need":"Perlu {n} lagi","c.done":"Pasukan penuh","c.free":"Kosong","c.left":"Baki masa","h.today":"Pasukan hari ini","h.sub":"{d} · beli bertiga, setiap orang jimat sepertiga","h.more":"Turut dibuka hari ini","h.solo":"Sendiri","h.team":"Bertiga","h.save":"jimat {p}","h.mine":"Pasukan saya","h.order":"Pesanan saya","h.near":"Pasukan berdekatan","h.nears":"Lihat apa yang jiran sedang beli dan sertai","h.how":"Cara pasukan berfungsi","h.how1":"Mulakan pasukan atau sertai satu","h.how1s":"Tiga tempat, seorang satu","h.how2":"Hantar ke sembang kumpulan","h.how2s":"Rakan sertai dengan butang pada kad","h.how3":"Bayar selepas pasukan penuh","h.how3s":"Tidak penuh dalam 24 jam, tiada caj","h.demo":"Kedai contoh. Buah, harga, nama, jarak dan masa ialah kandungan demo","f.mango":"Mangga","f.mango.x":"mangga","f.mango.u":"Sepeti 6 biji · kira-kira 2.4 kg","f.mango.l":"Masak di pokok dan tiba di gerai awal pagi ini. Isinya halus, tanpa serat.","f.berry":"Strawberi","f.berry.x":"strawberi","f.berry.u":"Dua bekas · 500 g","f.berry.l":"Dipetik pagi ini, merah hingga ke tangkai. Tidak perlu gula.","f.grape":"Anggur","f.grape.x":"anggur","f.grape.u":"Sekotak · kira-kira 2 kg","f.grape.l":"Tanpa biji, kulit nipis, digunting dan dikotakkan setangkai penuh.","f.orange":"Oren","f.orange.x":"oren","f.orange.u":"Sepeti 12 biji","f.orange.l":"Banyak jus. Sedap diperah, sedap dimakan begitu sahaja.","i.each":"seorang","i.teach":"Bertiga · seorang","i.save":"Setiap orang jimat {p}","i.slots":"Tiga tempat","i.slots_s":"Memulakan pasukan mengambil satu tempat. Dua orang lagi memenuhkannya. Buah hijau ialah tempat kosong, dan ia masak apabila seseorang menyertai.","i.start":"Mula pasukan · {p}","i.solo":"Sendiri {p}","t.h_one":"Tinggal seorang lagi","t.h_done":"Cukup tiga orang","t.until":"lagi untuk penuhkan pasukan","t.formed_s":"Pasukan sudah penuh. Bayar dan gerai terus membungkus","t.full_s":"Pasukan ini sudah penuh. Lihat pasukan yang lain","t.paid_s":"Sudah dibayar. Penghantar dalam perjalanan","t.r_open":"Pemula","t.r_in":"Sudah sertai","t.r_free":"Jemput","t.stamp":"Penuh","t.by":"Dimulakan oleh {n}","t.sent":"Dihantar ke {g}","t.share":"Hantar ke kumpulan","t.share2":"Hantar kepada rakan lagi","t.pay":"Bayar {p}","t.join":"Sertai pasukan ini · {p} seorang","t.sharetext":"Pasukan bertiga untuk {fruit}: {p} seorang, {s} jika beli sendiri","p.l3":"{fruit} · harga pasukan","p.l1":"{fruit} · sendiri","p.ship0":"Penghantaran · percuma untuk pasukan","p.ship":"Penghantaran","r.title":"Pesanan {id}","r.none":"Selepas pasukan penuh dan dibayar, penghantar muncul pada peta ini","r.map":"Peta kawasan: laluan dari gerai buah ke pintu anda","r.pack":"Gerai sedang membungkus","r.eta":"{n} minit lagi","r.arrived":"Sudah sampai","r.sub0":"Ia bertolak sebaik siap dibungkus. {rider} sedang menunggu di gerai","r.sub1":"{rider} melintasi jambatan terusan dan tiba di pintu anda","r.sub2":"Ada di depan pintu anda. Paling sedap dimakan segar","r.rider":"Penghantar {rider}","r.rider_s":"E-basikal · kotak sejuk","r.s1":"Dibayar","r.s2":"Dibungkus di gerai","r.s3":"Penghantar dalam perjalanan","r.s4":"Di pintu anda","r.now":"kini","r.sum":"Pesanan ini","r.fast":"masa berjalan laju dalam demo","r.near":"Berdekatan","r.tochat":"Ke sembang","r.market":"Pasar pagi","r.canal":"Terusan","r.stall":"Gerai buah","r.home":"Pintu anda","n.why":"Hanya untuk menyusun pasukan mengikut jarak. Demo ini tidak membaca lokasi sebenar.","n.sub":"{n} pasukan sedang dipenuhkan dalam 1 km dari anda","n.by":"oleh {n} · {d}","n.each":"{p} seorang","n.need":"perlu {n}","n.join":"Sertai","n.in":"Disertai","n.joined":"Anda dalam pasukan {fruit}. Perlu {n} lagi","n.off":"Tanpa lokasi, tiada senarai berdekatan","n.off_s":"Benarkan dan pasukan paling dekat dengan anda disenaraikan di sini","n.allow":"Benarkan lokasi"}};
+K.QR = {};
+'use strict';
+/* Orchard Club: the fruit, the crates, the three places of a team and the prices written by hand.
+   Everything is drawn here, stroke by stroke. No picture is loaded. */
+const OC = {
+  mango: { solo: 24, team: 16 }, berry: { solo: 18, team: 12 }, grape: { solo: 27, team: 18 }, orange: { solo: 15, team: 10 },
+};
+const OC_IDS = ['mango', 'berry', 'grape', 'orange'];
+const OC_TONE = ['#FFC42E', '#E8362E', '#7C42BA', '#FF9D21', '#3E9447', '#F6EAD2', '#F08A1C'];
+
+/* the paint every drawing shares, kept once in a corner nobody sees */
+const ocStops = (...a) => a.map(([o, c, op]) => `<stop offset="${o}" stop-color="${c}"${op == null ? '' : ` stop-opacity="${op}"`}/>`).join('');
+const ocRad = (id, cx, cy, r, ...s) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${ocStops(...s)}</radialGradient>`;
+const ocLin = (id, x2, y2, ...s) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${ocStops(...s)}</linearGradient>`;
+const OC_DEFS = `<svg class="oc-defs" width="0" height="0" aria-hidden="true"><defs>`
+  + ocRad('oc-mango', .36, .3, .8, [0, '#FFEE9E'], [.42, '#FFC934'], [1, '#EE861A'])
+  + ocRad('oc-mango0', .36, .3, .8, [0, '#DDEBA2'], [.5, '#A3C55B'], [1, '#6F9A3A'])
+  + ocRad('oc-blush', .76, .3, .5, [0, '#E23C28', .92], [.55, '#E8552C', .5], [1, '#E8552C', 0])
+  + ocRad('oc-berry', .38, .28, .85, [0, '#FF9A86'], [.5, '#E8362E'], [1, '#A91A23'])
+  + ocRad('oc-berry0', .38, .28, .85, [0, '#F8F6D8'], [.55, '#DDE4A6'], [1, '#B4C672'])
+  + ocRad('oc-grape', .36, .32, .75, [0, '#CDAAF0'], [.5, '#7C42BA'], [1, '#48207A'])
+  + ocRad('oc-grape0', .36, .32, .75, [0, '#EAF2B2'], [.55, '#AAC856'], [1, '#779533'])
+  + ocRad('oc-orange', .36, .3, .8, [0, '#FFD684'], [.45, '#FF9D21'], [1, '#DF6A06'])
+  + ocRad('oc-orange0', .36, .3, .8, [0, '#D6E78E'], [.5, '#8FB847'], [1, '#5D8A2E'])
+  + ocRad('oc-pulp', .5, .5, .5, [0, '#FFE9A8'], [.7, '#FFB733'], [1, '#FF9D21'])
+  + ocLin('oc-leaf', 1, 1, [0, '#7CC25C'], [1, '#34803A'])
+  + ocLin('oc-wood', 0, 1, [0, '#E8C38D'], [1, '#CB9B5F'])
+  + ocLin('oc-wood2', 0, 1, [0, '#C6955A'], [1, '#A87A45'])
+  + ocLin('oc-kraft', 0, 1, [0, '#EEDFC4'], [1, '#E3D0AE'])
+  + `</defs></svg>`;
+
+/* ---------- the fruit: each one sits in a 100 x 100 box; r = ripe, otherwise still green ---------- */
+const OC_MANGO = 'M47 13C62 9 78 23 80 45 82 67 72 88 55 92 44 95 33 90 26 80 21 73 18 66 19 56 20 36 31 17 47 13Z';
+const OC_BERRY = 'M50 27C63 17 88 22 88 45 88 65 68 86 50 94 32 86 12 65 12 45 12 22 37 17 50 27Z';
+const ocLeafP = (x, y, l, rot, o) => `<path d="M${x} ${y}q${l * .5} ${-l * .34} ${l} 0q${-l * .5} ${l * .34} ${-l} 0z" fill="url(#oc-leaf)" transform="rotate(${rot} ${x} ${y})"${o ? ` opacity="${o}"` : ''}/>`;
+const OC_SEEDS = [[36, 45], [50, 41], [64, 45], [27, 57], [42, 55], [58, 55], [73, 57], [35, 68], [50, 67], [65, 68], [43, 79], [57, 79]];
+const OC_GRAPES = [[31, 34], [53, 32], [74, 36], [23, 50], [44, 50], [65, 50], [35, 66], [57, 66], [46, 81]];
+const OCF = {
+  mango: r => `<g transform="rotate(14 50 52)"><path d="M46 14q-2-6 2-11" fill="none" stroke="#6B4A28" stroke-width="3.400" stroke-linecap="round"/>${ocLeafP(47, 7, 38, 4)}<path d="M49 7q18-3 33 1" fill="none" stroke="#2C6E33" stroke-width="1" opacity=".5"/>`
+    + `<path d="${OC_MANGO}" fill="url(#oc-mango${r ? '' : '0'})"/>${r ? `<path d="${OC_MANGO}" fill="url(#oc-blush)"/>` : ''}`
+    + `<ellipse cx="33" cy="44" rx="5.500" ry="15" transform="rotate(14 33 44)" fill="#fff" opacity=".3"/>`
+    + [[56, 74], [64, 64], [48, 82], [68, 78], [40, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="${r ? '#C96A12' : '#5E8A30'}" opacity=".5"/>`).join('') + `</g>`,
+  berry: r => `<path d="${OC_BERRY}" fill="url(#oc-berry${r ? '' : '0'})"/>`
+    + OC_SEEDS.map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="1.700" ry="2.600" fill="${r ? '#FFE7A0' : '#B9B061'}" transform="rotate(${(x - 50) * .5} ${x} ${y})"/>`).join('')
+    + `<ellipse cx="31" cy="42" rx="5" ry="10" transform="rotate(28 31 42)" fill="#fff" opacity=".26"/>`
+    + [-74, -38, 0, 38, 74].map((a, i) => `<path d="M50 29C43 23 42 13 47 6 54 12 56 22 50 29Z" fill="${i % 2 ? '#6DB651' : '#3F8F3E'}" transform="rotate(${a} 50 28)"/>`).join('')
+    + `<path d="M50 24q-1-9 3-15" fill="none" stroke="#3F7A34" stroke-width="3" stroke-linecap="round"/>`,
+  grape: r => `<path d="M53 24q-1-12 8-18" fill="none" stroke="#6B4A28" stroke-width="3.200" stroke-linecap="round"/>${ocLeafP(57, 14, 34, 14)}`
+    + OC_GRAPES.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="url(#oc-grape${r ? '' : '0'})"/><ellipse cx="${x - 4}" cy="${y - 4.500}" rx="2.600" ry="3.800" fill="#fff" opacity=".42" transform="rotate(30 ${x - 4} ${y - 4.500})"/>`).join(''),
+  orange: r => `<circle cx="50" cy="55" r="38" fill="url(#oc-orange${r ? '' : '0'})"/>`
+    + [[60, 74], [70, 60], [52, 84], [74, 78], [40, 80], [66, 86], [80, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.100" fill="${r ? '#C25A05' : '#557F2A'}" opacity=".45"/>`).join('')
+    + `<ellipse cx="34" cy="40" rx="6.500" ry="12" transform="rotate(32 34 40)" fill="#fff" opacity=".3"/>`
+    + `<path d="M50 20q-1-7 2-12" fill="none" stroke="#6B4A28" stroke-width="3.200" stroke-linecap="round"/>${ocLeafP(51, 12, 36, 10)}<path d="M46 19l4 3 4-3-1 5h-6z" fill="#4F8F3C"/>`,
+};
+/* one fruit standing alone (a thumbnail, a pin on the map, the picture in a share) */
+const ocFruit = (id, cls) => `<svg class="ofr ${cls || ''}" viewBox="0 0 100 100" aria-hidden="true">${OCF[id](true)}</svg>`;
+const ocPut = (id, x, y, s, rot, ripe) => `<g transform="translate(${x} ${y}) rotate(${rot || 0}) scale(${(s / 100).toFixed(3)}) translate(-50 -52)">${OCF[id](ripe !== false)}</g>`;
+/* half an orange, cut side up */
+const ocHalf = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${(s / 100).toFixed(3)})"><circle r="40" fill="#F08A1C"/><circle r="36" fill="#FFF1D0"/><circle r="32" fill="url(#oc-pulp)"/>${[0, 45, 90, 135].map(a => `<path d="M-32 0h64" stroke="#FFF1D0" stroke-width="2.400" transform="rotate(${a})"/>`).join('')}<circle r="3.500" fill="#FFF1D0"/></g>`;
+
+/* ---------- a wooden crate of one fruit on kraft paper: the picture of a product ---------- */
+const OC_PILE = {
+  mango: `${ocPut('mango', 66, 64, 62, -50)}${ocPut('mango', 174, 62, 62, 28)}${ocPut('mango', 120, 54, 66, -12)}${ocPut('mango', 92, 78, 64, 40)}${ocPut('mango', 150, 78, 64, -62)}`,
+  berry: [[62, 66, -16], [90, 58, 10], [120, 62, -6], [150, 58, 14], [178, 66, -10], [76, 80, 12], [106, 78, -14], [136, 80, 8], [164, 79, -12]].map(([x, y, a]) => ocPut('berry', x, y, 40, a)).join(''),
+  grape: `${ocPut('grape', 70, 68, 62, -10)}${ocPut('grape', 170, 66, 62, 12)}${ocPut('grape', 120, 62, 70, 2)}`,
+  orange: `${ocPut('orange', 70, 60, 54, -12)}${ocPut('orange', 170, 60, 54, 16)}${ocPut('orange', 120, 54, 56, 4)}${ocPut('orange', 95, 76, 54, 10)}${ocPut('orange', 146, 76, 54, -14)}`,
+};
+const OC_OVER = {   /* what hangs over the front boards or lies before the crate */
+  mango: `${ocLeafP(160, 92, 44, 152)}${ocLeafP(40, 150, 30, -20, .9)}`,
+  berry: `${ocPut('berry', 210, 148, 34, 62)}${ocPut('berry', 30, 152, 30, -70)}`,
+  grape: `${ocPut('grape', 196, 112, 56, 16)}`,
+  orange: `${ocHalf(200, 142, 46)}${ocLeafP(22, 152, 30, -24, .9)}`,
+};
+const OC_PLANK = (y, h) => `<rect x="34" y="${y}" width="172" height="${h}" rx="2" fill="url(#oc-wood)"/><path d="M40 ${y + 5}q40-3 80 0t80 0M46 ${y + h - 5}q50 3 96 0t52 1" fill="none" stroke="#A87A45" stroke-width=".800" opacity=".55"/>`
+  + [46, 194].map(x => `<circle cx="${x}" cy="${y + h / 2}" r="1.500" fill="#5B3D1F"/>`).join('');
+function ocCrate(id, cls) {
+  return `<svg class="ocr ${cls || ''}" viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="240" height="180" fill="url(#oc-kraft)"/><rect y="150" width="240" height="30" fill="#DCC8A4"/>
+<path d="M0 150h240" stroke="#C9B38C" stroke-width="1"/><ellipse cx="120" cy="153" rx="96" ry="7" fill="#5A3E1E" opacity=".2"/>
+<rect x="38" y="78" width="164" height="70" fill="#5E4023"/>${OC_PILE[id]}
+<rect x="34" y="84" width="14" height="68" rx="2" fill="url(#oc-wood2)"/><rect x="192" y="84" width="14" height="68" rx="2" fill="url(#oc-wood2)"/>
+${OC_PLANK(92, 17)}${OC_PLANK(113, 17)}${OC_PLANK(134, 17)}${OC_OVER[id]}</svg>`;
+}
+
+/* ---------- the three places of a team: three fruit, green until somebody takes the place ---------- */
+const ocSlot = (id, on, fresh) => `<i class="sl${on ? ' on' : ''}${fresh ? ' fresh' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true">${OCF[id](false)}</svg><u><svg viewBox="0 0 100 100" aria-hidden="true">${OCF[id](true)}</svg></u></i>`;
+const ocFresh = (t, i) => t.freshI === i && Date.now() - (t.freshAt || 0) < 1300;
+const ocSlots = (t, cls) => `<span class="sls ${cls || ''}" role="img" aria-label="${t.members.length}/3">${[0, 1, 2].map(i => ocSlot(t.fruit, i < t.members.length, ocFresh(t, i))).join('')}</span>`;
+/* the stem a fruit hangs from on the big branch */
+const OC_HANG = { mango: 16, berry: 4, grape: 18, orange: 4 };
+const ocStem = (h, id) => `<svg class="stem" viewBox="0 0 60 ${h}" width="60" height="${h}" style="margin-left:${OC_HANG[id] || 0}px" aria-hidden="true"><path d="M30 0q-3 ${h * .5} 0 ${h}" fill="none" stroke="#7A5530" stroke-width="3" stroke-linecap="round"/>${ocLeafP(30, h * .42, 24, -24)}${ocLeafP(29, h * .62, 20, 206)}</svg>`;
+const OC_BRANCH = `<svg class="bough" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7q70-6 150 1t150-2" fill="none" stroke="#7A5530" stroke-width="6" stroke-linecap="round"/><path d="M4 5q70-5 146 1" fill="none" stroke="#9A7347" stroke-width="1.500" stroke-linecap="round"/></svg>`;
+
+/* ---------- prices, written with a marker: each digit is a few strokes in a 12 x 20 box ---------- */
+const OC_GLY = {
+  0: 'M6 2.600C2.800 2.600 1.700 6.500 1.700 10s1.100 7.400 4.300 7.400 4.300-3.900 4.300-7.400S9.200 2.600 6 2.600z',
+  1: 'M2.600 6.200 6.800 2.600v14.800',
+  2: 'M2 6.400C2.200 4 3.900 2.600 6 2.600c2.400 0 4.100 1.500 4.100 3.700 0 3.600-5.500 6.200-8.300 11.100h8.800',
+  3: 'M2.200 3h7.600L5.600 8.600c2.800-.2 4.800 1.600 4.800 4.200 0 2.700-1.900 4.600-4.500 4.600-1.900 0-3.400-.9-4.200-2.400',
+  4: 'M8 17.400V2.600L1.600 12.800h9.200',
+  5: 'M9.800 2.800H3.600L2.800 9c1-.8 2.100-1.200 3.400-1.200 2.500 0 4.200 1.900 4.200 4.700 0 2.900-1.900 4.900-4.500 4.900-1.900 0-3.400-.9-4.200-2.400',
+  6: 'M9.400 2.800C5.200 4 2 8.200 2 12.600c0 2.900 1.600 4.800 4 4.800 2.500 0 4.300-1.800 4.300-4.200 0-2.300-1.600-3.900-3.900-3.900-1.900 0-3.500 1.200-4.300 3',
+  7: 'M1.800 2.800h8.600L5 17.400',
+  8: 'M6 9.400C3.900 9.400 2.700 8 2.700 6.100 2.700 4.100 4.100 2.600 6 2.600s3.300 1.500 3.300 3.500C9.300 8 8.100 9.400 6 9.400c-2.500 0-4.200 1.700-4.200 4s1.700 4 4.200 4 4.200-1.700 4.200-4-1.700-4-4.200-4z',
+  9: 'M9.900 7.200c-.7 1.900-2.300 3.200-4.200 3.200-2.300 0-3.900-1.600-3.900-3.900C1.800 4.200 3.500 2.600 6 2.600c2.500 0 4 1.900 4 4.800 0 4.300-2.300 8.400-6.800 10',
+  $: 'M9.600 5.800C9.100 4.300 7.800 3.500 6 3.500c-2 0-3.500 1.100-3.500 2.900 0 2 1.600 2.800 3.500 3.400 2 .6 3.800 1.500 3.800 3.700 0 1.900-1.600 3.100-3.800 3.100-2 0-3.400-.9-4-2.500M6 1.200v17.600',
+  '.': 'M5.200 16.200q1.400.200 1.200 1.400',
+};
+const OC_ADV = { $: 12.500, '.': 6, 1: 10.500 };
+function ocHand(text, h, cls) {
+  let x = 0, g = '';
+  [...String(text)].forEach((ch, i) => { const d = OC_GLY[ch]; if (!d) { x += 5; return; }
+    const k = (ch.charCodeAt(0) * 31 + i * 17 + String(text).length * 7) % 7, a = (k - 3) * 1.300, dy = ((k * 3) % 5 - 2) * .3;
+    g += `<path d="${d}" transform="translate(${x.toFixed(1)} ${dy.toFixed(1)}) rotate(${a.toFixed(1)} 6 10)"/>`; x += OC_ADV[ch] || 12.800; });
+  const w = x - .8;
+  return `<svg class="hand ${cls || ''}" viewBox="-1 0 ${(w + 2).toFixed(1)} 20" width="${((w + 2) * h / 20).toFixed(1)}" height="${h}" role="img" aria-label="${esc(text)}"><g fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;
+}
+/* a price tag: kraft card with a punched hole, the label printed, the number written by hand */
+const ocTag = (label, n, cls, h) => `<span class="ptag ${cls || ''}"><small>${esc(label)}</small>${ocHand('$' + n, h || 24)}</span>`;
+
+/* the mark: three fruit under one leaf, which also reads as a club */
+const OC_MARK = (bg, fg) => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${bg || '#F3E6CD'}"/><g fill="${fg || '#2F7D3B'}"><circle cx="13.500" cy="25.500" r="7.200"/><circle cx="26.500" cy="25.500" r="7.200"/><circle cx="20" cy="15.500" r="7.200"/><path d="M20 9.500c1.500-5 5.500-6.500 10-5.500-1 4.500-4.500 6.500-10 5.500z"/></g></svg>`;
+
+'use strict';
+/* Orchard Club, the parts that move: the street map with the rider on it, the ribbons when a team fills, the clock of a team.
+   The map is drawn (streets, a canal, a park, the morning market); no map service and no map picture is used. */
+const OC_ROUTE = 'M88 96H238Q250 96 250 108V288Q250 300 262 300H308';
+const OC_BLOCKS = [[-60, -70, 118, 72], [82, -70, 74, 72], [164, -70, 74, 72], [262, -70, 64, 72], [334, -70, 66, 72], [418, -70, 40, 72],
+  [-60, 20, 118, 66], [164, 20, 74, 66], [262, 20, 64, 66], [334, 20, 66, 66], [418, 20, 40, 66],
+  [-60, 106, 118, 62], [82, 106, 70, 62], [168, 106, 70, 62], [342, 106, 58, 46], [342, 160, 58, 46], [418, 106, 40, 100],
+  [-60, 184, 118, 26], [82, 184, 70, 26], [168, 184, 70, 26], [-60, 250, 118, 40], [82, 250, 70, 40], [168, 250, 70, 40], [262, 250, 58, 40], [342, 250, 58, 40], [418, 250, 40, 40],
+  [-60, 310, 118, 66], [82, 310, 156, 30], [82, 346, 156, 30], [262, 310, 58, 66], [342, 310, 58, 66], [418, 310, 40, 66],
+  [-60, 394, 118, 76], [82, 394, 156, 76], [262, 394, 58, 76], [342, 394, 58, 76], [418, 394, 40, 76]];
+const OC_STREETS = [['M-60 96H460', 14], ['M250 -80V480', 14], ['M-60 300H460', 14], ['M70 -80V480', 10], ['M330 96V480', 10], ['M-60 176H250', 8], ['M160 96V300', 8], ['M-60 10H460', 8], ['M-60 384H460', 8], ['M408 -80V480', 8]];
+const OC_TREES = [[274, 122, 8], [296, 118, 10], [310, 138, 7], [278, 150, 10], [300, 164, 9], [276, 184, 8], [306, 190, 9]];
+const OC_CANAL = 'M-60 230C20 218 100 240 180 230S320 222 460 234';
+/* ocMap({route, pins:[{fruit, at:[x, y]}], me:[x, y], box:'x y w h'}) */
+function ocMap(o) {
+  o = o || {};
+  const lab = (x, y, s, a) => `<text class="m-lab" x="${x}" y="${y}" text-anchor="${a || 'middle'}">${esc(s)}</text>`;
+  const chip = (x, y, s) => `<text class="m-chip" x="${x}" y="${y}" text-anchor="middle">${esc(s)}</text>`;
+  const stalls = [[90, 30, 0], [111, 30, 3], [132, 30, 1], [90, 50, 4], [111, 50, 2], [132, 50, 6]].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="14" height="14" rx="2" fill="${OC_TONE[c]}"/><path d="M${x} ${y + 4.500}h14M${x} ${y + 9.500}h14" stroke="#fff" stroke-width="1.500" opacity=".7"/>`).join('');
+  const dot = (x, y, ic, cls) => `<g class="m-dot ${cls}" transform="translate(${x} ${y})"><circle r="12"/><g transform="translate(-8.400 -8.400) scale(.7)">${ICON[ic]}</g></g>`;
+  return `<svg class="omap" viewBox="${o.box || '0 -20 390 420'}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(T('r.map'))}"><rect class="m-land" x="-80" y="-100" width="560" height="600"/>
+<rect class="m-park" x="262" y="106" width="58" height="100" rx="8"/><path class="m-walk" d="M268 200q18-36 10-62t30-28"/>${OC_TREES.map(([x, y, r]) => `<circle class="m-tree" cx="${x}" cy="${y}" r="${r}"/>`).join('')}
+<rect class="m-plaza" x="82" y="20" width="74" height="66" rx="6"/>${stalls}
+${OC_BLOCKS.map(([x, y, w, h]) => `<rect class="m-blk" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`).join('')}
+<path class="m-bank" d="${OC_CANAL}"/><path class="m-water" d="${OC_CANAL}"/><path class="m-wave" d="M4 228q8-3 16 0M104 233q8-3 16 0M196 228q8-3 16 0M282 225q8-3 16 0M360 228q8-3 16 0"/>
+${OC_STREETS.map(([d, w]) => `<path class="m-case" d="${d}" stroke-width="${w + 2}"/>`).join('')}${OC_STREETS.map(([d, w]) => `<path class="m-st" d="${d}" stroke-width="${w}"/>`).join('')}
+<path class="m-rail" d="${[[70, 6], [160, 5], [250, 8], [330, 6], [408, 5]].map(([x, w]) => `M${x - w} 214v30M${x + w} 214v30`).join('')}"/>
+${lab(119, 80, T('r.market'))}${lab(120, 232, T('r.canal'))}
+${o.route ? `<path class="m-rt0" d="${OC_ROUTE}"/><path class="m-rt1" d="${OC_ROUTE}" stroke-dasharray="0 2000"/>${dot(68, 96, 'store', 'from')}${chip(64, 124, T('r.stall'))}${o.there ? '<circle class="m-ping" cx="330" cy="300" r="12"/>' : ''}${dot(330, 300, 'home', 'to')}${chip(330, 280, T('r.home'))}
+<g class="m-rd" transform="translate(88 96)"><circle r="15"/><g class="m-bk" transform="translate(-9.600 -10.200) scale(.8)">${ICON.bike}</g></g>` : ''}
+${(o.pins || []).map(p => `<g transform="translate(${p.at[0]} ${p.at[1]})"><circle class="m-pin" r="17"/>${ocPut(p.fruit, 0, 1, 24, 0)}</g>`).join('')}
+${o.me ? `<g transform="translate(${o.me[0]} ${o.me[1]})"><circle class="m-me0" r="20"/><circle class="m-me" r="8"/></g>${chip(o.me[0], o.me[1] - 26, T('k.you'))}` : ''}</svg>`;
+}
+/* the map is cut so that the whole route shows between Telegram's two floating buttons above and the sheet below, on any phone */
+function ocFit(el) {
+  const box = $('.mapw', el), svg = box && $('.omap', box); if (!svg) return;
+  const fab = $('.ffab'), W = box.offsetWidth, H = box.offsetHeight, full = K.fullMan != null ? K.fullMan : true;
+  const top = !full ? 12 : fab.offsetHeight ? fab.offsetTop + fab.offsetHeight + 12 : 96, E = [26, 368, 70, 318];
+  const k = Math.min(1.100, W / (E[1] - E[0]), (H - 24 - top) / (E[3] - E[2]));
+  svg.setAttribute('viewBox', [(E[0] + E[1]) / 2 - W / k / 2, E[2] - top / k, W / k, H / k].map(v => v.toFixed(1)).join(' '));
+}
+
+/* ---------- the rider: where the order is, worked out from the clock, so the map can be redrawn at any moment ---------- */
+const OC_TIME = { pack: 2600, ride: 16000, min: 8 };
+const ocProg = o => { if (!o || o.phase < 1) return 0; if (o.phase > 1) return 1;
+  const p = clamp((performance.now() - o.t1) / (OC_TIME.ride / (K.fast ? 10 : 1)), 0, 1); return K.calm ? Math.floor(p * OC_TIME.min) / OC_TIME.min : p; };
+const ocMins = o => o.phase > 1 ? 0 : Math.max(1, Math.ceil((1 - ocProg(o)) * OC_TIME.min));
+const ocRide = { raf: 0 };
+function ocRideOn(el) {
+  cancelAnimationFrame(ocRide.raf);
+  const o = K.st.order, path = $('.m-rt1', el), rd = $('.m-rd', el); if (!o || !path || !rd) return;
+  const len = path.getTotalLength(); let shown = -1;
+  const put = () => {
+    const p = ocProg(o), pt = path.getPointAtLength(len * p);
+    path.setAttribute('stroke-dasharray', (len * p).toFixed(1) + ' 2000'); rd.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+    const m = ocMins(o); if (m !== shown && o.phase === 1) { shown = m; $$('[data-eta]', el).forEach(n => { n.textContent = T('r.eta', { n: m }); }); }
+  };
+  /* runs only while this screen is the one on top; it is started again each time the screen is drawn */
+  const f = () => { if (!el.isConnected || !K.open || K.topEl() !== el) return; put(); if (o.phase === 1) ocRide.raf = requestAnimationFrame(f); };
+  f();
+}
+
+/* ---------- ribbons, on a canvas: two bursts from the sides when the third person joins ---------- */
+function ocRibbons() {
+  $$('.oc-conf').forEach(n => n.remove());
+  if (K.quick) return;                         /* decoration: it stays still when motion is reduced */
+  const host = K.open ? $('#tma') : $('#app'), cv = document.createElement('canvas'); cv.className = 'oc-conf'; cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
+  const w = host.offsetWidth, h = host.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr;
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  let s = 41; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, ps = [];
+  for (let i = 0; i < 132; i++) { const left = i % 2 === 0, a = ((left ? -64 : -116) + (rnd() - .5) * 52) * Math.PI / 180, v = 560 + rnd() * 620, kind = i % 5 === 0 ? 2 : i % 3 === 0 ? 1 : 0;
+    ps.push({ x: left ? -8 : w + 8, y: h * (.56 + rnd() * .1), vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: rnd() * 6.280, vr: (rnd() - .5) * 10, ph: rnd() * 6.280, w: 6 + rnd() * 4, l: kind === 1 ? 28 + rnd() * 24 : 10 + rnd() * 6, col: OC_TONE[i % OC_TONE.length], kind, at: rnd() * .18 }); }
+  const t0 = performance.now(); let last = t0;
+  const f = now => {
+    if (!cv.isConnected) return; const dt = Math.min(.034, (now - last) / 1000), t = (now - t0) / 1000; last = now; c.clearRect(0, 0, w, h);
+    for (const p of ps) { if (t < p.at) continue;
+      p.vy += 980 * dt; p.vx *= 1 - 1.300 * dt; p.vy *= 1 - .9 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = t > 2.400 ? Math.max(0, 1 - (t - 2.400) / .6) : 1; c.fillStyle = c.strokeStyle = p.col;
+      if (p.kind === 1) { c.beginPath(); for (let k = 0; k <= 8; k++) { const x = (k / 8 - .5) * p.l, y = Math.sin(k * .9 + t * 9 + p.ph) * 3.500; if (k) c.lineTo(x, y); else c.moveTo(x, y); } c.lineWidth = 3.500; c.lineCap = 'round'; c.stroke(); }
+      else if (p.kind === 2) { c.scale(1, Math.cos(t * 6 + p.ph)); c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -7, 9, 0); c.quadraticCurveTo(0, 7, -9, 0); c.fillStyle = '#3E9447'; c.fill(); }
+      else { c.scale(1, Math.cos(t * 8 + p.ph)); c.fillRect(-p.w / 2, -p.l / 2, p.w, p.l); }
+      c.restore(); }
+    if (t < 3) requestAnimationFrame(f); else cv.remove();
+  };
+  requestAnimationFrame(f);
+}
+
+/* ---------- the clock of a team: 24 hours to fill it, and it never stops ---------- */
+const ocCd = u => { const s = Math.max(0, Math.floor(((+u || 0) - Date.now()) / 1000)); return pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor(s / 60) % 60) + ':' + pad2(s % 60); };
+const ocCdEl = (u, cls) => `<span class="cd ${cls || ''}" data-cd="${u}">${ocCd(u)}</span>`;
+const ocTick = () => !document.hidden && $$('#app [data-cd]').forEach(n => { const v = ocCd(n.dataset.cd); if (n.textContent !== v) n.textContent = v; });
+
+'use strict';
+/* Orchard Club: a fruit stall that sells in teams of three, all of it inside Telegram.
+   The chat with the bot, a group chat where friends join, the stall, one fruit, a team, the rider's map, the teams nearby. */
+const OCX = { friends: [{ n: 'Mia', c: 6 }, { n: 'Noah', c: 2 }], rider: 'Leo', page: 'var(--oc-page)', near: ['n1', 'n2', 'n3'] };
+const ocP = n => '$' + n;
+const ocT = id => K.st.teams[id];
+const ocCur = () => ocT(K.topP().id || K.st.focus);
+const ocNeed = t => 3 - t.members.length;
+const ocIn = t => t.members.includes('me');
+const ocWho = m => m === 'me' ? T('k.you') : m;
+const ocFr = (t, low) => T('f.' + t.fruit + (low ? '.x' : ''));
+const ocGrps = () => [{ id: 'crew', name: T('k.c_crew'), c: 3, n: 6 }, { id: 'fam', name: T('k.c_fam'), c: 1, n: 4 }, { id: 'nb', name: T('g.nb'), c: 4, n: 23 }].map(g => Object.assign(g, { sub: T('k.c_n', { n: g.n }) }));
+const ocGrp = () => ocGrps().find(g => g.id === K.st.grp) || ocGrps()[0];
+const ocMain = (text, act, more) => Object.assign({ text, act, color: 'var(--oc-leaf)', textColor: '#fff' }, more);
+const ocSec = (text, act) => ({ text, act, position: 'left', color: 'var(--oc-tint)', textColor: 'var(--oc-leaft)' });
+const OC_AWN = `<svg class="awn" viewBox="0 0 260 24" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 26 }, (x, i) => `<path class="${i % 2 ? 'a2' : 'a1'}" d="M${i * 10} 0h10v15a5 8 0 0 1-10 0z"/>`).join('')}</svg>`;
+
+/* the card a team travels as, in the group chat and in the bot's reminder. It stays alive: the fruit ripen and the clock runs. */
+const ocCard = t => `<div class="gc"><div class="gct"><b>${esc(T('c.team', { fruit: ocFr(t) }))}</b><span class="${K.lang === 'zh' ? '' : 'rv'}">${esc(T('i.each'))}${ocHand('$' + OC[t.fruit].team, 20)}</span></div>
+<div class="gcs">${[0, 1, 2].map(i => `<span>${ocSlot(t.fruit, i < t.members.length, ocFresh(t, i))}<small>${esc(t.members[i] ? ocWho(t.members[i]) : T('c.free'))}</small></span>`).join('')}</div>
+<div class="gcf"><b>${esc(t.done ? T('c.done') : T('c.need', { n: ocNeed(t) }))}</b>${t.done ? '' : `<span>${esc(T('c.left'))} ${ocCdEl(t.until)}</span>`}</div></div>`;
+
+/* ---------- what happens around a team ---------- */
+/* somebody takes a place. The third one fills the team: ribbons and a buzz, wherever you are looking. */
+function ocJoin(t, who) {
+  if (!t || t.done || t.members.includes(who)) return;
+  t.members.push(who); const k = t.members.length; t.freshI = k - 1; t.freshAt = Date.now(); t.wait = null; t.busy = false;
+  if (k === 3) { t.done = true; t.doneAt = Date.now(); }
+  if (t.sent) K.chat.post({ chat: 'grp', sys: () => T(k === 3 ? 'g.joined3' : 'g.joined', { n: ocWho(who), k }) });
+  if (K.open) K.draw(); else K.chat.draw();
+  if (t.done && ocIn(t)) { K.tg.haptic('success'); ocRibbons(); }
+  if (t.own && k === 2 && !t.told) { t.told = true; K.after(1700, () => ocRemind(t)); }
+}
+/* one place left: the bot says so in the chat, with a button that sends the team to friends */
+function ocRemind(t) {
+  if (t.done) return;
+  ocBot({ from: 'bot', media: () => ocCard(t), text: () => T(t.done ? 'b.full' : 'b.one', { fruit: ocFr(t, 1), a: t.members[1], b: t.members[2] || '' }),
+    kb: () => t.done ? [[{ text: () => T('b.myteam'), open: 'team' }]] : [[{ text: () => T('b.nudge'), act: 'o.nudge' }], [{ text: () => T('b.myteam'), open: 'team' }]] }, () => T('b.ban1', { fruit: ocFr(t, 1) }));
+}
+/* the bot speaks where you can see it: typing in its own chat, or a notice from the top while another chat is open.
+   While the mini app is up the message waits for the chat to come back. */
+function ocBot(m, ban) {
+  m.chat = 'bot';
+  return new Promise(res => {
+    const say = () => {
+      if (K.open) { K.st.held.push(say); return; }
+      if (K.chat.cur === 'bot') K.chat.post(m).then(res); else { K.chat.post(m); ocBan(ban); res(); }
+    };
+    say();
+  });
+}
+function ocBan(text) {
+  const b = $('.oc-ban'); if (!b) return;
+  b.innerHTML = `<span class="oba">${OC_MARK()}</span><span class="obt"><b>${esc(botName())}</b><small>${esc(val(text))}</small></span><em>${esc(T('r.now'))}</em>`; b.classList.add('on');
+}
+const ocBanOff = () => { const b = $('.oc-ban'); if (b) b.classList.remove('on'); };
+/* the team goes to a group chat: the first time as its card, after that as a short push. Each time one friend answers. */
+function ocSend(t, gid) {
+  const s = K.st; if (s.grp !== gid) { K.chat.log.grp = []; s.grp = gid; Object.values(s.teams).forEach(x => { if (x !== t) x.sent = null; }); }
+  const first = t.sent !== gid; t.sent = gid; s.card = t.id;
+  if (first) K.chat.post({ chat: 'grp', from: 'me', media: () => ocCard(t), text: () => T('g.mine', { fruit: ocFr(t, 1), p: ocP(OC[t.fruit].team), s: ocP(OC[t.fruit].solo) }), kb: () => [[{ text: () => T(t.done ? 'g.full' : 'g.join'), open: 'team' }]] });
+  else K.chat.post({ chat: 'grp', from: 'me', text: () => T('g.nudge', { fruit: ocFr(t, 1) }) });
+  const go = () => { K.chat.show('grp'); K.chat.fresh = K.chat.log.grp.length - 1; K.chat.draw(); K.after(first ? 1500 : 1300, () => ocFriend(t)); };
+  if (K.open) K.after(1100, go); else go();
+}
+function ocFriend(t) {
+  if (t.done || t.wait || t.busy) return; const who = OCX.friends.find(f => !t.members.includes(f.n)); if (!who) return;
+  const last = ocNeed(t) === 1; t.busy = true;
+  K.chat.post({ chat: 'grp', from: who, text: () => T(last ? 'g.say2' : 'g.say1', { fruit: ocFr(t, 1) }) }).then(() => {
+    if (!last) return K.after(900, () => ocJoin(t, who.n));
+    /* the last friend lands while you watch: on the team's own screen if you open it, in the chat if you stay there */
+    t.wait = who.n; K.after(6000, () => ocLand(t)); if (K.open && K.topName() === 'team' && ocCur() === t) K.after(1400, () => ocLand(t));
+  });
+}
+const ocLand = t => { if (t.wait && !t.done) ocJoin(t, t.wait); };
+/* paid: the stall packs, the rider leaves, the rider arrives. The bot confirms each end of it in the chat. */
+function ocOrder(fruit, amt, team) {
+  const s = K.st, o = s.order = { id: 'OC-' + (3172 + s.on++), fruit, amt, team: !!team, at: new Date(), phase: 0 };
+  const v = () => ({ item: T('f.' + fruit), rider: OCX.rider, min: OC_TIME.min, id: o.id });
+  K.chat.post({ chat: 'bot', sys: () => T('b.paid', { bot: botName(), amt: money(amt) }) });
+  K.chat.post({ chat: 'bot', from: 'bot', now: true, text: () => T('b.conf', v()), kb: () => [[{ text: () => T('b.track'), open: 'track' }]] });
+  K.after(OC_TIME.pack, () => { if (s.order !== o) return; o.phase = 1; o.t1 = performance.now(); ocLive(); });
+  K.after(OC_TIME.pack + OC_TIME.ride, () => {
+    if (s.order !== o) return; o.phase = 2; o.t2 = Date.now(); ocLive(); if (K.open && K.topName() === 'track') K.tg.haptic('light');
+    ocBot({ from: 'bot', media: () => `<div class="dv">${ocCrate(fruit)}<span class="stamp">${esc(T('r.arrived'))}</span></div>`, text: () => T('b.done', v()), kb: () => [[{ text: () => T('b.again'), open: true }]] },
+      () => T('b.ban2', { item: T('f.' + fruit + '.x') })).then(() => { o.said = true; });
+  });
+  K.dirty();
+}
+const ocLive = () => { if (K.open && K.topName() === 'track') K.draw(); else K.dirty(); };
+
+/* ---------- what the buttons do ---------- */
+K.on('k.open', a => { const s = K.st; if (a[0] === 'team' && !K.open) s.focus = (K.chat.cur === 'grp' && s.card) || s.mine || s.focus; ocBanOff(); return K.tg.open(a[0] || null); });
+K.on('o.item', a => K.go('item', { id: a[0] }));
+K.on('o.team', a => { K.st.focus = a[0]; K.go('team', { id: a[0] }); });
+K.on('o.start', () => {
+  const s = K.st, id = K.topP().id, old = Object.values(s.teams).find(t => t.own && t.fruit === id && !t.paid);
+  if (old) { s.focus = old.id; return K.go('team', { id: old.id }); }
+  const t = { id: 'm' + (++s.tn), fruit: id, members: ['me'], until: Date.now() + 24 * 3600e3 - 1000, own: true, freshI: 0, freshAt: Date.now() };
+  s.teams[t.id] = t; s.mine = s.focus = t.id; K.tg.haptic('medium'); K.dirty(); K.go('team', { id: t.id });
+});
+K.on('o.share', async () => {
+  const t = ocCur(); if (!t || t.done) return;
+  const g = await K.tg.share({ text: T('t.sharetext', { fruit: ocFr(t, 1), p: ocP(OC[t.fruit].team), s: ocP(OC[t.fruit].solo) }), media: ocFruit(t.fruit), chats: ocGrps() });
+  if (g) { ocSend(t, g.id); K.draw(); }
+});
+K.on('o.nudge', () => { const t = ocT(K.st.mine); if (t && !t.done) ocSend(t, K.st.grp || 'crew'); });
+K.on('o.join', a => {
+  const t = ocT(a[0]) || ocCur(); if (!t || t.done || ocIn(t)) return;
+  K.st.focus = t.id; K.tg.haptic('medium'); ocJoin(t, 'me');
+  if (!t.done) K.toast(T('n.joined', { fruit: ocFr(t, 1), n: ocNeed(t) }), 'check');
+  else if (K.topName() === 'nearby') K.after(900, () => { if (K.open && K.topName() === 'nearby') K.go('team', { id: t.id }); });
+});
+K.on('o.pay', async () => {
+  const t = ocCur(); if (!t || !t.done || t.paid || !ocIn(t)) return; const f = OC[t.fruit];
+  const r = await K.tg.invoice({ currency: 'card', title: T('c.team', { fruit: ocFr(t) }), desc: T('f.' + t.fruit + '.u'), photo: ocCrate(t.fruit),
+    items: [{ label: T('p.l3', { fruit: ocFr(t) }), amount: f.team }, { label: T('p.ship0'), amount: 0 }] });
+  if (r !== 'paid') return; t.paid = true; ocOrder(t.fruit, f.team, true); K.swap('track');
+});
+K.on('o.solo', async () => {
+  const id = K.topP().id, f = OC[id];
+  const r = await K.tg.invoice({ currency: 'card', title: T('f.' + id), desc: T('f.' + id + '.u'), photo: ocCrate(id), items: [{ label: T('p.l1', { fruit: T('f.' + id) }), amount: f.solo }, { label: T('p.ship'), amount: 2 }] });
+  if (r !== 'paid') return; ocOrder(id, f.solo + 2, false); K.swap('track');
+});
+K.on('o.near', async () => {
+  const s = K.st;
+  if (!s.loc) { s.loc = await K.tg.ask({ kind: 'location', text: T('n.why') }); if (s.loc) K.tg.haptic('light'); }
+  K.dirty(); if (K.topName() === 'nearby') K.draw(); else K.go('nearby');
+});
+K.on('o.track', () => K.go('track'));
+K.on('o.chat', () => K.chat.show('bot'));
+K.on('o.ban', () => { ocBanOff(); K.chat.show('bot'); K.chat.fresh = K.chat.log.bot.length - 1; K.chat.draw(); });
+/* the arrow at the top of the group chat leads back to the bot */
+document.addEventListener('click', e => { if (e.target.closest('.cbk') && !K.open && K.chat.cur !== 'bot') { ocBanOff(); K.chat.show('bot'); } });
+
+/* ---------- the screens ---------- */
+const ocHow = () => `<div class="card">${[['users', 1], ['send', 2], ['card', 3]].map(([ic, n]) => `<div class="cell">${I(ic)}<span><b>${esc(T('h.how' + n))}</b><small>${esc(T('h.how' + n + 's'))}</small></span></div>`).join('')}</div><p class="note">${esc(T('h.demo'))}</p>`;
+K.def('home', {
+  header: OCX.page, bottom: OCX.page,
+  render() {
+    const s = K.st, o = s.order, mine = Object.values(s.teams).filter(t => ocIn(t) && !t.paid);
+    const deal = (id, i) => `<button type="button" class="deal${i ? '' : ' big'}" data-a="o.item:${id}"><span class="da">${ocCrate(id)}</span><span class="dt"><span class="dn"><b>${esc(T('f.' + id))}</b><em>${esc(T('h.save', { p: ocP(OC[id].solo - OC[id].team) }))}</em></span><small>${esc(T('f.' + id + '.u'))}</small><span class="tags">${ocTag(T('h.solo'), OC[id].solo, 'solo', i ? 18 : 24)}${ocTag(T('h.team'), OC[id].team, 'team', i ? 26 : 36)}</span></span></button>`;
+    return `<div class="body">${OC_AWN}<div class="pad hd"><h1 class="h1">${esc(T('h.today'))}</h1><p class="sub">${esc(T('h.sub', { d: dayS(new Date()) }))}</p></div>
+${o ? `<div class="sec"><div class="card"><button type="button" class="cell" data-a="o.track">${I(o.phase > 1 ? 'check' : 'bike')}<span><b>${esc(T(o.phase > 1 ? 'r.arrived' : 'h.order'))}</b><small>${esc(T('f.' + o.fruit))} · ${esc(o.id)}</small></span>${I('right', 's')}</button></div></div>` : ''}
+${mine.length ? `<div class="sec"><p class="lbl">${esc(T('h.mine'))}</p><div class="card">${mine.map(t => `<button type="button" class="cell tm" data-a="o.team:${t.id}">${ocSlots(t)}<span><b>${esc(T('c.team', { fruit: ocFr(t) }))}</b><small>${t.done ? esc(T('c.done')) : esc(T('c.need', { n: ocNeed(t) })) + ' · ' + ocCdEl(t.until)}</small></span>${I('right', 's')}</button>`).join('')}</div></div>` : ''}
+<div class="deals">${deal(OC_IDS[0], 0)}</div><div class="sec"><p class="lbl">${esc(T('h.more'))}</p></div><div class="deals more">${OC_IDS.slice(1).map(id => deal(id, 1)).join('')}</div>
+<div class="sec"><div class="card"><button type="button" class="cell" data-a="o.near">${I('locate')}<span><b>${esc(T('h.near'))}</b><small>${esc(T('h.nears'))}</small></span>${I('right', 's')}</button></div></div>
+<div class="sec"><p class="lbl">${esc(T('h.how'))}</p>${ocHow()}</div></div>`;
+  }
+});
+K.def('item', {
+  header: OCX.page, bottom: OCX.page, title: p => T('f.' + p.id),
+  render(p) {
+    const id = p.id, f = OC[id];
+    return `<div class="body"><div class="hero">${ocCrate(id)}</div>
+<div class="pad it"><h1 class="h1">${esc(T('f.' + id))}</h1><p class="sub">${esc(T('f.' + id + '.u'))}</p><p class="lead">${esc(T('f.' + id + '.l'))}</p>
+<div class="prices">${ocTag(T('h.solo'), f.solo, 'solo', 28)}${ocTag(T('i.teach'), f.team, 'team', 40)}<em class="save">${esc(T('i.save', { p: ocP(f.solo - f.team) }))}</em></div></div>
+<div class="sec"><p class="lbl">${esc(T('i.slots'))}</p><div class="card pl">${ocSlots({ fruit: id, members: [] }, 'mid')}<p>${esc(T('i.slots_s'))}</p></div></div>
+<div class="sec">${ocHow()}</div></div>`;
+  },
+  main: p => { const old = Object.values(K.st.teams).find(t => t.own && t.fruit === p.id && !t.paid); return ocMain(old ? T('b.myteam') : T('i.start', { p: ocP(OC[p.id].team) }), 'o.start'); },
+  second: p => ocSec(T('i.solo', { p: ocP(OC[p.id].solo) }), 'o.solo')
+});
+K.def('team', {
+  header: OCX.page, bottom: OCX.page, title: p => { const t = ocT(p.id || K.st.focus); return t ? ocFr(t) : T('h.mine'); },
+  render(p) {
+    const t = ocT(p.id || K.st.focus); if (!t) return `<div class="body"><div class="empty">${I('users')}<b>${esc(T('h.mine'))}</b></div></div>`;
+    const f = OC[t.fruit], n = ocNeed(t), mine = ocIn(t), hot = t.doneAt && Date.now() - t.doneAt < 1700;
+    const place = i => { const m = t.members[i], open = !m && mine && !t.done, tag = open ? 'button' : 'div';
+      return `<${tag}${open ? ' type="button" data-a="o.share"' : ''} class="bs${m ? ' on' : ''}${ocFresh(t, i) ? ' fresh' : ''}">${ocStem([36, 52, 40][i], t.fruit)}${ocSlot(t.fruit, !!m, ocFresh(t, i))}<b>${esc(m ? ocWho(m) : T('c.free'))}</b><small>${esc(m ? T(i ? 't.r_in' : 't.r_open') : open ? T('t.r_free') : '')}</small></${tag}>`; };
+    const sub = t.paid ? T('t.paid_s') : t.done ? T(mine ? 't.formed_s' : 't.full_s') : '';
+    return `<div class="body"><div class="tree${hot ? ' cheer' : ''}">${OC_BRANCH}<div class="bgrid">${[0, 1, 2].map(place).join('')}</div></div>
+<div class="pad st">${t.done ? `<span class="stamp${hot ? ' fresh' : ''}">${esc(T('t.stamp'))}</span>` : ''}<h1 class="h1">${esc(t.done ? T('t.h_done') : n === 1 ? T('t.h_one') : T('c.need', { n }))}</h1>${t.done ? `<p class="sub">${esc(sub)}</p>` : `<p class="cdl">${ocCdEl(t.until, 'big')}<span>${esc(T('t.until'))}</span></p>`}</div>
+<div class="sec"><div class="card"><div class="cell"><i class="th">${ocCrate(t.fruit)}</i><span><b>${esc(ocFr(t))}</b><small>${esc(T('f.' + t.fruit + '.u'))}</small></span><em class="pr">${ocHand('$' + f.team, 24)}<small>${esc(T('i.each'))}</small></em></div>
+${t.own ? '' : `<div class="cell">${I('pin')}<span><b>${esc(T('t.by', { n: t.members[0] }))}</b><small>${esc(t.d)}</small></span></div>`}
+${t.sent ? `<div class="cell">${I('users')}<span><b>${esc(T('t.sent', { g: ocGrp().name }))}</b><small>${esc(T('h.how2s'))}</small></span></div>` : ''}
+<div class="cell">${I('card')}<span><b>${esc(T('h.how3'))}</b><small>${esc(T('h.how3s'))}</small></span></div></div><p class="note">${esc(T('h.demo'))}</p></div></div>`;
+  },
+  show(el, p) { const t = ocT(p.id || K.st.focus); if (t && t.wait) K.after(1400, () => ocLand(t)); },
+  main: p => { const t = ocT(p.id || K.st.focus); if (!t) return null; const f = OC[t.fruit];
+    if (t.paid) return ocMain(T('b.track'), 'o.track');
+    if (t.done) return ocIn(t) ? ocMain(T('t.pay', { p: ocP(f.team) }), 'o.pay', { shine: true }) : ocMain(T('c.done'), 'k.noop', { disabled: true });
+    return ocIn(t) ? ocMain(T(t.sent ? 't.share2' : 't.share'), 'o.share') : ocMain(T('t.join', { p: ocP(f.team) }), 'o.join:' + t.id); }
+});
+K.def('track', {
+  full: true, header: OCX.page, bottom: OCX.page, title: () => K.st.order ? T('r.title', { id: K.st.order.id }) : T('h.order'),
+  render() {
+    const o = K.st.order; if (!o) return `<div class="body"><div class="empty">${I('bike')}<b>${esc(T('h.order'))}</b><span>${esc(T('r.none'))}</span></div></div>`;
+    const ph = o.phase, v = { rider: OCX.rider };
+    const li = (cls, w, sm) => `<li class="${cls}"><i>${cls === 'done' ? I('check') : ''}</i><b>${esc(T(w))}</b>${sm ? `<small>${esc(sm)}</small>` : ''}</li>`;
+    return `<div class="body bleed"><div class="mapw">${ocMap({ route: true, there: ph > 1 && Date.now() - (o.t2 || 0) < 2500 })}</div>
+<div class="sheet"><div class="pad tk"><h1 class="h1"${ph === 1 ? ' data-eta' : ''}>${esc(ph === 0 ? T('r.pack') : ph === 1 ? T('r.eta', { n: ocMins(o) }) : T('r.arrived'))}</h1><p class="sub">${esc(T(['r.sub0', 'r.sub1', 'r.sub2'][ph], v))}</p></div>
+<div class="sec"><div class="card"><div class="cell"><i class="rav">${I('bike')}</i><span><b>${esc(T('r.rider', v))}</b><small>${esc(T('r.rider_s'))}</small></span></div>
+<ol class="steps">${li('done', 'r.s1', hm(o.at))}${li(ph > 0 ? 'done' : 'now', 'r.s2', ph > 0 ? '' : T('r.now'))}${li(ph > 1 ? 'done' : ph === 1 ? 'now' : '', 'r.s3', ph === 1 ? T('r.now') : '')}${li(ph > 1 ? 'done' : '', 'r.s4')}</ol></div></div>
+<div class="sec"><p class="lbl">${esc(T('r.sum'))}</p><div class="card"><div class="cell"><i class="th">${ocCrate(o.fruit)}</i><span><b>${esc(T('f.' + o.fruit))}</b><small>${esc(T('f.' + o.fruit + '.u'))}</small></span><em class="ink">${money(o.amt)}</em></div>
+<div class="cell"><span>${esc(T('r.title', { id: o.id }))}</span><em>${esc(T(o.team ? 'h.team' : 'h.solo'))}</em></div></div><p class="note">${esc(T('h.demo'))} · ${esc(T('r.fast'))}</p></div></div></div>`;
+  },
+  /* drawn again (a new phase, a new language): fit the map and pick the rider up where the clock says he is */
+  after(el) { ocFit(el); requestAnimationFrame(() => ocFit(el)); ocRideOn(el); },
+  show(el) { ocFit(el); ocRideOn(el); },
+  main: () => ocMain(T('r.tochat'), 'o.chat'),
+  second: () => ocSec(T('r.near'), 'o.near')
+});
+K.def('nearby', {
+  header: OCX.page, bottom: OCX.page, title: () => T('r.near'),
+  render() {
+    const s = K.st; if (!s.loc) return `<div class="body"><div class="empty">${I('locate')}<b>${esc(T('n.off'))}</b><span>${esc(T('n.off_s'))}</span><button type="button" class="btn" data-a="o.near">${esc(T('n.allow'))}</button></div></div>`;
+    const ts = OCX.near.map(ocT);
+    const row = t => { const mine = ocIn(t); return `<div class="nrow"><button type="button" class="nopen" data-a="o.team:${t.id}">${ocSlots(t)}<span><b>${esc(ocFr(t))}</b><small>${esc(T('n.by', { n: t.members[0], d: t.d }))}</small><small class="nd">${esc(T('n.each', { p: ocP(OC[t.fruit].team) }))} · ${esc(t.done ? T('c.done') : T('n.need', { n: ocNeed(t) }))}</small></span></button>
+<button type="button" class="btn nj" data-a="o.join:${t.id}"${mine || t.done ? ' disabled' : ''}>${esc(T(mine ? 'n.in' : 'n.join'))}</button></div>`; };
+    return `<div class="body"><div class="nmap">${ocMap({ pins: ts.map(t => ({ fruit: t.fruit, at: t.at })), me: [326, 300], box: '50 150 340 190' })}</div>
+<div class="pad nh"><h1 class="h1">${esc(T('h.near'))}</h1><p class="sub">${esc(T('n.sub', { n: ts.filter(t => !t.done).length }))}</p></div>
+<div class="sec"><div class="card">${ts.map(row).join('')}</div><p class="note">${esc(T('h.demo'))}</p></div></div>`;
+  }
+});
+
+/* a team as it stands after k people are in: for opening the sample straight on one screen */
+function ocDemo(k) {
+  const s = K.st, t = { id: 'm1', fruit: 'mango', members: ['me'], until: Date.now() + 24 * 3600e3 - 754e3, own: true, told: true }; s.tn = 1; s.teams.m1 = t; s.mine = s.focus = s.card = 'm1'; s.grp = 'crew'; t.sent = 'crew';
+  K.chat.post({ chat: 'grp', from: 'me', media: () => ocCard(t), text: () => T('g.mine', { fruit: ocFr(t, 1), p: ocP(16), s: ocP(24) }), kb: () => [[{ text: () => T(t.done ? 'g.full' : 'g.join'), open: 'team' }]] });
+  OCX.friends.slice(0, k - 1).forEach((f, i) => { K.chat.post({ chat: 'grp', from: f, text: () => T(i ? 'g.say2' : 'g.say1', { fruit: ocFr(t, 1) }) }); t.members.push(f.n);
+    const n = t.members.length; K.chat.post({ chat: 'grp', sys: () => T(n === 3 ? 'g.joined3' : 'g.joined', { n: f.n, k: n }) }); });
+  if (k === 3) t.done = true;
+  return t;
+}
+
+K.boot({
+  id: 'orchard', root: 'home',
+  init() {
+    const H = 3600e3, now = Date.now();
+    cancelAnimationFrame(ocRide.raf); $$('.oc-conf').forEach(n => n.remove());
+    K.st = { teams: {
+        n1: { id: 'n1', fruit: 'berry', members: ['Lena', 'Ines'], until: now + 5.300 * H, d: '350 m', at: [232, 270] },
+        n2: { id: 'n2', fruit: 'grape', members: ['Omar'], until: now + 11.600 * H, d: '600 m', at: [190, 196] },
+        n3: { id: 'n3', fruit: 'orange', members: ['Sofia', 'Ken'], until: now + 2.400 * H, d: '850 m', at: [92, 276] } },
+      mine: null, focus: null, card: null, grp: null, loc: null, order: null, held: [], tn: 0, on: 0 };
+    if (!$('.oc-defs')) $('#app').insertAdjacentHTML('beforeend', OC_DEFS);
+    if (!$('.oc-ban')) $('#chat').insertAdjacentHTML('beforeend', '<button type="button" class="oc-ban" data-a="o.ban"></button>');
+    ocBanOff();
+    K.chat.def({ title: () => T('app.title'), sub: () => T('b.sub'), verified: true, avatar: OC_MARK(), menu: () => T('b.menu') });
+    K.chat.def('grp', { title: () => ocGrp().name, sub: () => T('k.c_n', { n: ocGrp().n }), avatar: () => avatar(ocGrp().name, ocGrp().c), menu: false });
+    K.chat.post({ from: 'bot', now: true, media: () => ocCrate('mango'), text: () => T('b.hi', { s: ocP(OC.mango.solo), p: ocP(OC.mango.team) }), kb: () => [[{ text: () => T('b.open'), open: true }]] });
+    K.every(1000, ocTick);
+  },
+  /* the mini app went down: what the bot held back is said now */
+  onclose() { K.st.held.splice(0).forEach(f => f()); },
+  jumps: {
+    item() { K.tg.open('item', { id: 'mango' }, true); },
+    team() { ocDemo(2); K.tg.open('team', { id: 'm1' }, true); },
+    full() { ocDemo(3); K.tg.open('team', { id: 'm1' }, true); },
+    track() { ocDemo(3).paid = true; ocOrder('mango', 16, true); K.tg.open('track', {}, true); },
+    nearby() { K.st.loc = true; K.tg.open('nearby', {}, true); },
+    group() { ocDemo(2); K.chat.show('grp'); },
+    remind() { const t = ocDemo(2); t.told = false; ocRemind(t); }
+  },
+  /* the story: the bot's team of the day, a team is started and sent to a group, one friend joins, the bot says one place is left,
+     the second friend joins and the ribbons fly, the card is charged, the rider comes down the map, a look at the teams nearby, and the bot confirms the delivery */
+  async tour(A) {
+    const s = K.st, team = () => ocT('m1');
+    await A.wait(1200);
+    await A.tap('.kb button', 1700);                                  /* open the mini app from the bot's message */
+    await A.wait(1500);
+    await A.tap('[data-a="o.item:mango"]', 2200);                     /* one fruit: the two prices side by side, the three places */
+    await A.scroll(200); await A.wait(500);
+    await A.main(2400);                                               /* start a team: the first fruit ripens, the clock runs */
+    await A.main(700); await A.tap('[data-l="pick:crew"]', 500); await A.tap('[data-l="send"]', 900);   /* send it to a group */
+    await A.until(() => !K.open && K.chat.cur === 'grp' && team().members.length === 2); await A.wait(1100);   /* the first friend joined */
+    await A.until(() => !!$('.oc-ban.on')); await A.wait(1000);
+    await A.tap('.oc-ban', 1900);                                     /* the bot: one place left */
+    await A.tap('[data-a="o.nudge"]', 600);                           /* send it to a friend */
+    await A.until(() => !!team().wait || team().done); await A.wait(900);
+    await A.tap('[data-a="k.open:team"]', 400);                       /* open the team from its card in the group */
+    await A.until(() => K.open && K.topName() === 'team' && team().done); await A.wait(3000);   /* the third fruit ripens: ribbons, a buzz */
+    await A.main(700); await A.tap('[data-l="pay"]', 400);            /* pay by card */
+    await A.until(() => !!s.order && !K.layers.length && K.topName() === 'track'); await A.wait(6500);   /* the rider on the map */
+    await A.second(600); await A.tap('[data-l="r:yes"]', 500);        /* teams nearby: the mini app asks for the location */
+    await A.until(() => K.topName() === 'nearby' && !K.layers.length); await A.wait(2000);
+    await A.tap('[data-a="o.join:n2"]', 1900);                        /* join one of them on the spot */
+    await A.tap('[data-a="k.left"]', 600);                            /* back to the map for the last stretch */
+    await A.until(() => s.order.phase === 2, 40000); await A.wait(1500);
+    await A.main(600);                                                /* back to the chat: the bot confirms the delivery */
+    await A.until(() => !K.open && !!s.order.said, 12000);
+  },
+  end: () => !K.open && !K.layers.length && K.chat.cur === 'bot' && !!(K.st.order && K.st.order.said)
+});
+
+</script>
+</body>
+</html>

@@ -1010,8 +1010,9 @@ const T = () => D.t[L];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eng = () => window.YH && window.YH.engine;
 // the language, for the parts of the page that draw themselves (the film, the demo, the works)
-const subs = [];
-window.DN = { get lang() { return L; }, RM: matchMedia('(prefers-reduced-motion: reduce)'), on(f) { subs.push(f); try { f(L); } catch (e) { console.error(e); } } };
+// DN.wake(f): a part that fills itself late (when it comes near) hands its start here, so a jump past it can fill it before aiming (see fly)
+const subs = [], WAKE = [];
+window.DN = { get lang() { return L; }, RM: matchMedia('(prefers-reduced-motion: reduce)'), on(f) { subs.push(f); try { f(L); } catch (e) { console.error(e); } }, wake(f) { WAKE.push(f); } };
 
 // ---------- money: priced in US dollars; another currency at the day's rate ----------
 const SYM = { USD: 'US$', MYR: 'RM', SGD: 'S$', THB: '฿', IDR: 'Rp', PHP: '₱', CNY: 'CN¥', HKD: 'HK$', JPY: 'JP¥', KRW: '₩', AUD: 'A$', EUR: '€', GBP: '£' };
@@ -1226,10 +1227,24 @@ function railSync() {
   const sc = rail.querySelector('.rs'), b = rbs[k];   // on a phone the row slides so the part you are on stays in sight
   if (sc.scrollWidth > sc.clientWidth + 1) sc.scrollTo({ left: b.offsetLeft - (sc.clientWidth - b.offsetWidth) / 2, behavior: RED ? 'auto' : 'smooth' });
 }
+// flying to a part (the row, 全部, the in-page links). A part above the target can change height while the page glides past it: 2026-12-01 the
+// platform's try-it panel filled itself on the way (+784 px on a phone) and a jump to 价格 landed one part short. So the parts that fill late are
+// woken first, and while the glide lasts every change of the page's height aims again at the target's new place; the visitor's own input ends it.
+let flight = null;
+function fly(aim) {
+  WAKE.splice(0).forEach(f => { try { f(); } catch (e) { console.error(e); } });
+  wsMeasure(); flight = { aim, y: aim(), t: performance.now() };
+  scrollTo({ top: flight.y, behavior: RED ? 'auto' : 'smooth' });
+}
+function reaim() {
+  if (!flight) return; if (performance.now() - flight.t > 4000) { flight = null; return; }
+  const y = flight.aim(); if (Math.abs(y - flight.y) < 2) return;
+  flight.y = y; scrollTo({ top: y, behavior: RED ? 'auto' : 'smooth' });
+}
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(k => addEventListener(k, () => { flight = null; }, { passive: true, capture: true }));
 function goPart(b) {
-  const j = +b.dataset.j, s = WS.find(w => w.j === j), el = $(b.dataset.go);
-  const y = !j ? 0 : s ? s.y : el ? el.getBoundingClientRect().top + scrollY - bars()[0] - 8 : 0;
-  scrollTo({ top: Math.max(0, y), behavior: RED ? 'auto' : 'smooth' });
+  const j = +b.dataset.j, el = $(b.dataset.go);
+  fly(() => { const s = WS.find(w => w.j === j); return Math.max(0, !j ? 0 : s ? s.y : el ? el.getBoundingClientRect().top + scrollY - bars()[0] - 8 : 0); });
 }
 rail.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goPart(b); });
 // on a phone, 全部 at the left of the row opens every part of the page at once, with the way to all eighteen under them
@@ -1289,13 +1304,13 @@ let langN = 0; DN.on(() => { if (langN++) requestAnimationFrame(() => relayout()
 addEventListener('resize', () => { fitFr(); relayout(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitFr(); relayout(); });
 document.addEventListener('toggle', relayout, true);   // a question opened or closed: the stops below it moved
-if ('ResizeObserver' in window) new ResizeObserver(() => wsMeasure()).observe(document.querySelector('main'));
+if ('ResizeObserver' in window) new ResizeObserver(() => { wsMeasure(); reaim(); }).observe(document.querySelector('main'));
 // in-page jumps glide (and land below the two bars)
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return;
   const el = document.querySelector(a.getAttribute('href')); if (!el) return;
-  e.preventDefault(); menu.classList.remove('open');
-  el.scrollIntoView({ behavior: RED ? 'auto' : 'smooth' });   // the address stays clean (DSJ 2026-11-30: no #part in it)
+  e.preventDefault(); menu.classList.remove('open');   // the address stays clean (DSJ 2026-11-30: no #part in it)
+  fly(() => Math.max(0, el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(de).scrollPaddingTop) || 0)));
 });
 
 // ---------- the 3D, after the first paint ----------
@@ -1401,6 +1416,7 @@ function start(){if(ready)return;make();ready=true;
   all()}
 DN.on(l=>{L=l;T=S[l];all()});
 window.DN.pfStart=start;   /* for checking */
+DN.wake(start);   /* a jump past this part fills it first, so the jump lands where the part below will really be */
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();start()}},{rootMargin:'120% 0px'});io.observe(sec)}else start();
 })();
 </script>

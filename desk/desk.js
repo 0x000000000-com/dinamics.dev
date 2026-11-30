@@ -19,17 +19,22 @@
   const put = (el, ...kids) => el.replaceChildren(...kids.flat(9).filter(k => k != null && k !== false));
   const t = k => { const T = (window.PAGE || {})[DN.lang] || {}; return T[k] ?? k; };
   const tf = (k, o) => t(k).replace(/\{(\w+)\}/g, (_, n) => o[n] ?? '');
-  // data the server keeps in Chinese and English ({zh, en}): Malay pages show the English (2026-11-23)
-  // words the server keeps only in Chinese and English (package names, what is included, payment parts) come in Malay from the page's own list
-  const MSX = D.msx || {};
+  // data the server keeps in Chinese and English ({zh, en}): Malay and Thai pages show the English (2026-11-23, Thai 2026-11-30)
+  // words the server keeps only in Chinese and English (package names, what is included, payment parts) come in Malay / Thai from the page's own list
+  const X = { ms: D.msx || {}, th: D.thx || {} };
   const pick = o => {
     if (o == null) return ''; if (typeof o !== 'object' || Array.isArray(o)) return o;
     if (o[DN.lang] != null) return o[DN.lang]; if (DN.lang === 'zh') return o.zh ?? '';
-    const e = o.en ?? o.zh ?? ''; return DN.lang === 'ms' ? (Array.isArray(e) ? e.map(x => MSX[x] || x) : MSX[e] || e) : e;
+    const e = o.en ?? o.zh ?? '', M = X[DN.lang]; return M ? (Array.isArray(e) ? e.map(x => M[x] || x) : M[e] || e) : e;
   };
-  // country names: in Malay from the browser's own list when it has one
-  let RN = null; try { RN = new Intl.DisplayNames(['ms'], { type: 'region' }); } catch (e) {}
-  const cname = (c, zh, en) => DN.lang === 'zh' ? zh : DN.lang === 'ms' && RN && /^[A-Z]{2}$/.test(c) ? (RN.of(c) || en) : en;
+  // the page's own word for an English line the server sent, or null when it has none (then the caller leaves the line out)
+  const own = e => (X[DN.lang] || {})[e] ?? null;
+  // country names: in Malay / Thai from the browser's own list when it has one
+  const RN = {}; for (const l of ['ms', 'th']) try { RN[l] = new Intl.DisplayNames([l], { type: 'region' }); } catch (e) {}
+  const cname = (c, zh, en) => DN.lang === 'zh' ? zh : RN[DN.lang] && /^[A-Z]{2}$/.test(c) ? (RN[DN.lang].of(c) || en) : en;
+  // dates the server sends as 2026-11-30: Thai pages show them the Thai way (Buddhist year, as th-TH does by default); the others keep them as they are
+  const day = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m || DN.lang !== 'th') return s || '';
+    try { return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return s; } };
   function toast(msg) {
     let e = $('#toast'); if (!e) { e = h('div', { id: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.append(e); }
     e.textContent = msg; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600);
@@ -72,8 +77,9 @@
       cSel.value = v || '';
     }
     function fillR() {
-      const c = cSel.value, list = R.regions[c] || [], keep = rSel.value;
-      put(rSel, h('option', { value: '' }, t('pick_region')), ...list.map(([code, name]) => h('option', { value: code }, name)));
+      const c = cSel.value, all = R.regions[c] || [], keep = rSel.value;
+      const list = DN.lang === 'th' && all.some(r => r[2]) ? [...all].sort((a, b) => (a[2] || a[1]).localeCompare(b[2] || b[1], 'th')) : all;   // Thai names, in Thai order
+      put(rSel, h('option', { value: '' }, t('pick_region')), ...list.map(([code, name, th]) => h('option', { value: code }, DN.lang === 'th' && th ? th : name)));
       rSel.value = list.some(r => r[0] === keep) ? keep : '';
       const useList = list.length > 0;
       rWrap.hidden = !c; rSel.hidden = !useList; rSel.required = useList && !!c;
@@ -95,5 +101,9 @@
     }
     return '';
   }
-  window.Desk = { $, h, put, t, tf, pick, cname, toast, copy, api, store, ref, notify, placePicker, mark };
+  // the share preview and the language buttons' name follow the page language too (2026-11-30)
+  DN.on(() => { const T = (window.PAGE || {})[DN.lang] || {};
+    for (const [sel, v] of [['meta[property="og:title"]', T.title], ['meta[property="og:description"]', T.meta]]) { const m = $(sel); if (m && v) m.setAttribute('content', v); }
+    const g = $('.top .lang'); if (g && T.lang_label) g.setAttribute('aria-label', T.lang_label); });
+  window.Desk = { $, h, put, t, tf, pick, own, cname, day, toast, copy, api, store, ref, notify, placePicker, mark };
 })();

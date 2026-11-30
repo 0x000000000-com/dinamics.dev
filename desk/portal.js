@@ -3,6 +3,11 @@
   const { $, h, put, t, tf, api, store, copy, mark } = window.Desk, DN = window.DN;
   const root = $('#desk'), prog = $('#program'), cta = document.querySelector('.top .btn');
   let token = '', M = null, note = null;
+  // Thai (2026-11-30): the server writes places and commission lines in Chinese and English only; the page puts them together in Thai from its own lists
+  const R = (window.DESK || {}).regions || { countries: [], regions: {} };
+  const placeTh = a => { const c = R.countries.find(x => x[0] === a.country), r = (R.regions[a.country] || []).find(x => x[0] === a.region);
+    return [c ? Desk.cname(c[0], c[1], c[2]) : '', r ? r[2] || r[1] : a.region_text || ''].filter(Boolean).join(' · '); };
+  const lineTh = l => { const m = l.label && /^(DN-\S+) (.+)$/.exec(l.label.en || ''), w = m && Desk.own(m[2]); return w ? m[1] + ' ' + w : null; };
   // the agent's own link carries the key after # (it never reaches any server log); it is kept on this device
   function enter() {
     const m = /[#&]t=([\w-]{20,})/.exec(location.hash || '');
@@ -63,8 +68,8 @@
       const b = f.querySelector('button'); b.disabled = true;
       const r = await api('/api/leads', { method: 'POST', token, body });
       b.disabled = false;
-      if (r.ok) { note = h('p', { cls: 'dk-msg good' }, tf('l_ok', { c: body.company, d: r.lead.expires })); await load(); return; }
-      err.textContent = r.error === 'taken' ? (r.won ? t('e_taken_won') : tf('e_lead_taken', { d: r.until })) : r.error === 'mine' ? t('e_mine')
+      if (r.ok) { note = h('p', { cls: 'dk-msg good' }, tf('l_ok', { c: body.company, d: Desk.day(r.lead.expires) })); await load(); return; }
+      err.textContent = r.error === 'taken' ? (r.won ? t('e_taken_won') : tf('e_lead_taken', { d: Desk.day(r.until) })) : r.error === 'mine' ? t('e_mine')
         : r.error === 'direct' ? t('e_direct') : r.error === 'phone' ? t('e_phone') : r.error === 'email' ? t('e_email') : r.error === 'ended' ? t('e_ended') : r.error === 'slow_down' ? t('e_slow') : r.error === 'network' ? t('e_net') : t('e_server');
     });
     return f;
@@ -73,7 +78,7 @@
     const chip = h('span', { cls: 'chip' + (l.state === 'won' ? ' ok' : ['expired', 'lost', 'void'].includes(l.state) ? ' bad' : '') }, l.state === 'active' ? tf('ls_active_n', { n: l.days_left }) : t(LS[l.state] || l.state));
     const row = h('div', { cls: 'rowc' }, h('div', { cls: 'top2' }, h('h3', {}, l.company), chip),
       h('p', {}, [l.contact, l.need].filter(Boolean).join(' · ')),
-      h('p', { cls: 'note' }, tf('l_dates', { a: l.created, b: l.expires }) + (l.ext === 'asked' ? ' · ' + t('ext_asked') : l.ext === 'grant' ? ' · ' + t('ext_grant') : l.ext === 'deny' ? ' · ' + t('ext_deny') : '')));
+      h('p', { cls: 'note' }, tf('l_dates', { a: Desk.day(l.created), b: Desk.day(l.expires) }) + (l.ext === 'asked' ? ' · ' + t('ext_asked') : l.ext === 'grant' ? ' · ' + t('ext_grant') : l.ext === 'deny' ? ' · ' + t('ext_deny') : '')));
     if (l.ext === 'can' && l.days_left <= 30) {
       const btn = h('button', { cls: 'btn ghost', type: 'button', style: 'height:40px;margin-top:10px', onclick: () => {
         const ta = h('textarea', { maxlength: 500, placeholder: t('ext_ph'), style: 'width:100%;min-height:80px;margin-top:10px' }), e2 = h('p', { cls: 'err' });
@@ -92,7 +97,7 @@
     return h('div', { cls: 'rowc' }, h('div', { cls: 'top2' }, h('h3', {}, `${d.quote} · ${Desk.pick(d.name)}`), h('span', { cls: 'chip' + (d.state === 'live' ? ' ok' : '') }, t(DS[d.state] || d.state)), h('span', { cls: 'note' }, d.total ? 'US$' + d.total : '')),
       h('p', {}, d.client),
       d.instalments.length ? h('ul', { cls: 'dk-pays' }, d.instalments.map(i => h('li', {}, h('b', {}, Desk.pick(i.name)), h('span', {}, 'US$' + i.amount),
-        h('span', {}, i.status === 'paid' ? tf('paid_on', { d: i.paid }) : t('not_paid')), i.commission ? h('span', { cls: 'cut' }, tf('your_cut', { a: 'US$' + i.commission })) : null))) : null);
+        h('span', {}, i.status === 'paid' ? tf('paid_on', { d: Desk.day(i.paid) }) : t('not_paid')), i.commission ? h('span', { cls: 'cut' }, tf('your_cut', { a: 'US$' + i.commission })) : null))) : null);
   }
   function draw() {
     if (!token || !M) return;
@@ -103,7 +108,7 @@
     put(root, 
       h('p', { cls: 'num' }, t('desk_h')),
       h('h1', { style: 'margin-top:12px' }, a.code),
-      h('p', { cls: 'lede' }, [a.name, t(TIER[a.tier]), a.place ? Desk.pick(a.place) : a.region_text, tf('since', { d: a.since })].filter(Boolean).join(' · ')),
+      h('p', { cls: 'lede' }, [a.name, t(TIER[a.tier]), (DN.lang === 'th' && placeTh(a)) || (a.place ? Desk.pick(a.place) : a.region_text), tf('since', { d: Desk.day(a.since) })].filter(Boolean).join(' · ')),
       a.status === 'ended' ? h('p', { cls: 'dk-msg bad', style: 'margin-top:16px' }, t('ended_note')) : null,
       safe(),
       h('div', { cls: 'stats' },
@@ -115,12 +120,12 @@
       h('h2', {}, tf('my_clients', { n: (M.clients || []).length })), h('p', { cls: 'note' }, t('clients_p')),
       (M.clients || []).length ? h('div', { cls: 'rows' }, M.clients.map(c => h('div', { cls: 'rowc' }, h('div', { cls: 'top2' }, h('h3', {}, [c.name, c.company].filter(Boolean).join(' · ')),
         h('span', { cls: 'chip' }, t({ lead: 'via_lead', link: 'via_link', admin: 'via_admin' }[c.via] || 'via_admin'))),
-        h('p', {}, [c.phone, c.email].filter(Boolean).join(' · ')), h('p', { cls: 'note' }, tf('cl_line', { d: c.since, n: c.orders }))))) : h('p', { cls: 'note' }, t('none_clients')),
+        h('p', {}, [c.phone, c.email].filter(Boolean).join(' · ')), h('p', { cls: 'note' }, tf('cl_line', { d: Desk.day(c.since), n: c.orders }))))) : h('p', { cls: 'note' }, t('none_clients')),
       h('h2', {}, tf('my_deals', { n: M.deals.length })), M.deals.length ? h('div', { cls: 'rows' }, M.deals.map(dealRow)) : h('p', { cls: 'note' }, t('none_deals')),
       h('h2', {}, t('my_money')), h('p', { cls: 'note' }, t('money_rule')),
       M.months.length ? h('div', { cls: 'rows' }, M.months.map(mo => { const s = M.settlements.find(x => x.month === mo.month);
-        return h('div', { cls: 'rowc' }, h('div', { cls: 'top2' }, h('h3', {}, mo.month), h('span', { cls: 'chip' + (s && s.paid ? ' ok' : '') }, s ? (s.paid ? tf('set_paid', { d: s.paid }) : t('set_due')) : t('set_open')), h('b', {}, 'US$' + mo.earned)),
-          h('p', {}, mo.lines.map(l => `${(l.label && Desk.pick(l.label)) || l.note} ${l.rate ? l.rate + '%' : ''} US$${l.amount}`.replace(/\s+/g, ' ')).join(' · '))); })) : h('p', { cls: 'note' }, t('none_money')),
+        return h('div', { cls: 'rowc' }, h('div', { cls: 'top2' }, h('h3', {}, mo.month), h('span', { cls: 'chip' + (s && s.paid ? ' ok' : '') }, s ? (s.paid ? tf('set_paid', { d: Desk.day(s.paid) }) : t('set_due')) : t('set_open')), h('b', {}, 'US$' + mo.earned)),
+          h('p', {}, mo.lines.map(l => `${(DN.lang === 'th' && lineTh(l)) || (l.label && Desk.pick(l.label)) || l.note} ${l.rate ? l.rate + '%' : ''} US$${l.amount}`.replace(/\s+/g, ' ')).join(' · '))); })) : h('p', { cls: 'note' }, t('none_money')),
       h('h2', {}, t('share_h')), h('p', { cls: 'note' }, t('share_p')),
       ...share(a.code).map(([k, u]) => h('div', { cls: 'rowc', style: 'margin-top:10px' }, h('div', { cls: 'top2' }, h('h3', {}, t(k)), h('button', { cls: 'btn ghost', type: 'button', style: 'height:38px', onclick: () => copy(u) }, t('copy'))), h('p', { cls: 'linkbox' }, u))),
       ...moveTo(),

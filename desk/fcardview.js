@@ -4,12 +4,24 @@
   const ST = (window.DESK && window.DESK.styles) || window.ECARD_STYLES || [];
   const W = {
     zh: { wa: 'WhatsApp', tel: '电话', mail: '邮箱', site: '网站', addr: '地址', save: '存进通讯录', call: '打电话', qr: '二维码', front: '翻回正面', share: '分享', other: 'EN',
-          scan: '扫一扫，打开这张电子名片', made: '免费电子名片 · Dinamics 做的', mine: '我也要做一张', copied: '链接已复制', bad: '这张名片的链接不完整，打不开。', make: '免费做一张电子名片', style: '颜色' },
+          scan: '扫一扫，打开这张电子名片', made: '免费电子名片 · Dinamics 做的', mine: '我也要做一张', copied: '链接已复制', bad: '这张名片的链接不完整，打不开。', make: '免费做一张电子名片', style: '颜色', desc: '点开就能打电话、发 WhatsApp、存进通讯录。' },
     en: { wa: 'WhatsApp', tel: 'Phone', mail: 'Email', site: 'Website', addr: 'Address', save: 'Save contact', call: 'Call', qr: 'QR code', front: 'Front', share: 'Share', other: '中',
-          scan: 'Scan to open this e-card', made: 'Free e-card · made by Dinamics', mine: 'Make your own', copied: 'Link copied', bad: 'This card\u2019s link is incomplete and can\u2019t be opened.', make: 'Make a free e-card', style: 'Colour' },
+          scan: 'Scan to open this e-card', made: 'Free e-card · made by Dinamics', mine: 'Make your own', copied: 'Link copied', bad: 'This card\u2019s link is incomplete and can\u2019t be opened.', make: 'Make a free e-card', style: 'Colour', desc: 'Tap to call, WhatsApp or save the contact.' },
     ms: { wa: 'WhatsApp', tel: 'Telefon', mail: 'E-mel', site: 'Laman web', addr: 'Alamat', save: 'Simpan kenalan', call: 'Hubungi', qr: 'Kod QR', front: 'Depan', share: 'Kongsi', other: 'EN',
-          scan: 'Imbas untuk membuka kad nama digital ini', made: 'Kad nama digital percuma · dibuat oleh Dinamics', mine: 'Buat kad anda sendiri', copied: 'Pautan disalin', bad: 'Pautan kad ini tidak lengkap dan tidak dapat dibuka.', make: 'Buat kad nama digital percuma', style: 'Warna' },
+          scan: 'Imbas untuk membuka kad nama digital ini', made: 'Kad nama digital percuma · dibuat oleh Dinamics', mine: 'Buat kad anda sendiri', copied: 'Pautan disalin', bad: 'Pautan kad ini tidak lengkap dan tidak dapat dibuka.', make: 'Buat kad nama digital percuma', style: 'Warna', desc: 'Ketik untuk menghubungi, WhatsApp atau simpan kenalan.' },
+    th: { wa: 'WhatsApp', tel: 'เบอร์โทร', mail: 'อีเมล', site: 'เว็บไซต์', addr: 'ที่อยู่', save: 'บันทึกรายชื่อติดต่อ', call: 'โทร', qr: 'คิวอาร์โค้ด', front: 'ด้านหน้า', share: 'แชร์', other: 'EN',
+          scan: 'สแกนเพื่อเปิดนามบัตรดิจิทัลนี้', made: 'นามบัตรดิจิทัลฟรี · สร้างโดย Dinamics', mine: 'ทำนามบัตรของคุณเอง', copied: 'คัดลอกลิงก์แล้ว', bad: 'ลิงก์ของนามบัตรนี้ไม่ครบ เปิดไม่ได้', make: 'ทำนามบัตรดิจิทัลฟรี', style: 'สี', desc: 'แตะเพื่อโทร ส่ง WhatsApp หรือบันทึกรายชื่อติดต่อ' },
   };
+  // Thai is cut by letters with their vowels and tone marks (grapheme) or by words, never one code point at a time (2026-11-30)
+  const SEG = g => { try { return new Intl.Segmenter('th', { granularity: g }); } catch (e) { return null; } };
+  const GR = SEG('grapheme'), WD = SEG('word'), TH = /[\u0E00-\u0E7F]/;
+  const graphemes = s => GR ? [...GR.segment(s)].map(x => x.segment) : [...s];
+  // a line too long for one row, in two: at the space nearest the middle, else (Thai) at the word boundary nearest the middle
+  const halves = s => { const mid = s.length / 2; let cut = -1;
+    const at = [...s.matchAll(/\s/g)].map(m => m.index); if (at.length) cut = at.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a);
+    else if (WD && TH.test(s)) { let i = 0; for (const x of WD.segment(s)) { if (i && Math.abs(i - mid) < Math.abs(cut - mid)) cut = i; i += x.segment.length; } }
+    if (cut <= 0) { const g = graphemes(s), m = Math.ceil(g.length / 2); return [g.slice(0, m).join(''), g.slice(m).join('')]; }
+    return [s.slice(0, cut).trim(), s.slice(cut).trim()]; };
   // ---- the link: the details as short JSON, then base64url ----
   const KEYS = ['n', 't', 'c', 'p', 'w', 'e', 's', 'a', 'l', 'y', 'g'];   // g: the logo's id on the desk
   function encode(d) {
@@ -40,7 +52,8 @@
   const waNum = s => String(s || '').replace(/\D/g, '');
   const siteHref = s => { s = String(s || '').trim(); if (!s) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s; try { const u = new URL(s); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } };
   const siteShow = s => siteHref(s).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-  const initials = n => { const w = String(n).trim().split(/\s+/); if (/[\u3400-\u9FFF]/.test(n)) return [...n.replace(/\s/g, '')].slice(0, 2).join(''); return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : w[0].slice(0, 2)).toUpperCase(); };
+  const initials = n => { const w = String(n).trim().split(/\s+/); if (/[\u3400-\u9FFF]/.test(n)) return [...n.replace(/\s/g, '')].slice(0, 2).join('');
+    if (TH.test(n)) { const first = x => graphemes(x.replace(/^[\u0E40-\u0E44]+/, ''))[0] || ''; return w.length > 1 ? first(w[0]) + first(w[w.length - 1]) : graphemes(w[0].replace(/^[\u0E40-\u0E44]+/, '')).slice(0, 2).join(''); } return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : w[0].slice(0, 2)).toUpperCase(); };
   // ---- the contact file (vCard 3.0) ----
   function vcf(d, photo) {
     const e = s => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
@@ -106,7 +119,7 @@
   // ---- the same card as one picture (1080 × 1350) with its QR code, for WhatsApp status or printing ----
   function picture(d, url, s, lang, logo) {
     s = s || ST[0]; const T = W[lang || d.l || 'zh'] || W.zh, Wd = 1080, Hd = 1350, cv = document.createElement('canvas'); cv.width = Wd; cv.height = Hd;
-    const c = cv.getContext('2d'), SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
+    const c = cv.getContext('2d'), SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei","Noto Sans Thai",sans-serif';
     c.fillStyle = s.bg; c.fillRect(0, 0, Wd, Hd);
     const glow = c.createRadialGradient(Wd * 0.8, 160, 0, Wd * 0.8, 160, 760); glow.addColorStop(0, s.co + '40'); glow.addColorStop(1, s.co + '00'); c.fillStyle = glow; c.fillRect(0, 0, Wd, Hd);
     const x0 = 90, y0 = 90, cw = Wd - 180, ch = Hd - 180;
@@ -118,7 +131,7 @@
     else { c.fillStyle = s.on; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${/[\u3400-\u9FFF]/.test(d.n) ? 46 : 52}px ${SANS}`; c.fillText(initials(d.n), x0 + 130, y0 + 133); }
     // name, title
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    const SERIF = '"Noto Serif SC","Songti SC","STSong","SimSun",serif';
+    const SERIF = '"Noto Serif SC","Songti SC","STSong","SimSun","Noto Serif Thai",serif';
     let fs = 92; c.font = `900 ${fs}px ${SERIF}`; while (c.measureText(d.n).width > cw - 140 && fs > 40) { fs -= 4; c.font = `900 ${fs}px ${SERIF}`; }
     const g2 = c.createLinearGradient(0, y0 + 300 - fs, 0, y0 + 300); g2.addColorStop(0, s.l[0]); g2.addColorStop(0.6, s.l[1]); g2.addColorStop(1, s.l[2]); c.fillStyle = g2; c.fillText(d.n, x0 + 70, y0 + 300);
     const role = [d.t, d.c].filter(Boolean).join(' · ');
@@ -133,7 +146,7 @@
     const q = 300, qx = x0 + cw - 70 - q, qy = y0 + ch - 70 - q;
     if (url && window.QR) { c.fillStyle = '#fff'; c.beginPath(); c.roundRect ? c.roundRect(qx - 18, qy - 18, q + 36, q + 36, 22) : c.rect(qx - 18, qy - 18, q + 36, q + 36); c.fill(); window.QR.draw(c, url, { x: qx, y: qy, size: q, quiet: 1, dark: '#111', light: '#fff', ecl: 'M' }); }
     c.fillStyle = s.ink2; c.font = `500 26px ${SANS}`; const sc = T.scan; let ls = sc, l2 = '';
-    if (c.measureText(sc).width > cw - q - 200) { const m = Math.ceil(sc.length / 2); ls = sc.slice(0, m); l2 = sc.slice(m); }
+    if (c.measureText(sc).width > cw - q - 200) [ls, l2] = halves(sc);
     c.fillText(ls, x0 + 70, qy + q - (l2 ? 40 : 0)); if (l2) c.fillText(l2, x0 + 70, qy + q);
     c.fillStyle = s.ink2 + 'aa'; c.font = `500 22px ${SANS}`; c.textAlign = 'center'; c.fillText(T.made + ' · dinamics.dev/free', Wd / 2, Hd - 40);
     return cv;
@@ -141,7 +154,8 @@
   // the name is drawn in the display face: make sure it has loaded first
   async function pictureReady(d, url, s, lang) {
     const lp = d.g ? logoImg(d.g) : Promise.resolve(null);
-    try { await Promise.race([document.fonts.load('900 92px "Noto Serif SC"', d.n), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+    const T = W[lang || d.l || 'zh'] || W.zh, all = [d.n, d.t, d.c, d.a, T.scan, T.made].filter(Boolean).join(' ');
+    try { await Promise.race([Promise.all([document.fonts.load('900 92px "Noto Serif SC"', d.n), ...(TH.test(all) ? ['900 92px "Noto Serif Thai"', '600 32px "Noto Sans Thai"', '400 26px "Noto Sans Thai"'].map(f => document.fonts.load(f, 'กข')) : [])]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
     return picture(d, url, s, lang, await lp);
   }
   window.ECard = { encode, decode, el, vcf, vcfReady, picture, pictureReady, vars, W, siteHref, waNum, digits, logoUrl, styles: ST };

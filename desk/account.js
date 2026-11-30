@@ -141,7 +141,7 @@
       h('div', { cls: 'top2' }, h('h3', {}, `${q.no} · ${name}`), h('span', { cls: 'chip' + (q.state === 'live' ? ' ok' : ['cancelled', 'expired'].includes(q.state) ? ' bad' : '') }, t(DS[q.state] || q.state)),
         q.total ? h('span', { cls: 'note' }, 'US$' + q.total) : null),
       q.instalments.length ? h('ul', { cls: 'dk-pays' }, q.instalments.map(i => h('li', {}, h('b', {}, Desk.pick(i.name)), h('span', {}, 'US$' + i.amount),
-        h('span', {}, i.status === 'paid' ? tf('a_paid_on', { d: i.paid }) : i.status === 'sent' ? tf('a_sent_due', { d: i.due }) : t('a_not_yet')),
+        h('span', {}, i.status === 'paid' ? tf('a_paid_on', { d: Desk.day(i.paid) }) : i.status === 'sent' ? tf('a_sent_due', { d: Desk.day(i.due) }) : t('a_not_yet')),
         i.receipt ? h('a', { href: `/quote?receipt=${encodeURIComponent(i.receipt.no)}#${q.no}` }, tf('a_receipt', { no: i.receipt.no })) : null))) : null,
       h('div', { cls: 'tools', style: 'margin-top:12px' }, h('a', { cls: 'btn ghost', href: '/quote#' + q.no, style: 'height:40px' }, t('a_open'))));
   }

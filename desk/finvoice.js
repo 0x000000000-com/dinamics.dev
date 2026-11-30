@@ -15,18 +15,22 @@
     ms: { QT: 'SEBUT HARGA', INV: 'INVOIS', RC: 'RESIT', no: 'No.', date: 'Tarikh', until_QT: 'Sah sehingga', until_INV: 'Tarikh akhir bayaran', method: 'Kaedah bayaran', to_QT: 'Kepada', to_INV: 'Bil kepada', to_RC: 'Diterima daripada',
           desc: 'Perihal', qty: 'Kuantiti', price: 'Harga seunit', amt: 'Jumlah', sub: 'Jumlah kecil', disc: 'Diskaun', total: 'Jumlah besar', total_RC: 'Jumlah diterima', notes: 'Nota', bank: 'Butiran pembayaran', sign: 'Tandatangan yang diberi kuasa', reg: 'No. pendaftaran', paid: 'DIBAYAR',
           made: 'Dibuat dengan alat percuma Dinamics · dinamics.dev/free' },
+    th: { QT: 'ใบเสนอราคา', INV: 'ใบแจ้งหนี้', RC: 'ใบเสร็จรับเงิน', no: 'เลขที่', date: 'วันที่', until_QT: 'ใช้ได้ถึง', until_INV: 'ครบกำหนดชำระ', method: 'ชำระโดย', to_QT: 'เสนอ', to_INV: 'เรียกเก็บจาก', to_RC: 'ได้รับเงินจาก',
+          desc: 'รายการ', qty: 'จำนวน', price: 'ราคาต่อหน่วย', amt: 'จำนวนเงิน', sub: 'รวมเป็นเงิน', disc: 'ส่วนลด', total: 'ยอดรวมทั้งสิ้น', total_RC: 'ยอดที่ได้รับ', notes: 'หมายเหตุ', bank: 'ข้อมูลการชำระเงิน', sign: 'ผู้มีอำนาจลงนาม', reg: 'เลขทะเบียน', paid: 'ชำระแล้ว',
+          made: 'สร้างด้วยเครื่องมือฟรีจาก Dinamics · dinamics.dev/free' },
   };
+  const OWN = ['zh', 'en', 'ms', 'th'];   // a document in one language (or 'both': Chinese and English)
   const day = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return day(d); };
   const blank = () => ({ buyer: { name: '', addr: '' }, items: [{ d: '', q: '1', p: '' }], date: day(), until: plus(14), method: '', noEdited: false });
-  const S = Object.assign({ type: 'QT', dl: DN.lang === 'ms' ? 'ms' : 'zh', cur: 'USD', seller: { name: '', reg: '', addr: '', phone: '', email: '' }, disc: '', tax: '', taxName: '', notes: '', bank: '', sign: false, logo: null, seq: { QT: 1, INV: 1, RC: 1 }, no: '' }, blank(), store.get('dn-free-inv', {}));
+  const S = Object.assign({ type: 'QT', dl: ['ms', 'th'].includes(DN.lang) ? DN.lang : 'zh', cur: 'USD', seller: { name: '', reg: '', addr: '', phone: '', email: '' }, disc: '', tax: '', taxName: '', notes: '', bank: '', sign: false, logo: null, seq: { QT: 1, INV: 1, RC: 1 }, no: '' }, blank(), store.get('dn-free-inv', {}));
   if (!PRE[S.type]) S.type = 'QT';
   let logoImg = null;
   if (S.logo) { const im = new Image(); im.onload = () => { logoImg = im; render(); }; im.src = S.logo; }
   const numOf = () => `${PRE[S.type]}-${new Date().getFullYear()}-${String(S.seq[S.type] || 1).padStart(4, '0')}`;
   if (!S.noEdited || !S.no) S.no = numOf();
   const keep = () => { try { store.set('dn-free-inv', S); } catch (e) {} };
-  const L = (k) => { const z = DL.zh[k], e = DL.en[k]; return S.dl === 'zh' ? z : S.dl === 'en' ? e : S.dl === 'ms' ? DL.ms[k] : `${z} ${e}`; };
+  const L = (k) => OWN.includes(S.dl) ? DL[S.dl][k] : `${DL.zh[k]} ${DL.en[k]}`;
   const cur = () => CUR.find(c => c[0] === S.cur) || CUR[0];
   const num = v => { const x = parseFloat(String(v).replace(/[^\d.-]/g, '')); return isFinite(x) ? x : 0; };
   const money = v => { const [, sym, dp] = cur(); const r = Math.round(v * 10 ** dp) / 10 ** dp; return (r < 0 ? '-' : '') + sym + ' ' + Math.abs(r).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }); };
@@ -36,8 +40,9 @@
     const sub = rows.reduce((a, i) => a + num(i.q || 1) * num(i.p), 0), disc = Math.min(num(S.disc), sub), rate = num(S.tax), tax = (sub - disc) * rate / 100;
     return { rows, sub, disc, rate, tax, total: sub - disc + tax };
   }
-  const taxLabel = r => `${S.taxName.trim() || (S.dl === 'en' ? 'Tax' : S.dl === 'zh' ? '税' : S.dl === 'ms' ? 'Cukai' : '税 Tax')} ${qtyStr(r)}%`;
-  const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return S.dl === 'zh' ? `${y}年${+m}月${+d}日` : S.dl === 'ms' ? `${+d} ${['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'][m - 1]} ${y}` : `${+d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`; };
+  const taxLabel = r => `${S.taxName.trim() || ({ en: 'Tax', zh: '税', ms: 'Cukai', th: 'ภาษี' }[S.dl] || '税 Tax')} ${qtyStr(r)}%`;
+  const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); if (S.dl === 'th') try { return new Date(Date.UTC(+y, m - 1, +d, 12)).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (e) {}
+    return S.dl === 'zh' ? `${y}年${+m}月${+d}日` : S.dl === 'ms' ? `${+d} ${['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'][m - 1]} ${y}` : `${+d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`; };
   function meta() {
     const m = [[L('no'), S.no], [L('date'), fmtDate(S.date)]];
     if (S.type !== 'RC' && S.until) m.push([L('until_' + S.type), fmtDate(S.until)]);
@@ -65,12 +70,15 @@
       S.notes.trim() ? h('div', { cls: 'fr-note' }, h('p', { cls: 'fr-plbl' }, L('notes')), h('p', {}, ...lines(S.notes.trim()))) : null,
       S.bank.trim() && S.type !== 'RC' ? h('div', { cls: 'fr-note' }, h('p', { cls: 'fr-plbl' }, L('bank')), h('p', {}, ...lines(S.bank.trim()))) : null,
       S.sign ? h('div', { cls: 'fr-sign' }, h('span', {}, L('sign'))) : null,
-      h('p', { cls: 'fr-made' }, DL[{ en: 'en', ms: 'ms' }[S.dl] || 'zh'].made));
+      h('p', { cls: 'fr-made' }, DL[OWN.includes(S.dl) ? S.dl : 'zh'].made));
   }
 
   // ---- the same document drawn as a picture (A4 at 150 dpi), for sending on WhatsApp ----
-  const SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
-  const tokens = s => s.match(/[⺀-鿿豈-﫿＀-￯　-〿가-힯]|[^\s⺀-鿿豈-﫿＀-￯　-〿가-힯]+\s*|\s+/g) || [];
+  const SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei","Noto Sans Thai",sans-serif';
+  // Thai has no spaces between words: it is cut at word boundaries (Intl.Segmenter), never inside a word, so vowels and tone marks stay on their letter
+  const SEG = (() => { try { return new Intl.Segmenter('th', { granularity: 'word' }); } catch (e) { return null; } })();
+  const thaiFonts = () => Promise.race([Promise.all(['400', '600'].map(w => document.fonts.load(`${w} 20px "Noto Sans Thai"`, 'กข'))), new Promise(r => setTimeout(r, 2000))]).catch(() => {});
+  const tokens = s => SEG && /[\u0E00-\u0E7F]/.test(s) ? [...SEG.segment(s)].map(x => x.segment) : s.match(/[⺀-鿿豈-﫿＀-￯　-〿가-힯]|[^\s⺀-鿿豈-﫿＀-￯　-〿가-힯]+\s*|\s+/g) || [];
   function picture() {
     const W = 1240, M = 96, R = W - M, me = document.createElement('canvas').getContext('2d'), ops = [];
     const f = (w, s) => `${w} ${s}px ${SANS}`;
@@ -135,7 +143,7 @@
     }
     if (S.sign) { y += 70; line(R - 380, y, R, y, 2, '#14161a'); txt(L('sign'), R - 190, y + 34, f(400, 19), '#5b616b', 'center'); y += 60; }
     const H = Math.max(1754, y + M + 40);
-    txt(DL[{ en: 'en', ms: 'ms' }[S.dl] || 'zh'].made, W / 2, H - 52, f(400, 17), '#9aa0a8', 'center');
+    txt(DL[OWN.includes(S.dl) ? S.dl : 'zh'].made, W / 2, H - 52, f(400, 17), '#9aa0a8', 'center');
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.textBaseline = 'alphabetic';
     ops.forEach(o => { c.save(); o(c); c.restore(); });
@@ -164,7 +172,7 @@
     const methods = h('datalist', { id: 'iv-methods' }, t('m_list').split('|').map(m => h('option', { value: m })));
     put(form,
       tabs([['QT', 'ty_QT'], ['INV', 'ty_INV'], ['RC', 'ty_RC']], S.type, v => { S.type = v; if (!S.noEdited) S.no = numOf(); drawForm(); changed(); }),
-      h('div', { cls: 'two' }, h('div', { cls: 'fld' }, h('span', {}, t('f_doclang')), tabs([['zh', 'dl_zh'], ['en', 'dl_en'], ['ms', 'dl_ms'], ['both', 'dl_both']], S.dl, v => { S.dl = v; drawForm(); changed(); })), fld('f_cur', curSel)),
+      h('div', { cls: 'two' }, h('div', { cls: 'fld' }, h('span', {}, t('f_doclang')), tabs([['zh', 'dl_zh'], ['en', 'dl_en'], ['ms', 'dl_ms'], ['th', 'dl_th'], ['both', 'dl_both']], S.dl, v => { S.dl = v; drawForm(); changed(); })), fld('f_cur', curSel)),
       sec('sec_from'),
       h('div', { cls: 'fld' }, h('span', {}, t('logo'), h('i', {}, ' ' + t('opt'))),
         h('div', { cls: 'fr-row' }, S.logo ? h('img', { cls: 'fr-thumb', src: S.logo, alt: '' }) : null,
@@ -211,8 +219,8 @@
     put(out,
       h('div', { cls: 'fr-btns fr-ivbtns' },
         h('button', { type: 'button', cls: 'btn', onclick: act(async () => { document.body.classList.add('fr-printing'); const pr = $('#iv-print'); put(pr, paper()); await new Promise(r => setTimeout(r, 60)); print(); }) }, t('print_pdf')),
-        h('button', { type: 'button', cls: 'btn ghost', onclick: act(async () => F.download(await F.canvasBlob(picture()), fname('png'))) }, t('dl_png')),
-        F.canShareFiles() ? h('button', { type: 'button', cls: 'btn ghost', onclick: act(async () => { await F.sendFile(await F.canvasBlob(picture()), fname('png')); }) }, t('share')) : null),
+        h('button', { type: 'button', cls: 'btn ghost', onclick: act(async () => { await thaiFonts(); F.download(await F.canvasBlob(picture()), fname('png')); }) }, t('dl_png')),
+        F.canShareFiles() ? h('button', { type: 'button', cls: 'btn ghost', onclick: act(async () => { await thaiFonts(); await F.sendFile(await F.canvasBlob(picture()), fname('png')); }) }, t('share')) : null),
       h('div', { cls: 'fr-paperwrap' }, doc),
       h('p', { cls: 'fr-hint' }, t('print_tip')));
   }

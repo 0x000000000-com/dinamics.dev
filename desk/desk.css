@@ -89,6 +89,10 @@
 .tier{border:1px solid var(--line);border-radius:16px;background:var(--wash);padding:22px 20px}
 .tier .pc{font:800 clamp(44px,5vw,60px)/1 var(--sans);font-stretch:120%;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;margin:10px 0 0}
 .tier p{margin:12px 0 0;color:var(--ink2);font-size:15px;line-height:1.55}
+/* the package list alone (no package picked yet): it takes the whole width, so prices like US$8,800 are not cut off by the gradient fill (2026-11-30) */
+.dk-cols:has(> #order-wrap[hidden]){grid-template-columns:minmax(0,1fr)}
+/* a small phone: a price such as US$3,800.00 still fits on one line */
+@media (max-width:359px){.dk-price{font-size:36px}}
 .calc{margin-top:18px;font-size:15.5px;color:var(--ink2)}
 .calc b{color:var(--ink);font-variant-numeric:tabular-nums}
 .rows{display:grid;gap:12px;margin-top:14px}
@@ -99,6 +103,8 @@
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
 .stat2{border:1px solid var(--hair);border-radius:14px;padding:14px 16px}
 .stat2 b{display:block;font:800 30px/1.1 var(--sans);font-stretch:115%;color:var(--cot2);font-variant-numeric:tabular-nums}
+/* a two-column row of stats on a phone: the amount shrinks with the screen so US$200.00 never runs into the next box (2026-11-30) */
+@media (max-width:899px){.stat2{min-width:0}.stat2 b{font-size:min(30px,5.4vw);overflow-wrap:anywhere}}
 .stat2 span{font-size:13.5px;color:var(--ink2)}
 .linkbox{margin-top:12px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;font:500 14px/1.45 var(--mono);overflow-wrap:anywhere;color:var(--ink)}
 details.faq{border-top:1px solid var(--hair);padding:14px 0}

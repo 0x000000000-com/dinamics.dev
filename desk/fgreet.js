@@ -3,6 +3,7 @@
   const { $, h, put, t, tf, toast, store } = window.Desk, DN = window.DN, F = window.Free, D = window.DESK || {};
   const form = $('#gr-form'), out = $('#gr-out');
   const FEST = Object.keys(D.fests || {}), SHOW = 8;   // every festival on the calendar; the next eight are shown first
+  const ZTH = ['หนู', 'วัว', 'เสือ', 'กระต่าย', 'มังกร', 'งู', 'ม้า', 'แพะ', 'ลิง', 'ไก่', 'หมา', 'หมู'];   // the same twelve animals, in Thai (from 2020, the Year of the Rat)
   const ZOD = [['鼠', 'Rat'], ['牛', 'Ox'], ['虎', 'Tiger'], ['兔', 'Rabbit'], ['龙', 'Dragon'], ['蛇', 'Snake'], ['马', 'Horse'], ['羊', 'Goat'], ['猴', 'Monkey'], ['鸡', 'Rooster'], ['狗', 'Dog'], ['猪', 'Pig']];
   const LN = { zh: '中文', en: 'English', ms: 'Bahasa Melayu', th: 'ไทย', ta: 'தமிழ்', hi: 'हिन्दी', fa: 'فارسی', ar: 'العربية', he: 'עברית', es: 'Español', ga: 'Gaeilge' };
   // the next date of each festival (from the same calendar as the home page), and how far away it is
@@ -15,33 +16,33 @@
   function presets(f) {
     const y = yearOf(f), z = ZOD[((y - 2020) % 12 + 12) % 12];
     return {
-      cny: { zh: ['新年快乐', `${z[0]}年大吉 · 万事如意`], en: ['Happy Lunar New Year', `Wishing you a prosperous Year of the ${z[1]}`], ms: ['Selamat Tahun Baru Cina', 'Gong Xi Fa Cai'] },
-      raya: { ms: ['Selamat Hari Raya Aidilfitri', 'Maaf Zahir dan Batin'], zh: ['开斋节快乐', '祝你和家人平安喜乐'], en: ['Happy Eid al-Fitr', 'Wishing you and your family peace and joy'] },
-      diwali: { en: ['Happy Deepavali', 'May the festival of lights brighten your home'], ta: ['தீபாவளி நல்வாழ்த்துக்கள்', ''], zh: ['屠妖节快乐', '愿光明照亮你的家'], ms: ['Selamat Hari Deepavali', ''] },
-      songkran: { th: ['สุขสันต์วันสงกรานต์', 'Happy Songkran'], en: ['Happy Songkran', 'Wishing you a cool and happy Thai New Year'], zh: ['泼水节快乐', '新的一年，好运连连'] , ms: ['Selamat Hari Songkran', 'Semoga Tahun Baru Thai membawa kegembiraan'] },
-      midautumn: { zh: ['中秋节快乐', '花好月圆 · 人月两团圆'], en: ['Happy Mid-Autumn Festival', 'May your family be together under the full moon'] , ms: ['Selamat Menyambut Pesta Kuih Bulan', 'Semoga keluarga bersatu di bawah bulan purnama'] },
-      xmas: { en: ['Merry Christmas', 'and a Happy New Year'], zh: ['圣诞快乐', '平安喜乐 · 万事顺遂'] , ms: ['Selamat Hari Krismas', 'dan Selamat Tahun Baharu'] },
-      newyear: { zh: ['新年快乐', `${yearOf('newyear')}，一切顺利`], en: ['Happy New Year', `All the best for ${yearOf('newyear')}`], ms: ['Selamat Tahun Baru', `Semoga ${yearOf('newyear')} lebih baik`] },
-      valentine: { zh: ['情人节快乐', '有你在，每天都是好日子'], en: ['Happy Valentine’s Day', 'Every day is better with you'] , ms: ['Selamat Hari Kekasih', 'Setiap hari lebih indah bersamamu'] },
-      womensday: { zh: ['妇女节快乐', '致每一位了不起的她'], en: ['Happy Women’s Day', 'To every remarkable woman'] , ms: ['Selamat Hari Wanita', 'Untuk setiap wanita yang hebat'] },
-      stpatricks: { en: ['Happy St. Patrick’s Day', 'May the luck of the Irish be with you'], ga: ['Lá Fhéile Pádraig Sona Duit', ''], zh: ['圣帕特里克节快乐', '好运常伴你左右'] , ms: ['Selamat Hari St. Patrick', 'Semoga tuah sentiasa bersama anda'] },
-      holi: { en: ['Happy Holi', 'May your life be filled with colours of joy'], hi: ['होली की हार्दिक शुभकामनाएँ', ''], zh: ['洒红节快乐', '愿生活处处都是好颜色'] , ms: ['Selamat Menyambut Holi', 'Semoga hidup anda penuh warna kegembiraan'] },
-      nowruz: { en: ['Happy Nowruz', 'Wishing you a fresh start this spring'], fa: ['نوروز مبارک', ''], zh: ['诺鲁孜节快乐', '春回大地 · 万象更新'] , ms: ['Selamat Menyambut Nowruz', 'Semoga musim bunga membawa permulaan baharu'] },
-      easter: { en: ['Happy Easter', 'Wishing you joy, hope and spring sunshine'], zh: ['复活节快乐', '愿春天的喜乐与你同在'] , ms: ['Selamat Hari Easter', 'Semoga anda dilimpahi kegembiraan dan harapan'] },
-      ramadan: { ms: ['Salam Ramadan', 'Selamat menyambut bulan Ramadan'], en: ['Ramadan Kareem', 'Wishing you a blessed and peaceful month'], ar: ['رمضان كريم', ''], zh: ['斋戒月平安', '愿这个月充满祝福与安宁'] },
-      labourday: { zh: ['劳动节快乐', '致敬每一份努力'], en: ['Happy Labour Day', 'Thank you for every bit of hard work'], ms: ['Selamat Hari Pekerja', 'Terima kasih atas usaha anda'] },
-      mothersday: { zh: ['母亲节快乐', '谢谢您，妈妈'], en: ['Happy Mother’s Day', 'Thank you for everything, Mum'], ms: ['Selamat Hari Ibu', 'Terima kasih, ibu'] },
-      vesak: { en: ['Happy Wesak Day', 'May peace and kindness light your way'], ms: ['Selamat Hari Wesak', ''], zh: ['卫塞节快乐', '愿慈悲与平安照亮你'] },
-      fathersday: { zh: ['父亲节快乐', '谢谢您，爸爸'], en: ['Happy Father’s Day', 'Thank you for everything, Dad'], ms: ['Selamat Hari Bapa', 'Terima kasih, ayah'] },
-      duanwu: { zh: ['端午安康', '粽香情浓 · 平安喜乐'], en: ['Happy Dragon Boat Festival', 'Wishing you health and good fortune'] , ms: ['Selamat Menyambut Pesta Perahu Naga', 'Semoga sihat dan dimurahkan rezeki'] },
-      eidadha: { ms: ['Selamat Hari Raya Aidiladha', 'Salam Aidiladha'], en: ['Eid al-Adha Mubarak', 'Wishing you and your family peace and blessings'], ar: ['عيد أضحى مبارك', ''], zh: ['哈芝节快乐', '祝你和家人平安吉祥'] },
-      qixi: { zh: ['七夕快乐', '愿有情人终成眷属'], en: ['Happy Qixi Festival', 'For the one who lights up your stars'] , ms: ['Selamat Hari Qixi', 'Untuk insan yang menyinari bintang anda'] },
-      halloween: { en: ['Happy Halloween', 'Trick or treat!'], zh: ['万圣节快乐', '不给糖就捣蛋！'] , ms: ['Selamat Hari Halloween', 'Gula-gula atau usikan!'] },
-      dayofdead: { es: ['Feliz Día de Muertos', 'Recordamos con amor'], en: ['Day of the Dead', 'Remembering with love'], zh: ['亡灵节', '用爱与回忆点亮今夜'] , ms: ['Día de Muertos', 'Mengenang dengan penuh kasih'] },
-      thanksgiving: { en: ['Happy Thanksgiving', 'Grateful for you, today and every day'], zh: ['感恩节快乐', '感谢有你，一路同行'] , ms: ['Selamat Hari Kesyukuran', 'Bersyukur atas kehadiran anda, hari ini dan setiap hari'] },
-      shopping: { zh: ['11.11 购物节', '好物好价 · 就等你来'], en: ['11.11 Sale', 'Great deals are waiting for you'], ms: ['Jualan 11.11', 'Tawaran hebat menanti anda'] },
-      hanukkah: { en: ['Happy Hanukkah', 'Wishing you eight nights of light'], he: ['חנוכה שמח', ''], zh: ['光明节快乐', '愿光明与喜乐常伴'] , ms: ['Selamat Menyambut Hanukkah', 'Semoga lapan malam ini penuh cahaya'] },
-      lantern: { zh: ['元宵节快乐', '月圆人团圆 · 花灯照前程'], en: ['Happy Lantern Festival', 'Wishing you a bright and happy year'] , ms: ['Selamat Menyambut Chap Goh Mei', 'Semoga tahun ini cerah dan bahagia'] },
+      cny: { zh: ['新年快乐', `${z[0]}年大吉 · 万事如意`], en: ['Happy Lunar New Year', `Wishing you a prosperous Year of the ${z[1]}`], ms: ['Selamat Tahun Baru Cina', 'Gong Xi Fa Cai'], th: ['สุขสันต์วันตรุษจีน', `ปี${ZTH[((y - 2020) % 12 + 12) % 12]}นี้ ขอให้ร่ำรวย เฮง\u00a0ๆ`] },
+      raya: { ms: ['Selamat Hari Raya Aidilfitri', 'Maaf Zahir dan Batin'], zh: ['开斋节快乐', '祝你和家人平安喜乐'], en: ['Happy Eid al-Fitr', 'Wishing you and your family peace and joy'], th: ['สุขสันต์วันฮารีรายอ', 'ขอให้คุณและครอบครัวมีความสุขสงบ'] },
+      diwali: { en: ['Happy Deepavali', 'May the festival of lights brighten your home'], ta: ['தீபாவளி நல்வாழ்த்துக்கள்', ''], zh: ['屠妖节快乐', '愿光明照亮你的家'], ms: ['Selamat Hari Deepavali', ''], th: ['สุขสันต์วันดีปาวลี', 'ขอให้แสงแห่งเทศกาลส่องสว่างทั่วบ้านของคุณ'] },
+      songkran: { th: ['สุขสันต์วันสงกรานต์', 'ขอให้ปีใหม่ไทยนี้ชุ่มฉ่ำและมีความสุข'], en: ['Happy Songkran', 'Wishing you a cool and happy Thai New Year'], zh: ['泼水节快乐', '新的一年，好运连连'] , ms: ['Selamat Hari Songkran', 'Semoga Tahun Baru Thai membawa kegembiraan'] },
+      midautumn: { zh: ['中秋节快乐', '花好月圆 · 人月两团圆'], en: ['Happy Mid-Autumn Festival', 'May your family be together under the full moon'] , ms: ['Selamat Menyambut Pesta Kuih Bulan', 'Semoga keluarga bersatu di bawah bulan purnama'], th: ['สุขสันต์วันไหว้พระจันทร์', 'ขอให้ครอบครัวพร้อมหน้าใต้แสงจันทร์เต็มดวง'] },
+      xmas: { en: ['Merry Christmas', 'and a Happy New Year'], zh: ['圣诞快乐', '平安喜乐 · 万事顺遂'] , ms: ['Selamat Hari Krismas', 'dan Selamat Tahun Baharu'], th: ['สุขสันต์วันคริสต์มาส', 'และสวัสดีปีใหม่'] },
+      newyear: { zh: ['新年快乐', `${yearOf('newyear')}，一切顺利`], en: ['Happy New Year', `All the best for ${yearOf('newyear')}`], ms: ['Selamat Tahun Baru', `Semoga ${yearOf('newyear')} lebih baik`], th: ['สวัสดีปีใหม่', `ขอให้ปี ${yearOf('newyear') + 543} เป็นปีที่ดีที่สุด`] },
+      valentine: { zh: ['情人节快乐', '有你在，每天都是好日子'], en: ['Happy Valentine’s Day', 'Every day is better with you'] , ms: ['Selamat Hari Kekasih', 'Setiap hari lebih indah bersamamu'], th: ['สุขสันต์วันวาเลนไทน์', 'มีคุณอยู่ ทุกวันก็เป็นวันที่ดี'] },
+      womensday: { zh: ['妇女节快乐', '致每一位了不起的她'], en: ['Happy Women’s Day', 'To every remarkable woman'] , ms: ['Selamat Hari Wanita', 'Untuk setiap wanita yang hebat'], th: ['สุขสันต์วันสตรีสากล', 'แด่ผู้หญิงเก่งทุกคน'] },
+      stpatricks: { en: ['Happy St. Patrick’s Day', 'May the luck of the Irish be with you'], ga: ['Lá Fhéile Pádraig Sona Duit', ''], zh: ['圣帕特里克节快乐', '好运常伴你左右'] , ms: ['Selamat Hari St. Patrick', 'Semoga tuah sentiasa bersama anda'], th: ['สุขสันต์วันเซนต์แพทริก', 'ขอให้โชคดีอยู่กับคุณเสมอ'] },
+      holi: { en: ['Happy Holi', 'May your life be filled with colours of joy'], hi: ['होली की हार्दिक शुभकामनाएँ', ''], zh: ['洒红节快乐', '愿生活处处都是好颜色'] , ms: ['Selamat Menyambut Holi', 'Semoga hidup anda penuh warna kegembiraan'], th: ['สุขสันต์วันโฮลี', 'ขอให้ชีวิตเต็มไปด้วยสีสันแห่งความสุข'] },
+      nowruz: { en: ['Happy Nowruz', 'Wishing you a fresh start this spring'], fa: ['نوروز مبارک', ''], zh: ['诺鲁孜节快乐', '春回大地 · 万象更新'] , ms: ['Selamat Menyambut Nowruz', 'Semoga musim bunga membawa permulaan baharu'], th: ['สุขสันต์วันนาวรูซ', 'ขอให้ฤดูใบไม้ผลินี้เป็นการเริ่มต้นใหม่ที่สดใส'] },
+      easter: { en: ['Happy Easter', 'Wishing you joy, hope and spring sunshine'], zh: ['复活节快乐', '愿春天的喜乐与你同在'] , ms: ['Selamat Hari Easter', 'Semoga anda dilimpahi kegembiraan dan harapan'], th: ['สุขสันต์วันอีสเตอร์', 'ขอให้มีแต่ความสุขและความหวัง'] },
+      ramadan: { ms: ['Salam Ramadan', 'Selamat menyambut bulan Ramadan'], en: ['Ramadan Kareem', 'Wishing you a blessed and peaceful month'], ar: ['رمضان كريم', ''], zh: ['斋戒月平安', '愿这个月充满祝福与安宁'], th: ['รอมฎอนกะรีม', 'ขอให้เดือนนี้เปี่ยมด้วยพรและความสงบ'] },
+      labourday: { zh: ['劳动节快乐', '致敬每一份努力'], en: ['Happy Labour Day', 'Thank you for every bit of hard work'], ms: ['Selamat Hari Pekerja', 'Terima kasih atas usaha anda'], th: ['สุขสันต์วันแรงงาน', 'ขอบคุณสำหรับทุกความตั้งใจ'] },
+      mothersday: { zh: ['母亲节快乐', '谢谢您，妈妈'], en: ['Happy Mother’s Day', 'Thank you for everything, Mum'], ms: ['Selamat Hari Ibu', 'Terima kasih, ibu'], th: ['สุขสันต์วันแม่', 'ขอบคุณสำหรับทุกอย่างนะแม่'] },
+      vesak: { en: ['Happy Wesak Day', 'May peace and kindness light your way'], ms: ['Selamat Hari Wesak', ''], zh: ['卫塞节快乐', '愿慈悲与平安照亮你'], th: ['วันวิสาขบูชา', 'ขอให้ความสงบและความเมตตานำทางคุณ'] },
+      fathersday: { zh: ['父亲节快乐', '谢谢您，爸爸'], en: ['Happy Father’s Day', 'Thank you for everything, Dad'], ms: ['Selamat Hari Bapa', 'Terima kasih, ayah'], th: ['สุขสันต์วันพ่อ', 'ขอบคุณสำหรับทุกอย่างนะพ่อ'] },
+      duanwu: { zh: ['端午安康', '粽香情浓 · 平安喜乐'], en: ['Happy Dragon Boat Festival', 'Wishing you health and good fortune'] , ms: ['Selamat Menyambut Pesta Perahu Naga', 'Semoga sihat dan dimurahkan rezeki'], th: ['เทศกาลไหว้บ๊ะจ่าง', 'ขอให้สุขภาพแข็งแรงและโชคดี'] },
+      eidadha: { ms: ['Selamat Hari Raya Aidiladha', 'Salam Aidiladha'], en: ['Eid al-Adha Mubarak', 'Wishing you and your family peace and blessings'], ar: ['عيد أضحى مبارك', ''], zh: ['哈芝节快乐', '祝你和家人平安吉祥'], th: ['อีดิลอัฎฮามุบาร็อก', 'ขอให้คุณและครอบครัวมีความสุขสงบและได้รับพร'] },
+      qixi: { zh: ['七夕快乐', '愿有情人终成眷属'], en: ['Happy Qixi Festival', 'For the one who lights up your stars'] , ms: ['Selamat Hari Qixi', 'Untuk insan yang menyinari bintang anda'], th: ['สุขสันต์วันวาเลนไทน์จีน', 'แด่คนที่ทำให้ดาวของคุณสว่างไสว'] },
+      halloween: { en: ['Happy Halloween', 'Trick or treat!'], zh: ['万圣节快乐', '不给糖就捣蛋！'] , ms: ['Selamat Hari Halloween', 'Gula-gula atau usikan!'], th: ['สุขสันต์วันฮาโลวีน', 'ไม่ให้ขนม โดนหลอกนะ'] },
+      dayofdead: { es: ['Feliz Día de Muertos', 'Recordamos con amor'], en: ['Day of the Dead', 'Remembering with love'], zh: ['亡灵节', '用爱与回忆点亮今夜'] , ms: ['Día de Muertos', 'Mengenang dengan penuh kasih'], th: ['วันแห่งความตาย', 'รำลึกถึงด้วยความรัก'] },
+      thanksgiving: { en: ['Happy Thanksgiving', 'Grateful for you, today and every day'], zh: ['感恩节快乐', '感谢有你，一路同行'] , ms: ['Selamat Hari Kesyukuran', 'Bersyukur atas kehadiran anda, hari ini dan setiap hari'], th: ['สุขสันต์วันขอบคุณพระเจ้า', 'ขอบคุณที่มีคุณ วันนี้และทุกวัน'] },
+      shopping: { zh: ['11.11 购物节', '好物好价 · 就等你来'], en: ['11.11 Sale', 'Great deals are waiting for you'], ms: ['Jualan 11.11', 'Tawaran hebat menanti anda'], th: ['ลดราคา 11.11', 'ของดีราคาโดน รอคุณอยู่'] },
+      hanukkah: { en: ['Happy Hanukkah', 'Wishing you eight nights of light'], he: ['חנוכה שמח', ''], zh: ['光明节快乐', '愿光明与喜乐常伴'] , ms: ['Selamat Menyambut Hanukkah', 'Semoga lapan malam ini penuh cahaya'], th: ['สุขสันต์วันฮานุกกา', 'ขอให้แสงสว่างอยู่กับคุณตลอดแปดคืน'] },
+      lantern: { zh: ['元宵节快乐', '月圆人团圆 · 花灯照前程'], en: ['Happy Lantern Festival', 'Wishing you a bright and happy year'] , ms: ['Selamat Menyambut Chap Goh Mei', 'Semoga tahun ini cerah dan bahagia'], th: ['สุขสันต์เทศกาลโคมไฟ', 'ขอให้ปีนี้สดใสและมีความสุข'] },
     }[f];
   }
   const saved = store.get('dn-free-greet', {});
@@ -106,14 +107,18 @@
     return IMG[src];
   }
   const SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei","Noto Sans Thai","Noto Sans Tamil",sans-serif';
-  const SERIF = '"Noto Serif SC","Songti SC","STSong",Georgia,"Noto Sans Thai","Noto Sans Tamil",serif';
+  const SERIF = '"Noto Serif SC","Songti SC","STSong",Georgia,"Noto Serif Thai","Noto Sans Thai","Noto Sans Tamil",serif';
+  // Thai has no spaces between words: a long line is cut at a word boundary (Intl.Segmenter), other scripts without spaces by letter (grapheme), so marks stay on their letter
+  const SEGW = (() => { try { return new Intl.Segmenter('th', { granularity: 'word' }); } catch (e) { return null; } })();
+  const SEGG = (() => { try { return new Intl.Segmenter(undefined, { granularity: 'grapheme' }); } catch (e) { return null; } })();
+  const pieces = s => /[\u0E00-\u0E7F]/.test(s) && SEGW ? [...SEGW.segment(s)].map(x => x.segment) : SEGG ? [...SEGG.segment(s)].map(x => x.segment) : [...s];
   const lg = (c, x0, y0, x1, y1, stops) => { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
 
   // fit a line into a width: shrink it, then wrap it onto two lines, then shrink again
   function fit(c, text, maxW, big, small, weight, face) {
     const set = z => (c.font = `${weight} ${z}px ${face}`);
     for (let z = big; z >= small; z -= 4) { set(z); if (c.measureText(text).width <= maxW) return { z, ls: [text] }; }
-    const sp = /\s/.test(text.trim()), words = sp ? text.trim().split(/\s+/) : [...text];
+    const sp = /\s/.test(text.trim()), words = sp ? text.trim().split(/\s+/) : pieces(text);
     let best = null;
     for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(sp ? ' ' : ''), b = words.slice(i).join(sp ? ' ' : ''); const w = Math.max(a.length, b.length); if (!best || w < best.w) best = { w, ls: [a, b] }; }
     if (!best) best = { ls: [text] };
@@ -214,7 +219,9 @@
   function changed(now) { clearTimeout(timer); timer = setTimeout(() => { keep(); draw(); }, now ? 0 : 150); }
   async function draw() {
     const my = ++gen, [l1, l2] = lines(), art = artOf(), rec = art ? load(art.f) : null;
-    try { await Promise.race([Promise.all([document.fonts.load(`900 100px "Noto Serif SC"`, l1 + '福春'), document.fonts.load(`600 40px "Noto Serif SC"`, l2)]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+    const thai = /[\u0E00-\u0E7F]/.test(l1 + l2 + S.shop + S.extra);
+    try { await Promise.race([Promise.all([document.fonts.load(`900 100px "Noto Serif SC"`, l1 + '福春'), document.fonts.load(`600 40px "Noto Serif SC"`, l2),
+      ...(thai ? ['900 100px "Noto Serif Thai"', '600 40px "Noto Sans Thai"', '400 30px "Noto Sans Thai"'].map(f => document.fonts.load(f, 'กข')) : [])]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
     if (rec && !rec.ok) await Promise.race([rec.p, new Promise(r => setTimeout(r, 900))]);   // a short wait; if it is still coming, the plain background shows and the picture follows
     if (my !== gen) return;
     pic = paint(art); pic.className = 'fr-canvas fr-greet'; pic.setAttribute('role', 'img'); pic.setAttribute('aria-label', [l1, l2, S.shop].filter(Boolean).join(' · '));

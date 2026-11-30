@@ -17,11 +17,14 @@
   ];
   const SIZES = { tent: [105, 148], door: [150, 150], poster: [210, 297] };   // millimetres: A6 table card, 15 cm square sticker, A4 poster
   const DPI = 300, mmPx = mm => Math.round(mm / 25.4 * DPI);
-  const SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
-  const SERIF = '"Noto Serif SC","Songti SC","STSong",Georgia,serif';
+  const SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei","Noto Sans Thai",sans-serif';
+  const SERIF = '"Noto Serif SC","Songti SC","STSong",Georgia,"Noto Serif Thai",serif';
+  // cut by whole letters (a Thai letter keeps its vowel and tone marks), never one code point at a time (2026-11-30)
+  const GR = (() => { try { return new Intl.Segmenter(undefined, { granularity: 'grapheme' }); } catch (e) { return null; } })();
+  const graphemes = s => GR ? [...GR.segment(s)].map(x => x.segment) : [...s];
   // what you typed last time (never the Wi-Fi password), on this device only; the single-code tool before this one is read once
   const old = store.get('dn-free-qr', null), saved = store.get('dn-free-sign', null) || (old ? { on: { wa: old.mode !== 'wifi' && old.mode !== 'url', wifi: old.mode === 'wifi', url: old.mode === 'url' }, cc: old.cc, num: old.num, msg: old.msg, link: old.link, ssid: old.ssid, enc: old.enc } : {});
-  const S = { on: { wa: true, wifi: false, url: false }, cc: '60', num: '', msg: null, link: '', ssid: '', pass: '', enc: 'WPA', showPass: true,
+  const S = { on: { wa: true, wifi: false, url: false }, cc: DN.lang === 'th' ? '66' : '60',   /* a Thai page starts at Thailand's +66 */ num: '', msg: null, link: '', ssid: '', pass: '', enc: 'WPA', showPass: true,
     shop: '', tag: '', hours: '', look: 'onyx', size: 'tent', shape: 'square', cap: {}, ...saved, pass: '' };
   S.on = { wa: !!(S.on || {}).wa, wifi: !!(S.on || {}).wifi, url: !!(S.on || {}).url }; if (!KINDS.some(k => S.on[k])) S.on.wa = true;
   if (!LOOKS.some(l => l.id === S.look)) S.look = 'onyx'; if (!SIZES[S.size]) S.size = 'tent';
@@ -96,7 +99,7 @@
   function fitText(c, s, maxW, z, min, weight, face) {
     const set = q => (c.font = `${weight} ${q}px ${face}`);
     for (set(z); c.measureText(s).width > maxW && z > min; z -= 2) set(z - 2);
-    if (c.measureText(s).width > maxW) { while (s.length > 1 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1); s += '…'; }
+    if (c.measureText(s).width > maxW) { const g = graphemes(s); while (g.length > 1 && c.measureText(g.join('') + '…').width > maxW) g.pop(); s = g.join('') + '…'; }
     return { s, z };
   }
 
@@ -244,7 +247,8 @@
     }
     const lim = x => Q.maxBytes(midOf(x.k) === 'none' ? 'M' : 'H'), long = P.find(x => bytes(x.text) > lim(x));
     if (long) { put(out, h('p', { cls: 'dk-msg bad' }, tf('e_long', { n: lim(long), m: bytes(long.text) }))); last = null; return; }
-    try { await Promise.race([document.fonts.load(`900 100px "Noto Serif SC"`, S.shop || '店'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+    const thai = /[\u0E00-\u0E7F]/.test([S.shop, S.tag, S.hours, ...P.map(x => capOf(x.k))].join(' '));
+    try { await Promise.race([Promise.all([document.fonts.load(`900 100px "Noto Serif SC"`, S.shop || '店'), ...(thai ? ['900 100px "Noto Serif Thai"', '600 40px "Noto Sans Thai"', '400 30px "Noto Sans Thai"'].map(f => document.fonts.load(f, 'กข')) : [])]), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
     if (my !== gen) return;
     const cv = sign(P), key = JSON.stringify(P.map(x => x.text)); last = { cv, key };
     const img = h('img', { cls: 'fr-signimg', src: cv.toDataURL('image/png'), alt: [S.shop, ...P.map(x => capOf(x.k))].filter(Boolean).join(' · ') });

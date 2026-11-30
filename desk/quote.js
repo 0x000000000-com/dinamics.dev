@@ -6,7 +6,7 @@
   const no = m && m[1], token = m && m[2];
   let Q = null, busy = false, RC = 0;   // RC: the payment whose receipt is open (0 = the quote)
   const want = new URLSearchParams(location.search).get('receipt') || '';
-  const L = () => DN.lang, tr = o => Desk.pick(o);
+  const L = () => DN.lang, tr = o => Desk.pick(o), dd = s => Desk.day(s);   // dd: a date the server sent, the page's way (Thai: th-TH)
   const money = s => 'US$' + s;
   const link = () => `https://dinamics.dev/quote#${no}.${token}`;
 
@@ -15,7 +15,7 @@
     put(root, h('h1', {}, t('q_title')), h('p', { cls: 'lede' }, t('no_quote')),
       store.get('dn-client', '') ? h('p', { style: 'margin-top:16px' }, h('a', { cls: 'btn ghost', href: '/account' }, t('q_acct'))) : null,
       list.length ? h('div', { cls: 'rows' }, h('h2', { style: 'margin-top:24px' }, t('my_quotes')), list.map(q => h('a', { cls: 'rowc', href: `/quote#${q.no}.${q.token}`, style: 'display:block;text-decoration:none;color:inherit', onclick: () => setTimeout(() => location.reload(), 0) },
-        h('div', { cls: 'top2' }, h('h3', {}, q.no), h('span', { cls: 'chip' }, L() === 'zh' ? q.name : (L() === 'ms' && q.name_ms) || q.name_en || q.name))))) : null,
+        h('div', { cls: 'top2' }, h('h3', {}, q.no), h('span', { cls: 'chip' }, L() === 'zh' ? q.name : (L() === 'ms' && q.name_ms) || (L() === 'th' && (q.name_th || Desk.own(q.name_en))) || q.name_en || q.name))))) : null,
       h('p', { style: 'margin-top:24px' }, h('a', { cls: 'btn', href: '/order' }, t('to_order'))));
   }
 
@@ -30,8 +30,8 @@
     return key ? h('p', { cls: 'dk-msg' + (['expired', 'cancelled'].includes(q.state) ? ' bad' : q.state === 'live' ? ' good' : '') }, t(key)) : null;
   }
   function payRow(i) {
-    const st = i.status === 'paid' ? [h('span', { cls: 'chip ok' }, tf('is_paid', { d: i.paid })), i.receipt && !Q.peek ? h('button', { cls: 'dk-rc', type: 'button', onclick: () => openReceipt(i.n) }, tf('rc_btn', { no: i.receipt.no })) : null]
-      : i.status === 'sent' ? h('span', { cls: 'chip' }, tf('is_sent', { d: i.due })) : h('span', { cls: 'chip dim' }, t('is_planned'));
+    const st = i.status === 'paid' ? [h('span', { cls: 'chip ok' }, tf('is_paid', { d: dd(i.paid) })), i.receipt && !Q.peek ? h('button', { cls: 'dk-rc', type: 'button', onclick: () => openReceipt(i.n) }, tf('rc_btn', { no: i.receipt.no })) : null]
+      : i.status === 'sent' ? h('span', { cls: 'chip' }, tf('is_sent', { d: dd(i.due) })) : h('span', { cls: 'chip dim' }, t('is_planned'));
     return h('tr', {}, h('td', { 'data-l': t('th_part') }, h('b', {}, tr(i.name))), h('td', { 'data-l': t('th_when') }, tr(i.stage)), h('td', { cls: 'n', 'data-l': t('th_share') }, i.pct + '%'),
       h('td', { cls: 'n', 'data-l': t('th_amount') }, i.amount), h('td', { 'data-l': t('th_status') }, st));
   }
@@ -51,7 +51,7 @@
         h('section', {}, mark ? h('div', { cls: 'dk-rc-logo', role: 'img', 'aria-label': 'Dinamics' }, mark.cloneNode(true)) : null,
           h('div', { cls: 'top2' }, h('h1', { style: 'margin:0;font-size:clamp(30px,4vw,44px)' }, t('rc_title')), h('span', { cls: 'chip ok' }, t('rc_paid'))),
           h('dl', { style: 'margin-top:16px' },
-            h('dt', {}, t('rc_no')), h('dd', {}, h('b', {}, r.no)), h('dt', {}, t('rc_date')), h('dd', {}, r.day),
+            h('dt', {}, t('rc_no')), h('dd', {}, h('b', {}, r.no)), h('dt', {}, t('rc_date')), h('dd', {}, dd(r.day)),
             h('dt', {}, t('rc_from')), h('dd', {}, lines([S.name, S.reg ? tf('rc_reg', { reg: S.reg }) : '', S.address, [S.email, S.phone].filter(Boolean).join(' · ')])),
             h('dt', {}, t('rc_to')), h('dd', {}, lines([[q.client.company, q.client.contact].filter(Boolean).join(' · '), [q.client.email, q.client.phone].filter(Boolean).join(' · ')])))),
         h('section', {}, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, t('rc_item')), h('th', { cls: 'n' }, t('rc_amount')))),
@@ -85,8 +85,8 @@
     ];
     const sheet = h('div', { cls: 'qs' },
       h('section', {}, h('dl', {},
-        h('dt', {}, t('h_no')), h('dd', {}, h('b', {}, q.no)), h('dt', {}, t('h_date')), h('dd', {}, q.created),
-        q.valid_until && ['quoted', 'expired'].includes(q.state) ? [h('dt', {}, t('h_valid')), h('dd', {}, q.valid_until)] : null,
+        h('dt', {}, t('h_no')), h('dd', {}, h('b', {}, q.no)), h('dt', {}, t('h_date')), h('dd', {}, dd(q.created)),
+        q.valid_until && ['quoted', 'expired'].includes(q.state) ? [h('dt', {}, t('h_valid')), h('dd', {}, dd(q.valid_until))] : null,
         h('dt', {}, t('h_client')), h('dd', {}, [q.client.company, q.client.contact].filter(Boolean).join(' · ')),
         h('dt', {}, t('h_contact')), h('dd', {}, [q.client.email, q.client.phone].filter(Boolean).join(' · ')),
         h('dt', {}, t('h_from')), h('dd', {}, 'Dinamics · dinamics.dev · contact@dinamics.dev'))),
@@ -94,7 +94,7 @@
         h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, t('th_item')), h('th', { cls: 'n' }, t('th_price')))),
           h('tbody', {}, h('tr', {}, h('td', {}, h('b', {}, tr(q.name)), h('ul', { cls: 'dk-list', style: 'border:0;padding-top:8px;margin-top:4px' }, items.map(i => h('li', {}, i)))), h('td', { cls: 'n' }, q.total || t('to_price')))),
           q.total ? h('tfoot', {}, h('tr', {}, h('td', {}, t('total')), h('td', { cls: 'n' }, money(q.total)))) : null)),
-      q.days[L()] ? h('section', {}, h('h2', {}, t('sec_time')), h('p', { style: 'margin:0' }, tf('time_line', { d: q.days[L()] }))) : null,
+      (q.days[L()] || (L() === 'th' && Desk.own(q.days.en))) ? h('section', {}, h('h2', {}, t('sec_time')), h('p', { style: 'margin:0' }, tf('time_line', { d: q.days[L()] || Desk.own(q.days.en) }))) : null,   // Thai: only when the page has the words for it
       q.instalments.length ? h('section', {}, h('h2', {}, t('sec_pay')),
         h('table', { cls: 'pay' }, h('thead', {}, h('tr', {}, h('th', {}, t('th_part')), h('th', {}, t('th_when')), h('th', { cls: 'n' }, t('th_share')), h('th', { cls: 'n' }, t('th_amount')), h('th', {}, t('th_status')))),
           h('tbody', {}, q.instalments.map(payRow))),
@@ -103,7 +103,7 @@
       h('section', {}, h('h2', {}, t('sec_terms')), terms(q)));
     kids.push(sheet);
     if (q.state === 'quoted' && !q.peek) kids.push(acceptBox(q));
-    if (q.accepted) kids.push(h('p', { cls: 'note', style: 'margin-top:14px' }, tf('accepted_line', { d: q.accepted.day, name: q.accepted.name, show: t(q.accepted.show_work ? 'show_yes' : 'show_no') })));
+    if (q.accepted) kids.push(h('p', { cls: 'note', style: 'margin-top:14px' }, tf('accepted_line', { d: dd(q.accepted.day), name: q.accepted.name, show: t(q.accepted.show_work ? 'show_yes' : 'show_no') })));
     kids.push(h('div', { cls: 'tools' },
       q.peek || !token ? null : h('button', { cls: 'btn ghost', type: 'button', onclick: () => copy(link()) }, t('copy_link')),
       q.peek || !token ? null : h('a', { cls: 'btn ghost', href: 'https://wa.me/?text=' + encodeURIComponent(`Dinamics ${q.no}: ${link()}`), target: '_blank', rel: 'noopener' }, t('wa_self')),

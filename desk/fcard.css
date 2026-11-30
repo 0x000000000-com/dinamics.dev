@@ -1,6 +1,6 @@
 /* Dinamics · the free e-card (used on dinamics.dev/free/card and on the card page itself). Every class starts with ec */
 .ec{--cb:#0A0A0B;--cw:#16140F;--ci:#F2EDE3;--ci2:#A39D92;--cc:#D9B26B;--cc2:#F3D48E;--con:#0A0A0B;--g0:#F3D48E;--g1:#D9B26B;--g2:#A47A36;
-  width:min(100%,400px);perspective:1600px;color:var(--ci);font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;text-align:left}
+  width:min(100%,400px);perspective:1600px;color:var(--ci);font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei","Noto Sans Thai",sans-serif;text-align:left}
 .ec-in{position:relative;display:grid;transition:transform .85s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
 .ec-flipped .ec-in{transform:rotateY(180deg)}
 .ec-face{grid-area:1/1;position:relative;overflow:hidden;border-radius:28px;border:1px solid color-mix(in srgb,var(--cc) 42%,transparent);background-color:var(--cw);padding:26px 26px 22px;
@@ -16,7 +16,7 @@
 .ec-dots i{width:6px;height:6px;border-radius:9px;opacity:.45;transition:width .5s,opacity .5s}
 .ec-dots i.ec-on{width:18px;opacity:1}
 .ec-gap{height:clamp(54px,14vw,92px)}
-.ec-name{position:relative;margin:0;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:clamp(38px,11vw,54px);line-height:1.08;font-weight:900;letter-spacing:0;background:linear-gradient(180deg,var(--g0),var(--g1) 60%,var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+.ec-name{position:relative;margin:0;font-family:"Noto Serif SC","Songti SC","STSong","SimSun","Noto Serif Thai",serif;font-size:clamp(38px,11vw,54px);line-height:1.08;font-weight:900;letter-spacing:0;background:linear-gradient(180deg,var(--g0),var(--g1) 60%,var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
 .ec-role{position:relative;margin:10px 0 0;font-size:17px;font-weight:600;color:var(--ci)}
 .ec-hr{border:0;border-top:1px solid color-mix(in srgb,var(--cc) 30%,transparent);margin:20px 0 14px}
 .ec-rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px 18px;margin:0;align-items:baseline}

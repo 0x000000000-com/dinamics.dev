@@ -43,7 +43,7 @@
     btn.disabled = false; btn.textContent = t('join_btn');
     if (!r.ok) { const k = ERR[r.error] || 'e_server'; err.textContent = ['name', 'phone', 'email'].includes(r.error) ? mark(form, { [r.error]: t(k) }) : t(k); return; }
     store.set('dn-partner', r.token);
-    notify(`新代理报名 ${r.code} · ${body.name}`, { '代理编号': r.code, '名字': body.name, '电话': body.phone, '邮箱': body.email, '地区': [body.country, body.region, body.region_text].filter(Boolean).join(' · '), '语言': body.lang === 'en' ? '英文' : '中文', '后台': 'https://dinamics.dev/admin' }, body.email || undefined);
+    notify(`新代理报名 ${r.code} · ${body.name}`, { '代理编号': r.code, '名字': body.name, '电话': body.phone, '邮箱': body.email, '地区': [body.country, body.region, body.region_text].filter(Boolean).join(' · '), '语言': { en: '英文', ms: '马来文', th: '泰文' }[body.lang] || '中文', '后台': 'https://dinamics.dev/admin' }, body.email || undefined);
     showDone(r.code, r.token);
   });
 })();

@@ -1871,12 +1871,13 @@ if (SM.on) {
   }, { passive: false });
 }
 addEventListener('scroll', () => { if (Math.abs(scrollY - SM.set) > 2 && !SM.anim) { SM.y = SM.tg = scrollY; } }, { passive: true });
-function flyTo(y, done) {
+// dur: a jump that crosses many stations (the menu's 作品, 联系…) passes one in, so it is quick (2026-11-30: "18 stations before the work")
+function flyTo(y, done, dur) {
   y = clamp(y, 0, maxY());
   const d = Math.abs(y - scrollY);
   if (d < 2) { done && done(); return; }
   if (RED || BOOT < 2 || S.dead || S.paused) { scrollTo(0, y); done && done(); return; }
-  SM.anim = { y0: scrollY, y1: y, t0: performance.now(), dur: clamp(700 + d / innerHeight * 140, 900, 2600), done };
+  SM.anim = { y0: scrollY, y1: y, t0: performance.now(), dur: dur || clamp(700 + d / innerHeight * 140, 900, 2600), done };
 }
 
 // ---------- pointer: drag the galaxy, pick a planet ----------

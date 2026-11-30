@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://dinamics.dev/</loc></url>
-  <url><loc>https://dinamics.dev/work/website</loc></url>
-  <url><loc>https://dinamics.dev/work/platform</loc></url>
-  <url><loc>https://dinamics.dev/work/app</loc></url>
-  <url><loc>https://dinamics.dev/work/chatbot</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://dinamics.dev/</loc><xhtml:link rel="alternate" hreflang="zh-Hans" href="https://dinamics.dev/"/><xhtml:link rel="alternate" hreflang="en" href="https://dinamics.dev/en"/><xhtml:link rel="alternate" hreflang="ms" href="https://dinamics.dev/ms"/><xhtml:link rel="alternate" hreflang="x-default" href="https://dinamics.dev/"/></url>
+  <url><loc>https://dinamics.dev/en</loc><xhtml:link rel="alternate" hreflang="zh-Hans" href="https://dinamics.dev/"/><xhtml:link rel="alternate" hreflang="en" href="https://dinamics.dev/en"/><xhtml:link rel="alternate" hreflang="ms" href="https://dinamics.dev/ms"/><xhtml:link rel="alternate" hreflang="x-default" href="https://dinamics.dev/"/></url>
+  <url><loc>https://dinamics.dev/ms</loc><xhtml:link rel="alternate" hreflang="zh-Hans" href="https://dinamics.dev/"/><xhtml:link rel="alternate" hreflang="en" href="https://dinamics.dev/en"/><xhtml:link rel="alternate" hreflang="ms" href="https://dinamics.dev/ms"/><xhtml:link rel="alternate" hreflang="x-default" href="https://dinamics.dev/"/></url>
+  <url><loc>https://dinamics.dev/craft/app</loc></url>
+  <url><loc>https://dinamics.dev/craft/chatbot</loc></url>
+  <url><loc>https://dinamics.dev/craft/platform</loc></url>
+  <url><loc>https://dinamics.dev/craft/website</loc></url>
   <url><loc>https://dinamics.dev/work/miniapp</loc></url>
   <url><loc>https://dinamics.dev/work/agents</loc></url>
   <url><loc>https://dinamics.dev/work/automation</loc></url>

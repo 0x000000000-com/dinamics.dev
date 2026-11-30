@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-own-to>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* opened anywhere but dinamics.dev (a preview, a saved copy): this page's own files stay beside it, links to the site's other pages go to dinamics.dev */window.DN_AWAY=!/(^|\.)dinamics\.dev$|^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)</script>
+<script>/* clean addresses: no .html and no #part in the address bar; a link to a part of another page sends the part ahead (data-to) */(()=>{const L=location,ok=/(^|\.)dinamics\.dev$|^(127\.0\.0\.1|localhost|\[::1\])$/.test(L.hostname),cl=p=>p.replace(/\/index\.html$/,'/').replace(/\.html$/,''),here=cl(L.pathname),key=/^\/(quote|account|admin|free\/c)\/?$/.test(here);let to='',fromHash=false;try{const h=decodeURIComponent(L.hash.slice(1));if(!key&&/^(c\d{1,2}|[a-z]+(-[a-z]+)*)$/.test(h)){to=h;fromHash=true}const v=JSON.parse(sessionStorage.getItem('dn-to')||'null');sessionStorage.removeItem('dn-to');if(!to&&v&&Date.now()-v.t<20000&&v.p===here&&/^(c\d{1,2}|[a-z]+(-[a-z]+)*)$/.test(v.to))to=v.to}catch(e){}window.DN_TO=to;const own=document.documentElement.hasAttribute('data-own-to'),clean=drop=>{if(!ok)return;try{const p=here+L.search+(drop?'':L.hash);if(p!==L.pathname+L.search+L.hash)history.replaceState(history.state,'',p)}catch(e){}};clean(fromHash&&own);if(to&&!own)addEventListener('DOMContentLoaded',()=>{if(fromHash)clean(true);const el=document.getElementById(to);if(el)el.scrollIntoView()});addEventListener('hashchange',()=>{let h='';try{h=decodeURIComponent(L.hash.slice(1))}catch(e){}if(key||!/^(c\d{1,2}|[a-z]+(-[a-z]+)*)$/.test(h))return;window.DN_TO=h;clean(true);dispatchEvent(new CustomEvent('dn-to',{detail:h}));if(!own){const el=document.getElementById(h);if(el)el.scrollIntoView()}});const plain=e=>e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey;addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-to]');if(!a||plain(e))return;try{sessionStorage.setItem('dn-to',JSON.stringify({to:a.dataset.to,t:Date.now(),p:cl(new URL(a.href).pathname)}))}catch(x){}},true);addEventListener('click',e=>{if(e.defaultPrevented)return;const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||plain(e))return;const id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id)return;const el=document.getElementById(id);if(!el&&id!=='top')return;e.preventDefault();const b=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';if(el)el.scrollIntoView({behavior:b});else scrollTo({top:0,behavior:b})})})();</script>
 <meta name="description" content="Dinamics：网站、App、AI 智能体、交易系统、智能合约、视频，十八般技术，一家做齐。">
 <link rel="canonical" href="https://dinamics.dev/">
 <link rel="alternate" hreflang="zh-Hans" href="https://dinamics.dev/">
@@ -25,7 +26,7 @@
 <title>Dinamics · 你要的，都造得出来</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201024%201024%22%20role%3D%22img%22%20aria-label%3D%22Dinamics%22%3E%3Ctitle%3EDinamics%3C/title%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22gi%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%220%22%20y1%3D%22225.3%22%20x2%3D%220%22%20y2%3D%22798.7%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23F3D48E%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23D9B26B%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239C7430%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%221024%22%20height%3D%221024%22%20rx%3D%22229%22%20fill%3D%22%230A0A0B%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%221016%22%20height%3D%221016%22%20rx%3D%22225%22%20fill%3D%22none%22%20stroke%3D%22%23D9B26B%22%20stroke-opacity%3D%22.28%22%20stroke-width%3D%226%22/%3E%3Cpolygon%20points%3D%22371.99%2C225.28%20376.57%2C225.28%20381.15%2C225.28%20385.74%2C225.28%20390.32%2C225.28%20394.91%2C225.28%20399.49%2C225.28%20404.08%2C225.28%20408.66%2C225.28%20413.25%2C225.28%20417.83%2C225.28%20422.42%2C225.28%20427.00%2C225.28%20431.59%2C225.28%20436.17%2C225.28%20440.76%2C225.28%20445.34%2C225.28%20449.93%2C225.28%20454.51%2C225.28%20459.10%2C225.28%20463.68%2C225.28%20468.27%2C225.28%20472.85%2C225.28%20477.44%2C225.28%20482.02%2C225.28%20486.61%2C225.28%20491.19%2C225.28%20495.78%2C225.28%20500.36%2C225.28%20504.95%2C225.28%20510.28%2C225.32%20515.78%2C225.45%20521.28%2C225.70%20526.77%2C226.05%20532.25%2C226.50%20537.72%2C227.06%20543.19%2C227.73%20548.63%2C228.50%20554.07%2C229.37%20559.48%2C230.35%20564.87%2C231.43%20570.25%2C232.62%20575.60%2C233.91%20580.92%2C235.30%20586.21%2C236.79%20591.48%2C238.38%20596.71%2C240.08%20601.91%2C241.87%20607.08%2C243.77%20612.21%2C245.76%20617.30%2C247.85%20622.35%2C250.04%20627.35%2C252.33%20632.31%2C254.71%20637.22%2C257.18%20642.09%2C259.75%20646.90%2C262.41%20651.67%2C265.17%20656.38%2C268.01%20661.03%2C270.94%20665.63%2C273.97%20670.17%2C277.08%20674.64%2C280.28%20679.06%2C283.56%20683.41%2C286.92%20687.70%2C290.37%20691.91%2C293.91%20696.06%2C297.52%20700.15%2C301.21%20704.15%2C304.98%20708.09%2C308.82%20711.95%2C312.74%20715.74%2C316.73%20719.45%2C320.80%20723.07%2C324.93%20726.62%2C329.13%20730.09%2C333.41%20733.48%2C337.74%20736.78%2C342.14%20740.00%2C346.61%20743.13%2C351.13%20746.17%2C355.72%20749.12%2C360.36%20751.99%2C365.05%20754.76%2C369.80%20757.45%2C374.61%20760.04%2C379.46%20762.53%2C384.36%20764.93%2C389.31%20767.24%2C394.31%20769.45%2C399.35%20771.56%2C404.43%20773.58%2C409.55%20775.49%2C414.70%20777.31%2C419.90%20779.03%2C425.12%20780.65%2C430.38%20782.16%2C435.67%20783.58%2C440.99%20784.89%2C446.33%20786.10%2C451.70%20787.20%2C457.09%20788.20%2C462.50%20789.10%2C467.93%20789.89%2C473.37%20790.58%2C478.83%20791.17%2C484.30%20791.65%2C489.78%20792.02%2C495.27%20792.29%2C500.77%20792.45%2C506.27%20792.51%2C511.77%20792.46%2C517.27%20792.31%2C522.77%20792.05%2C528.26%20791.68%2C533.75%20791.21%2C539.24%20790.64%2C544.71%20789.96%2C550.17%20789.17%2C555.61%20788.28%2C561.04%20787.29%2C566.45%20786.19%2C571.84%20784.99%2C577.21%20783.69%2C582.56%20782.28%2C587.88%20780.78%2C593.17%20779.17%2C598.43%20777.46%2C603.66%20775.65%2C608.86%20773.74%2C614.02%20771.74%2C619.14%20769.63%2C624.22%20767.43%2C629.27%20765.13%2C634.26%20762.74%2C639.22%20760.25%2C644.13%20757.67%2C648.98%20754.99%2C653.79%20752.23%2C658.55%20749.37%2C663.25%20746.42%2C667.89%20743.39%2C672.48%20740.26%2C677.01%20737.05%2C681.48%20733.76%2C685.89%20730.38%2C690.23%20726.92%2C694.51%20723.38%2C698.72%20719.75%2C702.86%20716.05%2C706.93%20712.27%2C710.93%20708.42%2C714.85%20704.49%2C718.70%20700.49%2C722.48%20696.41%2C726.17%20692.27%2C729.79%20688.05%2C733.33%20683.77%2C736.79%20679.43%2C740.16%20675.02%2C743.45%20670.55%2C746.66%20666.01%2C749.77%20661.42%2C752.80%20656.77%2C755.75%20652.07%2C758.60%20647.31%2C761.36%20642.50%2C764.03%20637.64%2C766.61%20632.73%2C769.09%20627.77%2C771.48%20622.77%2C773.77%20617.73%2C775.97%20612.64%2C778.07%20607.52%2C780.07%20602.35%2C781.97%20597.15%2C783.77%20591.92%2C785.48%20586.66%2C787.08%20581.37%2C788.58%20576.05%2C789.98%20570.70%2C791.28%20565.33%2C792.47%20559.94%2C793.56%20554.52%2C794.55%20549.09%2C795.43%20543.65%2C796.21%20538.19%2C796.88%20532.71%2C797.45%20527.23%2C797.92%20521.74%2C798.28%20516.25%2C798.53%20510.75%2C798.68%20505.33%2C798.72%20500.75%2C798.72%20496.17%2C798.72%20491.58%2C798.72%20487.00%2C798.72%20482.41%2C798.72%20477.83%2C798.72%20473.24%2C798.72%20468.66%2C798.72%20464.07%2C798.72%20459.49%2C798.72%20454.90%2C798.72%20450.32%2C798.72%20445.73%2C798.72%20441.15%2C798.72%20436.56%2C798.72%20431.98%2C798.72%20427.39%2C798.72%20422.81%2C798.72%20418.22%2C798.72%20413.64%2C798.72%20409.05%2C798.72%20404.47%2C798.72%20399.88%2C798.72%20395.30%2C798.72%20390.71%2C798.72%20386.13%2C798.72%20381.54%2C798.72%20381.54%2C798.72%20386.13%2C797.94%20390.71%2C797.16%20395.30%2C796.39%20399.88%2C795.61%20404.47%2C794.85%20409.05%2C794.08%20413.64%2C793.32%20418.22%2C792.56%20422.81%2C791.80%20427.39%2C791.04%20431.98%2C790.29%20436.56%2C789.54%20441.15%2C788.80%20445.73%2C788.05%20450.32%2C787.31%20454.90%2C786.57%20459.49%2C785.84%20464.07%2C785.11%20468.66%2C784.38%20473.24%2C783.65%20477.83%2C782.93%20482.41%2C782.21%20487.00%2C781.49%20491.58%2C780.78%20496.17%2C780.07%20500.75%2C779.36%20505.33%2C778.65%20510.39%2C777.91%20515.46%2C777.07%20520.51%2C776.14%20525.52%2C775.12%20530.50%2C774.00%20535.45%2C772.80%20540.36%2C771.50%20545.23%2C770.12%20550.06%2C768.64%20554.84%2C767.08%20559.59%2C765.44%20564.29%2C763.70%20568.95%2C761.89%20573.55%2C759.99%20578.11%2C758.01%20582.62%2C755.95%20587.08%2C753.81%20591.49%2C751.59%20595.84%2C749.29%20600.13%2C746.92%20604.37%2C744.47%20608.55%2C741.95%20612.67%2C739.36%20616.74%2C736.70%20620.74%2C733.97%20624.67%2C731.17%20628.55%2C728.31%20632.36%2C725.37%20636.10%2C722.38%20639.78%2C719.32%20643.39%2C716.20%20646.93%2C713.03%20650.41%2C709.79%20653.81%2C706.50%20657.14%2C703.15%20660.40%2C699.75%20663.59%2C696.30%20666.70%2C692.79%20669.74%2C689.24%20672.70%2C685.64%20675.59%2C681.99%20678.41%2C678.30%20681.14%2C674.56%20683.80%2C670.79%20686.38%2C666.97%20688.88%2C663.11%20691.31%2C659.22%20693.65%2C655.29%20695.91%2C651.33%20698.10%2C647.34%20700.20%2C643.31%20702.22%2C639.26%20704.17%2C635.18%20706.03%2C631.07%20707.81%2C626.94%20709.50%2C622.79%20711.12%2C618.61%20712.65%2C614.42%20714.10%2C610.21%20715.47%2C605.98%20716.75%2C601.73%20717.95%2C597.47%20719.07%2C593.20%20720.11%2C588.92%20721.07%2C584.63%20721.94%2C580.34%20722.73%2C576.04%20723.43%2C571.73%20724.06%2C567.42%20724.60%2C563.11%20725.07%2C558.80%20725.45%2C554.49%20725.74%2C550.19%20725.96%2C545.88%20726.10%2C541.59%20726.16%2C537.30%20726.13%2C533.03%20726.03%2C528.76%20725.85%2C524.50%20725.59%2C520.26%20725.25%2C516.03%20724.83%2C511.82%20724.34%2C507.63%20723.77%2C503.45%20723.12%2C499.30%20722.39%2C495.16%20721.60%2C491.05%20720.72%2C486.97%20719.78%2C482.91%20718.76%2C478.87%20717.66%2C474.86%20716.50%2C470.89%20715.26%2C466.94%20713.96%2C463.02%20712.58%2C459.14%20711.13%2C455.29%20709.62%2C451.47%20708.04%2C447.70%20706.39%2C443.95%20704.68%2C440.25%20702.90%2C436.59%20701.06%2C432.97%20699.15%2C429.38%20697.18%2C425.85%20695.15%2C422.35%20693.06%2C418.90%20690.91%2C415.50%20688.71%2C412.14%20686.44%2C408.83%20684.12%2C405.56%20681.74%2C402.35%20679.31%2C399.19%20676.82%2C396.07%20674.28%2C393.01%20671.69%2C390.01%20669.05%2C387.05%20666.36%2C384.15%20663.62%2C381.30%20660.84%2C378.51%20658.00%2C375.78%20655.13%2C373.10%20652.20%2C370.49%20649.24%2C367.93%20646.23%2C365.42%20643.19%2C362.98%20640.10%2C360.60%20636.98%2C358.28%20633.81%2C356.02%20630.62%2C353.82%20627.38%2C351.69%20624.12%2C349.61%20620.82%2C347.60%20617.49%2C345.66%20614.13%2C343.78%20610.74%2C341.96%20607.32%2C340.21%20603.87%2C338.52%20600.40%2C336.90%20596.91%2C335.34%20593.39%2C333.85%20589.85%2C332.43%20586.29%2C331.07%20582.71%2C329.78%20579.11%2C328.56%20575.50%2C327.41%20571.86%2C326.32%20568.22%2C325.30%20564.56%2C324.35%20560.88%2C323.46%20557.20%2C322.65%20553.51%2C321.90%20549.80%2C321.22%20546.09%2C320.61%20542.38%2C320.06%20538.65%2C319.59%20534.93%2C319.18%20531.20%2C318.84%20527.47%2C318.57%20523.74%2C318.37%20520.00%2C318.23%20516.27%2C318.16%20512.55%2C318.16%20508.82%2C318.23%20504.95%2C318.36%20500.36%2C318.52%20495.78%2C318.66%20491.19%2C318.81%20486.61%2C318.95%20482.02%2C319.08%20477.44%2C319.21%20472.85%2C319.34%20468.27%2C319.46%20463.68%2C319.58%20459.10%2C319.69%20454.51%2C319.80%20449.93%2C319.90%20445.34%2C320.00%20440.76%2C320.09%20436.17%2C320.18%20431.59%2C320.27%20427.00%2C320.34%20422.42%2C320.42%20417.83%2C320.49%20413.25%2C320.55%20408.66%2C320.61%20404.08%2C320.66%20399.49%2C320.71%20394.91%2C320.75%20390.32%2C320.78%20385.74%2C320.81%20381.15%2C320.83%20376.57%2C320.85%20371.99%2C320.85%22%20fill%3D%22url%28%23gi%29%22/%3E%3Cpolygon%20points%3D%22242.96%2C392.53%20338.53%2C392.53%20338.53%2C798.72%20242.96%2C798.72%22%20fill%3D%22url%28%23gi%29%22/%3E%3Ccircle%20cx%3D%22290.75%22%20cy%3D%22273.07%22%20r%3D%2252.57%22%20fill%3D%22url%28%23gi%29%22/%3E%3C/svg%3E%0A">
 <link rel="preload" href="yh-serif.woff2?v=c8f0ffc921" as="font" type="font/woff2" crossorigin>
-<script>/* flying back from a craft's page: the page opens inside that planet's air, the camera pulls back out of it */try{const h=JSON.parse(sessionStorage.getItem('dn-haze')||'null'),m=/^#c(\d{1,2})$/.exec(location.hash);if(h&&m&&+m[1]===h.i&&Date.now()-h.t<15000&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.removeItem('dn-haze');const d=document.documentElement;d.classList.add('hz','air','rev');d.style.setProperty('--hz',["#6F8FBF", "#B6AC98", "#8A4E30", "#3B578E", "#9B8B6B", "#B3AEA6", "#ACA092", "#A0998F", "#BDB5A0", "#5A5650", "#88ABAC", "#A87A52", "#BEBEBD", "#4A4842", "#A9A49C", "#A99A37", "#9D9888", "#463D33"][h.i])}}catch(e){}</script>
+<script>/* flying back from a craft's page: the page opens inside that planet's air, the camera pulls back out of it */try{const h=JSON.parse(sessionStorage.getItem('dn-haze')||'null'),m=/^c(\d{1,2})$/.exec(window.DN_TO||'');if(h&&m&&+m[1]===h.i&&Date.now()-h.t<15000&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.removeItem('dn-haze');const d=document.documentElement;d.classList.add('hz','air','rev');d.style.setProperty('--hz',["#6F8FBF", "#B6AC98", "#8A4E30", "#3B578E", "#9B8B6B", "#B3AEA6", "#ACA092", "#A0998F", "#BDB5A0", "#5A5650", "#88ABAC", "#A87A52", "#BEBEBD", "#4A4842", "#A9A49C", "#A99A37", "#9D9888", "#463D33"][h.i])}}catch(e){}</script>
 <style>b,strong,h3,h4{font-weight:600}body{font-variant-numeric:tabular-nums}
 
 /* VOICE  quiet, confident, a studio that can build anything
@@ -345,126 +346,126 @@ html.leaving main,html.leaving footer,html.leaving .top,html.leaving .rail,html.
       <p class="ct"><span>首版</span>2–5 天</p>
       <p class="ct"><span>价格</span>$1,600 起</p>
       <div class="cw"><b>我们做的</b><a href="https://budayangai.com">不打烊 AI 工作站</a><a href="/classic">Dinamics 旧版官网</a></div>
-      <a class="go" href="craft/website.html" data-dive="0">看这一门</a>
+      <a class="go" href="craft/website" data-dive="0">看这一门</a>
       <button class="skt" type="button" data-go="works">跳过，直接看作品</button>
     </div></section><section class="st craft yh-drag r" data-st="c1" id="c-platform"><div class="card">
       <p class="of">2 / 18</p><h3 class="cn">网页平台</h3><p class="cd">会员、订单、管理后台、数据库</p>
       <p class="ct"><span>首版</span>2–4 周</p>
       <p class="ct"><span>价格</span>$4,800 起</p>
       <div class="cw"><b>我们做的</b><a href="https://0x000000000.com">零九零</a><a href="https://phrax.co">牌所 PHRAX</a><a href="/samples/silhouette/">剪影</a><a href="/samples/glug/">茶咕 GLUG</a><a href="/samples/goldenjoy/">金禧当铺</a></div>
-      <a class="go" href="craft/platform.html" data-dive="1">看这一门</a>
+      <a class="go" href="craft/platform" data-dive="1">看这一门</a>
       
     </div></section><section class="st craft yh-drag" data-st="c2" id="c-app"><div class="card">
       <p class="of">3 / 18</p><h3 class="cn">手机 App</h3><p class="cd">iOS、Android 跨平台应用</p>
       <p class="ct"><span>首版</span>3–6 周，不含审核</p>
       
       
-      <a class="go" href="craft/app.html" data-dive="2">看这一门</a>
+      <a class="go" href="craft/app" data-dive="2">看这一门</a>
       
     </div></section><section class="st craft yh-drag r" data-st="c3" id="c-chatbot"><div class="card">
       <p class="of">4 / 18</p><h3 class="cn">聊天机器人</h3><p class="cd">Telegram、WhatsApp、LINE 机器人，频道推送，自动客服</p>
       <p class="ct"><span>首版</span>1–3 天</p>
       
       
-      <a class="go" href="craft/chatbot.html" data-dive="3">看这一门</a>
+      <a class="go" href="craft/chatbot" data-dive="3">看这一门</a>
       
     </div></section><section class="st craft yh-drag" data-st="c4" id="c-miniapp"><div class="card">
       <p class="of">5 / 18</p><h3 class="cn">Mini App</h3><p class="cd">在 Telegram 里直接打开的应用</p>
       <p class="ct"><span>首版</span>2–4 周</p>
       
       
-      <a class="go" href="work/miniapp.html">看这一门</a>
+      <a class="go" href="work/miniapp">看这一门</a>
       
     </div></section><section class="st craft yh-drag r" data-st="c5" id="c-agents"><div class="card">
       <p class="of">6 / 18</p><h3 class="cn">AI 智能体</h3><p class="cd">客服问答、知识库、多个模型互相审核</p>
       <p class="ct"><span>首版</span>1–2 周</p>
       
       
-      <a class="go" href="work/agents.html">看这一门</a>
+      <a class="go" href="work/agents">看这一门</a>
       
     </div></section><section class="st craft yh-drag" data-st="c6" id="c-automation"><div class="card">
       <p class="of">7 / 18</p><h3 class="cn">自动化</h3><p class="cd">文件处理、系统对接、定时任务</p>
       <p class="ct"><span>首版</span>1–2 周</p>
       
       
-      <a class="go" href="work/automation.html">看这一门</a>
+      <a class="go" href="work/automation">看这一门</a>
       
     </div></section><section class="st craft yh-drag r" data-st="c7" id="c-dashboards"><div class="card">
       <p class="of">8 / 18</p><h3 class="cn">数据看板</h3><p class="cd">公开数据采集、数据管道、看板、指数、报表</p>
       <p class="ct"><span>首版</span>3 天–2 周</p>
       
       
-      <a class="go" href="work/dashboards.html">看这一门</a>
+      <a class="go" href="work/dashboards">看这一门</a>
       
     </div></section><section class="st craft yh-drag" data-st="c8" id="c-brand"><div class="card">
       <p class="of">9 / 18</p><h3 class="cn">品牌 Logo</h3><p class="cd">Logo、品牌规范、海报</p>
       <p class="ct"><span>首版</span>1–5 天</p>
       
       <div class="cw"><b>我们做的</b><a href="https://budayangai.com">不打烊 AI 工作站</a><a href="/dsj">电子名片</a></div>
-      <a class="go" href="work/brand.html">看这一门</a>
+      <a class="go" href="work/brand">看这一门</a>
       
     </div></section><section class="st craft yh-drag r" data-st="c9" id="c-ui"><div class="card">
       <p class="of">10 / 18</p><h3 class="cn">界面设计</h3><p class="cd">App 和网站界面、设计系统</p>
       <p class="ct"><span>首版</span>1–5 天</p>
       
       <div class="cw"><b>我们做的</b><a href="https://phrax.co">牌所 PHRAX</a></div>
-      <a class="go" href="work/ui.html">看这一门</a>
+      <a class="go" href="work/ui">看这一门</a>
       
     </div></section><section class="st craft yh-drag" data-st="c10" id="c-games"><div class="card">
       <p class="of">11 / 18</p><h3 class="cn">游戏</h3><p class="cd">网页小游戏、学习类游戏、Roblox 游戏</p>
       <p class="ct"><span>首版</span>1–4 周</p>
       
       
-      <a class="go" href="work/games.html">看这一门</a>
+      <a class="go" href="work/games">看这一门</a>
       
     </div></section><section class="st craft yh-drag r" data-st="c11" id="c-documents"><div class="card">
       <p class="of">12 / 18</p><h3 class="cn">商务文档</h3><p class="cd">计划书、白皮书、合同初稿、财务模型</p>
       <p class="ct"><span>首版</span>当天–3 天</p>
       
       
-      <a class="go" href="work/documents.html">看这一门</a>
+      <a class="go" href="work/documents">看这一门</a>
       
     </div></section><section class="st craft yh-drag" data-st="c12" id="c-pitch"><div class="card">
       <p class="of">13 / 18</p><h3 class="cn">路演 PPT</h3><p class="cd">融资路演、产品发布、内部汇报</p>
       <p class="ct"><span>首版</span>当天–3 天</p>
       
       
-      <a class="go" href="work/pitch.html">看这一门</a>
+      <a class="go" href="work/pitch">看这一门</a>
       
     </div></section><section class="st craft yh-drag r" data-st="c13" id="c-trading"><div class="card">
       <p class="of">14 / 18</p><h3 class="cn">交易系统</h3><p class="cd">行情、自动下单、熔断保护、撮合引擎</p>
       <p class="ct"><span>首版</span>测试网 1–2 周，上主网前先过安全检查</p>
       
       
-      <a class="go" href="work/trading.html">看这一门</a>
+      <a class="go" href="work/trading">看这一门</a>
       
     </div></section><section class="st craft yh-drag" data-st="c14" id="c-contracts"><div class="card">
       <p class="of">15 / 18</p><h3 class="cn">智能合约</h3><p class="cd">代币、金库合约、链上收款、钱包</p>
       <p class="ct"><span>首版</span>测试网 1–3 周，上主网前先过安全检查</p>
       
       <div class="cw"><b>我们做的</b><a href="https://0x000000000.com">零九零</a></div>
-      <a class="go" href="work/contracts.html">看这一门</a>
+      <a class="go" href="work/contracts">看这一门</a>
       
     </div></section><section class="st craft yh-drag r" data-st="c15" id="c-video"><div class="card">
       <p class="of">16 / 18</p><h3 class="cn">视频内容</h3><p class="cd">剧本、分镜、AI 视频、配音、剪辑</p>
       <p class="ct"><span>首版</span>按条报价</p>
       
       <div class="cw"><b>我们做的</b><a href="https://0x000000000.com">零九零</a><a href="https://budayangai.com">不打烊 AI 工作站</a></div>
-      <a class="go" href="work/video.html">看这一门</a>
+      <a class="go" href="work/video">看这一门</a>
       
     </div></section><section class="st craft yh-drag" data-st="c16" id="c-security"><div class="card">
       <p class="of">17 / 18</p><h3 class="cn">服务器与安全</h3><p class="cd">部署、权限锁、自动还原、备份、漏洞自查</p>
       <p class="ct"><span>首版</span>1–3 天</p>
       
       <div class="cw"><b>我们做的</b><a href="https://0x000000000.com">零九零</a></div>
-      <a class="go" href="work/security.html">看这一门</a>
+      <a class="go" href="work/security">看这一门</a>
       
     </div></section><section class="st craft yh-drag r" data-st="c17" id="c-infra"><div class="card">
       <p class="of">18 / 18</p><h3 class="cn">硬件与网络</h3><p class="cd">主机托管、远程连接、VPN 节点、算力调度</p>
       <p class="ct"><span>首版</span>约 1 周</p>
       
       <div class="cw"><b>我们做的</b><a href="https://budayangai.com">不打烊 AI 工作站</a></div>
-      <a class="go" href="work/infra.html">看这一门</a>
+      <a class="go" href="work/infra">看这一门</a>
       
     </div></section></div>
   <section class="st film" data-st="film" id="film" aria-labelledby="ctitle">
@@ -483,42 +484,42 @@ html.leaving main,html.leaving footer,html.leaving .top,html.leaving .rail,html.
       <a class="w3m" href="https://0x000000000.com" tabindex="-1" aria-hidden="true"><img src="work/shot-zero-m.webp" alt="零九零（靓号地址铸造平台）手机版截图" loading="lazy" decoding="async" width="585" height="1266"></a>
       <div class="w3b"><span class="tag">已上线</span>
       <h3>零九零</h3><p>靓号地址铸造平台</p><p class="host">0x000000000.com</p>
-      <div class="wa"><a href="https://0x000000000.com" data-w="0">打开</a><a class="want" href="order.html" data-w="0">我要这种</a></div></div></article><article class="w3p" data-k="1">
+      <div class="wa"><a href="https://0x000000000.com" data-w="0">打开</a><a class="want" href="order" data-w="0">我要这种</a></div></div></article><article class="w3p" data-k="1">
       <a class="w3s" href="https://phrax.co" tabindex="-1" aria-hidden="true"><img src="work/shot-phrax-d.webp" alt="牌所 PHRAX（泰国佛牌平台）电脑版截图" loading="lazy" decoding="async" width="1440" height="900"></a>
       <a class="w3m" href="https://phrax.co" tabindex="-1" aria-hidden="true"><img src="work/shot-phrax-m.webp" alt="牌所 PHRAX（泰国佛牌平台）手机版截图" loading="lazy" decoding="async" width="585" height="1266"></a>
       <div class="w3b"><span class="tag">已上线</span>
       <h3>牌所 PHRAX</h3><p>泰国佛牌平台</p><p class="host">phrax.co</p>
-      <div class="wa"><a href="https://phrax.co" data-w="1">打开</a><a class="want" href="order.html" data-w="1">我要这种</a></div></div></article><article class="w3p" data-k="2">
+      <div class="wa"><a href="https://phrax.co" data-w="1">打开</a><a class="want" href="order" data-w="1">我要这种</a></div></div></article><article class="w3p" data-k="2">
       <a class="w3s" href="https://budayangai.com" tabindex="-1" aria-hidden="true"><img src="work/shot-bdy-d.webp" alt="不打烊 AI 工作站（曼谷机房的独享 AI 工作站）电脑版截图" loading="lazy" decoding="async" width="1440" height="900"></a>
       <a class="w3m" href="https://budayangai.com" tabindex="-1" aria-hidden="true"><img src="work/shot-bdy-m.webp" alt="不打烊 AI 工作站（曼谷机房的独享 AI 工作站）手机版截图" loading="lazy" decoding="async" width="585" height="1266"></a>
       <div class="w3b"><span class="tag">已上线</span>
       <h3>不打烊 AI 工作站</h3><p>曼谷机房的独享 AI 工作站</p><p class="host">budayangai.com</p>
-      <div class="wa"><a href="https://budayangai.com" data-w="2">打开</a><a class="want" href="order.html" data-w="2">我要这种</a></div></div></article><article class="w3p" data-k="3">
+      <div class="wa"><a href="https://budayangai.com" data-w="2">打开</a><a class="want" href="order" data-w="2">我要这种</a></div></div></article><article class="w3p" data-k="3">
       <a class="w3s" href="/classic" tabindex="-1" aria-hidden="true"><img src="work/shot-dinamics-d.webp" alt="Dinamics 旧版官网（我们上一版的网页设计）电脑版截图" loading="lazy" decoding="async" width="1440" height="900"></a>
       <a class="w3m" href="/classic" tabindex="-1" aria-hidden="true"><img src="work/shot-dinamics-m.webp" alt="Dinamics 旧版官网（我们上一版的网页设计）手机版截图" loading="lazy" decoding="async" width="585" height="1266"></a>
       <div class="w3b"><span class="tag">已上线</span>
       <h3>Dinamics 旧版官网</h3><p>我们上一版的网页设计</p><p class="host">dinamics.dev/classic</p>
-      <div class="wa"><a href="/classic" data-w="3">打开</a><a class="want" href="order.html" data-w="3">我要这种</a></div></div></article><article class="w3p" data-k="4">
+      <div class="wa"><a href="/classic" data-w="3">打开</a><a class="want" href="order" data-w="3">我要这种</a></div></div></article><article class="w3p" data-k="4">
       <a class="w3s" href="/samples/silhouette/" tabindex="-1" aria-hidden="true"><img src="work/shot-salon-d.webp" alt="剪影（发廊预约与排队）电脑版截图" loading="lazy" decoding="async" width="1440" height="900"></a>
       <a class="w3m" href="/samples/silhouette/" tabindex="-1" aria-hidden="true"><img src="work/shot-salon-m.webp" alt="剪影（发廊预约与排队）手机版截图" loading="lazy" decoding="async" width="585" height="1266"></a>
       <div class="w3b"><span class="tag smp">样板</span>
       <h3>剪影</h3><p>发廊预约与排队</p><p class="host">dinamics.dev/samples/silhouette</p>
-      <div class="wa"><a href="/samples/silhouette/" data-w="4">打开</a><a class="want" href="order.html" data-w="4">我要这种</a></div></div></article><article class="w3p" data-k="5">
+      <div class="wa"><a href="/samples/silhouette/" data-w="4">打开</a><a class="want" href="order" data-w="4">我要这种</a></div></div></article><article class="w3p" data-k="5">
       <a class="w3s" href="/samples/glug/" tabindex="-1" aria-hidden="true"><img src="work/shot-glug-d.webp" alt="茶咕 GLUG（奶茶会员积分）电脑版截图" loading="lazy" decoding="async" width="1440" height="900"></a>
       <a class="w3m" href="/samples/glug/" tabindex="-1" aria-hidden="true"><img src="work/shot-glug-m.webp" alt="茶咕 GLUG（奶茶会员积分）手机版截图" loading="lazy" decoding="async" width="585" height="1266"></a>
       <div class="w3b"><span class="tag smp">样板</span>
       <h3>茶咕 GLUG</h3><p>奶茶会员积分</p><p class="host">dinamics.dev/samples/glug</p>
-      <div class="wa"><a href="/samples/glug/" data-w="5">打开</a><a class="want" href="order.html" data-w="5">我要这种</a></div></div></article><article class="w3p" data-k="6">
+      <div class="wa"><a href="/samples/glug/" data-w="5">打开</a><a class="want" href="order" data-w="5">我要这种</a></div></div></article><article class="w3p" data-k="6">
       <a class="w3s" href="/samples/goldenjoy/" tabindex="-1" aria-hidden="true"><img src="work/shot-pawn-d.webp" alt="金禧当铺（黄金典当）电脑版截图" loading="lazy" decoding="async" width="1440" height="900"></a>
       <a class="w3m" href="/samples/goldenjoy/" tabindex="-1" aria-hidden="true"><img src="work/shot-pawn-m.webp" alt="金禧当铺（黄金典当）手机版截图" loading="lazy" decoding="async" width="585" height="1266"></a>
       <div class="w3b"><span class="tag smp">样板</span>
       <h3>金禧当铺</h3><p>黄金典当</p><p class="host">dinamics.dev/samples/goldenjoy</p>
-      <div class="wa"><a href="/samples/goldenjoy/" data-w="6">打开</a><a class="want" href="order.html" data-w="6">我要这种</a></div></div></article><article class="w3p" data-k="7">
+      <div class="wa"><a href="/samples/goldenjoy/" data-w="6">打开</a><a class="want" href="order" data-w="6">我要这种</a></div></div></article><article class="w3p" data-k="7">
       <a class="w3s" href="/dsj" tabindex="-1" aria-hidden="true"><img src="work/shot-ecard-d.webp" alt="电子名片（星星会连成名字的电子名片）电脑版截图" loading="lazy" decoding="async" width="1440" height="900"></a>
       <a class="w3m" href="/dsj" tabindex="-1" aria-hidden="true"><img src="work/shot-ecard-m.webp" alt="电子名片（星星会连成名字的电子名片）手机版截图" loading="lazy" decoding="async" width="585" height="1266"></a>
       <div class="w3b"><span class="tag">已上线</span>
       <h3>电子名片</h3><p>星星会连成名字的电子名片</p><p class="host">dinamics.dev/dsj</p>
-      <div class="wa"><a href="/dsj" data-w="7">打开</a><a class="want" href="order.html" data-w="7">我要这种</a></div></div></article></div></div>
+      <div class="wa"><a href="/dsj" data-w="7">打开</a><a class="want" href="order" data-w="7">我要这种</a></div></div></article></div></div>
   </section>
   <div id="wst"><div class="wst" data-st="w0" aria-hidden="true"></div><div class="wst" data-st="w1" aria-hidden="true"></div><div class="wst" data-st="w2" aria-hidden="true"></div><div class="wst" data-st="w3" aria-hidden="true"></div><div class="wst" data-st="w4" aria-hidden="true"></div><div class="wst" data-st="w5" aria-hidden="true"></div><div class="wst" data-st="w6" aria-hidden="true"></div><div class="wst" data-st="w7" aria-hidden="true"></div></div>
   <section class="st free fsec" data-st="free" id="free"><div class="wrapx">
@@ -533,7 +534,7 @@ html.leaving main,html.leaving footer,html.leaving .top,html.leaving .rail,html.
   <section class="st talk" data-st="talk" id="talk"><div class="wrapx">
     <h2 class="h2" data-t="h2c">你要做的事，说给我们听</h2><p class="sub" data-t="talk">发一封邮件，说说你想做什么。</p>
     <a class="mail" id="mail" href="mailto:contact@dinamics.dev">contact@dinamics.dev</a>
-    <div class="tbtn"><button class="copy" type="button" id="copy" data-t="copy">复制邮箱</button><a class="btn gold" href="order.html" data-t="order">直接下单</a></div></div>
+    <div class="tbtn"><button class="copy" type="button" id="copy" data-t="copy">复制邮箱</button><a class="btn gold" href="order" data-t="order">直接下单</a></div></div>
   </section>
 </main>
 <footer><p data-th="foot1">Dinamics 是 <a href="https://dsj.vc">DSJ Ventures</a> 投资的企业。</p><p data-t="foot2">© 2026 Dinamics</p></footer>
@@ -556,9 +557,9 @@ const PL = ({ en: 'en', ms: 'ms', th: 'th' })[de.dataset.pl];
 if (PL) store.set('dinamics-lang', PL);
 let L = PL || ({ en: 'en', ms: 'ms', th: 'th' })[store.get('dinamics-lang')] || 'zh';
 const replay = store.get('dn-yinhe-replay') === '1';
-const hm = /^#c(\d{1,2})$/.exec(location.hash), hashI = hm && +hm[1] < 18 ? +hm[1] : -1;   // back from a craft page: start at its planet
-const seen = store.get('dn-yinhe-seen') === '1' || hashI >= 0;
-if (hashI >= 0 && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
+const TO = window.DN_TO || '', hm = /^c(\d{1,2})$/.exec(TO), hashI = hm && +hm[1] < 18 ? +hm[1] : -1;   // sent here at a planet (back from a craft page) or at a part of the page (TO, from another page): start there
+const seen = store.get('dn-yinhe-seen') === '1' || hashI >= 0 || !!TO;
+if ((hashI >= 0 || TO) && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (replay) store.set('dn-yinhe-replay', '0');
 const T = () => D.ui[L];
 const eng = () => window.YH && window.YH.engine;
@@ -572,7 +573,7 @@ function crafts() {
       <p class="ct"><span>${esc(T().first)}</span>${esc(c[L].t)}</p>
       ${c.p ? `<p class="ct"><span>${esc(T().price)}</span>${esc(c.p[L])}</p>` : ''}
       ${w.length ? `<div class="cw"><b>${esc(T().did)}</b>${w.map(x => `<a href="${esc(x.url)}">${esc(x[L].n)}</a>`).join('')}</div>` : ''}
-      <a class="go" href="${D.newc.includes(c.slug) ? 'craft/' : 'work/'}${esc(c.slug)}.html"${D.newc.includes(c.slug) ? ` data-dive="${i}"` : ''}>${esc(T().open)}</a>
+      <a class="go" href="${D.newc.includes(c.slug) ? 'craft/' : 'work/'}${esc(c.slug)}"${D.newc.includes(c.slug) ? ` data-dive="${i}"` : ''}>${esc(T().open)}</a>
       ${i === 0 ? `<button class="skt" type="button" data-go="works">${esc(T().skipTour)}</button>` : ''}
     </div></section>`;
   }).join('');
@@ -587,7 +588,7 @@ function crafts() {
       <a class="w3m" href="${esc(w.url)}" tabindex="-1" aria-hidden="true"><img src="work/shot-${w.shot}-m.webp" alt="${esc(T().alt_m.replace('{n}', w[L].n).replace('{k}', w[L].k))}" loading="lazy" decoding="async" width="585" height="1266"></a>
       <div class="w3b"><span class="tag${w.tag === 'sample' ? ' smp' : ''}">${esc(T()[w.tag === 'sample' ? 'sample' : 'live'])}</span>
       <h3>${esc(w[L].n)}</h3><p>${esc(w[L].k)}</p><p class="host">${esc(w.host)}</p>
-      <div class="wa"><a href="${esc(w.url)}" data-w="${i}">${esc(T().wOpen)}</a><a class="want" href="order.html" data-w="${i}">${esc(T().want)}</a></div></div></article>`).join('');
+      <div class="wa"><a href="${esc(w.url)}" data-w="${i}">${esc(T().wOpen)}</a><a class="want" href="order" data-w="${i}">${esc(T().want)}</a></div></div></article>`).join('');
   $('wst').innerHTML = D.works.map((w, i) => `<div class="wst" data-st="w${i}" aria-hidden="true"></div>`).join('');
   $('fgrid').innerHTML = D.ft.map(k => `<a class="w3t" href="/free/${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${D.ficon[k]}</svg><b>${esc(T()['ft_' + k])}</b><span>${esc(T()['fd_' + k])}</span><i>${esc(T().free)}</i></a>`).join('');
   observe(); measure();
@@ -716,9 +717,10 @@ if (window.DN_AWAY) {
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]');
-  if (a && a.getAttribute('href').length > 1) { const el = document.querySelector(a.getAttribute('href')); if (el) { e.preventDefault(); menu.classList.remove('open'); go(el); history.replaceState(null, '', a.getAttribute('href')); } }
+  if (a && a.getAttribute('href').length > 1) { const el = document.querySelector(a.getAttribute('href')); if (el) { e.preventDefault(); menu.classList.remove('open'); go(el); } }   // the address stays clean (DSJ 2026-11-30: no #part in it)
   const g = e.target.closest('[data-go]'); if (g) go($(g.dataset.go));
 });
+addEventListener('dn-to', e => { const m = /^c(\d{1,2})$/.exec(e.detail), el = m ? document.querySelector(`[data-st="c${+m[1]}"]`) : document.getElementById(e.detail); if (el) go(el); });   // a #part typed into the bar: fly there, the bar is cleaned
 
 // ---------- controls ----------
 const menu = $('menu'), more = document.querySelector('.more');
@@ -728,10 +730,10 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { menu.classList.remo
 $('langs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; L = b.dataset.l; store.set('dinamics-lang', L); words(); onScroll(); langPath(); });
 function langPath() {
   if (window.DN_AWAY) return;
-  try { const h = /\.html$/.test(location.pathname), p = L === 'zh' ? (h ? 'index.html' : './') : (h ? L + '.html' : L); history.replaceState(history.state, '', new URL(p, location.href).pathname + location.hash); } catch (e) { }
+  try { history.replaceState(history.state, '', new URL(L === 'zh' ? './' : L, location.href).pathname + location.search); } catch (e) { }   // / ↔ /en ↔ /ms ↔ /th, never .html (the address was cleaned on arrival)
 }
 $('sndAll').addEventListener('click', () => { sndAll = !sndAll; if (eng()) eng().sound(sndAll); sndLabels(); });
-$('replay').addEventListener('click', () => { store.set('dn-yinhe-seen', '0'); store.set('dn-yinhe-replay', '1'); location.hash = ''; location.reload(); });
+$('replay').addEventListener('click', () => { store.set('dn-yinhe-seen', '0'); store.set('dn-yinhe-replay', '1'); location.reload(); });
 $('snd').addEventListener('click', () => { const v = $('vid'); v.muted = !v.muted; if (!v.muted) { if (sndAll && eng()) eng().sound(false); } sndLabels(); });
 $('full').addEventListener('click', () => { const v = $('vid'); setHold(false); try { (v.requestFullscreen || v.webkitEnterFullscreen || v.webkitRequestFullscreen).call(v); v.play().catch(() => { }); } catch (e) { } });
 $('pp').addEventListener('click', () => { setHold(!hold); const v = $('vid'); if (!hold && (!eng() || de.classList.contains('no-cine')) && v.paused) v.play().catch(() => { }); });
@@ -793,6 +795,7 @@ window.YH = {
 if (!seen && !RED) { $('skip').hidden = false; } else { $('h1').classList.remove('pre'); document.querySelector('.hero').classList.remove('pre'); }
 words(); onScroll();
 if (hashI >= 0) { const el = document.querySelector(`[data-st="c${hashI}"]`); if (el) { const r = el.getBoundingClientRect(); scrollTo(0, r.top + scrollY + Math.min(r.height, innerHeight) / 2 - innerHeight / 2); onScroll(); } }
+else if (TO) { const el = document.getElementById(TO); if (el) { scrollTo(0, el.getBoundingClientRect().top + scrollY); onScroll(); } }
 // into a planet: the words go, the camera dives, its air fills the screen and the craft's page opens inside it
 let leaving = false, gone = false;
 const haze = $('haze');

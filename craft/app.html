@@ -916,7 +916,7 @@ const RED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOB = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
 const K = ['zh', 'en', 'ms'];
 let L = 'zh';
-try { const q = new URLSearchParams(location.search).get('lang'), s = store.get('dinamics-lang'); L = K.includes(q) ? q : K.includes(s) ? s : /^ms\b/i.test((navigator.languages || [navigator.language || ''])[0] || '') ? 'ms' : 'zh'; } catch (e) { }
+try { const q = new URLSearchParams(location.search).get('lang'), s = store.get('dinamics-lang'); L = K.includes(q) ? q : K.includes(s) ? s : s === 'th' ? 'en' : /^ms\b/i.test((navigator.languages || [navigator.language || ''])[0] || '') ? 'ms' : 'zh'; } catch (e) { }
 const T = () => D.t[L];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eng = () => window.YH && window.YH.engine;

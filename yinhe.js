@@ -1648,13 +1648,17 @@ function w3layout() {
   });
   const tiles = MOB ? [] : [...document.querySelectorAll('.w3t')];
   if (tiles.length) {
+    // seven tools: four over three, so the block keeps the height of two rows and the heading above stays clear; in a window narrower
+    // than about 4:3 the whole block shrinks around the middle of the screen until its width fits (all of it scales with the window's height)
+    const cols = MOB ? 1 : tiles.length > 6 ? 4 : 3, rows = Math.ceil(tiles.length / cols);
+    const fit = MOB || cols < 4 ? 1 : Math.min(1, 0.73 * S.cw / Math.max(1, S.ch));
     const B = camBasis(FREE.e, FREE.c), base = add(FREE.e, mul(B.z, MOB ? -24 : -30));
-    const cols = MOB ? 1 : 3, rows = Math.ceil(tiles.length / cols);
     tiles.forEach((el, k) => {
-      const wpx = el.offsetWidth || 300, hpx = el.offsetHeight || 170, s = (MOB ? 8.2 : 7.4) / wpx;
-      const cx = (k % cols) - (cols - 1) / 2, cy = Math.floor(k / cols) - (rows - 1) / 2, ang = cx * (MOB ? 0.22 : 0.17);
+      const wpx = el.offsetWidth || 300, hpx = el.offsetHeight || 170, s = (MOB ? 8.2 : 7.4) * fit / wpx;
+      const row = Math.floor(k / cols), inRow = row < rows - 1 ? cols : tiles.length - row * cols;   // a short last row sits in the middle
+      const cx = (k - row * cols) - (inRow - 1) / 2, cy = row - (rows - 1) / 2, ang = cx * (MOB ? 0.22 : 0.17);
       const X = nrm(add(mul(B.x, Math.cos(ang)), mul(B.z, Math.sin(ang)))), Z = cross(X, B.y);
-      const pos = add(add(add(base, mul(B.x, cx * wpx * s * 1.07)), mul(B.y, -cy * hpx * s * 1.12 - (MOB ? 2.6 : 3.4))), mul(B.z, Math.abs(cx) * 1.3));
+      const pos = add(add(add(base, mul(B.x, cx * wpx * s * 1.07)), mul(B.y, -cy * hpx * s * 1.12 - (MOB ? 2.6 : 3.4) * fit)), mul(B.z, Math.abs(cx) * 1.3 * fit));
       W3.items.push({ el, kind: 't', k, pos, tf: cssObj(X, B.y, Z, pos, s) });
     });
   }

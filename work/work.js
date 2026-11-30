@@ -92,5 +92,22 @@
     fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=' + Object.keys(FX.rates).join(','), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null).then(j => { if (j && j.rates && j.date) { FX = { date: j.date, rates: Object.assign({}, FX.rates, j.rates) }; draw(); } }).catch(() => {});
   }
+
+  /* headings fit their column (2026-11-30): a style's own display face can be far wider than the page was set for (WEBSITES at 120px is
+     650px in a 455px column with Bungee; Malay PEMBENTANGAN more), and a word cannot break, so it was cut off. A heading whose widest line
+     is wider than its box is set smaller until it fits; measured again when the fonts come in, the language changes or the window turns. */
+  const fit = () => {
+    for (const e of $$('main h1, main h2, main h3')) {
+      if (e.style.fontSize) e.style.fontSize = '';
+      if (!e.clientWidth || e.scrollWidth <= e.clientWidth + 1) continue;
+      for (let i = 0; i < 4 && e.scrollWidth > e.clientWidth + 1; i++)
+        e.style.fontSize = Math.max(20, Math.floor(parseFloat(getComputedStyle(e).fontSize) * e.clientWidth / e.scrollWidth * .98)) + 'px';
+    }
+  };
+  /* timers, not animation frames: a tab in the background gets no frames, and a face that arrives a moment after the language changes
+     is caught by the later passes */
+  let fq = []; const refit = () => { fq.forEach(clearTimeout); fq = [0, 450, 1500].map(t => setTimeout(fit, t)); };
+  subs.push(refit); addEventListener('resize', refit);
+  if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
   apply(lang);
 })();

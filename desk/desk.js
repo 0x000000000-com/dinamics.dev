@@ -19,6 +19,9 @@
   const put = (el, ...kids) => el.replaceChildren(...kids.flat(9).filter(k => k != null && k !== false));
   const t = k => { const T = (window.PAGE || {})[DN.lang] || {}; return T[k] ?? k; };
   const tf = (k, o) => t(k).replace(/\{(\w+)\}/g, (_, n) => o[n] ?? '');
+  // a package's kind (packages.json): its name, and what the yearly fee covers; build_pages.py stops when a kind on sale has no words (2026-12-01)
+  const KINDS = { website: ['k_website', 'year_site'], platform: ['k_platform', 'year_platform'], miniapp: ['k_miniapp', 'year_miniapp'] };
+  const kindName = k => t((KINDS[k] || KINDS.website)[0]), yearWhat = k => t((KINDS[k] || KINDS.website)[1]);
   // data the server keeps in Chinese and English ({zh, en}): Malay and Thai pages show the English (2026-11-23, Thai 2026-11-30)
   // words the server keeps only in Chinese and English (package names, what is included, payment parts) come in Malay / Thai from the page's own list
   const X = { ms: D.msx || {}, th: D.thx || {} };
@@ -105,5 +108,5 @@
   DN.on(() => { const T = (window.PAGE || {})[DN.lang] || {};
     for (const [sel, v] of [['meta[property="og:title"]', T.title], ['meta[property="og:description"]', T.meta]]) { const m = $(sel); if (m && v) m.setAttribute('content', v); }
     const g = $('.top .lang'); if (g && T.lang_label) g.setAttribute('aria-label', T.lang_label); });
-  window.Desk = { $, h, put, t, tf, pick, own, cname, day, toast, copy, api, store, ref, notify, placePicker, mark };
+  window.Desk = { $, h, put, t, tf, kindName, yearWhat, pick, own, cname, day, toast, copy, api, store, ref, notify, placePicker, mark };
 })();

@@ -11,6 +11,11 @@
   const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb64u = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)), c => c.charCodeAt(0));
   const canFace = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
+  // an app's own browser (Telegram, WeChat, Line, Facebook, Instagram, TikTok; on an iPhone any browser that does not call itself Safari;
+  // on Android a WebView) cannot keep a passkey and says no at once: the same test as the e-card (th/card/card_tpl.html)
+  const UA = navigator.userAgent || '', IOS = /iP(hone|od|ad)/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), AND = /Android/i.test(UA),
+    WX = /MicroMessenger/i.test(UA), INAPP = WX || /Telegram/i.test(UA) || typeof window.TelegramWebviewProxy !== 'undefined'
+      || /\b(Line|FBAN|FBAV|Instagram|BytedanceWebview|musical_ly|TikTok)\b/.test(UA) || (IOS && !/Safari\//.test(UA)) || (AND && /;\s?wv\)/.test(UA));
   const device = () => { const u = navigator.userAgent; return [/iPhone|iPad/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : '', /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : ''].filter(Boolean).join(' · '); };
   // on this device: the sign-in {code, token}; a long link from before 2026-12-01 (until it is used); the set-up code from the join page {code, sc, until}
   const IN = 'dn-partner-in', OLD = 'dn-partner', SET = 'dn-partner-set';
@@ -20,11 +25,21 @@
 
   const ERR = { pin: 'e_pin6', pin_easy: 'e_pin_easy', locked: 'e_locked', setup_code: 'e_sc_gone', code: 'in_code', face: 'in_none', not_verified: 'in_none',
     challenge: 'in_cancel', key_exists: 'e_here', move: 'mv_used', slow_down: 'e_slow', network: 'e_net' };
-  const noScan = () => t(/iPhone|iPad/.test(navigator.userAgent) ? 'in_noscan_ios' : 'in_noscan');
-  const why = x => x && x.name === 'NotAllowedError' ? (x.step === 'scan' && x.ms < 1500 ? noScan() : t('in_cancel')) : x && x.name === 'InvalidStateError' ? t('e_here')
+  const noScan = () => t(INAPP ? 'app_fail' : IOS ? 'in_noscan_ios' : 'in_noscan');
+  const why = x => x && x.name === 'NotAllowedError' ? (x.ms < 1500 && (x.step === 'scan' || INAPP) ? noScan() : t('in_cancel')) : x && x.name === 'InvalidStateError' ? t('e_here')
     : x && x.error === 'sc_wrong' ? tf('e_sc_wrong', { n: x.left }) : x && x.error === 'pin_wrong' ? tf('e_pin_wrong', { n: x.left })
     : x && x.error === 'setup_link' ? (code ? tf('su_used', { addr: addr(code) }) : t('need_link')) : t(ERR[x && x.error] || 'e_server');
-  const showErr = (el, x) => put(el, why(x), x && x.name && x.step ? h('small', { style: 'display:block;margin-top:6px;font-size:12px;opacity:.7' }, x.name + ' · ' + (x.ms / 1000).toFixed(1) + ' s') : null);
+  const showErr = (el, x) => put(el, why(x), x && x.name && x.step ? h('small', { style: 'display:block;margin-top:6px;font-size:12px;opacity:.7' },
+    [x.name, (x.ms / 1000).toFixed(1) + ' s', device(), INAPP ? 'app' : ''].filter(Boolean).join(' · ')) : null);
+  // inside an app: say so before the scan, with a way out to the phone's own browser (the set-up code and PIN are typed again there)
+  function appNote(hash = '') {
+    if (!INAPP) return null;
+    const url = location.origin + '/partners/' + String(code).toLowerCase() + hash;
+    const out = IOS && !WX ? h('button', { cls: 'btn', type: 'button', onclick: () => { location.href = 'x-safari-' + url; } }, t('app_safari'))
+      : AND && !WX && !hash ? h('a', { cls: 'btn', href: 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=' + location.protocol.slice(0, -1) + ';end' }, t('app_open')) : null;
+    return h('div', { cls: 'dk-msg bad dk-app', style: 'margin-bottom:18px' }, h('b', {}, t('app_t')), h('p', { style: 'margin:6px 0 12px' }, t(WX ? 'app_wx' : AND ? 'app_and' : 'app_ios')),
+      h('div', { cls: 'tools' }, out, h('button', { cls: 'btn ghost', type: 'button', onclick: () => copy(url) }, t('app_copy'))));
+  }
   const easy = p => /^(\d)\1{5}$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);   // the server also turns away the last 6 digits of the agent's phone
   const field = (key, input) => h('label', { cls: 'fld' }, h('span', {}, t(key)), input);
   const pinBox = (name, ac = 'new-password') => h('input', { name, type: 'password', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: ac, maxlength: 6 });
@@ -72,7 +87,7 @@
   // first time on a phone: the set-up code (or the long link, or the code the join page kept), a 6-digit PIN twice, then the face
   function setupForm(p) {
     const err = h('p', { cls: 'err', role: 'alert' });
-    const f = h('form', { cls: 'dk-form dk-setup', novalidate: true },
+    const f = h('form', { cls: 'dk-form dk-setup', novalidate: true }, appNote(p.t ? '#t=' + p.t : ''),
       p.ask ? field('su_sc', h('input', { name: 'sc', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 11, placeholder: t('su_sc_ph') })) : null,
       h('div', { cls: 'two' }, field('su_pin', pinBox('pin')), field('su_pin2', pinBox('pin2'))),
       err, h('button', { cls: 'btn', type: 'submit' }, t('su_go')));
@@ -106,7 +121,7 @@
       try { const r = await faceIn(code); signedIn(r.token, r.code); } catch (x) { showErr(err, x); }
       btn.disabled = false;
     } }, t('in_btn'));
-    put(root, head(), bad(msg), h('p', { cls: 'lede', style: 'margin-top:14px' }, t('in_p')), h('div', { cls: 'dk-panel dk-in', style: 'margin-top:18px' }, btn, err),
+    put(root, head(), bad(msg), h('p', { cls: 'lede', style: 'margin-top:14px' }, t('in_p')), h('div', { cls: 'dk-panel dk-in', style: 'margin-top:18px' }, appNote(), btn, err),
       h('p', { cls: 'note', style: 'margin-top:14px' }, t('in_other')), h('p', { cls: 'note', style: 'margin-top:6px' }, t('in_lost')), safe());
   }
   function showSetup(msg) {
@@ -135,7 +150,7 @@
     if (view !== 'move') return;
     if (!r.ok) { moveM = ''; return showIn(r.error === 'network' ? t('e_net') : r.error === 'code' ? t('in_code') : t('mv_used')); }
     const err = h('p', { cls: 'err', role: 'alert' });
-    const f = h('form', { cls: 'dk-form dk-addme', novalidate: true }, field('su_pin', pinBox('pin', 'current-password')), err, h('button', { cls: 'btn', type: 'submit' }, t('mv_go')));
+    const f = h('form', { cls: 'dk-form dk-addme', novalidate: true }, appNote(moveM ? '#m=' + moveM : ''), field('su_pin', pinBox('pin', 'current-password')), err, h('button', { cls: 'btn', type: 'submit' }, t('mv_go')));
     f.addEventListener('submit', async e => {
       e.preventDefault(); err.textContent = ''; const pin = new FormData(f).get('pin') || '';
       if (!/^\d{6}$/.test(pin)) return void (err.textContent = mark(f, { pin: t('e_pin6') }));

@@ -339,10 +339,10 @@ th{color:var(--ink2);font-weight:600;font-size:13px}
   // 给代理一个设置码（以前报名的、手机丢了、换了）：他打开 dinamics.dev/partners/编号，输入设置码，设 6 位密码，扫脸
   const four = s => String(s).replace(/^(\d{4})(\d{4})$/, '$1 $2');
   const setupText = (a, sc, until) => { const where = 'dinamics.dev/partners/' + a.code.toLowerCase(); return a.lang === 'th'
-    ? `ข้อความนี้มาจาก Dinamics (WhatsApp ${WA})\nเปิด ${where} แล้วใส่รหัสตั้งค่า ${four(sc)} ตั้งรหัส 6 หลัก แล้วสแกนใบหน้า\nรหัสตั้งค่าใช้ได้ครั้งเดียว ถึง ${until} ใบหน้าและรหัสเดิมใช้ไม่ได้แล้ว\nตรวจสอบ: ที่อยู่ขึ้นต้นด้วย dinamics.dev/ Dinamics ไม่เคยขอเงิน รหัส 6 หลักของคุณ หรือรหัสยืนยันจากคุณ`
+    ? `ข้อความนี้มาจาก Dinamics (WhatsApp ${WA})\nเปิด ${where} ใน Safari หรือ Chrome (อย่าเปิดในแอปอย่าง Telegram หรือ Facebook) แล้วใส่รหัสตั้งค่า ${four(sc)} ตั้งรหัส 6 หลัก แล้วสแกนใบหน้า\nรหัสตั้งค่าใช้ได้ครั้งเดียว ถึง ${until} ใบหน้าและรหัสเดิมใช้ไม่ได้แล้ว\nตรวจสอบ: ที่อยู่ขึ้นต้นด้วย dinamics.dev/ Dinamics ไม่เคยขอเงิน รหัส 6 หลักของคุณ หรือรหัสยืนยันจากคุณ`
     : ['en', 'ms'].includes(a.lang)
-    ? `This message is from Dinamics (WhatsApp ${WA}).\nOpen ${where}, enter the set-up code ${four(sc)}, choose a 6-digit PIN and scan your face.\nThe set-up code works once, until ${until}. Your old face and PIN no longer work.\nCheck: the address starts with dinamics.dev/. Dinamics never asks you for money, your PIN or verification codes.`
-    : `这条消息来自 Dinamics（WhatsApp ${WA}）。\n打开 ${where}，输入设置码 ${four(sc)}，设一个 6 位密码，再扫脸。\n设置码只能用一次，${until} 前有效。旧的脸和密码已经作废。\n核对：地址是 dinamics.dev/ 开头。Dinamics 不会向你要钱、你的 6 位密码或验证码。`; };
+    ? `This message is from Dinamics (WhatsApp ${WA}).\nOpen ${where} in Safari or Chrome (not inside apps like Telegram or Facebook), enter the set-up code ${four(sc)}, choose a 6-digit PIN and scan your face.\nThe set-up code works once, until ${until}. Your old face and PIN no longer work.\nCheck: the address starts with dinamics.dev/. Dinamics never asks you for money, your PIN or verification codes.`
+    : `这条消息来自 Dinamics（WhatsApp ${WA}）。\n用 Safari 或 Chrome 打开 ${where}（不要在 Telegram、Facebook 这些 App 里直接点开），输入设置码 ${four(sc)}，设一个 6 位密码，再扫脸。\n设置码只能用一次，${until} 前有效。旧的脸和密码已经作废。\n核对：地址是 dinamics.dev/ 开头。Dinamics 不会向你要钱、你的 6 位密码或验证码。`; };
   function agents() {
     const rows = S.agents.map(a => {
       const tier = h('select', { 'aria-label': '等级' }, Object.entries(TIER).map(([k, t]) => h('option', { value: k, selected: a.tier === k }, t)));

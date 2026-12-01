@@ -20,9 +20,11 @@
 
   const ERR = { pin: 'e_pin6', pin_easy: 'e_pin_easy', locked: 'e_locked', setup_code: 'e_sc_gone', code: 'in_code', face: 'in_none', not_verified: 'in_none',
     challenge: 'in_cancel', key_exists: 'e_here', move: 'mv_used', slow_down: 'e_slow', network: 'e_net' };
-  const why = x => x && x.name === 'NotAllowedError' ? t('in_cancel') : x && x.name === 'InvalidStateError' ? t('e_here')
+  const noScan = () => t(/iPhone|iPad/.test(navigator.userAgent) ? 'in_noscan_ios' : 'in_noscan');
+  const why = x => x && x.name === 'NotAllowedError' ? (x.step === 'scan' && x.ms < 1500 ? noScan() : t('in_cancel')) : x && x.name === 'InvalidStateError' ? t('e_here')
     : x && x.error === 'sc_wrong' ? tf('e_sc_wrong', { n: x.left }) : x && x.error === 'pin_wrong' ? tf('e_pin_wrong', { n: x.left })
     : x && x.error === 'setup_link' ? (code ? tf('su_used', { addr: addr(code) }) : t('need_link')) : t(ERR[x && x.error] || 'e_server');
+  const showErr = (el, x) => put(el, why(x), x && x.name && x.step ? h('small', { style: 'display:block;margin-top:6px;font-size:12px;opacity:.7' }, x.name + ' · ' + (x.ms / 1000).toFixed(1) + ' s') : null);
   const easy = p => /^(\d)\1{5}$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);   // the server also turns away the last 6 digits of the agent's phone
   const field = (key, input) => h('label', { cls: 'fld' }, h('span', {}, t(key)), input);
   const pinBox = (name, ac = 'new-password') => h('input', { name, type: 'password', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: ac, maxlength: 6 });
@@ -30,9 +32,11 @@
   // ---------- face keys ----------
   async function newKey(path, body) {   // setup, or move: options → this device makes a key → the server keeps it and signs in
     const o = await api('/api/partner/' + path + '/options', { method: 'POST', body }); if (!o.ok) throw o;
+    const t0 = performance.now();
     const c = await navigator.credentials.create({ publicKey: { challenge: unb64u(o.challenge), rp: o.rp, user: { id: unb64u(o.user.id), name: o.user.name, displayName: o.user.displayName },
       pubKeyCredParams: o.pubKeyCredParams, timeout: o.timeout, attestation: 'none', authenticatorSelection: o.authenticatorSelection,
-      excludeCredentials: (o.excludeCredentials || []).map(x => ({ type: 'public-key', id: unb64u(x.id) })) } });
+      excludeCredentials: (o.excludeCredentials || []).map(x => ({ type: 'public-key', id: unb64u(x.id) })) } })
+      .catch(x => { throw { name: (x && x.name) || 'Error', ms: performance.now() - t0, step: 'scan' }; });   // a refusal before any window: the phone cannot keep a key now
     const r = c.response;
     const d = await api('/api/partner/' + path, { method: 'POST', body: { ...body, passkey: { id: c.id, alg: r.getPublicKeyAlgorithm(), publicKey: b64u(r.getPublicKey()),
       authenticatorData: b64u(r.getAuthenticatorData()), clientDataJSON: b64u(r.clientDataJSON), name: device() } } });
@@ -40,8 +44,10 @@
   }
   async function faceIn(c) {   // only the keys this code has set up are asked for
     const o = await api('/api/partner/login/options', { method: 'POST', body: { code: c } }); if (!o.ok) throw o;
+    const t0 = performance.now();
     const a = await navigator.credentials.get({ publicKey: { challenge: unb64u(o.challenge), rpId: o.rpId, timeout: o.timeout, userVerification: 'required',
-      allowCredentials: o.allowCredentials.map(x => ({ type: 'public-key', id: unb64u(x.id) })) } });
+      allowCredentials: o.allowCredentials.map(x => ({ type: 'public-key', id: unb64u(x.id) })) } })
+      .catch(x => { throw { name: (x && x.name) || 'Error', ms: performance.now() - t0, step: 'face' }; });
     const r = a.response;
     const d = await api('/api/partner/login', { method: 'POST', body: { code: c, id: a.id, authenticatorData: b64u(r.authenticatorData), clientDataJSON: b64u(r.clientDataJSON), signature: b64u(r.signature) } });
     if (!d.ok) throw d; return d;
@@ -81,7 +87,7 @@
       if (!canFace) return void (err.textContent = t('in_noface'));
       const b = f.querySelector('button[type=submit]'); b.disabled = true;
       try { const r = await newKey('setup', { ...(p.t ? { t: p.t } : { code: p.code, sc }), pin }); signedIn(r.token, r.code, tf('su_ok', { addr: addr(r.code) })); }
-      catch (x) { err.textContent = why(x); if (x && (x.error === 'pin' || x.error === 'pin_easy')) mark(f, { pin: err.textContent }); else if (x && x.error === 'sc_wrong') mark(f, { sc: err.textContent }); }
+      catch (x) { showErr(err, x); if (x && (x.error === 'pin' || x.error === 'pin_easy')) mark(f, { pin: err.textContent }); else if (x && x.error === 'sc_wrong') mark(f, { sc: err.textContent }); }
       b.disabled = false;
     });
     return f;
@@ -97,7 +103,7 @@
     const btn = h('button', { cls: 'btn wide', type: 'button', onclick: async () => {
       err.textContent = ''; if (!canFace) return void (err.textContent = t('in_noface'));
       btn.disabled = true;
-      try { const r = await faceIn(code); signedIn(r.token, r.code); } catch (x) { err.textContent = why(x); }
+      try { const r = await faceIn(code); signedIn(r.token, r.code); } catch (x) { showErr(err, x); }
       btn.disabled = false;
     } }, t('in_btn'));
     put(root, head(), bad(msg), h('p', { cls: 'lede', style: 'margin-top:14px' }, t('in_p')), h('div', { cls: 'dk-panel dk-in', style: 'margin-top:18px' }, btn, err),
@@ -136,7 +142,7 @@
       mark(f, {}); if (!canFace) return void (err.textContent = t('in_noface'));
       const b = f.querySelector('button'); b.disabled = true;
       try { const d = await newKey('move', { code, m: moveM, pin }); moveM = ''; signedIn(d.token, d.code, tf('mv_ok', { addr: addr(d.code) })); }
-      catch (x) { err.textContent = why(x); if (x && x.error === 'move') moveM = ''; }
+      catch (x) { showErr(err, x); if (x && x.error === 'move') moveM = ''; }
       b.disabled = false;
     });
     put(root, head(), h('h2', {}, t('mv_h')), h('p', { cls: 'note' }, tf('mv_p', { code })), h('div', { cls: 'dk-panel', style: 'margin-top:14px' }, f), safe());

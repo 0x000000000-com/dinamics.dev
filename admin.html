@@ -336,11 +336,13 @@ th{color:var(--ink2);font-weight:600;font-size:13px}
   // ---------- 代理 ----------
   // the message that goes with a new link: who it is from and how to check the address, in the agent's language
   const WA = '+1 332 250 8964';
-  const relinkText = (a, link) => a.lang === 'th'
-    ? `ข้อความนี้มาจาก Dinamics (WhatsApp ${WA})\nลิงก์ส่วนตัวใหม่ของคุณ: ${link}\nลิงก์เดิมใช้ไม่ได้แล้ว\nตรวจสอบ: ลิงก์ขึ้นต้นด้วย https://dinamics.dev/ (dinamics.dev ตามด้วยเครื่องหมาย "/" ทันที) Dinamics ไม่เคยขอเงิน รหัสผ่าน หรือรหัสยืนยันจากคุณ`
+  // 给代理一个设置码（以前报名的、手机丢了、换了）：他打开 dinamics.dev/partners/编号，输入设置码，设 6 位密码，扫脸
+  const four = s => String(s).replace(/^(\d{4})(\d{4})$/, '$1 $2');
+  const setupText = (a, sc, until) => { const where = 'dinamics.dev/partners/' + a.code.toLowerCase(); return a.lang === 'th'
+    ? `ข้อความนี้มาจาก Dinamics (WhatsApp ${WA})\nเปิด ${where} แล้วใส่รหัสตั้งค่า ${four(sc)} ตั้งรหัส 6 หลัก แล้วสแกนใบหน้า\nรหัสตั้งค่าใช้ได้ครั้งเดียว ถึง ${until} ใบหน้าและรหัสเดิมใช้ไม่ได้แล้ว\nตรวจสอบ: ที่อยู่ขึ้นต้นด้วย dinamics.dev/ Dinamics ไม่เคยขอเงิน รหัส 6 หลักของคุณ หรือรหัสยืนยันจากคุณ`
     : ['en', 'ms'].includes(a.lang)
-    ? `This message is from Dinamics (WhatsApp ${WA}).\nYour new personal link: ${link}\nThe old link no longer works.\nCheck: the link starts with https://dinamics.dev/ (dinamics.dev followed straight away by a slash "/"). Dinamics never asks you for money, passwords or codes.`
-    : `这条消息来自 Dinamics（WhatsApp ${WA}）。\n你的新专属链接：${link}\n旧链接已经作废。\n核对：链接是 https://dinamics.dev/ 开头，dinamics.dev 后面紧跟着斜杠「/」。Dinamics 不会向你要钱、密码或验证码。`;
+    ? `This message is from Dinamics (WhatsApp ${WA}).\nOpen ${where}, enter the set-up code ${four(sc)}, choose a 6-digit PIN and scan your face.\nThe set-up code works once, until ${until}. Your old face and PIN no longer work.\nCheck: the address starts with dinamics.dev/. Dinamics never asks you for money, your PIN or verification codes.`
+    : `这条消息来自 Dinamics（WhatsApp ${WA}）。\n打开 ${where}，输入设置码 ${four(sc)}，设一个 6 位密码，再扫脸。\n设置码只能用一次，${until} 前有效。旧的脸和密码已经作废。\n核对：地址是 dinamics.dev/ 开头。Dinamics 不会向你要钱、你的 6 位密码或验证码。`; };
   function agents() {
     const rows = S.agents.map(a => {
       const tier = h('select', { 'aria-label': '等级' }, Object.entries(TIER).map(([k, t]) => h('option', { value: k, selected: a.tier === k }, t)));
@@ -351,6 +353,8 @@ th{color:var(--ink2);font-weight:600;font-size:13px}
         h('div', { cls: 'row' }, h('h3', {}, `${a.code} · ${a.name}`), h('span', { cls: 'tag' + (a.status === 'ended' ? ' no' : '') }, a.status === 'ended' ? '已退出' : TIER[a.tier]), h('span', { cls: 'sp' }),
           h('span', { cls: 'small muted' }, `保护中的报备 ${a.active_leads} · 未结佣金 US$${a.unsettled}`)),
         h('p', { cls: 'small', style: 'margin:6px 0 0' }, [a.phone, a.email, a.place, '加入 ' + a.since].filter(Boolean).join(' · ')),
+        h('p', { cls: 'small muted', style: 'margin:4px 0 0' }, a.devices ? `扫脸进入：${a.devices} 台设备` + (a.last_in ? ` · 最近一次 ${a.last_in}` : '')
+          : a.setup_open ? '还没设好扫脸' + (a.setup_until ? `（设置码 ${a.setup_until} 前有效）` : '（手里是以前的长链接）') : '还没设好扫脸，也没有设置码'),
         h('div', { cls: 'row', style: 'margin-top:10px' }, tier, st, company, payout,
           h('button', { cls: 'b main', type: 'button', onclick: () => {
             if (st.value === 'ended' && a.status !== 'ended' && !confirm('设成已退出：他保护期内的报备会作废，以后到账的单不再算佣金。确定？')) return;
@@ -359,13 +363,12 @@ th{color:var(--ink2);font-weight:600;font-size:13px}
           } }, '保存'),
           h('button', { cls: 'b', type: 'button', onclick: async e => {
             const btn = e.currentTarget;
-            if (!confirm('给他一个新的专属链接？旧链接马上失效。\n\n先打电话或视频，确认找你的是他本人。')) return;
-            const r = await api('/api/admin/agent/token', { id: a.id }); const link = 'https://dinamics.dev/partners#t=' + r.token, msg = relinkText(a, link);
-            btn.after(h('span', { cls: 'mono', style: 'word-break:break-all' }, ' ' + link + ' '), h('button', { cls: 'b', type: 'button', onclick: () => copy(link) }, '复制'),
-              h('button', { cls: 'b', type: 'button', onclick: () => copy(msg) }, '复制发给他的话'),
+            if (!confirm('给他一个设置码？他登记过的脸、6 位密码、手上的旧链接马上全部作废，要用设置码重新设。\n\n先打电话或视频，确认找你的是他本人。')) return;
+            const r = await api('/api/admin/agent/token', { id: a.id }), msg = setupText(a, r.setup, r.until);
+            btn.after(h('span', { cls: 'mono' }, ` 设置码 ${four(r.setup)}（${r.until} 前有效，只能用一次） `), h('button', { cls: 'b', type: 'button', onclick: () => copy(msg) }, '复制发给他的话'),
               a.phone ? h('a', { cls: 'b', href: 'https://wa.me/' + a.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, 'WhatsApp 发给他') : null,
-              h('span', { cls: 'small muted' }, '用 WhatsApp ' + WA + ' 发：代理页上写着我们只用这个号码发链接。'));
-          } }, '新的专属链接')));
+              h('span', { cls: 'small muted' }, '用 WhatsApp ' + WA + ' 发：代理页上写着我们只用这个号码发消息。'));
+          } }, '给他一个设置码')));
     });
     $('#main').replaceChildren(h('div', { cls: 'row', style: 'margin-bottom:12px' }, h('h2', {}, '代理'), h('span', { cls: 'sp' }), csv('agents', '导出名单')), ...(rows.length ? rows : [h('p', { cls: 'muted' }, '还没有人报名。代理页：https://dinamics.dev/partners')]));
   }

@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F3F5F8">
+<title>远帆旅行 Farsail · 客服智能体</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2313243F'/%3E%3Cpath d='M10 22 17.5 7c0 5 1.6 10 4.5 15z' fill='%23F28C55'/%3E%3Cpath d='M7 25h18' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* the kit's own parts: type, icons, the language buttons, the sample note, the tour's finger, marks, a toast. Each sample draws everything else. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink,#16181d);background:var(--bg,#fff);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus,var(--acc,#2f6fed));outline-offset:2px}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.i.s{width:16px;height:16px;vertical-align:-3px}
+.i.l{width:28px;height:28px}
+code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 5px;border-radius:4px;background:rgba(127,127,127,.14)}
+mark{background:var(--markbg,rgba(255,206,84,.45));color:inherit;border-radius:3px;padding:0 1px}
+.ag-num{font-variant-numeric:tabular-nums}
+
+/* the page: the sample's #app takes all the room above a slim strip (the sample note and the language buttons); inside another page (?emb=1)
+   there is no strip and #app takes everything. Samples do not set a height on #app. */
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column}
+#app{flex:1 1 0;min-height:0;position:relative}
+.ag-strip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#15171c;color:rgba(255,255,255,.8);font-size:12px;line-height:1.35}
+.ag-out{margin:0;min-width:0}
+.ag-out a{color:#fff}
+.ag-lang{display:flex;gap:2px;flex:none}
+.ag-lang button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}
+.ag-lang button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+
+/* the tour's finger */
+.ag-finger{position:fixed;left:0;top:0;z-index:80;width:28px;height:28px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(255,255,255,.55);border:2px solid rgba(18,20,26,.55);box-shadow:0 2px 10px rgba(0,0,0,.22);
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(-40px,-40px)}
+.ag-finger.on{opacity:1}
+.ag-finger.down{background:rgba(255,255,255,.85);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.22)}
+
+/* the toast */
+.ag-toast{position:fixed;left:50%;bottom:58px;z-index:70;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(92vw,520px);
+  padding:9px 14px;border-radius:10px;background:#16181d;color:#fff;font-size:13.5px;transition:opacity .2s,transform .2s}
+.ag-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* streaming text: a caret while words arrive */
+.ag-typing::after{content:"";display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;opacity:.5;animation:agcar 1s steps(2) infinite}
+@keyframes agcar{50%{opacity:0}}
+
+.ag-quick *,.ag-quick *::before,.ag-quick *::after{transition:none!important;animation-duration:0s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Farsail Travel: a cool ink ramp, one international-orange accent, the navy ticket as the one bright thing on screen; every document the
+   agent issues (ticket, refund note, handover) has the torn-stub edge of a ticket. */
+:root{--bg:#f3f5f8;--card:#fff;--raised:#e9edf3;--slip:#f7f9fc;--line:rgba(16,26,43,.09);--line2:rgba(16,26,43,.15);
+  --ink:#101a2b;--dim:#47526a;--mute:#5f6a80;--navy:#13243f;--acc:#c84d16;--acc2:#f28c55;--accbg:rgba(200,77,22,.08);--markbg:rgba(242,140,85,.32);
+  --ok:#2b7a52;--focus:rgba(19,36,63,.45);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--ease:cubic-bezier(.22,1,.36,1)}
+#app{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr) minmax(0,1fr);grid-template-rows:56px minmax(0,1fr);background:var(--bg);color:var(--ink)}
+#app code{font:12px/1.4 var(--mono);background:none;padding:0;color:var(--mute)}
+#app button:disabled{cursor:default}
+
+/* top bar */
+.fs-top{grid-column:1/-1;display:flex;align-items:center;gap:16px;min-width:0;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.fs-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.fs-brand b{font-size:16px;font-weight:600;white-space:nowrap}
+.fs-brand span{color:var(--mute);font-size:13px;white-space:nowrap}
+.fs-mark{width:24px;height:24px;flex:none}
+.fs-mark .s{fill:var(--navy)}.fs-mark .h{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linecap:round}
+.fs-mark.sm{width:16px;height:16px}
+.fs-facts{margin:0 0 0 auto;color:var(--mute);font:12px/1.4 var(--mono);min-width:0;text-align:right}
+.fs-new{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--dim);font-size:13px;white-space:nowrap}
+.fs-new:hover{color:var(--ink);background:var(--slip)}
+.fs-new-top{display:none}
+.fs-tabs{display:none}
+
+/* columns */
+.fs-col{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line)}
+.fs-chat{grid-column:1;grid-row:2;background:var(--card)}
+.fs-work{grid-column:2;grid-row:2}
+.fs-kb{grid-column:3;grid-row:2;border-right:0}
+.fs-hd{flex:none;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px 0 20px;border-bottom:1px solid var(--line)}
+.fs-hd-t{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.fs-hd-t b{font-size:14px;font-weight:600}
+.fs-hd-t span{font-size:12px;color:var(--mute)}
+.fs-hd .fs-new,.fs-seg{margin-left:auto}
+
+/* chat */
+.fs-log{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:20px;overscroll-behavior:contain}
+.fs-msg{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;max-width:100%}
+.fs-msg.me{align-self:flex-end;align-items:flex-end;max-width:86%}
+.fs-msg.new{animation:fsIn .32s var(--ease)}
+@keyframes fsIn{from{opacity:0;transform:translateY(8px)}}
+.fs-bub{margin:0;padding:10px 14px;border-radius:14px 14px 4px 14px;background:var(--raised);font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+.fs-who{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.fs-who time{font-family:var(--mono)}
+.fs-txt{font-size:14.5px;line-height:1.65;overflow-wrap:anywhere;max-width:100%}
+.fs-txt b{font-weight:600}
+.fs-demo{margin:0;font-size:12px;line-height:1.5;color:var(--mute)}
+.fs-cite{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;margin:0 2px;border:0;border-radius:5px;background:var(--accbg);color:var(--acc);font:600 11px/1 var(--mono);vertical-align:2px;transition:background-color .15s,color .15s}
+.fs-cite:hover{background:rgba(200,77,22,.16)}
+.fs-cite.on{background:var(--acc);color:#fff}
+.fs-rcpt{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:12px;color:var(--mute)}
+.fs-rcpt-go{color:var(--dim)}
+.fs-rcpt:hover{border-color:var(--line2);color:var(--dim)}
+.fs-acts{display:flex;flex-wrap:wrap;gap:8px}
+.fs-acts button{min-height:36px;padding:8px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:13.5px;font-weight:500;color:var(--ink);line-height:1.3}
+.fs-acts button.go{background:var(--navy);border-color:var(--navy);color:#fff}
+.fs-acts button:disabled{opacity:.45}
+.fs-acts button.picked:disabled{opacity:1;display:inline-flex;align-items:center;gap:6px}
+.fs-chips{flex:none;display:flex;gap:8px;padding:12px 20px 0;overflow-x:auto;scrollbar-width:none}
+.fs-chips::-webkit-scrollbar{display:none}
+.fs-chips button{flex:none;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line2);background:var(--card);font-size:13px;color:var(--dim);white-space:nowrap}
+.fs-chips button:hover{color:var(--ink);border-color:rgba(16,26,43,.28)}
+.fs-chips button:disabled{opacity:.5}
+.fs-in{flex:none;display:flex;gap:8px;padding:12px 20px 16px}
+.fs-in input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:14.5px}
+.fs-in input:focus{outline:none;border-color:var(--navy)}
+.fs-in button{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--navy);color:#fff}
+.fs-in button:disabled{opacity:.5}
+
+/* the ticket: the one bright object; the stub edge is the sample's mark */
+.fs-pass{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 108px;width:100%;max-width:420px;border-radius:14px;background:var(--navy);color:#fff;overflow:hidden}
+.fs-pass-a{min-width:0;padding:16px 16px 16px 18px}
+.fs-pass-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px;font-size:12px;color:rgba(255,255,255,.66)}
+#app .fs-pass-hd code{color:rgba(255,255,255,.75)}
+.fs-pass-rt{display:flex;align-items:center;gap:10px;margin-top:12px}
+.fs-pass-rt b{font:600 26px/1 var(--mono);letter-spacing:.02em}
+.fs-pass-ln{position:relative;flex:1;display:flex;justify-content:center;color:var(--acc2)}
+.fs-pass-ln::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed rgba(255,255,255,.32)}
+.fs-pass-ln .i{position:relative;box-sizing:content-box;padding:0 6px;background:var(--navy)}
+.fs-pass-ct{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:rgba(255,255,255,.72)}
+.fs-pass-wh{display:flex;flex-direction:column;gap:4px;margin-top:14px;font-size:12.5px;line-height:1.4}
+.fs-pass-wh em,.fs-pass-b em{font-style:normal;color:rgba(255,255,255,.6)}
+.fs-pass-wh em{display:inline-block;min-width:44px;margin-right:4px}
+.fs-pass-wh .fs-t{font-family:var(--mono)}
+.fs-pass-b{position:relative;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px 12px 12px 16px;border-left:2px dashed rgba(255,255,255,.26)}
+.fs-pass-b::before,.fs-pass-b::after{content:"";position:absolute;left:-9px;width:16px;height:16px;border-radius:50%;background:var(--card)}
+.fs-pass-b::before{top:-8px}.fs-pass-b::after{bottom:-8px}
+.fs-pass-b span{display:flex;flex-direction:column;gap:2px;font-size:11.5px}
+.fs-pass-b b{font-size:13.5px;font-weight:600;color:#fff}
+.fs-stamp{padding:2px 8px;border:1.5px solid var(--acc2);border-radius:6px;color:var(--acc2);font:600 11.5px/1.4 var(--mono);transform:rotate(-4deg);white-space:nowrap}
+.fs-stamp.new{animation:fsStamp .22s var(--ease)}
+@keyframes fsStamp{from{opacity:0;transform:rotate(-4deg) scale(1.35)}}
+
+/* the date-change quote */
+.fs-quote,.fs-slip{width:100%;max-width:420px;border:1px solid var(--line2);border-radius:14px;background:var(--card);overflow:hidden}
+.fs-q-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 16px 8px;font-size:13px}
+.fs-q-hd b{font-weight:600}.fs-q-hd span{color:var(--mute);font-size:12px}
+.fs-days{display:flex;gap:4px;padding:0 12px 12px;overflow-x:auto;scrollbar-width:none}
+.fs-days::-webkit-scrollbar{display:none}
+.fs-day{flex:1 0 52px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);line-height:1.2;color:var(--ink);transition:background-color .15s,border-color .15s}
+.fs-day small{font-size:11px;color:var(--mute)}
+.fs-day b{font-size:16px;font-weight:600}
+.fs-day span{font:11.5px/1.3 var(--mono);color:var(--dim)}
+.fs-day i{font-style:normal;font-size:10.5px;min-height:13px;color:var(--mute)}
+.fs-day.best i{color:var(--acc)}
+.fs-day.cur{border-style:dashed}
+.fs-day.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fs-day.on small,.fs-day.on span,.fs-day.on i{color:rgba(255,255,255,.78)}
+.fs-day:not(:disabled):not(.on):hover{border-color:rgba(16,26,43,.3)}
+.fs-q-rows{margin:0;padding:4px 16px 8px;border-top:1px solid var(--line)}
+.fs-q-rows div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px}
+.fs-q-rows dt{color:var(--dim);min-width:0}
+.fs-q-rows dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fs-q-rows .tot{margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
+.fs-q-rows .tot dt{color:var(--ink);font-weight:600}
+.fs-q-rows .tot dd{color:var(--acc);font-weight:600;font-size:15px}
+.fs-quote .fs-acts{padding:4px 16px 16px}
+.fs-q-st{display:flex;align-items:center;gap:6px;margin:0;padding:4px 16px 14px;font-size:13px;color:var(--mute)}
+.fs-q-st.ok{color:var(--ok)}
+
+/* refund note and handover: the same torn edge, across */
+.fs-slip{background:var(--slip)}
+.fs-slip-hd{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:12px 16px;border-bottom:2px dashed var(--line2);font-size:13px}
+.fs-slip-hd::before,.fs-slip-hd::after{content:"";position:absolute;bottom:-9px;width:16px;height:16px;border-radius:50%;background:var(--card);border:1px solid var(--line2)}
+.fs-slip-hd::before{left:-9px}.fs-slip-hd::after{right:-9px}
+.fs-slip-hd .i{color:var(--dim)}
+.fs-slip-hd b{font-weight:600}
+.fs-slip-hd span{margin-left:auto;color:var(--mute);font-size:12px}
+.fs-slip-b{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:14px 16px 16px}
+.fs-amt{font:600 22px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.fs-slip-b span{font-size:12.5px;color:var(--dim)}
+.fs-hand-f{margin:0;padding:8px 16px 4px}
+.fs-hand-f div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:6px 0;font-size:13px;line-height:1.5}
+.fs-hand-f dt{color:var(--mute)}
+.fs-hand-f dd{margin:0;overflow-wrap:anywhere}
+.fs-hand-f ul{margin:0;padding-left:16px}
+.fs-hand-n{margin:0;padding:12px 16px 4px;font-size:13px;line-height:1.55;color:var(--dim)}
+.fs-st-b .fs-sum{margin-top:8px;max-width:none}
+.fs-sum .fs-hand-f{padding:6px 14px 10px}
+.fs-sum .fs-hand-f div{grid-template-columns:76px minmax(0,1fr);gap:8px;padding:4px 0;font-size:12.5px}
+.fs-sum .fs-slip-hd{padding:10px 14px}
+.fs-hand-st{display:flex;align-items:flex-start;gap:6px;margin:0;padding:8px 16px 14px;color:var(--ok);font-size:13px}
+.fs-hand-st .i{margin-top:2px}
+
+/* steps */
+.fs-steps{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 24px;overscroll-behavior:contain}
+.fs-idle{margin:4px 0 0;font-size:13px;color:var(--dim)}
+.fs-steps .fs-demo{margin-top:20px}
+.fs-turn{margin-bottom:24px;border-radius:12px;transition:background-color .3s}
+.fs-turn.flash{background:var(--accbg)}
+.fs-turn header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:8px;font-size:12px;color:var(--mute)}
+.fs-turn header b{color:var(--ink);font-size:13px;font-weight:600}
+.fs-turn header small{margin-left:auto;font:11.5px/1.4 var(--mono)}
+.fs-turn-q{flex-basis:100%;color:var(--dim);overflow-wrap:anywhere}
+.fs-turn ol{list-style:none;margin:0;padding:0}
+.fs-st{position:relative;display:flex;gap:12px;padding:4px 0 12px}
+.fs-st::before{content:"";position:absolute;left:13.25px;top:34px;bottom:-2px;border-left:1.5px dashed var(--line2)}
+.fs-st:last-child::before{display:none}
+.fs-st.new{animation:fsIn .3s var(--ease)}
+.fs-node{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--line2);color:var(--dim)}
+.fs-st.run .fs-node{border-color:var(--acc);color:var(--acc)}
+.fs-st.wait .fs-node{border:1.5px dashed var(--acc);color:var(--acc)}
+.fs-st.stop .fs-node{color:var(--mute)}
+.fs-st.lit .fs-st-b{background:var(--card);box-shadow:inset 3px 0 0 var(--acc),0 0 0 1px var(--line2);border-radius:10px;padding:8px 10px 10px 12px;margin:-4px 0 0}
+.fs-st-b{flex:1;min-width:0;padding-top:4px}
+.fs-st-t{display:flex;align-items:baseline;gap:8px}
+.fs-st-t b{font-size:13.5px;font-weight:500;min-width:0}
+.fs-st-t time{margin-left:auto;font:11.5px/1.4 var(--mono);color:var(--mute);white-space:nowrap}
+.fs-st.wait time{color:var(--acc)}
+.fs-st-d{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--dim);overflow-wrap:anywhere}
+.fs-calc{list-style:none;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font:12px/1.7 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.fs-calc.fares{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:0 12px}
+.fs-rec{margin:4px 0 0;font-size:12px;line-height:1.55;color:var(--mute);overflow-wrap:anywhere}
+.fs-hits{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.fs-hits li{display:grid;grid-template-columns:40px minmax(0,1fr) 48px 32px;align-items:center;gap:8px;font-size:12px}
+.fs-hits span{color:var(--dim);overflow-wrap:anywhere;line-height:1.35}
+.fs-hits i{position:relative;height:4px;border-radius:2px;background:var(--raised)}
+.fs-hits i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:2px;background:rgba(19,36,63,.55)}
+.fs-hits li:first-child i::after{background:var(--acc)}
+.fs-hits em{font:11px/1 var(--mono);font-style:normal;color:var(--mute);text-align:right}
+.fs-kw{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}
+.fs-kw span{padding:1px 6px;border-radius:4px;font-size:11.5px;line-height:1.6}
+.fs-kw .y{background:var(--raised);color:var(--ink)}
+.fs-kw .n{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(95,106,128,.5)}
+.fs-plus{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--mute)}
+.fs-probe{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:32px;padding:4px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font-size:12.5px;color:var(--ink)}
+.fs-probe:hover{border-color:rgba(16,26,43,.3)}
+.fs-probe-r{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fs-probe-r li{display:grid;grid-template-columns:56px minmax(0,1fr) auto 28px;align-items:start;gap:8px;font-size:12px;line-height:1.45}
+.fs-lg{color:var(--mute)}
+.fs-pq{color:var(--ink);overflow-wrap:anywhere}
+#app .fs-probe-r code{padding:0 6px;border-radius:4px;font-size:11.5px}
+#app .fs-probe-r code.y{background:var(--accbg);color:var(--acc)}
+.fs-probe-r em{font:11px/1.6 var(--mono);font-style:normal;color:var(--mute);text-align:right}
+
+/* sources: the policy book and the bookings */
+.fs-seg{display:flex;flex:none;padding:2px;border-radius:10px;background:var(--raised)}
+.fs-seg button{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:8px;background:none;font-size:13px;font-weight:500;color:var(--dim);white-space:nowrap}
+.fs-seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.fs-seg span{font:11.5px/1 var(--mono);color:var(--mute)}
+.fs-kbody{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 24px;overscroll-behavior:contain}
+.fs-kb-meta{margin:0 0 4px;font:12px/1.5 var(--mono);color:var(--mute)}
+.fs-kbody h3{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px;font-size:12px;font-weight:600;color:var(--dim)}
+.fs-kbody h3 span{font:400 11.5px/1 var(--mono);color:var(--mute)}
+.fs-pol{padding:12px 14px;margin-bottom:8px;border-radius:12px;background:var(--card);border:1px solid var(--line);transition:box-shadow .2s}
+.fs-pol header{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.fs-pol header b{font-size:13.5px;font-weight:600;min-width:0}
+.fs-pol-n{margin-left:auto;font:600 11.5px/1.4 var(--mono);color:var(--acc);white-space:nowrap}
+.fs-pol p{margin:0;font-size:13px;line-height:1.65;color:var(--dim);overflow-wrap:anywhere}
+.fs-pol small{display:block;margin-top:8px;font-size:11.5px;color:var(--mute)}
+.fs-pol.lit{border-color:transparent;box-shadow:inset 3px 0 0 var(--acc),0 0 0 1px var(--line2)}
+.fs-pol.lit p{color:var(--ink)}
+.fs-hl{text-decoration:underline;text-decoration-color:rgba(200,77,22,.6);text-decoration-thickness:2px;text-underline-offset:4px}
+.fs-ord{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.fs-ord.lit{border-color:transparent;box-shadow:inset 3px 0 0 var(--acc),0 0 0 1px var(--line2)}
+.fs-ord-i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--raised);color:var(--dim)}
+.fs-ord-b{flex:1;min-width:0}
+.fs-ord-b div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.fs-ord-b b{font-size:13.5px;font-weight:500}
+.fs-ord-st{font-size:12px;color:var(--mute)}
+.fs-ord.ch .fs-ord-st{color:var(--acc)}
+.fs-ord-b small{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:var(--dim);overflow-wrap:anywhere}
+.fs-ord-b .fs-ord-n{font:12px/1.45 var(--mono);color:var(--acc)}
+.fs-ord-use{flex:none;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--dim)}
+.fs-ord-use:hover{border-color:var(--line2);color:var(--ink)}
+
+/* a narrower computer: the chat, with the steps over the sources */
+@media (min-width:861px) and (max-width:1099px){
+  #app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) minmax(0,1fr)}
+  .fs-chat{grid-row:2/4}
+  .fs-work{grid-column:2;grid-row:2;border-right:0;border-bottom:1px solid var(--line)}
+  .fs-kb{grid-column:2;grid-row:3}
+}
+/* a phone: one column, three tabs */
+@media (max-width:860px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:52px 44px minmax(0,1fr)}
+  .fs-top{padding:0 12px 0 16px;gap:8px}
+  .fs-brand span,.fs-facts{display:none}
+  .fs-new-top{display:inline-flex;margin-left:auto}
+  .fs-tabs{display:flex;gap:4px;padding:4px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+  .fs-tabs button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;background:none;font-size:14px;font-weight:500;color:var(--dim)}
+  .fs-tabs button[aria-selected="true"]{background:var(--raised);color:var(--ink)}
+  .fs-tab-n{font:11.5px/1 var(--mono);color:var(--mute)}
+  .fs-col{grid-column:1;grid-row:3;border-right:0}
+  #app[data-tab="chat"] .fs-work,#app[data-tab="chat"] .fs-kb,#app[data-tab="work"] .fs-chat,#app[data-tab="work"] .fs-kb,#app[data-tab="kb"] .fs-chat,#app[data-tab="kb"] .fs-work{display:none}
+  .fs-hd{display:none}
+  .fs-kb .fs-hd{display:flex;height:52px;padding:0 12px}
+  .fs-kb .fs-hd-t{display:none}
+  .fs-kb .fs-seg{margin:0 auto 0 0}
+  .fs-log{padding:16px 14px;gap:16px}
+  .fs-chips{padding:10px 14px 0}
+  .fs-in{padding:10px 14px 12px}
+  .fs-msg.me{max-width:90%}
+  .fs-steps,.fs-kbody{padding:12px 14px 20px}
+  .fs-pass{grid-template-columns:minmax(0,1fr) 96px}
+  .fs-pass-a{padding:14px 12px 14px 14px}
+  .fs-pass-b{padding:10px 10px 10px 14px}
+  .fs-pass-rt b{font-size:22px}
+  .fs-hand-f div{grid-template-columns:76px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.fs-msg.new,.fs-st.new,.fs-stamp.new{animation:none}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* one set of line icons for the AI agent samples: 24 px box, drawn with the stroke each sample sets (the mini app set plus the agent parts at the end) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/>',
+  docs: '<path d="M8.5 3.5h7l3.5 3.5v11h-10.5z"/><path d="M15.5 3.5V7H19M5.5 7v13.5h10"/>',
+  upload: '<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v4.5h15V15"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  layers: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
+  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>',
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3-9.6 6.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  chart: '<path d="M4 20.5h16M7 17V11M11.5 17V6.5M16 17v-4"/>',
+  trend: '<path d="M3.5 17.5 9 12l3.5 3.5 8-8"/><path d="M15 7.5h5.5V13"/>',
+  filter: '<path d="M4 5h16l-6.200 7.500v6L10.200 20v-7.500z"/>',
+  quote: '<path d="M5 17.500c2.500-.5 4-2.500 4-5.500V7.500H5v4.500h3M14 17.500c2.500-.5 4-2.500 4-5.500V7.500h-4v4.500h3"/>',
+  book: '<path d="M4.500 5.500c2.500-1 5-1 7.500.5v14c-2.500-1.500-5-1.500-7.500-.5zM19.500 5.500c-2.500-1-5-1-7.500.5v14c2.500-1.500 5-1.500 7.500-.5z"/>',
+  hash: '<path d="M9.500 4 8 20M16 4l-1.500 16M4.500 9h15M4 15h15"/>',
+  hourglass: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 9 5 9 8.500s-9 3.500-9 8.500M16.500 3.500c0 5-9 5-9 8.500s9 3.500 9 8.500"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.500a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  handoff: '<circle cx="8" cy="7.500" r="3"/><path d="M3 19.500c.5-3.500 2.500-5.500 5-5.500 1.500 0 2.800.6 3.700 1.700M14 15.500h7M18 12.500l3 3-3 3"/>',
+  eyeoff: '<path d="M4 4l16 16M10.500 6.200A9.600 9.600 0 0 1 12 6c5 0 8.500 6 8.500 6a15 15 0 0 1-2.800 3.300M6.300 7.800C4.500 9.300 3.500 12 3.500 12s3.500 6 8.500 6c1.300 0 2.500-.3 3.500-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  split: '<path d="M12 20.500V13M12 13 6 7M12 13l6-6M6 7V3.500M18 7V3.500M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500"/>',
+  thumb: '<path d="M7.500 10.500v9h-3v-9zM7.500 10.500 11 3.500c1.500 0 2.500 1 2.500 2.500v3h5c1 0 1.800.9 1.600 1.900l-1.400 7c-.2.9-1 1.600-1.900 1.600H7.500"/>',
+};
+
+'use strict';
+/* The kit under every AI agent sample: words in three languages, the address settings, a tour that plays by itself with a visible
+   finger, text that streams in, and a small engine that really does the work the samples show (search over a knowledge base,
+   a map of it, checking a sentence against its sources, reading numbers). Nothing here asks the network for anything.
+   ?lang=zh|en|ms  ?auto=1 (the tour)  ?s=<state> (open on one state)  ?fast=1 (for checks)  ?emb=1 (inside another page: no outer bits) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = { id: '', lang: 'en', W: {}, acts: {}, langFns: [], timers: [], jumps: {}, done: false, started: false, step: '',
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, auto: Q.get('auto') === '1', emb: Q.get('emb') === '1' };
+AG.quick = AG.fast || AG.calm;
+const T = (k, v) => { let s = (AG.W[AG.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const tri = (zh, en, ms) => ({ zh, en, ms });
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[AG.lang] != null ? o[AG.lang] : o.en));
+const pad2 = n => String(n).padStart(2, '0');
+const num = (n, d = 0) => { const f = Math.abs(n).toFixed(d).split('.'); return (n < 0 ? '-' : '') + f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f[1] ? '.' + f[1] : ''); };
+const money = (n, d = 2) => (n < 0 ? '-$' : '$') + num(Math.abs(n), d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dstr = (d, o) => new Intl.DateTimeFormat({ zh: 'zh-CN', en: 'en-GB', ms: 'ms' }[AG.lang], o).format(d);
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+/* text people wrote: **bold**, `code` */
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+/* a seeded random: the same sample plays the same way every time */
+const rng = seed => { let s = seed >>> 0 || 7; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
+
+AG.on = (n, f) => { AG.acts[n] = f; };
+AG.onLang = f => { AG.langFns.push(f); };
+AG.after = (ms, f) => { const id = setTimeout(f, AG.fast ? ms / 10 : (AG.calm ? Math.min(ms, 60) : ms)); AG.timers.push(id); return id; };
+AG.every = (ms, f) => { const id = setInterval(f, AG.fast ? Math.max(16, ms / 10) : ms); AG.timers.push(id); return id; };
+AG.sleep = ms => new Promise(r => AG.after(ms, r));
+AG.raf = f => AG.quick ? f() : requestAnimationFrame(() => requestAnimationFrame(f));
+
+/* every [data-a] in the page is an action: data-a="name" or "name:arg" */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+  const [n, ...rest] = t.dataset.a.split(':'), f = AG.acts[n]; if (!f) return;
+  e.preventDefault(); f(t, rest.join(':'), e);
+});
+
+AG.setLang = l => {
+  if (!LANGS.includes(l)) return; AG.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  $$('.ag-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const out = $('.ag-out'); if (out) out.innerHTML = T('k.out');
+  AG.langFns.forEach(f => f(l));
+};
+
+/* streaming text: the words arrive the way a model writes them. Resolves when it is all there. */
+AG.stream = (el, text, o = {}) => new Promise(res => {
+  const html = o.html ? text : fmt(text);
+  if (AG.quick || !el) { if (el) el.innerHTML = html; res(); return; }
+  const parts = html.match(/<[^>]+>|&[#\w]+;|[　-鿿＀-￯]|[^\s<&　-鿿＀-￯]+\s*|\s+/g) || [];
+  const cps = o.cps || 70; let i = 0, out = '', last = performance.now(), acc = 0;
+  el.classList.add('ag-typing');
+  const tick = now => {
+    acc += (now - last) / 1000 * cps; last = now;
+    while (acc >= 1 && i < parts.length) { const p = parts[i++]; out += p; if (p[0] !== '<' && p[0] !== '&') acc -= Math.max(1, Math.min(4, p.trim().length / 2)); }
+    el.innerHTML = out;
+    if (i < parts.length) requestAnimationFrame(tick); else { el.classList.remove('ag-typing'); res(); }
+  };
+  requestAnimationFrame(tick);
+});
+
+/* a small note at the bottom of the page */
+AG.toast = (text, ms = 2200) => {
+  let t = $('.ag-toast'); if (!t) { t = document.createElement('div'); t.className = 'ag-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = fmt(text); t.classList.add('on'); clearTimeout(t._h); t._h = AG.after(ms, () => t.classList.remove('on'));
+};
+
+/* ---------- the engine: real search, a real map, real checks ---------- */
+const STOP = new Set(('the a an of to in is are was were be been and or for on with at by it its this that these those as from not no can do does did ' +
+  'i you he she we they my your our their me us him her them what which who how when where why will would should could if then than so ' +
+  'yang dan di ke dari untuk ini itu adalah saya anda kami kita dengan boleh apa bagaimana bila mana ada tidak akan sudah pada atau juga oleh ' +
+  'dalam satu para lagi masih hanya mahu ingin tolong').split(' '));
+const ZSTOP = new Set('的了吗是我你他她它在和有么呢吧啊呀哦嗯也就都还要个这那些'.split(''));
+const E = {
+  /* words of a text: Latin and Malay words (light stemming), Chinese single characters and pairs */
+  tok(s) {
+    const out = [], low = String(s || '').toLowerCase().replace(/[’']/g, '');
+    for (const m of low.matchAll(/[a-z0-9][a-z0-9-]*|[一-鿿]+/g)) {
+      const w = m[0];
+      if (/[一-鿿]/.test(w)) {
+        const cs = [...w];
+        cs.forEach((c, i) => { if (!ZSTOP.has(c)) out.push(c); if (i + 1 < cs.length) out.push(c + cs[i + 1]); });
+      } else {
+        if (STOP.has(w)) continue;
+        if (w.includes('-')) w.split('-').forEach(part => { if (part.length > 1 && !STOP.has(part)) out.push(part); });
+        let x = w;
+        if (x.length > 4 && /ies$/.test(x)) x = x.slice(0, -3) + 'y'; else if (x.length > 3 && /[^s]s$/.test(x)) x = x.slice(0, -1);
+        if (x.length > 5 && /ing$/.test(x)) x = x.slice(0, -3); else if (x.length > 4 && /ed$/.test(x)) x = x.slice(0, -2);
+        out.push(x);
+      }
+    }
+    return out;
+  },
+  /* split a document into pieces of about n characters, on paragraph and sentence edges */
+  chunk(text, n = 420) {
+    const paras = String(text).split(/\n\s*\n|\n(?=[#•\-\d]+[.)\s])/).map(s => s.trim()).filter(Boolean), out = [];
+    for (const p of paras) {
+      if (p.length <= n) { out.push(p); continue; }
+      let cur = '';
+      for (const s of E.sents(p)) { if ((cur + s).length > n && cur) { out.push(cur.trim()); cur = ''; } cur += s + (/[一-鿿]$/.test(s) ? '' : ' '); }
+      if (cur.trim()) out.push(cur.trim());
+    }
+    return out;
+  },
+  sents(text) {
+    return String(text).replace(/([。！？!?])(?=\S)/g, '$1\u0000').replace(/([.!?])\s+(?=[A-Z0-9"“(])/g, '$1\u0000').split('\u0000').map(s => s.trim()).filter(Boolean);
+  },
+  /* BM25 over pieces {id, text, ...}: search(q, k) -> [{c, s, hits}] best first */
+  index(pieces) {
+    const docs = pieces.map(c => { const t = E.tok((c.title ? c.title + ' ' : '') + c.text), tf = new Map(); t.forEach(w => tf.set(w, (tf.get(w) || 0) + 1)); return { c, tf, n: t.length }; });
+    const df = new Map(); docs.forEach(d => d.tf.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1)));
+    const N = docs.length, avg = docs.reduce((a, d) => a + d.n, 0) / Math.max(1, N), k1 = 1.2, b = .75;
+    const idf = w => { const n = df.get(w) || 0; return Math.log(1 + (N - n + .5) / (n + .5)); };
+    return { size: N, docs, df, idf,
+      search(q, k = 5) {
+        const qs = [...new Set(E.tok(q))];
+        return docs.map(d => { let s = 0; const hits = [];
+          qs.forEach(w => { const f = d.tf.get(w); if (!f) return; hits.push(w); s += idf(w) * f * (k1 + 1) / (f + k1 * (1 - b + b * d.n / avg)); });
+          return { c: d.c, s, hits }; }).filter(r => r.s > 0).sort((a, b2) => b2.s - a.s).slice(0, k);
+      },
+      vec(d) { const v = new Map(); let n2 = 0; d.tf.forEach((f, w) => { const x = (1 + Math.log(f)) * idf(w); v.set(w, x); n2 += x * x; }); n2 = Math.sqrt(n2) || 1; v.forEach((x, w) => v.set(w, x / n2)); return v; } };
+  },
+  dot(a, b) { let s = 0; if (a.size > b.size) [a, b] = [b, a]; a.forEach((x, w) => { const y = b.get(w); if (y) s += x * y; }); return s; },
+  /* two-dimensional map of the pieces (principal components of their word vectors, through the Gram matrix) */
+  map(ix) {
+    const V = ix.docs.map(d => ix.vec(d)), n = V.length; if (n < 3) return V.map((_, i) => [i, 0]);
+    const G = V.map(a => V.map(b => E.dot(a, b)));
+    const rm = G.map(r => r.reduce((x, y) => x + y, 0) / n), tm = rm.reduce((x, y) => x + y, 0) / n;
+    const C = G.map((r, i) => r.map((g, j) => g - rm[i] - rm[j] + tm));
+    const eig = (M, skip) => { let v = M.map((_, i) => Math.sin(i * 1.7 + 1)), lam = 0;
+      for (let it = 0; it < 80; it++) { let w = M.map(r => r.reduce((s, x, j) => s + x * v[j], 0));
+        if (skip) { const d = w.reduce((s, x, i) => s + x * skip[i], 0); w = w.map((x, i) => x - d * skip[i]); }
+        lam = Math.sqrt(w.reduce((s, x) => s + x * x, 0)) || 1; v = w.map(x => x / lam); }
+      return [v, lam]; };
+    const [v1, l1] = eig(C), [v2, l2] = eig(C, v1);
+    return v1.map((x, i) => [x * Math.sqrt(l1), v2[i] * Math.sqrt(l2)]);
+  },
+  /* how much of a sentence its best source carries: share of the sentence's words found there */
+  support(sentence, sources) {
+    const st = [...new Set(E.tok(sentence).filter(w => !/^\d+$/.test(w) || w.length > 1))]; if (!st.length) return { i: -1, cov: 1, miss: [] };
+    let best = { i: -1, cov: 0, miss: st };
+    sources.forEach((src, i) => { const set = new Set(E.tok(src)); const miss = st.filter(w => !set.has(w)); const cov = 1 - miss.length / st.length; if (cov > best.cov) best = { i, cov, miss }; });
+    const nb = E.nums(sentence).filter(x => best.i >= 0 && !E.nums(sources[best.i]).some(y => Math.abs(y - x) < 1e-9));
+    return Object.assign(best, { badNums: nb });
+  },
+  /* the same, against several sources read together (a sentence may draw on two of them) */
+  cover(sentence, sources) {
+    const st = [...new Set(E.tok(sentence))]; if (!st.length) return { cov: 1, miss: [], badNums: [] };
+    const set = new Set(sources.flatMap(x => E.tok(x))), miss = st.filter(w => !set.has(w)), all = sources.join(' ');
+    return { cov: 1 - miss.length / st.length, miss, badNums: E.nums(sentence).filter(x => !E.nums(all).some(y => Math.abs(y - x) < 1e-9)) };
+  },
+  nums(s) { return (String(s).match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => parseFloat(x.replace(/,/g, ''))).filter(x => !isNaN(x)); },
+  /* mark the words of terms inside a text (escaped first) */
+  mark(text, terms) {
+    const html = esc(text); if (!terms || !terms.length) return html;
+    const lat = terms.filter(t => /^[a-z0-9-]+$/.test(t)).map(t => t.replace(/[-]/g, '\\-'));
+    /* Chinese: whole terms only, longest first, never a lone everyday character */
+    const han = [...new Set(terms.filter(t => /[一-鿿]/.test(t) && ![...t].every(c => ZSTOP.has(c))))].sort((a, b) => b.length - a.length);
+    let re = [];
+    if (lat.length) re.push(`\\b(?:${lat.join('|')})[a-z]*`);
+    if (han.length) re.push(han.join('|'));
+    if (!re.length) return html;
+    return html.replace(new RegExp(re.join('|'), 'gi'), m => `<mark>${m}</mark>`);
+  },
+};
+
+/* ---------- the tour: a visible finger that really taps, types and drops ---------- */
+const A = (() => {
+  let f = null;
+  const finger = () => { if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const el = s => typeof s === 'string' ? $(s) : s;
+  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 22)]; };
+  const move = async (e, ms = 520) => {
+    const fi = finger(); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const [x, y] = center(e); fi.classList.add('on');
+    fi.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; fi.style.transform = `translate(${x - 14}px,${y - 14}px)`;
+    await AG.sleep(AG.quick ? 0 : ms + 60);
+  };
+  const press = async () => { const fi = finger(); fi.classList.add('down'); await AG.sleep(140); fi.classList.remove('down'); };
+  return {
+    async tap(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await press(); e.focus && e.focus({ preventScroll: true }); e.click(); await AG.sleep(o.after != null ? o.after : 260); return e; },
+    async hover(s, o = {}) { const e = await A.until(() => el(s), 6000, s); await move(e, o.ms); e.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true })); await AG.sleep(o.after || 400); return e; },
+    async type(s, text, o = {}) {
+      const e = await A.tap(s, { after: 120 }); e.value = '';
+      const cs = [...text], d = AG.quick ? 0 : 1000 / (o.cps || 16);
+      for (const c of cs) { e.value += c; e.dispatchEvent(new Event('input', { bubbles: true })); if (d) await new Promise(r => setTimeout(r, d * (0.6 + Math.random() * 0.8))); }
+      if (o.enter) { e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }
+      await AG.sleep(o.after != null ? o.after : 300); return e;
+    },
+    /* drop files made from text onto an element: [{name, text, type}] */
+    async drop(s, files, o = {}) {
+      const e = await A.until(() => el(s), 6000, s); await move(e, o.ms || 700);
+      const dt = new DataTransfer(); files.forEach(x => dt.items.add(new File([x.text], x.name, { type: x.type || 'text/plain' })));
+      ['dragenter', 'dragover'].forEach(t => e.dispatchEvent(new DragEvent(t, { dataTransfer: dt, bubbles: true, cancelable: true })));
+      await AG.sleep(500); e.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); await press(); await AG.sleep(o.after || 400);
+    },
+    async scroll(s, o = {}) { const e = await A.until(() => el(s), 6000, s); e.scrollIntoView({ behavior: AG.quick ? 'auto' : 'smooth', block: o.block || 'center' }); await AG.sleep(o.after || 500); return e; },
+    wait: ms => AG.sleep(ms),
+    /* wait until f() is truthy; resolves with its value; rejects after ms */
+    until(fn, ms = 8000, what = '') {
+      return new Promise((res, rej) => { const t0 = performance.now(); const go = () => { let v; try { v = fn(); } catch (x) { v = null; }
+        if (v) { res(v); return; } if (performance.now() - t0 > (AG.fast ? ms * 3 : ms)) { rej(new Error('waited too long for ' + what)); return; }
+        setTimeout(go, 40); }; go(); });
+    },
+    rest() { if (f) f.classList.remove('on'); },
+  };
+})();
+
+/* ---------- start ---------- */
+AG.boot = async o => {
+  AG.id = o.id; AG.jumps = o.jumps || {}; AG.end = o.end || (() => AG.done);
+  const pick = Q.get('lang'), nav = (navigator.language || 'en').toLowerCase();
+  AG.lang = LANGS.includes(pick) ? pick : nav.startsWith('zh') ? 'zh' : nav.startsWith('ms') ? 'ms' : 'en';
+  document.documentElement.classList.toggle('ag-quick', AG.quick); document.documentElement.classList.toggle('ag-emb', AG.emb);
+  if (!AG.emb) {   /* a strip under the sample, in the page's flow, so it never covers the sample's own buttons */
+    const strip = document.createElement('div'); strip.className = 'ag-strip';
+    strip.innerHTML = `<p class="ag-out"></p><div class="ag-lang" role="group" aria-label="Language">${LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="false">${{ zh: '中文', en: 'EN', ms: 'BM' }[l]}</button>`).join('')}</div>`;
+    $('.ag-lang', strip).addEventListener('click', e => { const b = e.target.closest('button'); if (b) AG.setLang(b.dataset.l); });
+    document.body.appendChild(strip);
+  }
+  AG.setLang(AG.lang);
+  await o.init();
+  const s = Q.get('s');
+  if (s && AG.jumps[s]) { await AG.jumps[s](); AG.step = 's:' + s; }
+  AG.started = true;
+  if (AG.auto && o.tour) {
+    try { await AG.sleep(600); await o.tour(); } catch (err) { console.error('tour stopped: ' + err.message); }
+    A.rest(); AG.done = true;
+  }
+};
+window.AG = AG;
+
+AG.W = {"zh":{"k.out":"样板智能体 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/agents\">Dinamics</a> 制作","k.send":"发送","k.you":"你","k.agent":"智能体","k.sources":"出处","k.thinking":"正在想…","k.done":"完成","k.cancel":"取消","k.approve":"批准","k.reject":"不批准","k.edit":"改一下","k.copy":"复制","k.copied":"已复制","k.close":"关闭","app.title":"远帆旅行 Farsail · 客服智能体","fs.brand":"远帆旅行","fs.role":"客服智能体","fs.facts":"{p} 条政策 · {o} 张订单 · 中英马三种语言","fs.col.chat":"对话","fs.col.chat2":"客人看到的","fs.col.work":"过程","fs.col.work2":"智能体在做的","fs.col.kb":"原文","fs.col.kb2":"回答的依据","fs.kb.pol":"政策","fs.kb.ord":"订单","fs.kb.meta":"{p} 条 · {n} 段 · 建索引 {ms}","fs.kb.ometa":"{n} 张 · 改过的会标出来","fs.kb.lang":"这一段是{lang}原文，跟客人用的语言一样","fs.kb.src":"出处 {n}","fs.new":"新对话","fs.ph":"问行李、改期、退款…","fs.hi":"我是远帆旅行的客服智能体。行李、改期、退款、签证材料都能问，我写的每句话都标出处；要改订单，报上订单号就行。","fs.demo":"样板：回答由样板里写好的说法拼成；检索、查订单、算钱都是真算的。","fs.agent":"远帆智能体","fs.cite":"出处 {n}","fs.steps":"{n} 步","fs.srcs":"{n} 处出处","fs.srcs1":"1 处出处","fs.seesteps":"看过程","fs.turn":"第 {n} 轮","fs.work.meta":"{n} 步 · 计算用了 {ms}","fs.idle":"还没有问题。问一句，智能体的每一步都会出现在这里。","fs.c.q1":"能托运几件行李","fs.c.q2":"去程晚 3 天","fs.c.q3":"急事要全额退款","fs.c.q_pet":"带猫上飞机","fs.c.q_visa":"签证材料","fs.c.q_flex":"取消 FS-24805","fs.c.q_none":"能带无人机吗","fs.q1":"我订的是 FS-24817，能托运几件行李？我有个箱子 26 公斤。","fs.q2":"去程能不能改晚 3 天？","fs.q3":"FS-24790 我去不了了，家里出了急事。全额退给我，马上！","fs.q_pet":"我想带我的猫上飞机，猫连笼子 6 公斤。","fs.q_visa":"办签证要准备什么材料？","fs.q_flex":"帮我取消 FS-24805，能退多少？","fs.q_none":"我能带无人机上飞机吗？","fs.s.read":"读懂问题","fs.s.search":"检索政策","fs.s.order":"查订单","fs.s.calc":"算钱","fs.s.recalc":"换一天重算","fs.s.fares":"查其他日期的票价","fs.s.write":"写回答，逐句对出处","fs.s.wait":"等客人确认","fs.s.apply":"改订单","fs.s.refund":"开退款单","fs.s.credit":"开旅行金","fs.s.summary":"写交接摘要","fs.s.hand":"转给值班的人","fs.s.probe":"同一句换两种语言再查","fs.s.askid":"问客人要订单号","fs.s.none":"政策里没有","fs.l.zh":"中文","fs.l.en":"英文","fs.l.ms":"马来文","fs.i.bag":"问行李","fs.i.move":"要改期","fs.i.refund":"要退款","fs.i.ask":"问政策","fs.i.human":"要找人","fs.i.order":"查订单","fs.i.confirm":"同意","fs.e.kg":"{n} 公斤","fs.e.later":"晚 {n} 天","fs.e.earlier":"早 {n} 天","fs.e.full":"要全额","fs.e.upset":"情绪着急","fs.e.prev":"沿用 {id}","fs.d.search":"{n} 段里找，问题里有 {k} 个关键词","fs.d.none":"最接近的一段只对上 {c}% 的关键词","fs.d.miss":"没对上：{w}","fs.d.check":"{k}/{n} 句对上了出处","fs.d.waiting":"还在等 · {s} 秒","fs.d.ok":"客人 {s} 秒后点了确认","fs.d.no":"客人没有确认，什么都没改","fs.d.fares":"{n} 天 · {lo} 到 {hi}","fs.d.apply":"去程 {a} → {b} · 改期单 {chg}","fs.d.rf":"{rf} · {amt} · 订单状态改为已取消","fs.d.hand":"{who} · {desk} · 排第 1 位","fs.d.same":"三种问法都落在 {code}","fs.d.diff":"三种问法落在不同的政策","fs.x.bag":"托运 行李 额度 超重","fs.x.move":"改期 日期 手续费 差额","fs.x.refund":"取消 机票 票价 退","fs.x.hrefund":"取消 酒店 房间 退款","fs.x.trefund":"取消 跟团 团费 订金","fs.x.hmove":"酒店 房间 改日期","fs.x.fresh":"订票后 24 小时内 全额退款","fs.x.credit":"旅行金","fs.x.full":"规则以外 例外 由人来决定","fs.d.plus":"意图补的词：{w}","fs.pr.btn":"换两种语言再问一遍","fs.o.pax":"{n} 人","fs.o.pax1":"1 人","fs.o.ret":"往返 2 段","fs.o.one":"单程 1 段","fs.o.ins_none":"没有保险","fs.o.ins_basic":"Basic 保险","fs.o.ins_plus":"Plus 保险","fs.o.hrs":"{n} 小时后出发","fs.o.days":"{n} 天后出发","fs.o.nights":"{n} 晚","fs.o.ppl":"{n} 人","fs.o.rate_flex":"Flexible 价","fs.o.rate_saver":"Saver 价","fs.o.k.flight":"机票","fs.o.k.hotel":"酒店","fs.o.k.tour":"跟团","fs.o.st.ok":"已确认","fs.o.st.moved":"已改期","fs.o.st.cancel":"已取消","fs.o.st.credit":"已换旅行金","fs.o.st.hand":"值班的人在看","fs.o.use":"拿这张问","fs.o.notfound":"没有这张订单","fs.o.paid":"已付 {amt}","fs.o.tax":"机场税 {amt} / 人","fs.p.out":"去程","fs.p.ret":"回程","fs.p.fare":"票价","fs.p.pax":"乘客","fs.p.bags":"托运","fs.p.nobag":"不含","fs.p.stamp":"已改期 {chg}","fs.qc.title":"改期报价 · {id}","fs.qc.new":"新票价 {a} × {n}","fs.qc.old":"已付票价 {a} × {n}","fs.qc.diff":"要补的差价","fs.qc.kept":"差价不退（{fam}）","fs.qc.credit":"差价退成旅行金","fs.qc.fee":"手续费 {a} × {n}","fs.qc.total":"合计","fs.qc.ok":"确认改期","fs.qc.no":"先不改","fs.qc.cal":"去程日期","fs.qc.cheap":"最省","fs.qc.now":"原日期","fs.qc.done":"已确认 · {chg}","fs.qc.dropped":"没有改","fs.rc.title":"退款单 {rf}","fs.rc.ctitle":"旅行金 {rf}","fs.rc.for":"订单 {id}","fs.rc.to":"退回你付款的卡 · 7–14 个工作日","fs.rc.valid":"远帆的订单都能用 · 12 个月内有效","fs.hc.title":"交接摘要","fs.hc.sent":"已转给 {who}","fs.hc.notice":"{who} 会看到订单、你的要求和我已经做了的事，你不用再说一遍。","fs.hc.to":"给 {who} · {desk}","fs.hc.order":"订单","fs.hc.issue":"问题","fs.hc.did":"已经做了","fs.hc.want":"客人要","fs.hc.mood":"情绪","fs.hc.next":"建议","fs.hc.st":"{who} 已收到 · 排第 1 位 · 约 {min} 分钟接手","fs.hc.later":"{who} {open} 上班后第一个看","fs.hc.i_ref":"去不了（{why}），要全额退款","fs.hc.i_q":"问：「{q}」","fs.why.family":"家里有急事","fs.why.none":"没说原因","fs.hc.d_look":"查了订单：{o}","fs.hc.d_rule":"按 {code} 算出可退 {amt}","fs.hc.d_rf":"客人同意后开了退款单 {rf}（{amt}）","fs.hc.d_ins":"没有 Plus 保险，不能理赔（{code}）","fs.hc.d_search":"查了 {n} 段政策，没有现成规定","fs.hc.d_found":"查了 {n} 段政策，最近的是 {code}","fs.hc.d_promise":"没有答应任何例外","fs.hc.w_rest":"其余的 {rest} 也退回（规则之外）","fs.hc.w_person":"跟人说","fs.mood.upset":"着急、不高兴","fs.mood.calm":"平静","fs.hc.n_ref":"看能否按家庭急事例外退还其余部分；客人在线等","fs.hc.n_q":"回答客人的问题，政策里没有现成规定","fs.hc.n_gen":"接手这段对话","fs.desk.24":"24 小时值班台","fs.desk.day":"旅行顾问组","fs.r.ret":"往返 2 段","fs.r.one":"单程 1 段","fs.n.bag1":"{n} 件行李","fs.n.bags":"{n} 件行李","fs.a.allow":"{id} 是 {fam} 票价，每位乘客可以托运 {bags}，每件最重 {kg} 公斤 [1]。","fs.a.allow0":"{id} 是 Lite 票价，不含托运行李 [1]。","fs.a.bag_ok":"{w} 公斤没有超过 {kg} 公斤，在额度以内，不用另外付钱 [1]。","fs.a.bag_over":"{w} 公斤超过 {kg} 公斤，算超重：每件每段航班 {fee} [2]。{route}，超重费一共 **{total}** [3]。","fs.a.split_more":"分到第二件行李要 {extra}，比超重贵 {d}，付超重更省 [2][3]。","fs.a.split_less":"分到第二件行李只要 {extra}，比超重省 {d} [2][3]。","fs.a.bag_heavy":"超过 {max} 公斤的行李不收，要把东西分到第二件行李里 [2]。加购一件是每件每段航班 {fee}，你的行程一共 **{total}** [3]。","fs.a.bag_lite":"要托运就得加购一件：每件每段航班 {fee}，你的行程一共 **{total}** [2][3]。","fs.a.bag_tell":"行李超过 {kg} 公斤的话，告诉我重量，我帮你算。","fs.a.need_id":"报一下订单号（FS- 开头），我帮你查。","fs.a.no_id":"订单 {id} 我没找到。订单号在确认邮件里，FS- 开头、后面 5 位数字。","fs.a.not_flight":"{id} 不是机票订单，我按政策回答：","fs.a.m_rule":"{id} 是 {fam} 票价，可以改期：每位乘客每改一次收 {fee} 手续费，再补票价差额 [1]。","fs.a.m_rule0":"{id} 是 Flex 票价，改期不收手续费，只补票价差额 [1]。","fs.a.m_up":"改到 {date}，新票价 {nf}，比原来的 {of} 贵 {d}；{pax}一共要付 **{total}** [2]。","fs.a.m_down":"改到 {date}，新票价 {nf}，比原来的 {of} 低；{fam} 不退差额，{pax}只付手续费 **{total}** [1][2]。","fs.a.m_downflex":"改到 {date}，新票价 {nf}，比原来的 {of} 低，差额 {credit} 退成旅行金 [1][2]。","fs.a.m_tip":"{date} 最省：新票价 {nf}，合计只要 **{total}** [2]。","fs.a.m_confirm":"你点「确认改期」我才会改。","fs.a.m_lite":"{id} 是 Lite 票价，按规则不能改期 [1]。可以取消、只退机场税，或者转给值班的人。","fs.a.m_late":"离出发不到 {h} 小时，已经不能改期 [1]。可以转给值班的人。","fs.a.m_after":"新的去程不能晚于回程 {date} [1]。挑一个更早的日子吧。","fs.a.m_pick":"想改到哪天？下面是去程前后几天的票价，点一天我就算给你看 [1]。","fs.a.m_done":"改好了：新的去程是 {date} {time}，改期单 {chg}，{total} 从你付款的卡扣。新的行程单在下面。","fs.a.m_kept":"好，没有改，{date} 的航班照旧。","fs.a.m_same":"改到 {date}，新票价还是 {nf}；{pax}只付手续费 **{total}** [1][2]。","fs.a.r_lite":"{id} 是 Lite 票价，取消只退机场税，这张能退 **{amt}** [1]。","fs.a.r_classic":"{id} 是 Classic 票价，取消每位乘客扣 {fee} 取消费，能退 **{amt}** [1]。","fs.a.r_flex":"{id} 是 Flex 票价，取消每位乘客只扣 {fee} 服务费，能退 **{amt}** [1]。","fs.a.r_free":"{id} 是 24 小时内订的、离出发还有 7 天以上，可以全额退 **{amt}** [1]。","fs.a.r_hfree":"{id} 是 Flexible 价，离入住还有 72 小时以上，取消不收钱，能退 **{amt}** [1]。","fs.a.r_hlate":"{id} 离入住不到 72 小时，取消收第一晚的房费，能退 **{amt}** [1]。","fs.a.r_hsaver":"{id} 是 Saver 价的房间，按规则不退款 [1]。","fs.a.r_tour":"{id} 离出发还有 {days} 天，取消收团费的 {pct}%，能退 **{amt}** [1]。","fs.a.r_tdep":"{id} 离出发还有 {days} 天，取消只扣订金，能退 **{amt}** [1]。","fs.a.r_credit":"也可以换成旅行金 {credit}，是可退金额的 110%，12 个月内有效 [2]。","fs.a.r_full":"全额退款是规则以外的要求，由人来决定，不由我决定；我会交给值班的顾问 [2]。","fs.a.r_noins":"Plus 保险包括因家里有急事取消行程，可这张单没有买保险 [3]。","fs.a.r_offer":"我可以现在就把能退的 {amt} 开退款单，其余的交给值班的人。","fs.a.r_ask":"要我现在开退款单吗？","fs.a.r_zero":"按规则这张单没有能退的钱。要我转给值班的人看看吗？","fs.a.r_done":"退款单 {rf} 开好了：{amt} 会在 7 到 14 个工作日内退回你付款的卡 [1]。","fs.a.c_done":"旅行金 {rf} 开好了：{amt}，12 个月内有效，远帆的订单都能用 [1]。","fs.a.r_kept":"好，先不取消，订单 {id} 照旧。","fs.b.both":"先退 {amt}，再转人工","fs.b.hand":"只转人工","fs.b.refund":"退 {amt}","fs.b.credit":"换旅行金 {amt}","fs.b.no":"先不要","fs.b.human":"转给值班的人","fs.a.lead_rest":"其余的我写成了交接摘要，","fs.a.lead_all":"我把情况写成了交接摘要，","fs.a.h_24":"{lead}交给了值班台的 {who}：24 小时内出发的行程，值班台全天 24 小时接，一般 {min} 分钟内回复 [1]。","fs.a.h_day":"{lead}交给了旅行顾问 {who}：旅行顾问每天 08:00 到 22:00 在线 [1]。","fs.a.h_off":"{lead}留给了旅行顾问 {who}：旅行顾问每天 08:00 到 22:00 在线，{who} 08:00 起回复 [1]。","fs.a.found":"政策里是这么写的：","fs.a.found_end":"我能确定的就这些；别的情况可以转给值班的人。","fs.a.none":"这件事 {n} 条政策里都没有写，我不猜。要我转给值班的人吗？","fs.k.allow":"{fam}：每位乘客 {n} 件，每件最重 {kg} 公斤","fs.k.over":"{w} 公斤超过 {kg} 公斤 {d} 公斤，算超重","fs.k.fee":"超重费：每件每段航班 {a} × {b} 段 = 一共 {c}","fs.k.split":"分到第二件行李：{a} × {b} 段 = {c}","fs.k.extra":"加购行李 {a} × {b} 段 = {c}","fs.k.ok":"{w} kg ≤ {kg} kg，在额度内","fs.k.heavy":"{w} kg > {max} kg，不收","fs.k.cheaper":"第二件行李比超重贵 {d}，付超重更省","fs.k.dearer":"第二件行李比超重省 {d}","fs.k.fare":"{date}：{nf} − {of} = {d} / 人","fs.k.diffpay":"差价 {a} × {n} = {c}","fs.k.diffkept":"新票价更低，{fam} 不退差额","fs.k.diffcred":"新票价更低，差额 {c} 退成旅行金","fs.k.chfee":"手续费 {a} × {n} = {c}","fs.k.total":"合计 {c}","fs.k.best":"最省：{date}，新票价 {nf}，合计只要 {c}","fs.k.paid":"已付 {c}","fs.k.tax":"Lite 只退机场税：{a} × {n} = {c}","fs.k.cfee":"扣 {a} × {n} = {c}","fs.k.back":"能退 {c}","fs.k.rest":"全额 {a} − 能退 {b} = {c}，超出规则","fs.k.credit":"旅行金 {a} × 110% = {c}","fs.k.free":"24 小时内订、{d} 天后出发：全额 {c}","fs.k.hotel":"{n} 晚 × {a} = {c}","fs.k.first":"扣第一晚 {c}","fs.k.saver":"Saver 价不退","fs.k.tour":"离出发 {d} 天，收 {p}%：{c}","fs.k.dep":"离出发 {d} 天，只扣订金 {c}","fs.k.hrs":"离出发 {h} 小时","fs.k.days":"离出发 {d} 天","fs.cat.B":"行李","fs.cat.C":"改期","fs.cat.R":"取消和退款","fs.cat.V":"签证和证件","fs.cat.I":"保险","fs.cat.K":"儿童","fs.cat.P":"宠物","fs.cat.S":"特殊协助","fs.cat.G":"跟团游","fs.cat.X":"人工服务"},"en":{"k.out":"A sample agent with demo content · made by <a href=\"https://dinamics.dev/craft/agents\">Dinamics</a>","k.send":"Send","k.you":"You","k.agent":"Agent","k.sources":"Sources","k.thinking":"Thinking…","k.done":"Done","k.cancel":"Cancel","k.approve":"Approve","k.reject":"Decline","k.edit":"Edit","k.copy":"Copy","k.copied":"Copied","k.close":"Close","app.title":"Farsail Travel · support agent","fs.brand":"Farsail Travel","fs.role":"Support agent","fs.facts":"{p} policies · {o} bookings · Chinese, English, Malay","fs.col.chat":"Chat","fs.col.chat2":"what the customer sees","fs.col.work":"Steps","fs.col.work2":"what the agent does","fs.col.kb":"Sources","fs.col.kb2":"what it answers from","fs.kb.pol":"Policies","fs.kb.ord":"Bookings","fs.kb.meta":"{p} policies · {n} passages · indexed in {ms}","fs.kb.ometa":"{n} bookings · changes show here","fs.kb.lang":"Shown in {lang}, the language the customer wrote in","fs.kb.src":"Source {n}","fs.new":"New chat","fs.ph":"Ask about bags, dates, refunds…","fs.hi":"I am the Farsail Travel support agent. Ask about bags, date changes, refunds or visa papers; every sentence I write shows its source. To change a booking, give me its number.","fs.demo":"A sample: replies are put together from lines written into the sample; the search, the booking lookups and the sums really run.","fs.agent":"Farsail agent","fs.cite":"Source {n}","fs.steps":"{n} steps","fs.srcs":"{n} sources","fs.srcs1":"1 source","fs.seesteps":"See the steps","fs.turn":"Turn {n}","fs.work.meta":"{n} steps · {ms} of work","fs.idle":"No question yet. Ask one and every step the agent takes shows up here.","fs.c.q1":"Checked bags","fs.c.q2":"Fly 3 days later","fs.c.q3":"Urgent full refund","fs.c.q_pet":"Flying with a cat","fs.c.q_visa":"Visa papers","fs.c.q_flex":"Cancel FS-24805","fs.c.q_none":"Can I take a drone","fs.q1":"I booked FS-24817. How many bags can I check in? One of mine is 26 kg.","fs.q2":"Can I move my outbound flight 3 days later?","fs.q3":"FS-24790: I cannot go, there is a family emergency. Give me a full refund, now!","fs.q_pet":"Can my cat fly in the cabin with me? With the carrier she is 6 kg.","fs.q_visa":"What do you need from me for the visa service?","fs.q_flex":"Please cancel FS-24805. How much comes back?","fs.q_none":"Can I take my drone on the plane?","fs.s.read":"Reading the question","fs.s.search":"Searching the policies","fs.s.order":"Looking up the booking","fs.s.calc":"Working out the money","fs.s.recalc":"Working it out again","fs.s.fares":"Fares on other dates","fs.s.write":"Writing the reply, checking each sentence","fs.s.wait":"Waiting for the customer","fs.s.apply":"Changing the booking","fs.s.refund":"Opening a refund note","fs.s.credit":"Opening travel credit","fs.s.summary":"Writing the handover","fs.s.hand":"Passing to the person on duty","fs.s.probe":"The same question in two other languages","fs.s.askid":"Asking for the booking number","fs.s.none":"Not in the policies","fs.l.zh":"Chinese","fs.l.en":"English","fs.l.ms":"Malay","fs.i.bag":"baggage","fs.i.move":"date change","fs.i.refund":"refund","fs.i.ask":"policy question","fs.i.human":"wants a person","fs.i.order":"booking","fs.i.confirm":"agrees","fs.e.kg":"{n} kg","fs.e.later":"{n} days later","fs.e.earlier":"{n} days earlier","fs.e.full":"wants it all back","fs.e.upset":"upset","fs.e.prev":"{id} from earlier","fs.d.search":"{n} passages, {k} key words in the question","fs.d.none":"The closest passage matches only {c}% of the key words","fs.d.miss":"Not found: {w}","fs.d.check":"{k} of {n} sentences found in a source","fs.d.waiting":"still waiting · {s} s","fs.d.ok":"confirmed after {s} s","fs.d.no":"not confirmed, nothing changed","fs.d.fares":"{n} days · {lo} to {hi}","fs.d.apply":"Outbound {a} → {b} · change note {chg}","fs.d.rf":"{rf} · {amt} · booking marked cancelled","fs.d.hand":"{who} · {desk} · first in line","fs.d.same":"All three land on {code}","fs.d.diff":"The three land on different policies","fs.x.bag":"checked bag allowance overweight","fs.x.move":"change date fee fare difference","fs.x.refund":"cancel flight ticket price come back","fs.x.hrefund":"cancel hotel room refundable","fs.x.trefund":"cancel tour price deposit","fs.x.hmove":"hotel room new dates","fs.x.fresh":"booked within 24 hours full refund","fs.x.credit":"travel credit","fs.x.full":"outside the rules exception decided by a person","fs.d.plus":"Added for the intent: {w}","fs.pr.btn":"Ask it in the other two languages","fs.o.pax":"{n} people","fs.o.pax1":"1 person","fs.o.ret":"return, 2 flights","fs.o.one":"one way, 1 flight","fs.o.ins_none":"no insurance","fs.o.ins_basic":"Basic insurance","fs.o.ins_plus":"Plus insurance","fs.o.hrs":"leaves in {n} hours","fs.o.days":"leaves in {n} days","fs.o.nights":"{n} nights","fs.o.ppl":"{n} travellers","fs.o.rate_flex":"flexible rate","fs.o.rate_saver":"saver rate","fs.o.k.flight":"Flight","fs.o.k.hotel":"Hotel","fs.o.k.tour":"Tour","fs.o.st.ok":"Confirmed","fs.o.st.moved":"Rebooked","fs.o.st.cancel":"Cancelled","fs.o.st.credit":"Credit issued","fs.o.st.hand":"With a person","fs.o.use":"Ask about it","fs.o.notfound":"No such booking","fs.o.paid":"paid {amt}","fs.o.tax":"airport taxes {amt} each","fs.p.out":"Out","fs.p.ret":"Back","fs.p.fare":"Fare","fs.p.pax":"Seats","fs.p.bags":"Bags","fs.p.nobag":"none","fs.p.stamp":"Rebooked {chg}","fs.qc.title":"Change quote · {id}","fs.qc.new":"New fare {a} × {n}","fs.qc.old":"Fare paid {a} × {n}","fs.qc.diff":"Difference to pay","fs.qc.kept":"Difference kept ({fam})","fs.qc.credit":"Difference as travel credit","fs.qc.fee":"Change fee {a} × {n}","fs.qc.total":"Total to pay","fs.qc.ok":"Confirm the change","fs.qc.no":"Keep my flight","fs.qc.cal":"Outbound date","fs.qc.cheap":"cheapest","fs.qc.now":"booked","fs.qc.done":"Confirmed · {chg}","fs.qc.dropped":"Not changed","fs.rc.title":"Refund note {rf}","fs.rc.ctitle":"Travel credit {rf}","fs.rc.for":"Booking {id}","fs.rc.to":"Back to your card · 7–14 working days","fs.rc.valid":"Any Farsail booking · valid 12 months","fs.hc.title":"Handover","fs.hc.sent":"Passed to {who}","fs.hc.notice":"{who} sees the booking, your request and what I have done, so you will not have to repeat it.","fs.hc.to":"To {who} · {desk}","fs.hc.order":"Booking","fs.hc.issue":"Issue","fs.hc.did":"Done so far","fs.hc.want":"Wants","fs.hc.mood":"Mood","fs.hc.next":"Next","fs.hc.st":"{who} has it · first in line · about {min} min","fs.hc.later":"{who} picks it up first at {open}","fs.hc.i_ref":"Cannot travel ({why}) and wants a full refund","fs.hc.i_q":"Asked: “{q}”","fs.why.family":"family emergency","fs.why.none":"no reason given","fs.hc.d_look":"Looked up the booking: {o}","fs.hc.d_rule":"Worked out {amt} refundable under {code}","fs.hc.d_rf":"Opened refund note {rf} for {amt} with the customer’s OK","fs.hc.d_ins":"No Plus insurance, so no claim ({code})","fs.hc.d_search":"Searched {n} passages; no policy covers it","fs.hc.d_found":"Searched {n} passages; closest is {code}","fs.hc.d_promise":"Promised no exception","fs.hc.w_rest":"The other {rest} back too (outside the rules)","fs.hc.w_person":"To talk to a person","fs.mood.upset":"Upset, in a hurry","fs.mood.calm":"Calm","fs.hc.n_ref":"Decide whether the rest can come back as a family-emergency exception; the customer is waiting","fs.hc.n_q":"Answer the question; no policy covers it","fs.hc.n_gen":"Take over the chat","fs.desk.24":"duty desk","fs.desk.day":"advisor team","fs.r.ret":"a return trip of 2 flights","fs.r.one":"one way, 1 flight","fs.n.bag1":"{n} bag","fs.n.bags":"{n} bags","fs.a.allow":"{id} is a {fam} fare: each passenger may check in {bags} of up to {kg} kg [1].","fs.a.allow0":"{id} is a Lite fare, which has no checked bag [1].","fs.a.bag_ok":"At {w} kg the bag is not over {kg} kg, so it fits the allowance and there is nothing extra to pay [1].","fs.a.bag_over":"At {w} kg the bag is over {kg} kg, so it counts as overweight: {fee} per bag, per flight [2]. Your booking is {route}, so overweight comes to **{total}** in all [3].","fs.a.split_more":"A second bag would cost {extra}, {d} more, so overweight is cheaper [2][3].","fs.a.split_less":"A second bag would cost only {extra}, {d} less than overweight [2][3].","fs.a.bag_heavy":"Bags over {max} kg are not accepted, so the weight has to go into a second bag [2]. An extra bag is {fee} per bag, per flight, so **{total}** for your trip [3].","fs.a.bag_lite":"To check a bag you add an extra bag: {fee} per bag, per flight, so **{total}** for your trip [2][3].","fs.a.bag_tell":"If a bag is over {kg} kg, tell me its weight and I will work it out.","fs.a.need_id":"Tell me the booking number (it starts with FS-) and I will look it up.","fs.a.no_id":"I cannot find booking {id}. The number is in your confirmation email: FS- and five digits.","fs.a.not_flight":"{id} is not a flight booking, so here is what the policies say:","fs.a.m_rule":"{id} is a {fam} fare, so you can move it: a change fee of {fee} per passenger, per change, plus any fare difference [1].","fs.a.m_rule0":"{id} is a Flex fare: no change fee, you pay only the fare difference [1].","fs.a.m_up":"On {date} the new fare is {nf}, {d} more than the {of} you paid; for {pax} that is **{total}** in all [2].","fs.a.m_down":"On {date} the new fare is {nf}, lower than the {of} you paid; {fam} keeps the difference, so for {pax} you pay only the fee, **{total}** [1][2].","fs.a.m_downflex":"On {date} the new fare is {nf}, lower than the {of} you paid; the difference of {credit} comes back as travel credit [1][2].","fs.a.m_tip":"Cheapest is {date}: new fare {nf}, only **{total}** in all [2].","fs.a.m_confirm":"I change nothing until you tap “Confirm the change”.","fs.a.m_lite":"{id} is a Lite fare, which cannot change [1]. You can cancel and get the airport taxes back, or talk to a person.","fs.a.m_late":"It is less than {h} hours before departure, too late to change [1]. A person on duty can help.","fs.a.m_after":"A new outbound date cannot be later than your return on {date} [1]. Pick an earlier day.","fs.a.m_pick":"Which day would you like? Here are the fares around your outbound flight; tap a day and I will work it out [1].","fs.a.m_done":"Done: your new outbound flight is on {date} at {time}, change note {chg}; {total} goes on the card you paid with. The new ticket is below.","fs.a.m_kept":"All right, nothing changed; your flight on {date} stays as it is.","fs.a.m_same":"On {date} the fare is the same {nf}; for {pax} you pay only the fee, **{total}** [1][2].","fs.a.r_lite":"{id} is a Lite fare: cancelling it returns only the airport taxes, **{amt}** for this booking [1].","fs.a.r_classic":"{id} is a Classic fare: cancelling it costs {fee} per passenger, so **{amt}** comes back [1].","fs.a.r_flex":"{id} is a Flex fare: cancelling it costs only a service fee of {fee} per passenger, so **{amt}** comes back [1].","fs.a.r_free":"{id} was booked less than 24 hours ago and leaves in more than 7 days, so the full **{amt}** comes back [1].","fs.a.r_hfree":"{id} is a flexible rate and check-in is more than 72 hours away, so cancelling is free: **{amt}** comes back [1].","fs.a.r_hlate":"{id} checks in within 72 hours, so the first night is charged: **{amt}** comes back [1].","fs.a.r_hsaver":"{id} is a saver rate room, which is not refundable [1].","fs.a.r_tour":"{id} leaves in {days} days, so {pct}% of the tour price is charged: **{amt}** comes back [1].","fs.a.r_tdep":"{id} leaves in {days} days, so you lose only the deposit: **{amt}** comes back [1].","fs.a.r_credit":"You could take travel credit of {credit} instead, 110% of the refundable amount, valid for 12 months [2].","fs.a.r_full":"A full refund is a request outside these rules: a person decides it, not the agent, so I pass it to the advisor on duty [2].","fs.a.r_noins":"Plus insurance adds trip cancellation for a family emergency, but there is no insurance on this booking [3].","fs.a.r_offer":"I can open a refund note for the {amt} now and pass the rest to a person on duty.","fs.a.r_ask":"Shall I open the refund note now?","fs.a.r_zero":"Under the rules nothing comes back on this booking. Shall I pass it to a person?","fs.a.r_done":"Refund note {rf} is open: {amt} goes back to the card you paid with within 7 to 14 working days [1].","fs.a.c_done":"Travel credit {rf} is open: {amt}, valid for 12 months on any Farsail booking [1].","fs.a.r_kept":"All right, nothing cancelled; booking {id} stays as it is.","fs.b.both":"Refund {amt}, then a person","fs.b.hand":"Only a person","fs.b.refund":"Refund {amt}","fs.b.credit":"Credit {amt}","fs.b.no":"Not now","fs.b.human":"Pass me to a person","fs.a.lead_rest":"I wrote the rest into a handover for","fs.a.lead_all":"I wrote this into a handover for","fs.a.h_24":"{lead} {who} at the duty desk: for trips that start within 24 hours, the duty desk answers around the clock, usually within {min} minutes [1].","fs.a.h_day":"{lead} {who}: travel advisors answer from 08:00 to 22:00 every day [1].","fs.a.h_off":"{lead} {who}: travel advisors answer from 08:00 to 22:00 every day, and {who} reads it first [1].","fs.a.found":"Here is what the policies say:","fs.a.found_end":"That is all I can say for sure; for anything else a person can help.","fs.a.none":"None of the {n} policies covers this, and I will not guess. Shall I pass you to a person?","fs.k.allow":"{fam}: {n} × {kg} kg per passenger","fs.k.over":"{w} kg is {d} kg over {kg} kg: overweight","fs.k.fee":"Overweight: {a} per bag, per flight × {b} flights = {c} in all","fs.k.split":"A second bag: {a} × {b} flights = {c}","fs.k.extra":"Extra bag {a} × {b} flights = {c}","fs.k.ok":"{w} kg ≤ {kg} kg, within the allowance","fs.k.heavy":"{w} kg > {max} kg, not accepted","fs.k.cheaper":"A second bag costs {d} more, so overweight is cheaper","fs.k.dearer":"A second bag costs {d} less than overweight","fs.k.fare":"{date}: {nf} − {of} = {d} each","fs.k.diffpay":"Difference {a} × {n} = {c}","fs.k.diffkept":"Lower fare: {fam} keeps the difference","fs.k.diffcred":"Lower fare: {c} back as travel credit","fs.k.chfee":"Change fee {a} × {n} = {c}","fs.k.total":"Total {c}","fs.k.best":"Cheapest: {date}, new fare {nf}, only {c} in all","fs.k.paid":"Paid {c}","fs.k.tax":"Lite returns the taxes only: {a} × {n} = {c}","fs.k.cfee":"Less {a} × {n} = {c}","fs.k.back":"Comes back {c}","fs.k.rest":"Full {a} − refundable {b} = {c}, outside the rules","fs.k.credit":"Credit {a} × 110% = {c}","fs.k.free":"Booked within 24 hours, leaves in {d} days: full {c}","fs.k.hotel":"{n} nights × {a} = {c}","fs.k.first":"Less the first night {c}","fs.k.saver":"Saver rate: not refundable","fs.k.tour":"{d} days to go, {p}% charged: {c}","fs.k.dep":"{d} days to go, deposit kept: {c}","fs.k.hrs":"{h} hours to departure","fs.k.days":"{d} days to departure","fs.cat.B":"Baggage","fs.cat.C":"Changes","fs.cat.R":"Cancellations and refunds","fs.cat.V":"Visas and documents","fs.cat.I":"Insurance","fs.cat.K":"Children","fs.cat.P":"Pets","fs.cat.S":"Special assistance","fs.cat.G":"Group tours","fs.cat.X":"People on duty"},"ms":{"k.out":"Ejen contoh dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/agents\">Dinamics</a>","k.send":"Hantar","k.you":"Anda","k.agent":"Ejen","k.sources":"Sumber","k.thinking":"Sedang berfikir…","k.done":"Selesai","k.cancel":"Batal","k.approve":"Luluskan","k.reject":"Tolak","k.edit":"Ubah","k.copy":"Salin","k.copied":"Disalin","k.close":"Tutup","app.title":"Farsail Travel · ejen sokongan","fs.brand":"Farsail Travel","fs.role":"Ejen sokongan","fs.facts":"{p} polisi · {o} tempahan · Cina, Inggeris, Melayu","fs.col.chat":"Sembang","fs.col.chat2":"yang pelanggan lihat","fs.col.work":"Langkah","fs.col.work2":"yang ejen lakukan","fs.col.kb":"Sumber","fs.col.kb2":"asas jawapannya","fs.kb.pol":"Polisi","fs.kb.ord":"Tempahan","fs.kb.meta":"{p} polisi · {n} petikan · diindeks {ms}","fs.kb.ometa":"{n} tempahan · perubahan dipaparkan di sini","fs.kb.lang":"Dipaparkan dalam bahasa {lang}, bahasa pelanggan","fs.kb.src":"Sumber {n}","fs.new":"Sembang baharu","fs.ph":"Tanya beg, tarikh, bayaran balik…","fs.hi":"Saya ejen sokongan Farsail Travel. Tanya tentang beg, tukar tarikh, bayaran balik atau dokumen visa; setiap ayat saya menunjukkan sumbernya. Untuk mengubah tempahan, beri nombornya.","fs.demo":"Contoh: balasan disusun daripada ayat yang ditulis dalam contoh ini; carian, semakan tempahan dan kiraan benar-benar berjalan.","fs.agent":"Ejen Farsail","fs.cite":"Sumber {n}","fs.steps":"{n} langkah","fs.srcs":"{n} sumber","fs.srcs1":"1 sumber","fs.seesteps":"Lihat langkah","fs.turn":"Pusingan {n}","fs.work.meta":"{n} langkah · {ms} kerja","fs.idle":"Belum ada soalan. Tanya satu dan setiap langkah ejen muncul di sini.","fs.c.q1":"Beg daftar masuk","fs.c.q2":"Terbang 3 hari lewat","fs.c.q3":"Bayaran balik penuh","fs.c.q_pet":"Bawa kucing","fs.c.q_visa":"Dokumen visa","fs.c.q_flex":"Batal FS-24805","fs.c.q_none":"Boleh bawa dron","fs.q1":"Saya tempah FS-24817. Berapa beg boleh saya daftar masuk? Satu beg saya 26 kg.","fs.q2":"Boleh saya tukar penerbangan pergi 3 hari lebih lewat?","fs.q3":"FS-24790: saya tak dapat pergi, ada kecemasan keluarga. Pulangkan wang saya penuh, sekarang!","fs.q_pet":"Boleh kucing saya naik kabin? Dengan sangkar beratnya 6 kg.","fs.q_visa":"Apa dokumen yang perlu untuk perkhidmatan visa?","fs.q_flex":"Tolong batalkan FS-24805. Berapa yang dipulangkan?","fs.q_none":"Boleh saya bawa dron dalam kapal terbang?","fs.s.read":"Membaca soalan","fs.s.search":"Mencari dalam polisi","fs.s.order":"Menyemak tempahan","fs.s.calc":"Mengira wang","fs.s.recalc":"Mengira semula","fs.s.fares":"Tambang pada tarikh lain","fs.s.write":"Menulis balasan, menyemak setiap ayat","fs.s.wait":"Menunggu pelanggan","fs.s.apply":"Mengubah tempahan","fs.s.refund":"Membuka nota bayaran balik","fs.s.credit":"Membuka kredit perjalanan","fs.s.summary":"Menulis ringkasan serahan","fs.s.hand":"Menyerahkan kepada petugas","fs.s.probe":"Soalan sama dalam dua bahasa lain","fs.s.askid":"Meminta nombor tempahan","fs.s.none":"Tiada dalam polisi","fs.l.zh":"Cina","fs.l.en":"Inggeris","fs.l.ms":"Melayu","fs.i.bag":"bagasi","fs.i.move":"tukar tarikh","fs.i.refund":"bayaran balik","fs.i.ask":"soalan polisi","fs.i.human":"mahu petugas","fs.i.order":"tempahan","fs.i.confirm":"bersetuju","fs.e.kg":"{n} kg","fs.e.later":"{n} hari lewat","fs.e.earlier":"{n} hari awal","fs.e.full":"mahu semua","fs.e.upset":"kecewa","fs.e.prev":"{id} dari tadi","fs.d.search":"{n} petikan, {k} kata kunci dalam soalan","fs.d.none":"Petikan paling dekat hanya sepadan {c}% kata kunci","fs.d.miss":"Tidak ditemui: {w}","fs.d.check":"{k} daripada {n} ayat ditemui dalam sumber","fs.d.waiting":"masih menunggu · {s} s","fs.d.ok":"disahkan selepas {s} s","fs.d.no":"tidak disahkan, tiada perubahan","fs.d.fares":"{n} hari · {lo} hingga {hi}","fs.d.apply":"Pergi {a} → {b} · nota {chg}","fs.d.rf":"{rf} · {amt} · tempahan ditanda dibatalkan","fs.d.hand":"{who} · {desk} · pertama dalam giliran","fs.d.same":"Ketiga-tiganya tiba di {code}","fs.d.diff":"Ketiga-tiganya tiba di polisi berbeza","fs.x.bag":"beg daftar masuk elaun berlebihan berat","fs.x.move":"tukar tarikh yuran beza tambang","fs.x.refund":"batal penerbangan tiket harga dipulangkan","fs.x.hrefund":"batal hotel bilik dibayar balik","fs.x.trefund":"batal lawatan harga deposit","fs.x.hmove":"hotel bilik tarikh baharu","fs.x.fresh":"ditempah dalam 24 jam bayaran balik penuh","fs.x.credit":"kredit perjalanan","fs.x.full":"di luar peraturan pengecualian diputuskan oleh manusia","fs.d.plus":"Ditambah untuk niat: {w}","fs.pr.btn":"Tanya dalam dua bahasa lain","fs.o.pax":"{n} orang","fs.o.pax1":"1 orang","fs.o.ret":"pergi balik, 2 penerbangan","fs.o.one":"sehala, 1 penerbangan","fs.o.ins_none":"tiada insurans","fs.o.ins_basic":"insurans Basic","fs.o.ins_plus":"insurans Plus","fs.o.hrs":"berlepas dalam {n} jam","fs.o.days":"berlepas dalam {n} hari","fs.o.nights":"{n} malam","fs.o.ppl":"{n} pelancong","fs.o.rate_flex":"kadar flexible","fs.o.rate_saver":"kadar saver","fs.o.k.flight":"Penerbangan","fs.o.k.hotel":"Hotel","fs.o.k.tour":"Lawatan","fs.o.st.ok":"Disahkan","fs.o.st.moved":"Ditukar","fs.o.st.cancel":"Dibatalkan","fs.o.st.credit":"Kredit dikeluarkan","fs.o.st.hand":"Dengan petugas","fs.o.use":"Tanya tentangnya","fs.o.notfound":"Tiada tempahan ini","fs.o.paid":"dibayar {amt}","fs.o.tax":"cukai lapangan terbang {amt} seorang","fs.p.out":"Pergi","fs.p.ret":"Pulang","fs.p.fare":"Tambang","fs.p.pax":"Tempat","fs.p.bags":"Beg","fs.p.nobag":"tiada","fs.p.stamp":"Ditukar {chg}","fs.qc.title":"Sebut harga · {id}","fs.qc.new":"Tambang baharu {a} × {n}","fs.qc.old":"Tambang dibayar {a} × {n}","fs.qc.diff":"Beza perlu dibayar","fs.qc.kept":"Beza tidak dipulangkan ({fam})","fs.qc.credit":"Beza sebagai kredit perjalanan","fs.qc.fee":"Yuran perubahan {a} × {n}","fs.qc.total":"Jumlah","fs.qc.ok":"Sahkan perubahan","fs.qc.no":"Kekalkan","fs.qc.cal":"Tarikh pergi","fs.qc.cheap":"termurah","fs.qc.now":"asal","fs.qc.done":"Disahkan · {chg}","fs.qc.dropped":"Tidak ditukar","fs.rc.title":"Nota bayaran balik {rf}","fs.rc.ctitle":"Kredit perjalanan {rf}","fs.rc.for":"Tempahan {id}","fs.rc.to":"Ke kad anda · 7–14 hari bekerja","fs.rc.valid":"Sebarang tempahan Farsail · sah 12 bulan","fs.hc.title":"Ringkasan serahan","fs.hc.sent":"Diserahkan kepada {who}","fs.hc.notice":"{who} akan melihat tempahan, permintaan anda dan apa yang saya sudah buat, jadi anda tidak perlu mengulanginya.","fs.hc.to":"Kepada {who} · {desk}","fs.hc.order":"Tempahan","fs.hc.issue":"Isu","fs.hc.did":"Sudah dibuat","fs.hc.want":"Mahu","fs.hc.mood":"Emosi","fs.hc.next":"Cadangan","fs.hc.st":"{who} sudah terima · pertama · kira-kira {min} minit","fs.hc.later":"{who} mengambilnya dahulu pada {open}","fs.hc.i_ref":"Tidak dapat pergi ({why}) dan mahu bayaran balik penuh","fs.hc.i_q":"Bertanya: “{q}”","fs.why.family":"kecemasan keluarga","fs.why.none":"tiada sebab diberi","fs.hc.d_look":"Menyemak tempahan: {o}","fs.hc.d_rule":"Mengira {amt} boleh dipulangkan mengikut {code}","fs.hc.d_rf":"Membuka nota {rf} untuk {amt} dengan persetujuan pelanggan","fs.hc.d_ins":"Tiada insurans Plus, jadi tiada tuntutan ({code})","fs.hc.d_search":"Mencari {n} petikan; tiada polisi untuknya","fs.hc.d_found":"Mencari {n} petikan; paling dekat {code}","fs.hc.d_promise":"Tiada pengecualian dijanjikan","fs.hc.w_rest":"Baki {rest} dipulangkan juga (di luar peraturan)","fs.hc.w_person":"Bercakap dengan petugas","fs.mood.upset":"Kecewa, tergesa-gesa","fs.mood.calm":"Tenang","fs.hc.n_ref":"Putuskan sama ada baki boleh dipulangkan sebagai pengecualian kecemasan keluarga; pelanggan sedang menunggu","fs.hc.n_q":"Jawab soalan itu; tiada polisi untuknya","fs.hc.n_gen":"Ambil alih sembang","fs.desk.24":"meja bertugas","fs.desk.day":"pasukan penasihat","fs.r.ret":"pergi balik dengan 2 penerbangan","fs.r.one":"sehala dengan 1 penerbangan","fs.n.bag1":"{n} beg","fs.n.bags":"{n} beg","fs.a.allow":"{id} ialah tambang {fam}: setiap penumpang boleh mendaftar masuk {bags} hingga {kg} kg [1].","fs.a.allow0":"{id} ialah tambang Lite, tanpa beg daftar masuk [1].","fs.a.bag_ok":"Pada {w} kg beg itu tidak melebihi {kg} kg, jadi dalam elaun dan tiada bayaran tambahan [1].","fs.a.bag_over":"Pada {w} kg beg itu melebihi {kg} kg, jadi dikira berlebihan berat: {fee} setiap beg, setiap penerbangan [2]. Tempahan anda {route}, jadi berlebihan berat jumlahnya **{total}** [3].","fs.a.split_more":"Beg kedua berharga {extra}, {d} lebih mahal, jadi berlebihan berat lebih murah [2][3].","fs.a.split_less":"Beg kedua hanya {extra}, {d} lebih murah daripada berlebihan berat [2][3].","fs.a.bag_heavy":"Beg melebihi {max} kg tidak diterima, jadi berat itu perlu dibahagikan ke beg kedua [2]. Beg tambahan {fee} setiap beg, setiap penerbangan, jadi **{total}** untuk perjalanan anda [3].","fs.a.bag_lite":"Untuk mendaftar masuk beg, anda tambah beg tambahan: {fee} setiap beg, setiap penerbangan, jadi **{total}** untuk perjalanan anda [2][3].","fs.a.bag_tell":"Jika beg melebihi {kg} kg, beritahu beratnya dan saya kira.","fs.a.need_id":"Beri nombor tempahan (bermula dengan FS-) dan saya akan semak.","fs.a.no_id":"Saya tidak jumpa tempahan {id}. Nombornya ada dalam e-mel pengesahan: FS- dan lima digit.","fs.a.not_flight":"{id} bukan tempahan penerbangan, jadi ini kata polisi:","fs.a.m_rule":"{id} ialah tambang {fam}, jadi boleh ditukar: yuran perubahan {fee} setiap penumpang, setiap kali, ditambah beza tambang [1].","fs.a.m_rule0":"{id} ialah tambang Flex: tiada yuran, anda bayar beza tambang sahaja [1].","fs.a.m_up":"Pada {date} tambang baharu {nf}, {d} lebih daripada {of} yang dibayar; untuk {pax} jumlahnya **{total}** [2].","fs.a.m_down":"Pada {date} tambang baharu {nf}, lebih rendah daripada {of} yang dibayar; {fam} tidak memulangkan beza, jadi untuk {pax} anda bayar yuran sahaja, **{total}** [1][2].","fs.a.m_downflex":"Pada {date} tambang baharu {nf}, lebih rendah daripada {of} yang dibayar; beza {credit} dipulangkan sebagai kredit perjalanan [1][2].","fs.a.m_tip":"Paling murah {date}: tambang baharu {nf}, hanya **{total}** semuanya [2].","fs.a.m_confirm":"Saya tidak ubah apa-apa sehingga anda tekan “Sahkan perubahan”.","fs.a.m_lite":"{id} ialah tambang Lite, yang tidak boleh ditukar [1]. Anda boleh batal dan dapat balik cukai lapangan terbang, atau bercakap dengan petugas.","fs.a.m_late":"Kurang daripada {h} jam sebelum berlepas, sudah terlambat untuk menukar [1]. Petugas boleh membantu.","fs.a.m_after":"Tarikh pergi baharu tidak boleh lebih lewat daripada penerbangan pulang pada {date} [1]. Pilih hari lebih awal.","fs.a.m_pick":"Hari mana yang anda mahu? Ini tambang sekitar penerbangan pergi anda; tekan satu hari dan saya kira [1].","fs.a.m_done":"Siap: penerbangan pergi baharu anda pada {date} jam {time}, nota perubahan {chg}; {total} dicaj ke kad yang anda gunakan. Tiket baharu di bawah.","fs.a.m_kept":"Baik, tiada perubahan; penerbangan anda pada {date} kekal.","fs.a.m_same":"Pada {date} tambangnya sama, {nf}; untuk {pax} anda bayar yuran sahaja, **{total}** [1][2].","fs.a.r_lite":"{id} ialah tambang Lite: pembatalan hanya memulangkan cukai lapangan terbang, **{amt}** untuk tempahan ini [1].","fs.a.r_classic":"{id} ialah tambang Classic: pembatalan dikenakan {fee} setiap penumpang, jadi **{amt}** dipulangkan [1].","fs.a.r_flex":"{id} ialah tambang Flex: pembatalan hanya dikenakan yuran perkhidmatan {fee} setiap penumpang, jadi **{amt}** dipulangkan [1].","fs.a.r_free":"{id} ditempah kurang daripada 24 jam lalu dan berlepas lebih daripada 7 hari lagi, jadi **{amt}** penuh dipulangkan [1].","fs.a.r_hfree":"{id} ialah kadar flexible dan daftar masuk lebih daripada 72 jam lagi, jadi pembatalan percuma: **{amt}** dipulangkan [1].","fs.a.r_hlate":"{id} daftar masuk dalam 72 jam, jadi malam pertama dicaj: **{amt}** dipulangkan [1].","fs.a.r_hsaver":"{id} ialah bilik kadar saver, yang tidak boleh dibayar balik [1].","fs.a.r_tour":"{id} berlepas dalam {days} hari, jadi {pct}% harga lawatan dicaj: **{amt}** dipulangkan [1].","fs.a.r_tdep":"{id} berlepas dalam {days} hari, jadi anda hanya kehilangan deposit: **{amt}** dipulangkan [1].","fs.a.r_credit":"Anda juga boleh ambil kredit perjalanan {credit}, iaitu 110% daripada jumlah yang boleh dipulangkan, sah 12 bulan [2].","fs.a.r_full":"Bayaran balik penuh ialah permintaan di luar peraturan ini: manusia yang memutuskannya, bukan ejen, jadi saya serahkan kepada penasihat yang bertugas [2].","fs.a.r_noins":"Insurans Plus menambah pembatalan perjalanan kerana kecemasan keluarga, tetapi tempahan ini tiada insurans [3].","fs.a.r_offer":"Saya boleh buka nota bayaran balik untuk {amt} sekarang dan serahkan bakinya kepada petugas.","fs.a.r_ask":"Mahu saya buka nota bayaran balik sekarang?","fs.a.r_zero":"Mengikut peraturan, tiada wang dipulangkan untuk tempahan ini. Mahu saya serahkan kepada petugas?","fs.a.r_done":"Nota bayaran balik {rf} dibuka: {amt} dipulangkan ke kad yang anda gunakan dalam 7 hingga 14 hari bekerja [1].","fs.a.c_done":"Kredit perjalanan {rf} dibuka: {amt}, sah 12 bulan untuk sebarang tempahan Farsail [1].","fs.a.r_kept":"Baik, tiada pembatalan; tempahan {id} kekal.","fs.b.both":"Pulangkan {amt}, lalu petugas","fs.b.hand":"Petugas sahaja","fs.b.refund":"Pulangkan {amt}","fs.b.credit":"Kredit {amt}","fs.b.no":"Bukan sekarang","fs.b.human":"Serahkan kepada petugas","fs.a.lead_rest":"Saya tulis bakinya dalam ringkasan serahan untuk","fs.a.lead_all":"Saya tulis hal ini dalam ringkasan serahan untuk","fs.a.h_24":"{lead} {who} di meja bertugas: untuk perjalanan yang bermula dalam 24 jam, meja bertugas menjawab sepanjang masa, biasanya dalam {min} minit [1].","fs.a.h_day":"{lead} {who}: penasihat perjalanan menjawab dari 08:00 hingga 22:00 setiap hari [1].","fs.a.h_off":"{lead} {who}: penasihat perjalanan menjawab dari 08:00 hingga 22:00 setiap hari, dan {who} membacanya dahulu [1].","fs.a.found":"Ini yang tertulis dalam polisi:","fs.a.found_end":"Itu sahaja yang saya pasti; selain itu petugas boleh membantu.","fs.a.none":"Tiada satu pun daripada {n} polisi menyentuh hal ini, dan saya tidak akan meneka. Mahu saya serahkan kepada petugas?","fs.k.allow":"{fam}: {n} beg hingga {kg} kg setiap penumpang","fs.k.over":"{w} kg melebihi {kg} kg sebanyak {d} kg: berlebihan berat","fs.k.fee":"Berlebihan berat: {a} setiap beg, setiap penerbangan × {b} penerbangan = jumlahnya {c}","fs.k.split":"Beg kedua: {a} × {b} penerbangan = {c}","fs.k.extra":"Beg tambahan {a} × {b} penerbangan = {c}","fs.k.ok":"{w} kg ≤ {kg} kg, dalam elaun","fs.k.heavy":"{w} kg > {max} kg, tidak diterima","fs.k.cheaper":"Beg kedua {d} lebih mahal, jadi berlebihan berat lebih murah","fs.k.dearer":"Beg kedua {d} lebih murah daripada berlebihan berat","fs.k.fare":"{date}: {nf} − {of} = {d} seorang","fs.k.diffpay":"Beza {a} × {n} = {c}","fs.k.diffkept":"Tambang lebih rendah: {fam} tidak memulangkan beza","fs.k.diffcred":"Tambang lebih rendah: {c} sebagai kredit","fs.k.chfee":"Yuran perubahan {a} × {n} = {c}","fs.k.total":"Jumlah {c}","fs.k.best":"Paling murah: {date}, tambang baharu {nf}, hanya {c} semuanya","fs.k.paid":"Dibayar {c}","fs.k.tax":"Lite pulangkan cukai sahaja: {a} × {n} = {c}","fs.k.cfee":"Tolak {a} × {n} = {c}","fs.k.back":"Dipulangkan {c}","fs.k.rest":"Penuh {a} − boleh dipulangkan {b} = {c}, di luar peraturan","fs.k.credit":"Kredit {a} × 110% = {c}","fs.k.free":"Ditempah dalam 24 jam, berlepas dalam {d} hari: penuh {c}","fs.k.hotel":"{n} malam × {a} = {c}","fs.k.first":"Tolak malam pertama {c}","fs.k.saver":"Kadar saver: tiada bayaran balik","fs.k.tour":"{d} hari lagi, {p}% dicaj: {c}","fs.k.dep":"{d} hari lagi, deposit ditahan: {c}","fs.k.hrs":"{h} jam sebelum berlepas","fs.k.days":"{d} hari sebelum berlepas","fs.cat.B":"Bagasi","fs.cat.C":"Perubahan","fs.cat.R":"Pembatalan dan bayaran balik","fs.cat.V":"Visa dan dokumen","fs.cat.I":"Insurans","fs.cat.K":"Kanak-kanak","fs.cat.P":"Haiwan peliharaan","fs.cat.S":"Bantuan khas","fs.cat.G":"Lawatan berkumpulan","fs.cat.X":"Petugas"}};
+const DATA = {"pol":[{"id":"B-01","cat":"B","t":{"zh":"托运行李额度","en":"Checked baggage allowance","ms":"Elaun bagasi daftar masuk"},"x":{"zh":"能托运多少行李，看你订的票价。Lite：不含托运行李。Classic：每位乘客 1 件，每件最重 23 公斤。Flex：每位乘客 2 件，每件最重 23 公斤。两岁以下的婴儿有 1 件 10 公斤以内的行李。额度写在你的订单上。","en":"How many bags you can check in depends on the fare you booked. Lite: no checked bag. Classic: 1 bag of up to 23 kg per passenger. Flex: 2 bags of up to 23 kg each per passenger. An infant under 2 gets 1 bag of up to 10 kg. Your allowance is printed on your booking.","ms":"Berapa beg yang boleh anda daftar masuk bergantung pada tambang yang anda tempah. Lite: tiada beg daftar masuk. Classic: 1 beg hingga 23 kg setiap penumpang. Flex: 2 beg hingga 23 kg setiap satu, setiap penumpang. Bayi bawah 2 tahun mendapat 1 beg hingga 10 kg. Elaun anda tertera pada tempahan."}},{"id":"B-02","cat":"B","t":{"zh":"手提行李","en":"Cabin baggage","ms":"Bagasi kabin"},"x":{"zh":"每位乘客可以带 1 件手提行李，最重 7 公斤、不超过 56 × 36 × 23 厘米，另外还能带 1 件放得进座位底下的小包，例如手袋或电脑包。Lite 票价也含手提行李。","en":"Every passenger may bring 1 cabin bag of up to 7 kg and 56 × 36 × 23 cm, plus 1 small personal item, such as a handbag or a laptop bag, that fits under the seat. Lite fares include the cabin bag too.","ms":"Setiap penumpang boleh membawa 1 beg kabin hingga 7 kg dan 56 × 36 × 23 cm, serta 1 barang peribadi kecil seperti beg tangan atau beg komputer riba yang muat di bawah tempat duduk. Tambang Lite juga termasuk beg kabin."}},{"id":"B-03","cat":"B","t":{"zh":"超重和加购行李","en":"Overweight and extra bags","ms":"Beg berlebihan berat dan beg tambahan"},"x":{"zh":"超过 23 公斤、不超过 32 公斤的行李算超重：每件每段航班 $35。超过 32 公斤的行李不收，要把东西分到第二件行李里。出发前 24 小时以上通过远帆加购一件行李，每件每段航班 $45；到机场再买是 $70。","en":"A bag over 23 kg and up to 32 kg counts as overweight: $35 per bag, per flight. Bags over 32 kg are not accepted; split the weight into a second bag instead. An extra bag added through Farsail at least 24 hours before departure costs $45 per bag, per flight; at the airport it costs $70.","ms":"Beg melebihi 23 kg hingga 32 kg dikira berlebihan berat: $35 setiap beg, setiap penerbangan. Beg melebihi 32 kg tidak diterima; bahagikan beratnya ke beg kedua. Beg tambahan yang dibeli melalui Farsail sekurang-kurangnya 24 jam sebelum berlepas berharga $45 setiap beg, setiap penerbangan; di lapangan terbang $70."}},{"id":"B-04","cat":"B","t":{"zh":"运动器材和乐器","en":"Sports equipment and instruments","ms":"Peralatan sukan dan alat muzik"},"x":{"zh":"高尔夫球包、装箱的自行车、滑雪板和冲浪板都算一件托运行李，占用你的额度；额度用完了就按加购行李收费。比手提行李大的乐器要单独占一个座位，我们按儿童票价帮你订。","en":"Golf bags, boxed bicycles, skis and surfboards travel as a checked bag and use your allowance; with no allowance left, the extra bag price applies. A musical instrument larger than a cabin bag needs its own seat, which we book at the child fare.","ms":"Beg golf, basikal dalam kotak, ski dan papan luncur air dikira sebagai beg daftar masuk dan menggunakan elaun anda; jika elaun sudah habis, harga beg tambahan dikenakan. Alat muzik yang lebih besar daripada beg kabin memerlukan tempat duduk sendiri, yang kami tempah pada tambang kanak-kanak."}},{"id":"B-05","cat":"B","t":{"zh":"行李延误或损坏","en":"Delayed or damaged bags","ms":"Beg tiba lewat atau rosak"},"x":{"zh":"行李晚到或损坏，离开到达大厅前先在机场登记，留好登记单。损坏 7 天内、延误 21 天内把登记单发给我们，我们替你向航空公司索赔。等行李期间买的必需品，凭收据每天最多报 $50，最多 5 天。","en":"If a bag arrives late or damaged, report it at the airport before you leave the arrivals hall and keep the report. Send it to us within 7 days for damage or 21 days for a delay, and we file the claim with the airline for you. While you wait, Farsail pays back the essentials you buy, up to $50 a day for 5 days, with receipts.","ms":"Jika beg tiba lewat atau rosak, laporkan di lapangan terbang sebelum meninggalkan dewan ketibaan dan simpan laporannya. Hantar kepada kami dalam 7 hari untuk kerosakan atau 21 hari untuk kelewatan, dan kami buat tuntutan dengan syarikat penerbangan untuk anda. Semasa menunggu, Farsail membayar balik barang keperluan yang anda beli, hingga $50 sehari selama 5 hari, dengan resit."}},{"id":"C-01","cat":"C","t":{"zh":"改机票日期","en":"Changing flight dates","ms":"Tukar tarikh penerbangan"},"x":{"zh":"Lite 票价不能改期。Classic 改到新日期，每位乘客每改一次收 $60 手续费，再补票价差额。Flex 改期不收手续费，只补票价差额。新票价比原来低时，Classic 不退差额，Flex 把差额退成旅行金。改期最晚要在出发前 24 小时办，新的去程日期不能晚于回程。","en":"Lite fares cannot change. You can move a Classic fare to a new date for a change fee of $60 per passenger, per change, plus any fare difference. You can move a Flex fare without a fee and pay only the fare difference. If the new fare is lower, Classic keeps the difference and Flex returns it as travel credit. A change must be made at least 24 hours before departure, and a new outbound date cannot be later than the return flight.","ms":"Tambang Lite tidak boleh ditukar. Tambang Classic boleh tukar ke tarikh baharu dengan yuran perubahan $60 setiap penumpang, setiap kali, ditambah beza tambang. Tambang Flex boleh tukar tanpa yuran; anda bayar beza tambang sahaja. Jika tambang baharu lebih rendah, Classic tidak memulangkan beza itu dan Flex memulangkannya sebagai kredit perjalanan. Perubahan mesti dibuat sekurang-kurangnya 24 jam sebelum berlepas, dan tarikh penerbangan pergi yang baharu tidak boleh lebih lewat daripada penerbangan pulang."}},{"id":"C-02","cat":"C","t":{"zh":"改名字","en":"Name corrections","ms":"Pembetulan nama"},"x":{"zh":"名字拼错最多 3 个字母，可以免费改，前提是同一个人。机票不能转给别人。","en":"We can correct up to 3 letters of a name at no cost, as long as it is the same person. A ticket cannot pass to another person.","ms":"Kami boleh membetulkan hingga 3 huruf nama tanpa caj, asalkan orangnya sama. Tiket tidak boleh dipindahkan kepada orang lain."}},{"id":"C-03","cat":"C","t":{"zh":"改酒店日期","en":"Changing hotel dates","ms":"Tukar tarikh hotel"},"x":{"zh":"Flexible 价的房间，入住前 72 小时以前可以免费改日期，只要酒店还有房，差价多退少补。Saver 价的房间不能改。","en":"A flexible rate room can move to new dates without a fee up to 72 hours before check-in, if the hotel has rooms; you pay any price difference. A saver rate room cannot change.","ms":"Bilik kadar flexible boleh ditukar ke tarikh baharu tanpa yuran sehingga 72 jam sebelum daftar masuk, jika hotel masih ada bilik; anda bayar beza harga. Bilik kadar saver tidak boleh ditukar."}},{"id":"C-04","cat":"C","t":{"zh":"航空公司改时间","en":"When the airline changes the schedule","ms":"Apabila syarikat penerbangan menukar jadual"},"x":{"zh":"航空公司把航班时间改动超过 3 小时，不管你订的是什么票价，都可以免费改到同航线的其他航班，或者全额退款。","en":"If the airline moves your flight by more than 3 hours, you may choose a free change to another flight on the same route or a full refund, whatever fare you booked.","ms":"Jika syarikat penerbangan mengalihkan penerbangan anda lebih daripada 3 jam, anda boleh pilih tukar percuma ke penerbangan lain di laluan yang sama atau bayaran balik penuh, apa pun tambang anda."}},{"id":"R-01","cat":"R","t":{"zh":"取消机票能退多少","en":"Cancelling a flight: what comes back","ms":"Batal penerbangan: bayaran balik"},"x":{"zh":"取消机票能退的钱：Lite 只退机场税；Classic 退票价，每位乘客扣 $120 取消费；Flex 退票价，每位乘客扣 $30 服务费。已经付过的改期手续费不退。","en":"If you cancel a flight, this is what comes back. Lite: only the airport taxes. Classic: the ticket price comes back minus a cancellation fee of $120 per passenger. Flex: the ticket price comes back minus a service fee of $30 per passenger. Fees already paid for changes do not come back.","ms":"Bayaran balik apabila anda batalkan penerbangan. Lite: hanya cukai lapangan terbang dipulangkan. Classic: harga tiket dipulangkan tolak yuran pembatalan $120 setiap penumpang. Flex: harga tiket dipulangkan tolak yuran perkhidmatan $30 setiap penumpang. Yuran perubahan yang sudah dibayar tidak dipulangkan."}},{"id":"R-02","cat":"R","t":{"zh":"24 小时内免费取消","en":"Free cancellation within 24 hours","ms":"Pembatalan percuma dalam 24 jam"},"x":{"zh":"离出发还有 7 天以上订的机票，订票后 24 小时内取消可以全额退款，什么票价都一样。","en":"Any flight booked at least 7 days before departure can be cancelled for a full refund within 24 hours of booking, whatever the fare.","ms":"Mana-mana penerbangan yang ditempah sekurang-kurangnya 7 hari sebelum berlepas boleh dibatalkan dengan bayaran balik penuh dalam 24 jam selepas tempahan, apa pun tambangnya."}},{"id":"R-03","cat":"R","t":{"zh":"退款怎么退、多久到","en":"How and when refunds are paid","ms":"Bagaimana dan bila bayaran balik dibuat"},"x":{"zh":"退款退回你付款用的卡或账户，7 到 14 个工作日内到账。每笔退款都有一张退款单和它自己的编号，方便你跟进。","en":"Refunds go back to the card or account you paid with, within 7 to 14 working days. Every refund gets a refund note with its own number, so you can follow it.","ms":"Bayaran balik dipulangkan ke kad atau akaun yang anda gunakan, dalam 7 hingga 14 hari bekerja. Setiap bayaran balik ada nota bayaran balik dengan nombornya sendiri, supaya anda boleh mengikutinya."}},{"id":"R-04","cat":"R","t":{"zh":"取消酒店","en":"Cancelling a hotel","ms":"Membatalkan hotel"},"x":{"zh":"Flexible 价的房间，入住前 72 小时以前取消不收钱；之后取消收第一晚的房费。Saver 价的房间不退款。","en":"A flexible rate room can be cancelled free of charge up to 72 hours before check-in; after that the first night is charged. A saver rate room is not refundable.","ms":"Bilik kadar flexible boleh dibatalkan tanpa caj sehingga 72 jam sebelum daftar masuk; selepas itu malam pertama dicaj. Bilik kadar saver tidak boleh dibayar balik."}},{"id":"R-05","cat":"R","t":{"zh":"取消跟团游","en":"Cancelling a group tour","ms":"Membatalkan lawatan berkumpulan"},"x":{"zh":"出发前 60 天或更早取消，只扣订金。出发前 59 到 30 天取消，收团费的 40%；29 到 15 天，收 70%；不到 15 天，收全部团费。","en":"If you cancel a tour 60 days or more before departure, you lose only the deposit. From 59 to 30 days before, 40% of the tour price is charged; from 29 to 15 days, 70%; under 15 days, the full price.","ms":"Jika anda membatalkan lawatan 60 hari atau lebih sebelum berlepas, anda hanya kehilangan deposit. Dari 59 hingga 30 hari sebelum, 40% harga lawatan dicaj; dari 29 hingga 15 hari, 70%; kurang daripada 15 hari, harga penuh."}},{"id":"R-06","cat":"R","t":{"zh":"用旅行金代替退款","en":"Travel credit instead of a refund","ms":"Kredit perjalanan sebagai ganti bayaran balik"},"x":{"zh":"不要退款的话，可以换成旅行金，金额是可退金额的 110%，12 个月内有效，远帆的任何订单都能用。","en":"Instead of a refund you can take travel credit worth 110% of the refundable amount. Credit is valid for 12 months and works for any Farsail booking.","ms":"Sebagai ganti bayaran balik, anda boleh ambil kredit perjalanan bernilai 110% daripada jumlah yang boleh dipulangkan. Kredit sah selama 12 bulan dan boleh digunakan untuk sebarang tempahan Farsail."}},{"id":"V-01","cat":"V","t":{"zh":"签证代办：我们要你准备的材料","en":"Visa service: what we ask you to send","ms":"Perkhidmatan visa: dokumen yang kami minta"},"x":{"zh":"用我们的签证代办，请发来：护照扫描件、2 张 35 × 45 毫米白底照片、最近 3 个月的银行流水、机票和酒店订单，最晚在出发前 15 个工作日。代办服务费 $35。签证费另算，批不批由使馆决定。","en":"For our visa service, send us a scan of your passport, 2 photos of 35 × 45 mm on a white background, your bank statements for the last 3 months, and your flight and hotel bookings, at least 15 working days before departure. Our service fee is $35. The visa fee is separate, and the embassy makes the decision.","ms":"Untuk perkhidmatan visa kami, hantar imbasan pasport, 2 keping gambar 35 × 45 mm berlatar putih, penyata bank 3 bulan terakhir, serta tempahan penerbangan dan hotel, sekurang-kurangnya 15 hari bekerja sebelum berlepas. Yuran perkhidmatan kami $35. Yuran visa berasingan, dan kedutaan yang membuat keputusan."}},{"id":"V-02","cat":"V","t":{"zh":"护照有效期","en":"Passport validity","ms":"Tempoh sah pasport"},"x":{"zh":"护照在回程日期之后至少还要有 6 个月有效期，并有 2 页空白页。护照比这更早到期的，我们不能出票。","en":"Your passport should be valid for at least 6 months after your return date and have 2 blank pages. We cannot issue tickets on a passport that expires sooner.","ms":"Pasport anda perlu sah sekurang-kurangnya 6 bulan selepas tarikh pulang dan ada 2 halaman kosong. Kami tidak boleh mengeluarkan tiket untuk pasport yang tamat lebih awal."}},{"id":"V-03","cat":"V","t":{"zh":"孩子只跟父母一方出行","en":"Children travelling with one parent","ms":"Kanak-kanak bersama seorang ibu atau bapa"},"x":{"zh":"孩子只跟父母其中一方出行，要带另一方签名的同意书和出生证明复印件。确认跟团订单前，我们会先看这两样。","en":"A child travelling with only one parent needs a signed consent letter from the other parent and a copy of the birth certificate. We check these before we confirm a tour booking.","ms":"Kanak-kanak yang melancong dengan seorang ibu atau bapa sahaja memerlukan surat izin bertandatangan daripada ibu atau bapa yang lain dan salinan sijil kelahiran. Kami menyemaknya sebelum mengesahkan tempahan lawatan."}},{"id":"I-01","cat":"I","t":{"zh":"保险方案","en":"Insurance plans","ms":"Pelan insurans"},"x":{"zh":"Basic：每人每趟 $18，行李丢失最高赔 $500，海外医疗费最高 $50,000。Plus：每人每趟 $32，另外包括因生病或家里有急事取消行程，最高 $3,000。保险要跟订单一起买。","en":"Basic: $18 per person, per trip; covers lost bags up to $500 and medical costs abroad up to $50,000. Plus: $32 per person, per trip; adds trip cancellation for illness or a family emergency, up to $3,000. Insurance is bought with the booking.","ms":"Basic: $18 seorang, setiap perjalanan; melindungi beg hilang hingga $500 dan kos perubatan di luar negara hingga $50,000. Plus: $32 seorang, setiap perjalanan; menambah pembatalan perjalanan kerana sakit atau kecemasan keluarga, hingga $3,000. Insurans dibeli bersama tempahan."}},{"id":"I-02","cat":"I","t":{"zh":"保险理赔","en":"Making an insurance claim","ms":"Membuat tuntutan insurans"},"x":{"zh":"回来后 30 天内申请理赔，附上收据和证明。我们转交保险公司，10 个工作日内给你答复。","en":"Make a claim within 30 days of coming home, with receipts and reports. We send it to the insurer and give you an answer within 10 working days.","ms":"Buat tuntutan dalam 30 hari selepas pulang, dengan resit dan laporan. Kami hantar kepada syarikat insurans dan beri jawapan dalam 10 hari bekerja."}},{"id":"I-03","cat":"I","t":{"zh":"退保险","en":"Cancelling insurance","ms":"Membatalkan insurans"},"x":{"zh":"买保险后 14 天内、行程还没开始，可以退保险并全额退款。","en":"You can cancel insurance for a full refund within 14 days of buying it, if the trip has not started.","ms":"Anda boleh membatalkan insurans dengan bayaran balik penuh dalam 14 hari selepas membelinya, jika perjalanan belum bermula."}},{"id":"K-01","cat":"K","t":{"zh":"两岁以下婴儿","en":"Infants under 2","ms":"Bayi bawah 2 tahun"},"x":{"zh":"两岁以下的婴儿坐在大人腿上，付成人票价的 10%。婴儿有 1 件 10 公斤以内的行李，婴儿车免费托运。","en":"An infant under 2 sits on an adult’s lap and pays 10% of the adult fare. The infant gets 1 bag of up to 10 kg, and a stroller travels free.","ms":"Bayi bawah 2 tahun duduk di riba orang dewasa dan membayar 10% tambang dewasa. Bayi mendapat 1 beg hingga 10 kg, dan kereta sorong bayi dibawa percuma."}},{"id":"K-02","cat":"K","t":{"zh":"2 到 11 岁儿童","en":"Children from 2 to 11","ms":"Kanak-kanak 2 hingga 11 tahun"},"x":{"zh":"2 到 11 岁的孩子，机票和跟团都付成人价的 75%，要和同一订单里的大人坐在一起。","en":"Children from 2 to 11 years old pay 75% of the adult price on flights and tours and must sit next to an adult in the same booking.","ms":"Kanak-kanak 2 hingga 11 tahun membayar 75% harga dewasa untuk penerbangan dan lawatan, dan mesti duduk di sebelah orang dewasa dalam tempahan yang sama."}},{"id":"K-03","cat":"K","t":{"zh":"孩子单独坐飞机","en":"Children flying alone","ms":"Kanak-kanak terbang sendirian"},"x":{"zh":"5 到 11 岁的孩子可以单独坐飞机，由航班上的陪护人员照顾，每段航班 $60。5 岁以下的孩子不能单独出行。","en":"Children from 5 to 11 years old can fly alone with the airline’s escort service, which costs $60 per flight. Children under 5 cannot fly alone.","ms":"Kanak-kanak 5 hingga 11 tahun boleh terbang sendirian dengan perkhidmatan pengiring syarikat penerbangan, berharga $60 setiap penerbangan. Kanak-kanak bawah 5 tahun tidak boleh terbang sendirian."}},{"id":"P-01","cat":"P","t":{"zh":"宠物进客舱","en":"Pets in the cabin","ms":"Haiwan peliharaan dalam kabin"},"x":{"zh":"猫或小狗可以跟你坐飞机进客舱，前提是猫狗连同笼子不超过 8 公斤。每段航班 $75。最晚出发前 72 小时预订，每个航班最多 2 只宠物。","en":"A cat or a small dog can travel in the cabin if pet and carrier together weigh up to 8 kg. The fee is $75 per flight. Book at least 72 hours before departure; each flight takes at most 2 pets.","ms":"Kucing atau anjing kecil boleh naik kabin jika berat haiwan bersama sangkar tidak melebihi 8 kg. Yurannya $75 setiap penerbangan. Tempah sekurang-kurangnya 72 jam sebelum berlepas; setiap penerbangan menerima paling banyak 2 haiwan."}},{"id":"P-02","cat":"P","t":{"zh":"大一点的宠物和辅助犬","en":"Larger pets and assistance dogs","ms":"Haiwan lebih besar dan anjing pembantu"},"x":{"zh":"超过 8 公斤的猫狗等宠物，通过我们的货运伙伴走货舱，价格另报。受过训练的辅助犬带齐证件，可以免费进客舱。","en":"Pets over 8 kg travel in the hold through our cargo partner, and we send a separate price. Trained assistance dogs travel in the cabin free of charge with their papers.","ms":"Haiwan melebihi 8 kg dibawa dalam ruang kargo melalui rakan kargo kami, dengan harga berasingan. Anjing pembantu terlatih boleh naik kabin tanpa caj dengan dokumennya."}},{"id":"S-01","cat":"S","t":{"zh":"轮椅和助行器具","en":"Wheelchairs and mobility aids","ms":"Kerusi roda dan alat bantu bergerak"},"x":{"zh":"机场轮椅协助免费，最晚出发前 48 小时提出。每人 2 件助行器具免费托运，不占行李额度。","en":"Wheelchair help at the airport is free; ask at least 48 hours before departure. 2 mobility aids per person travel free on top of the baggage allowance.","ms":"Bantuan kerusi roda di lapangan terbang adalah percuma; minta sekurang-kurangnya 48 jam sebelum berlepas. 2 alat bantu bergerak setiap orang dibawa percuma di luar elaun bagasi."}},{"id":"S-02","cat":"S","t":{"zh":"特殊餐食","en":"Special meals","ms":"Hidangan khas"},"x":{"zh":"素食、纯素、清真、犹太洁食、无麸质和儿童餐都免费，最晚出发前 48 小时预订。","en":"Vegetarian, vegan, halal, kosher, gluten-free and children’s meals are free; order them at least 48 hours before departure.","ms":"Hidangan vegetarian, vegan, halal, kosher, bebas gluten dan kanak-kanak adalah percuma; tempah sekurang-kurangnya 48 jam sebelum berlepas."}},{"id":"G-01","cat":"G","t":{"zh":"跟团订金和尾款","en":"Tour deposit and balance","ms":"Deposit dan baki lawatan"},"x":{"zh":"跟团游每人付 $150 订金保留名额。尾款在出发前 45 天付清；没付清的，名额放出、订金不退。","en":"A place on a group tour is held with a deposit of $150 per person. The balance is due 45 days before departure; if it is not paid, the place is released and the deposit is kept.","ms":"Tempat dalam lawatan berkumpulan ditahan dengan deposit $150 seorang. Baki perlu dibayar 45 hari sebelum berlepas; jika tidak dibayar, tempat itu dilepaskan dan deposit tidak dipulangkan."}},{"id":"G-02","cat":"G","t":{"zh":"跟团游没成团","en":"If a tour does not run","ms":"Jika lawatan tidak berjalan"},"x":{"zh":"跟团游至少 10 人成团。我们取消的话，你可以选全额退款，或者免费改到另一个出发日期。","en":"A tour runs with at least 10 travellers. If we cancel it, you choose a full refund or a free move to another departure date.","ms":"Lawatan berjalan dengan sekurang-kurangnya 10 pelancong. Jika kami membatalkannya, anda pilih bayaran balik penuh atau pindah percuma ke tarikh berlepas lain."}},{"id":"X-01","cat":"X","t":{"zh":"例外、补偿和投诉","en":"Exceptions, compensation and complaints","ms":"Pengecualian, pampasan dan aduan"},"x":{"zh":"规则以外的要求，例如票价不允许的退款、补偿或投诉，由人来决定，不由智能体决定。智能体会写下订单、客人的要求和已经做过的事，交给值班的顾问。","en":"Requests outside these rules, such as a refund the fare does not allow, compensation, or anything you want to complain about, are decided by a person, not by the agent. The agent writes down the booking, the request and what has been done, and passes it to the advisor on duty.","ms":"Permintaan di luar peraturan ini, seperti bayaran balik yang tidak dibenarkan oleh tambang, pampasan atau aduan, diputuskan oleh manusia, bukan oleh ejen. Ejen mencatat tempahan, permintaan dan apa yang sudah dibuat, lalu menyerahkannya kepada penasihat yang bertugas."}},{"id":"X-02","cat":"X","t":{"zh":"人工服务时间","en":"When people are on duty","ms":"Waktu petugas bertugas"},"x":{"zh":"旅行顾问每天 08:00 到 22:00 在线。24 小时内出发的行程，值班台全天 24 小时接，一般 5 分钟内回复。","en":"Travel advisors answer from 08:00 to 22:00 every day. For trips that start within 24 hours, the duty desk answers around the clock, usually within 5 minutes.","ms":"Penasihat perjalanan menjawab dari 08:00 hingga 22:00 setiap hari. Untuk perjalanan yang bermula dalam 24 jam, meja bertugas menjawab sepanjang masa, biasanya dalam 5 minit."}}],"orders":[{"id":"FS-24817","name":"Lena Park","kind":"flight","fam":"Classic","pax":2,"booked":12,"ins":"none","tax":64.4,"segs":[{"f":"LIS","t":"ICN","d":18,"h":"10:25","fare":612},{"f":"ICN","t":"LIS","d":32,"h":"13:40","fare":574}]},{"id":"FS-24818","name":"Lena Park","kind":"hotel","rate":"flex","hotel":"Riverside Garden Hotel","city":"ICN","d":19,"nights":3,"price":142},{"id":"FS-24790","name":"Daniel Cho","kind":"flight","fam":"Lite","pax":1,"booked":23,"ins":"none","tax":46.8,"segs":[{"f":"CDG","t":"IST","hrs":20,"fare":266}]},{"id":"FS-24805","name":"Sofia Lind","kind":"flight","fam":"Flex","pax":1,"booked":4,"ins":"basic","tax":38.2,"segs":[{"f":"AMS","t":"LIS","d":9,"h":"08:10","fare":286}]},{"id":"FS-24766","name":"Marco Ruiz","kind":"hotel","rate":"saver","hotel":"Harbour Lane Hotel","city":"LIS","d":6,"nights":2,"price":128},{"id":"FS-24802","name":"Aisha Noor","kind":"tour","tour":"kyoto","d":41,"adults":2,"kids":1,"price":1890},{"id":"FS-24811","name":"Tom Becker","kind":"flight","fam":"Classic","pax":1,"booked":30,"ins":"plus","tax":88.6,"segs":[{"f":"FRA","t":"YVR","d":12,"h":"13:05","fare":704},{"f":"YVR","t":"FRA","d":26,"h":"17:50","fare":655}]},{"id":"FS-24793","name":"Hana Sato","kind":"flight","fam":"Flex","pax":2,"booked":40,"ins":"basic","tax":52.1,"segs":[{"f":"HND","t":"SYD","d":27,"h":"21:30","fare":538}]},{"id":"FS-24820","name":"Priya Nair","kind":"tour","tour":"iceland","d":74,"adults":1,"kids":0,"price":3250},{"id":"FS-24784","name":"Wei Chen","kind":"flight","fam":"Lite","pax":1,"booked":9,"ins":"none","tax":31.4,"segs":[{"f":"HKG","t":"ICN","d":5,"h":"09:15","fare":168}]},{"id":"FS-24799","name":"Nora Klein","kind":"hotel","rate":"flex","hotel":"Old Town Courtyard","city":"PRG","d":15,"nights":4,"price":96},{"id":"FS-24808","name":"Sam Ortega","kind":"flight","fam":"Classic","pax":3,"booked":18,"ins":"plus","tax":42.7,"segs":[{"f":"MAD","t":"IST","d":21,"h":"11:45","fare":231},{"f":"IST","t":"MAD","d":29,"h":"15:20","fare":219}]},{"id":"FS-24771","name":"Mia Rossi","kind":"tour","tour":"amalfi","d":12,"adults":2,"kids":0,"price":1460},{"id":"FS-24815","name":"Leo Grant","kind":"flight","fam":"Flex","pax":1,"booked":0,"ins":"none","tax":96.3,"segs":[{"f":"LHR","t":"CPT","d":33,"h":"19:55","fare":812},{"f":"CPT","t":"LHR","d":47,"h":"22:10","fare":790}]},{"id":"FS-24788","name":"Yusuf Ali","kind":"flight","fam":"Classic","pax":1,"booked":15,"ins":"none","tax":58.9,"segs":[{"f":"DXB","t":"IST","d":8,"h":"07:20","fare":344}]}],"fares":{"FS-24817":[684,652,631,612,640,667,689,598,605,722,748],"FS-24790":[244,291,301,266,287,253,256,301,249,257,281],"FS-24805":[319,276,313,286,302,317,284,303,313,286,312],"FS-24811":[647,664,726,704,789,718,755,694,800,730,804],"FS-24793":[544,546,525,538,495,556,508,589,545,560,545],"FS-24784":[187,165,159,168,190,155,190,161,192,156,169],"FS-24808":[248,236,217,231,238,217,252,236,213,249,216],"FS-24815":[842,930,735,812,749,749,816,932,871,825,875],"FS-24788":[338,362,368,344,320,324,366,385,332,312,371]},"cities":{"LIS":{"zh":"里斯本","en":"Lisbon","ms":"Lisbon"},"ICN":{"zh":"首尔","en":"Seoul","ms":"Seoul"},"CDG":{"zh":"巴黎","en":"Paris","ms":"Paris"},"IST":{"zh":"伊斯坦布尔","en":"Istanbul","ms":"Istanbul"},"AMS":{"zh":"阿姆斯特丹","en":"Amsterdam","ms":"Amsterdam"},"FRA":{"zh":"法兰克福","en":"Frankfurt","ms":"Frankfurt"},"YVR":{"zh":"温哥华","en":"Vancouver","ms":"Vancouver"},"HND":{"zh":"东京","en":"Tokyo","ms":"Tokyo"},"SYD":{"zh":"悉尼","en":"Sydney","ms":"Sydney"},"HKG":{"zh":"香港","en":"Hong Kong","ms":"Hong Kong"},"PRG":{"zh":"布拉格","en":"Prague","ms":"Prague"},"MAD":{"zh":"马德里","en":"Madrid","ms":"Madrid"},"LHR":{"zh":"伦敦","en":"London","ms":"London"},"CPT":{"zh":"开普敦","en":"Cape Town","ms":"Cape Town"},"DXB":{"zh":"迪拜","en":"Dubai","ms":"Dubai"}},"tours":{"kyoto":{"zh":"京都秋色 8 天","en":"Kyoto in autumn, 8 days","ms":"Kyoto musim luruh, 8 hari"},"iceland":{"zh":"冰岛环岛 10 天","en":"Around Iceland, 10 days","ms":"Mengelilingi Iceland, 10 hari"},"amalfi":{"zh":"阿马尔菲海岸 6 天","en":"Amalfi coast, 6 days","ms":"Pantai Amalfi, 6 hari"}},"rules":{"bag":{"Lite":[0,23],"Classic":[1,23],"Flex":[2,23],"max":32,"over":35,"extra":45},"change":{"Lite":null,"Classic":60,"Flex":0,"hours":24},"cancel":{"Classic":120,"Flex":30,"freeHours":24,"freeDays":7},"hotel":{"hours":72},"tour":{"deposit":150,"balance":45,"scale":[[60,0],[30,40],[15,70],[0,100]]},"child":0.75,"credit":110,"duty":{"open":8,"close":22,"urgent":24,"min":5}},"duty":{"who":"Iris","open":"08:00"},"notes":{"chg":58210,"rf":30417},"presets":["fs.q1","fs.q2","fs.q3","fs.q_pet","fs.q_visa","fs.q_flex","fs.q_none"]};
+'use strict';
+/* Farsail Travel, part 1: the engine behind the support agent. 32 policies in three languages are indexed as 96 passages (BM25 from the
+   kit); a question in any of the three languages is read for its booking number, weight, day shift, mood and intent; the rules in
+   DATA.rules turn a booking into bag fees, date-change quotes and refunds; AG.selfcheck proves the search and the sums. */
+const FS = {
+  tab: 'chat', kb: 'pol', msgs: [], turns: [], litPol: null, litMsg: null, litStep: null, litOrd: null, flashTurn: -1,
+  ctx: { order: null, lg: null, quote: null, offer: null }, orders: [], notes: { chg: DATA.notes.chg, rf: DATA.notes.rf },
+  busy: false, instant: false, done: { bag: false, probe: false, moved: false, refunded: false, handed: false },
+  ix: null, docOf: null, ixMs: 0, log: {},
+};
+const RU = DATA.rules, POLS = DATA.pol, POL = Object.fromEntries(POLS.map(p => [p.id, p])), CATS = [...new Set(POLS.map(p => p.cat))];
+const NOW = Date.now(), HR = 3600e3, FARE_LO = -3, FARE_HI = 7;
+
+/* ---------- words, money, dates ---------- */
+const inLang = (lg, f) => { const o = AG.lang; if (lg) AG.lang = lg; try { return f(); } finally { AG.lang = o; } };
+/* a word asked for in a given language; a missing word is a script error, so the checks catch it (the build only sees direct calls of T) */
+const TL = (lg, k, v) => { if ((AG.W[lg || AG.lang] || {})[k] == null) console.error('missing word: ' + k); return inLang(lg, () => T(k, v)); };
+const hasCJK = s => /[一-鿿]/.test(s || '');
+const cjkOk = s => hasCJK(s) ? ' data-cjk-ok' : '';
+const sep = lg => lg === 'zh' ? '' : ' ';
+const r2 = n => Math.round(n * 100) / 100;
+const cash = n => Math.abs(n - Math.round(n)) < 0.005 ? money(Math.round(n), 0) : money(n, 2);
+const kgs = n => num(n, n % 1 ? 1 : 0);
+const fms = ms => ms < 0.1 ? '<0.1 ms' : ms < 10 ? ms.toFixed(1) + ' ms' : Math.round(ms) + ' ms';
+const clip = (s, n) => [...s].length > n ? [...s].slice(0, n - 1).join('') + '…' : s;
+const dayStart = d => { const x = new Date(NOW); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() + d); return x; };
+const atDay = (d, h) => { const x = dayStart(d), [a, b] = h.split(':').map(Number); x.setHours(a, b, 0, 0); return x; };
+const segAt = s => s.hrs != null ? new Date(Math.floor((NOW + s.hrs * HR) / 3e5) * 3e5) : atDay(s.d, s.h);
+const dd = d => dstr(d, { weekday: 'short', day: 'numeric', month: 'short' });
+const dday = d => dstr(d, { day: 'numeric', month: 'short' });
+const city = c => L(DATA.cities[c]);
+
+/* ---------- bookings ---------- */
+const prep = o => Object.assign(JSON.parse(JSON.stringify(o)), { st: 'ok', base: o.kind === 'flight' && o.segs[0].d != null ? o.segs[0].d : 0 });
+const ordOf = id => FS.orders.find(o => o.id === id) || null;
+const people = o => o.kind === 'flight' ? o.pax : o.kind === 'tour' ? o.adults + o.kids : 1;
+const totalOf = o => o.kind === 'flight' ? r2((o.segs.reduce((a, s) => a + s.fare, 0) + o.tax) * o.pax)
+  : o.kind === 'hotel' ? r2(o.price * o.nights) : r2(o.price * (o.adults + RU.child * o.kids));
+const startAt = o => o.kind === 'flight' ? segAt(o.segs[0]) : atDay(o.d, o.kind === 'hotel' ? '15:00' : '08:00');
+const hoursTo = o => (startAt(o) - NOW) / HR;
+const daysTo = o => o.kind === 'flight' ? (o.segs[0].hrs != null ? o.segs[0].hrs / 24 : o.segs[0].d) : o.d;
+const paxStr = n => n === 1 ? T('fs.o.pax1') : T('fs.o.pax', { n });
+function oLine(o) {
+  if (o.kind === 'flight') return [o.fam, paxStr(o.pax), city(o.segs[0].f) + ' → ' + city(o.segs[0].t), T(o.segs.length > 1 ? 'fs.o.ret' : 'fs.o.one'), T('fs.o.ins_' + o.ins)].join(' · ');
+  if (o.kind === 'hotel') return [o.hotel, city(o.city), T('fs.o.nights', { n: o.nights }), T('fs.o.rate_' + o.rate)].join(' · ');
+  return [L(DATA.tours[o.tour]), T('fs.o.ppl', { n: people(o) })].join(' · ');
+}
+const oWhen = o => { const h = hoursTo(o); return h < 48 ? T('fs.o.hrs', { n: Math.max(0, Math.round(h)) }) : T('fs.o.days', { n: Math.round(daysTo(o)) }); };
+const oDate = o => o.kind === 'flight' ? o.segs.map(s => dd(segAt(s)) + ' ' + hm(segAt(s))).join(' → ') : dd(startAt(o));
+const oRecord = o => [o.id, o.name, oLine(o), oDate(o), oWhen(o), T('fs.o.paid', { amt: cash(totalOf(o)) })].concat(o.kind === 'flight' ? [T('fs.o.tax', { amt: cash(o.tax) })] : []).join(' · ');
+const snap = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- the knowledge base: 32 policies x 3 languages = 96 passages ---------- */
+function kbBuild() {
+  const t0 = performance.now(), pieces = [];
+  POLS.forEach(p => LANGS.forEach(lg => pieces.push({ id: p.id + '/' + lg, pid: p.id, lg, title: p.t[lg], text: p.x[lg] })));
+  FS.ix = E.index(pieces); FS.docOf = new Map(FS.ix.docs.map(d => [d.c.id, d]));
+  FS.v2 = new Set([...FS.ix.df.keys()].filter(w => w.length === 2 && hasCJK(w))); FS.ixMs = performance.now() - t0;
+}
+/* the words of a question that carry its meaning. Latin words: no numbers, booking numbers or everyday verbs. Chinese has no spaces: a
+   run of characters is cut where the policies themselves use the same two-character word; what is left over is single characters, or,
+   when three or more characters in a row never appear together anywhere in the policies, one unknown word (it counts fully against). */
+const GEN = new Set(('take bring carry have has use make come put keep travel trip time please want need many much hello thank thanks also there here ' +
+  'one mine just like get got tell know about any some more give let help would could should may might ' +
+  'berapa nak tak awak sila perlu bawa ambil guna buat dapat mahu ingin tolong').split(' '));
+const GENZ = new Set('能会可以想请问多少几怎么什么带拿用去来上下给帮让做吧'.split(''));
+function cjkWords(run) {
+  const cs = [...run], on = cs.map(() => false), out = [], skip = c => ZSTOP.has(c) || GENZ.has(c);
+  /* the policies' own two-character words, the most common first, never two that share a character */
+  const cand = []; for (let i = 0; i + 1 < cs.length; i++) { const w = cs[i] + cs[i + 1]; if (FS.v2.has(w)) cand.push([i, w, FS.ix.df.get(w)]); }
+  cand.sort((a, b) => b[2] - a[2] || a[0] - b[0]).forEach(([i, w]) => { if (on[i] || on[i + 1]) return; on[i] = on[i + 1] = true;
+    if (!ZSTOP.has(cs[i]) && !ZSTOP.has(cs[i + 1]) && !(skip(cs[i]) && skip(cs[i + 1]))) out.push(w); });
+  let span = [];
+  const flush = () => { while (span.length && skip(span[0])) span.shift(); while (span.length && skip(span[span.length - 1])) span.pop();
+    const unknown = span.some(c => !FS.ix.df.get(c));
+    if (span.length >= 3 || (span.length === 2 && unknown)) out.push(span.join('')); else span.forEach(c => { if (!skip(c)) out.push(c); }); span = []; };
+  cs.forEach((c, i) => { if (on[i]) flush(); else span.push(c); }); flush();
+  return out;
+}
+function keyWords(q) {
+  const out = new Set();
+  for (const w of E.tok(q.replace(/[一-鿿]+/g, ' '))) if (w.length >= 3 && !GEN.has(w) && !/^\d/.test(w) && !/^fs(-|$)/.test(w)) out.add(w);
+  for (const run of q.match(/[一-鿿]+/g) || []) cjkWords(run).forEach(w => out.add(w));
+  return [...out];
+}
+/* how a word looked in the question (the index keeps word stems: "booked" is kept as "book") */
+const surface = q => { const m = new Map(); for (const w of q.match(/[A-Za-z][A-Za-z-]*/g) || []) { const t = E.tok(w); if (t.length) m.set(t[t.length - 1], w.toLowerCase()); } return m; };
+const wgt = w => FS.ix.df.get(w) ? FS.ix.idf(w) : Math.log(1 + (FS.ix.size + .5) / .5);
+/* search with the customer's words (plus, once the intent is known, the words for it); found = the best passage carries at least
+   45% of the weight of the question's key words, each word weighted by how rare it is in the policies */
+function kbSearch(q, k = 5, plus = '') {
+  const t0 = performance.now(), raw = FS.ix.search(plus ? q + ' ' + plus : q, 60), seen = new Set(), res = [];
+  for (const r of raw) { if (seen.has(r.c.pid)) continue; seen.add(r.c.pid); res.push({ pid: r.c.pid, lg: r.c.lg, s: r.s, hits: r.hits }); if (res.length === k) break; }
+  const kw = keyWords(q), top = res[0], tf = top ? FS.docOf.get(top.pid + '/' + top.lg).tf : new Map(), all = kw.reduce((a, w) => a + wgt(w), 0);
+  const covOf = t => all ? kw.filter(w => t.has(w)).reduce((a, w) => a + wgt(w), 0) / all : 0;
+  res.forEach(r => { r.cov = covOf(FS.docOf.get(r.pid + '/' + r.lg).tf); });
+  const got = kw.filter(w => tf.has(w)), miss = kw.filter(w => !tf.has(w)), cov = covOf(tf);
+  return { q, plus, res, kw, got, miss, cov, sm: surface(q), found: !!top && top.s >= 1.5 && cov >= 0.45, ms: performance.now() - t0 };
+}
+/* once the agent knows what the customer wants and which booking it is, it adds the words for that to the search (shown in Steps) */
+function plusFor(it, e, lg, o) {
+  const k = o && o.kind || 'flight', ks = [];
+  if (it === 'bag') ks.push('fs.x.bag');
+  if (it === 'move') ks.push(k === 'hotel' ? 'fs.x.hmove' : 'fs.x.move');
+  if (it === 'refund') { ks.push(k === 'hotel' ? 'fs.x.hrefund' : k === 'tour' ? 'fs.x.trefund' : 'fs.x.refund', 'fs.x.credit');
+    if (k === 'flight' && o && o.booked * 24 < RU.cancel.freeHours) ks.push('fs.x.fresh'); if (e.full) ks.push('fs.x.full'); }
+  return ks.map(x => TL(lg, x)).join(' ');
+}
+const K = 6;
+/* the sentence of a policy that best matches a question (word weights from the index) */
+function bestSent(q, ss) {
+  const qs = new Set(E.tok(q)); let bi = 0, bs = -1;
+  ss.forEach((s, i) => { let v = 0; new Set(E.tok(s)).forEach(w => { if (qs.has(w)) v += FS.ix.idf(w); }); if (v > bs + 1e-9) { bs = v; bi = i; } });
+  return bi;
+}
+
+/* ---------- reading a question ---------- */
+const MSW = new Set(('saya awak anda boleh tak tidak nak mahu ingin berapa bagasi beg tiket tarikh penerbangan bayaran balik wang esok hari tukar ubah batal ' +
+  'kenapa macam mana bila sila terima kasih dengan untuk dalam yang ini itu ada lagi sudah belum kalau jika atau dan ke dari pada lebih kurang sangat pergi pulang ' +
+  'kucing anjing bawa naik kapal terbang dapat penuh sekarang tolong apa perlu dokumen perkhidmatan pulangkan batalkan lewat awal percuma kerusi roda ' +
+  'kabin tambang tempahan tempah pasport bayi haiwan insurans lawatan hidangan sangkar berat dewasa harga yuran cukai lapangan baharu jam minggu bulan tahun beli').split(' '));
+function detect(q) {
+  if (hasCJK(q)) return 'zh';
+  const w = q.toLowerCase().match(/[a-z]+/g) || [];
+  if (w.length < 2) return null;
+  const m = w.filter(x => MSW.has(x)).length;
+  return m >= 2 || m / w.length >= 0.3 ? 'ms' : 'en';
+}
+const ANGRY = /马上|立刻|立即|必须|投诉|离谱|太差|垃圾|\bnow\b|\bimmediately\b|ridiculous|unacceptable|complain|terrible|angry|\bsekarang\b|\bsegera\b|mengadu|aduan|teruk|marah/g;
+function ents(q) {
+  const s = q.toLowerCase(), id = (q.match(/\bFS[-\s]?(\d{5})\b/i) || [])[1], kg = (s.match(/(\d+(?:\.\d+)?)\s*(?:kg|公斤|千克|kilo)/) || [])[1];
+  const dm = s.match(/(\d+)\s*(?:天|日|days?\b|hari\b)/), earlier = /早|提前|earlier|sooner|\bawal\b/.test(s);
+  const loud = (q.match(/[!！]/g) || []).length + (s.match(ANGRY) || []).length;
+  return { id: id ? 'FS-' + id : null, kg: kg ? +kg : null, days: dm ? +dm[1] * (earlier ? -1 : 1) : null,
+    full: /全额|全部退|全退|full refund|\bfull\b|all my money|\bpenuh\b|semua wang/.test(s), family: /急事|家里|家人|family|emergency|kecemasan|keluarga/.test(s), upset: loud >= 2 };
+}
+function intentOf(q, e) {
+  const s = q.toLowerCase();
+  if (/转人工|人工|真人|找人|\bhuman\b|real person|\bstaff\b|\bpetugas\b|\bmanusia\b/.test(s)) return 'human';
+  if (FS.ctx.quote && /^\s*(确认|好的?|可以|行|改吧|ok\b|okay\b|yes\b|confirm|ya\b|setuju|sahkan)/.test(s)) return 'confirm';
+  if (/退款|退钱|退票|取消|退给我|全额|refund|cancel|money back|bayaran balik|wang balik|batal|pulangkan/.test(s)) return 'refund';
+  if (/改期|改日期|改到|改晚|改早|推迟|延后|提前|\bchange\b|\bmove\b|reschedul|\blater\b|\bearlier\b|postpone|tukar|ubah|anjak|tangguh|\blewat\b|\bawal\b/.test(s) &&
+      (e.days != null || /改期|日期|航班|去程|date|flight|tarikh|penerbangan|pergi/.test(s))) return 'move';
+  const pet = /猫|狗|宠物|\bcat\b|\bdog\b|\bpet|kucing|anjing|haiwan/.test(s);
+  if (!pet && (/行李|箱子|\bbags?\b|luggage|suitcase|baggage|bagasi|\bbeg\b/.test(s) && (e.kg != null || /几件|多少件|多重|额度|托运|超重|how many|how much|allowance|weigh|overweight|check.?in|berapa|elaun|berat|daftar masuk/.test(s)) || e.kg != null)) return 'bag';
+  if (e.id && s.replace(/fs[-\s]?\d{5}/i, '').replace(/[\s\p{P}]/gu, '').length < 4) return 'order';
+  return 'ask';
+}
+const presetOf = q => { const t = q.trim(); for (const k of DATA.presets) for (const lg of LANGS) if (AG.W[lg][k] === t) return [k, lg]; return null; };
+
+/* ---------- the rules as sums ---------- */
+function bagCalc(o, kg) {
+  const [n, max] = RU.bag[o.fam], segs = o.segs.length, r = { n, max, segs, kg, kind: kg == null ? 'info' : '', total: 0 };
+  if (kg == null) return r;
+  const extraBags = Math.max(0, Math.ceil(kg / max) - n);
+  if (kg > RU.bag.max) { r.kind = 'heavy'; r.fee = RU.bag.extra; r.total = RU.bag.extra * Math.max(1, extraBags) * segs; }
+  else if (n === 0) { r.kind = 'lite'; r.fee = RU.bag.extra + (kg > max ? RU.bag.over : 0); r.total = r.fee * segs; }
+  else if (kg <= max) r.kind = 'ok';
+  else { r.kind = 'over'; r.fee = RU.bag.over; r.total = RU.bag.over * segs; r.split = RU.bag.extra * segs; }
+  return r;
+}
+function bagLines(o, r) {
+  const out = [T('fs.k.allow', { fam: o.fam, n: r.n, kg: r.max })];
+  if (r.kind === 'ok') out.push(T('fs.k.ok', { w: kgs(r.kg), kg: r.max }));
+  if (r.kind === 'over') out.push(T('fs.k.over', { w: kgs(r.kg), kg: r.max, d: kgs(r2(r.kg - r.max)) }), T('fs.k.fee', { a: cash(RU.bag.over), b: r.segs, c: cash(r.total) }),
+    T('fs.k.split', { a: cash(RU.bag.extra), b: r.segs, c: cash(r.split) }), r.split >= r.total ? T('fs.k.cheaper', { d: cash(r.split - r.total) }) : T('fs.k.dearer', { d: cash(r.total - r.split) }));
+  if (r.kind === 'heavy') out.push(T('fs.k.heavy', { w: kgs(r.kg), max: RU.bag.max }), T('fs.k.extra', { a: cash(RU.bag.extra), b: r.segs, c: cash(r.total) }));
+  if (r.kind === 'lite') out.push(T('fs.k.extra', { a: cash(r.fee), b: r.segs, c: cash(r.total) }));
+  return out;
+}
+const fareOn = (o, off) => { const f = DATA.fares[o.id]; return f && off >= FARE_LO && off <= FARE_HI ? f[off - FARE_LO] : null; };
+const curOff = o => o.segs[0].d - o.base;
+function quote(o, off) {
+  const s0 = o.segs[0], fee = RU.change[o.fam], nf = fareOn(o, off), of = s0.fare, pax = o.pax, date = atDay(o.base + off, s0.h), back = o.segs[1] ? segAt(o.segs[1]) : null;
+  const q = { id: o.id, off, nf, of, fee, pax, fam: o.fam, date, diff: r2(nf - of), ok: true, why: '' };
+  if (fee == null) { q.ok = false; q.why = 'lite'; return q; }
+  if (nf == null) { q.ok = false; q.why = 'range'; return q; }
+  if (hoursTo(o) < RU.change.hours) { q.ok = false; q.why = 'late'; } else if (back && date >= back) { q.ok = false; q.why = 'after'; }
+  q.diffPay = r2(Math.max(q.diff, 0) * pax); q.feePay = fee * pax; q.pay = r2(q.diffPay + q.feePay);
+  q.credit = o.fam === 'Flex' && q.diff < 0 ? r2(-q.diff * pax) : 0; q.kept = o.fam === 'Classic' && q.diff < 0 ? r2(-q.diff * pax) : 0;
+  return q;
+}
+const days7 = target => { const s = clamp(target - 3, FARE_LO, FARE_HI - 6); return Array.from({ length: 7 }, (_, i) => s + i); };
+function bestOf(o, offs, cur) { let b = null; offs.forEach(off => { if (off === cur) return; const q = quote(o, off); if (q.ok && (!b || q.pay < b.pay - 1e-9)) b = q; }); return b; }
+const signed = n => (n < 0 ? '−' : '+') + cash(Math.abs(n));
+function quoteLines(q, best) {
+  const out = [T('fs.k.fare', { date: dd(q.date), nf: cash(q.nf), of: cash(q.of), d: signed(q.diff) })];
+  if (q.diff > 0) out.push(T('fs.k.diffpay', { a: cash(q.diff), n: q.pax, c: cash(q.diffPay) }));
+  else if (q.diff < 0) out.push(q.credit ? T('fs.k.diffcred', { c: cash(q.credit) }) : T('fs.k.diffkept', { fam: q.fam }));
+  if (q.fee) out.push(T('fs.k.chfee', { a: cash(q.fee), n: q.pax, c: cash(q.feePay) }));
+  out.push(T('fs.k.total', { c: cash(q.pay) }));
+  if (best && best.off !== q.off && best.pay < q.pay) out.push(T('fs.k.best', { date: dd(best.date), nf: cash(best.nf), c: cash(best.pay) }));
+  return out;
+}
+function refundCalc(o) {
+  const tot = totalOf(o), r = { id: o.id, kind: o.kind, total: tot, amt: 0, code: 'R-01' };
+  if (o.kind === 'flight') {
+    if (o.booked * 24 < RU.cancel.freeHours && daysTo(o) >= RU.cancel.freeDays) { r.rule = 'free'; r.amt = tot; r.code = 'R-02'; }
+    else if (o.fam === 'Lite') { r.rule = 'lite'; r.amt = r2(o.tax * o.pax); }
+    else { r.rule = o.fam.toLowerCase(); r.fee = RU.cancel[o.fam]; r.amt = Math.max(0, r2(tot - r.fee * o.pax)); }
+  } else if (o.kind === 'hotel') {
+    r.code = 'R-04';
+    if (o.rate === 'saver') r.rule = 'hsaver'; else if (hoursTo(o) >= RU.hotel.hours) { r.rule = 'hfree'; r.amt = tot; } else { r.rule = 'hlate'; r.amt = r2(tot - o.price); }
+  } else {
+    const dep = RU.tour.deposit * people(o), pct = RU.tour.scale.find(([lo]) => o.d >= lo)[1];
+    Object.assign(r, { code: 'R-05', days: o.d, paid: o.d > RU.tour.balance ? dep : tot, pct });
+    if (pct === 0) { r.rule = 'tdep'; r.charge = dep; } else { r.rule = 'tour'; r.charge = r2(tot * pct / 100); }
+    r.amt = Math.max(0, r2(r.paid - r.charge));
+  }
+  r.credit = r2(r.amt * RU.credit / 100);
+  return r;
+}
+function refundLines(o, r, full) {
+  const out = [T('fs.k.paid', { c: cash(o.kind === 'tour' ? r.paid : r.total) })];
+  if (o.kind === 'flight' && r.rule !== 'free') { const h = hoursTo(o); out.push(h < 48 ? T('fs.k.hrs', { h: Math.max(0, Math.round(h)) }) : T('fs.k.days', { d: Math.round(daysTo(o)) })); }
+  if (r.rule === 'free') out.push(T('fs.k.free', { d: Math.round(daysTo(o)), c: cash(r.amt) }));
+  if (r.rule === 'lite') out.push(T('fs.k.tax', { a: cash(o.tax), n: o.pax, c: cash(r.amt) }));
+  if (r.rule === 'classic' || r.rule === 'flex') out.push(T('fs.k.cfee', { a: cash(r.fee), n: o.pax, c: cash(r.fee * o.pax) }));
+  if (r.rule === 'hsaver') out.push(T('fs.k.saver'));
+  if (r.rule === 'hfree') out.push(T('fs.k.hotel', { n: o.nights, a: cash(o.price), c: cash(r.total) }));
+  if (r.rule === 'hlate') out.push(T('fs.k.first', { c: cash(o.price) }));
+  if (r.rule === 'tour') out.push(T('fs.k.tour', { d: r.days, p: r.pct, c: cash(r.charge) }));
+  if (r.rule === 'tdep') out.push(T('fs.k.dep', { d: r.days, c: cash(r.charge) }));
+  out.push(T('fs.k.back', { c: cash(r.amt) }));
+  if (full && r.amt < r.total) out.push(T('fs.k.rest', { a: cash(r.total), b: cash(r.amt), c: cash(r2(r.total - r.amt)) }));
+  else if (r.amt > 0) out.push(T('fs.k.credit', { a: cash(r.amt), c: cash(r.credit) }));
+  return out;
+}
+
+/* ---------- checking a reply: every sentence that cites a source must be found in its sources ---------- */
+function verify(lg, parts, texts) {
+  const rows = [];
+  parts.forEach(p => E.sents(p).forEach(s => { if (!/\[\d\]/.test(s)) return;
+    const c = E.cover(s.replace(/\[\d\]|\*\*|^\s*[•\n]+/g, ''), texts); rows.push({ s, cov: c.cov, bad: c.badNums, ok: c.cov >= 0.6 && !c.badNums.length }); }));
+  return { k: rows.filter(r => r.ok).length, n: rows.length, rows };
+}
+
+/* ---------- the engine checks itself ---------- */
+AG.selfcheck = () => {
+  const rows = [], first = k => LANGS.map(lg => (kbSearch(AG.W[lg][k], 1).res[0] || {}).pid);
+  const a = first('fs.q1'), b = first('fs.q2'), v = first('fs.q_visa'), p = first('fs.q_pet');
+  rows.push(['the bag question asked in zh, en and ms: the first hit is B-01 each time', a.every(x => x === 'B-01'), a]);
+  rows.push(['the date-change question in zh, en and ms: the first hit is C-01 each time', b.every(x => x === 'C-01'), b]);
+  rows.push(['the visa and pet questions land on V-01 and P-01 in all three languages', v.every(x => x === 'V-01') && p.every(x => x === 'P-01'), [v, p]]);
+  const r3 = LANGS.map(lg => { const q = AG.W[lg]['fs.q3']; return kbSearch(q, K, plusFor('refund', ents(q), lg, prep(DATA.orders.find(o => o.id === 'FS-24790')))).res.map(r => r.pid); });
+  rows.push(['the urgent refund (its words plus the refund intent words) retrieves R-01, X-01 and I-01 in its top six, in all three languages', r3.every(l => ['R-01', 'X-01', 'I-01'].every(x => l.includes(x))), r3]);
+  const none = LANGS.map(lg => kbSearch(AG.W[lg]['fs.q_none']).found);
+  rows.push(['the drone question finds nothing to answer from, in any language', none.every(x => !x), none]);
+  const pairs = [['B-01', RU.bag.Classic[1]], ['B-03', RU.bag.over], ['B-03', RU.bag.max], ['B-03', RU.bag.extra], ['C-01', RU.change.Classic], ['C-01', RU.change.hours],
+    ['R-01', RU.cancel.Classic], ['R-01', RU.cancel.Flex], ['R-02', RU.cancel.freeHours], ['R-02', RU.cancel.freeDays], ['R-04', RU.hotel.hours], ['G-01', RU.tour.deposit],
+    ['G-01', RU.tour.balance], ['R-06', RU.credit], ['K-02', RU.child * 100], ['X-02', RU.duty.urgent], ['X-02', RU.duty.min], ['X-02', RU.duty.open], ['X-02', RU.duty.close]]
+    .concat(RU.tour.scale.filter(s => s[1] && s[1] < 100).map(s => ['R-05', s[1]]), RU.tour.scale.filter(s => s[0]).map(s => ['R-05', s[0]]));
+  const miss = pairs.filter(([id, n]) => !LANGS.every(lg => E.nums(POL[id].x[lg]).some(x => Math.abs(x - n) < 1e-9))).map(x => x.join(':'));
+  rows.push([`each of the ${pairs.length} numbers the sums use is written in its policy, in all three languages`, !miss.length, miss]);
+  /* date changes for FS-24817, every day of the fare table, worked out again by hand from DATA */
+  const o0 = prep(DATA.orders.find(o => o.id === 'FS-24817')), f = DATA.fares[o0.id], bad = [];
+  for (let off = FARE_LO; off <= FARE_HI; off++) { if (!off) continue; const hand = (Math.max(f[off - FARE_LO] - f[-FARE_LO], 0) + 60) * 2, q = quote(o0, off); if (Math.abs(q.pay - hand) > 1e-9) bad.push([off, q.pay, hand]); }
+  const mv = FS.log.moved, mvHand = mv ? (Math.max(f[mv.q.off - FARE_LO] - f[-FARE_LO], 0) + 60) * 2 : null;
+  rows.push(['the date-change quote equals the fare table plus C-01 worked out by hand (10 days, and the one confirmed)', !bad.length && (!mv || Math.abs(mv.q.pay - mvHand) < 1e-9), mv ? [mv.q.pay, mvHand, bad] : bad]);
+  /* refunds worked out by hand: Lite returns taxes, Classic less $120 each, Flex less $30 each, booked today returns everything */
+  const hand = { 'FS-24790': 46.8, 'FS-24805': 286 + 38.2 - 30, 'FS-24817': (612 + 574 + 64.4) * 2 - 240, 'FS-24815': 812 + 790 + 96.3 };
+  const got = Object.keys(hand).map(id => [id, refundCalc(prep(DATA.orders.find(o => o.id === id))).amt, r2(hand[id])]), rf = FS.log.refund;
+  rows.push(['refunds for four bookings equal R-01 and R-02 worked out by hand, and the refund note carries that amount', got.every(g => Math.abs(g[1] - g[2]) < 0.005) && (!rf || Math.abs(rf.amt - (rf.credit ? r2(hand[rf.id] * 1.1) : hand[rf.id] != null ? r2(hand[rf.id]) : rf.amt)) < 0.005), got]);
+  const cited = FS.msgs.filter(m => m.main && m.srcs).flatMap(m => m.srcs.filter(x => x.kind === 'pol').map(x => [x.pid, (FS.turns[m.ti].sr || { res: [] }).res.map(r => r.pid)]));
+  if (cited.length) rows.push(['every policy the answers cite was among the six passages its turn retrieved', cited.every(([p, l]) => l.includes(p)), cited.map(c => c[0])]);
+  const bl = FS.log.bag;
+  if (bl) { const r = bl.r, B = DATA.rules.bag, hand = r.kind === 'over' ? 35 * r.segs : r.kind === 'lite' ? (45 + (r.kg > 23 ? 35 : 0)) * r.segs : r.kind === 'heavy' ? 45 * Math.max(1, Math.ceil(r.kg / 23) - B[ordOf(bl.id).fam][0]) * r.segs : 0;
+    rows.push(['every cited sentence of the bag reply is found in its sources, and its total is B-03 worked out again ($35 or $45 × flights)', bl.check.n > 0 && bl.check.k === bl.check.n && Math.abs(r.total - hand) < 1e-9, [bl.check.k, bl.check.n, r.kind, r.total, hand]]); }
+  const hd = FS.log.hand;
+  if (hd && hd.note) { const txt = inLang(hd.lg, () => hd.h.rows().map(r => [].concat(r[1]).join(' ')).join(' '));
+    rows.push(['the handover names the booking, the refund note, the refunded amount and the rest', [hd.id, hd.note.no, cash(hd.note.amt), cash(r2(hd.r.total - hd.r.amt))].every(x => txt.includes(x)), clip(txt, 110)]); }
+  return rows;
+};
+
+'use strict';
+/* Farsail Travel, part 2: drawing it. Three columns on a computer (the chat the customer sees, the steps the agent takes, the sources it
+   answers from); one column with tabs on a phone. The documents the agent issues (ticket, refund note, handover) carry a torn-stub edge. */
+const fsPhone = () => matchMedia('(max-width: 860px)').matches;
+const nb = s => String(s).replace(/([A-Z]+)-(?=\d)/g, '$1\u2011');   /* codes like FS-24790 or I-01 never break at their hyphen */
+const SAIL = c => `<svg class="fs-mark${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true"><path class="s" d="M7.5 17.5 14 3.5c0 5 1.6 9.6 4.5 14z"/><path class="h" d="M4 20.5h16"/></svg>`;
+
+function render() {
+  const app = $('#app'); app.dataset.tab = FS.tab;
+  const hd = (k, extra) => `<div class="fs-hd"><div class="fs-hd-t"><b>${esc(T('fs.col.' + k))}</b><span>${esc(T('fs.col.' + k + '2'))}</span></div>${extra || ''}</div>`;
+  app.innerHTML = `
+  <header class="fs-top">
+    <div class="fs-brand">${SAIL()}<b>${esc(T('fs.brand'))}</b><span>${esc(T('fs.role'))}</span></div>
+    <p class="fs-facts">${esc(T('fs.facts', { p: POLS.length, o: FS.orders.length }))}</p>
+    <button type="button" class="fs-new fs-new-top" data-a="fsNew">${I('refresh', 's')}<span>${esc(T('fs.new'))}</span></button>
+  </header>
+  <nav class="fs-tabs" role="tablist">${['chat', 'work', 'kb'].map(t => `<button type="button" role="tab" id="fsTab_${t}" data-a="fsTab:${t}" aria-selected="${FS.tab === t}">${esc(T('fs.col.' + t))}<span class="fs-tab-n" id="fsTabN_${t}"></span></button>`).join('')}</nav>
+  <section class="fs-col fs-chat" aria-label="${esc(T('fs.col.chat'))}">
+    ${hd('chat', `<button type="button" class="fs-new" data-a="fsNew">${I('refresh', 's')}<span>${esc(T('fs.new'))}</span></button>`)}
+    <div class="fs-log" id="fsLog" aria-live="polite"></div>
+    <div class="fs-chips" id="fsChips" data-scroll-x></div>
+    <form class="fs-in" id="fsIn" autocomplete="off"><input id="fsQ" placeholder="${esc(T('fs.ph'))}" aria-label="${esc(T('fs.ph'))}"><button type="submit" id="fsSend" aria-label="${esc(T('k.send'))}">${I('send')}</button></form>
+  </section>
+  <section class="fs-col fs-work" aria-label="${esc(T('fs.col.work'))}">${hd('work')}<div class="fs-steps" id="fsWork"></div></section>
+  <section class="fs-col fs-kb" aria-label="${esc(T('fs.col.kb'))}">
+    ${hd('kb', `<div class="fs-seg" role="group"><button type="button" data-a="fsKbv:pol" data-v="pol">${esc(T('fs.kb.pol'))}<span>${POLS.length}</span></button><button type="button" data-a="fsKbv:ord" data-v="ord">${esc(T('fs.kb.ord'))}<span>${FS.orders.length}</span></button></div>`)}
+    <div class="fs-kbody" id="fsKb"></div>
+  </section>`;
+  $('#fsIn').addEventListener('submit', e => { e.preventDefault(); const q = $('#fsQ').value.trim(); if (q && !FS.busy) { $('#fsQ').value = ''; ask(q); } });
+  paintAll();
+}
+const paintAll = () => { paintChat(); paintChips(); paintWork(); paintKb(); paintTabs(); };
+/* a column scrolled while hidden stays where it was, so the one just shown is scrolled to its point now */
+function setTab(t) { FS.tab = t; $('#app').dataset.tab = t; paintTabs(); if (t === 'work') workScroll(); else if (t === 'kb') kbScroll(); else scrollLog(); }
+function paintTabs() {
+  $$('.fs-tabs button').forEach(b => b.setAttribute('aria-selected', b.id === 'fsTab_' + FS.tab));
+  const t = FS.turns[FS.turns.length - 1], n = $('#fsTabN_work'); if (n) n.textContent = t ? t.steps.length : '';
+  const k = $('#fsTabN_kb'); if (k) k.textContent = FS.litPol ? '[' + FS.litPol.n + ']' : '';
+}
+const scrollLog = () => { const l = $('#fsLog'); if (l) l.scrollTop = l.scrollHeight; };
+function scrollIn(box, el, mid) {
+  if (!box || !el || !box.clientHeight) return;
+  const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const top = box.scrollTop + r.top - b.top - (mid ? Math.max(8, (box.clientHeight - r.height) / 2) : 8);
+  box.scrollTo({ top: Math.max(0, top), behavior: AG.quick || FS.instant ? 'auto' : 'smooth' });
+}
+
+/* ---------- the chat ---------- */
+const GREET = { who: 'a', lg: null, parts: () => [T('fs.hi')], greet: true, at: new Date(NOW) };
+function paintChat() {
+  const log = $('#fsLog'); if (!log) return;
+  const lastOf = new Map(); FS.msgs.forEach((m, i) => { if (m.who === 'a' && m.ti != null) lastOf.set(m.ti, i); });   /* one receipt per turn, under its last reply */
+  FS.msgs.forEach((m, i) => { m.rcpt = lastOf.get(m.ti) === i; });
+  log.innerHTML = [GREET, ...FS.msgs].map((m, j) => msgHtml(m, j - 1)).join('');
+  FS.msgs.forEach(m => { m.fresh = false; });
+  scrollLog();
+}
+function paintChips() {
+  const c = $('#fsChips'); if (!c) return;
+  c.innerHTML = DATA.presets.map(k => `<button type="button" data-a="fsChip:${k}"${FS.busy ? ' disabled' : ''}>${esc(T('fs.c.' + k.slice(3)))}</button>`).join('');
+  const b = $('#fsSend'); if (b) b.disabled = FS.busy;
+}
+function msgHtml(m, i) {
+  if (m.who === 'me') return `<div class="fs-msg me${m.fresh ? ' new' : ''}" data-m="${i}"${cjkOk(m.text)}><p class="fs-bub">${esc(m.text)}</p></div>`;
+  const lg = m.lg || AG.lang, ok = lg === 'zh' && AG.lang !== 'zh' ? ' data-cjk-ok' : '';
+  return `<div class="fs-msg ai${m.fresh ? ' new' : ''}" data-m="${i}"${ok}>` + inLang(lg, () =>
+    `<div class="fs-who">${SAIL('sm')}<span>${esc(T('fs.agent'))}</span><time>${hm(m.at)}</time></div>` +
+    (m.streaming ? '<div class="fs-txt"></div>' : `<div class="fs-txt">${textHtml(m, i)}</div>` + (m.greet ? `<p class="fs-demo">${esc(T('fs.demo'))}</p>` : '') +
+      (m.cards || []).map(c => cardHtml(c, m, i)).join('') + (m.ti != null && m.rcpt ? rcptHtml(m) : ''))) + '</div>';
+}
+function textHtml(m, i) {
+  const parts = typeof m.parts === 'function' ? m.parts() : m.parts;
+  return parts.map((p, s) => nb(fmt(p)).replace(/\[(\d)\]/g, (x, n) => `<button type="button" class="fs-cite${FS.litMsg && FS.litMsg[0] === i && FS.litMsg[1] === +n ? ' on' : ''}" data-a="fsCite:${i}:${n}:${s}" aria-label="${esc(T('fs.cite', { n }))}">${n}</button>`)).join(sep(m.lg || AG.lang));
+}
+function rcptHtml(m) {
+  const t = FS.turns[m.ti]; if (!t) return '';
+  const n = new Set(FS.msgs.filter(x => x.ti === m.ti && x.srcs).flatMap(x => x.srcs.map(s => s.pid || 'calc' + s.si))).size;
+  return `<button type="button" class="fs-rcpt" data-a="fsSteps:${m.ti}">${I('layers', 's')}<span>${esc(T('fs.steps', { n: t.steps.length }))}${n ? ' · ' + esc(n === 1 ? T('fs.srcs1') : T('fs.srcs', { n })) : ''}</span><span class="fs-rcpt-go">${esc(T('fs.seesteps'))}</span></button>`;
+}
+function cardHtml(c, m, i) {
+  if (c.t === 'pass') return passHtml(c.snap, c.stamp, m.fresh);
+  if (c.t === 'quote') return quoteHtml(c, i);
+  if (c.t === 'btns') return `<div class="fs-acts">${c.btns.map(b => `<button type="button" class="${b.go ? 'go' : ''}${c.done && c.pick === b.a ? ' picked' : ''}" data-a="${b.a}:${i}"${c.done ? ' disabled' : ''}>${c.done && c.pick === b.a ? I('check', 's') : ''}${esc(b.label())}</button>`).join('')}</div>`;
+  if (c.t === 'note') return noteHtml(c.note);
+  if (c.t === 'hand') return handHtml(c.h);
+  return '';
+}
+function passHtml(o, stamp, fresh) {
+  const [n, kg] = RU.bag[o.fam], a = o.segs[0], b = o.segs[1], when = s => `${esc(dd(segAt(s)))} <span class="fs-t">${hm(segAt(s))}</span>`;
+  return `<div class="fs-pass">
+    <div class="fs-pass-a">
+      <div class="fs-pass-hd"><span>${esc(T('fs.brand'))} · ${esc(T('fs.o.k.flight'))}</span>${stamp ? `<span class="fs-stamp${fresh ? ' new' : ''}">${esc(T('fs.p.stamp', { chg: stamp }))}</span>` : `<code>${o.id}</code>`}</div>
+      <div class="fs-pass-rt"><b>${a.f}</b><span class="fs-pass-ln">${I('plane', 's')}</span><b>${a.t}</b></div>
+      <div class="fs-pass-ct"><span>${esc(city(a.f))}</span><span>${esc(city(a.t))}</span></div>
+      <div class="fs-pass-wh"><span><em>${esc(T('fs.p.out'))}</em>${when(a)}</span>${b ? `<span><em>${esc(T('fs.p.ret'))}</em>${when(b)}</span>` : ''}</div>
+    </div>
+    <div class="fs-pass-b">
+      <span><em>${esc(T('fs.p.fare'))}</em><b>${o.fam}</b></span>
+      <span><em>${esc(T('fs.p.pax'))}</em><b>${o.pax}</b></span>
+      <span><em>${esc(T('fs.p.bags'))}</em><b>${n ? n + ' × ' + kg + ' kg' : esc(T('fs.p.nobag'))}</b></span>
+    </div></div>`;
+}
+function quoteHtml(c, i) {
+  const o = ordOf(c.id), q = c.q;
+  const cells = c.offs.map(off => { const d = atDay(o.base + off, o.segs[0].h), qq = quote(o, off), cur = off === c.cur, best = off === c.best;
+    return `<button type="button" class="fs-day${q && off === q.off ? ' on' : ''}${best ? ' best' : ''}${cur ? ' cur' : ''}" data-a="fsDay:${i}:${off}" data-off="${off}"${c.done || cur || !qq.ok ? ' disabled' : ''}>` +
+      `<small>${esc(dstr(d, { weekday: 'short' }))}</small><b>${d.getDate()}</b><span>${cash(fareOn(o, off))}</span><i>${cur ? esc(T('fs.qc.now')) : best ? esc(T('fs.qc.cheap')) : ''}</i></button>`; }).join('');
+  let rows = '';
+  if (q) {
+    const r = [[T('fs.qc.new', { a: cash(q.nf), n: q.pax }), money(q.nf * q.pax)], [T('fs.qc.old', { a: cash(q.of), n: q.pax }), money(q.of * q.pax)]];
+    if (q.diff > 0) r.push([T('fs.qc.diff'), money(q.diffPay)]); else if (q.diff < 0) r.push(q.credit ? [T('fs.qc.credit'), money(q.credit)] : [T('fs.qc.kept', { fam: q.fam }), money(0)]);
+    if (q.fee) r.push([T('fs.qc.fee', { a: cash(q.fee), n: q.pax }), money(q.feePay)]);
+    rows = `<dl class="fs-q-rows">${r.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}<div class="tot"><dt>${esc(T('fs.qc.total'))}</dt><dd>${money(q.pay)}</dd></div></dl>` +
+      (c.done ? `<p class="fs-q-st${c.done === 'ok' ? ' ok' : ''}">${I(c.done === 'ok' ? 'check' : 'x', 's')}${esc(c.done === 'ok' ? T('fs.qc.done', { chg: c.chg }) : T('fs.qc.dropped'))}</p>`
+        : `<div class="fs-acts"><button type="button" class="go" data-a="fsMoveOk:${i}">${esc(T('fs.qc.ok'))}</button><button type="button" data-a="fsMoveNo:${i}">${esc(T('fs.qc.no'))}</button></div>`);
+  }
+  return `<div class="fs-quote"><div class="fs-q-hd"><b>${esc(T('fs.qc.title', { id: o.id }))}</b><span>${esc(T('fs.qc.cal'))}</span></div><div class="fs-days" data-scroll-x>${cells}</div>${rows}</div>`;
+}
+const noteHtml = n => `<div class="fs-slip"><div class="fs-slip-hd">${I(n.credit ? 'wallet' : 'receipt', 's')}<b>${esc(T(n.credit ? 'fs.rc.ctitle' : 'fs.rc.title', { rf: n.no }))}</b><span>${esc(T('fs.rc.for', { id: n.id }))}</span></div>` +
+  `<div class="fs-slip-b"><b class="fs-amt">${money(n.amt)}</b><span>${esc(T(n.credit ? 'fs.rc.valid' : 'fs.rc.to'))}</span></div></div>`;
+const handSt = h => `<p class="fs-hand-st">${I('clock', 's')}<span>${esc(h.later ? T('fs.hc.later', { who: h.who, open: DATA.duty.open }) : T('fs.hc.st', { who: h.who, min: RU.duty.min }))}</span></p>`;
+/* what the customer sees in the chat: who has it and when; the handover itself is for the person on duty */
+const handHtml = h => `<div class="fs-slip fs-hand"><div class="fs-slip-hd">${I('handoff', 's')}<b>${esc(T('fs.hc.sent', { who: h.who }))}</b><span>${esc(T('fs.desk.' + h.desk))}</span></div>` +
+  `<p class="fs-hand-n">${esc(T('fs.hc.notice', { who: h.who }))}</p>${handSt(h)}</div>`;
+/* the handover the agent writes for the person on duty (shown in Steps) */
+function summaryHtml(h) {
+  const rows = h.rows().map(([k, v]) => `<div><dt>${esc(T('fs.hc.' + k))}</dt><dd${cjkOk([].concat(v).join(''))}>${Array.isArray(v) ? `<ul>${v.map(x => `<li>${nb(esc(x))}</li>`).join('')}</ul>` : nb(esc(v))}</dd></div>`).join('');
+  return `<div class="fs-slip fs-sum"><div class="fs-slip-hd">${I('note', 's')}<b>${esc(T('fs.hc.title'))}</b><span>${esc(T('fs.hc.to', { who: h.who, desk: T('fs.desk.' + h.desk) }))}</span></div><dl class="fs-hand-f">${rows}</dl></div>`;
+}
+
+/* ---------- the steps ---------- */
+function paintWork() {
+  const w = $('#fsWork'); if (!w) return;
+  const ms = FS.turns.length ? FS.turns.reduce((a, t) => a + t.steps.reduce((x, s) => x + (s.ms || 0), 0), 0) : 0;
+  w.innerHTML = (FS.turns.length ? FS.turns.map(turnHtml).join('') : `<p class="fs-idle">${esc(T('fs.idle'))}</p>`) + `<p class="fs-demo">${esc(T('fs.demo'))}</p>`;
+  paintTabs(); workScroll();
+  return ms;
+}
+function workScroll() {
+  const w = $('#fsWork'); if (!w) return;
+  const f = FS.litStep || FS.focus, target = f ? $(`#fsSt${f[0]}_${f[1]}`) : FS.flashTurn >= 0 ? $('#fsTurn' + FS.flashTurn) : $$('.fs-st', w).pop();
+  if (target) scrollIn(w, target, !!FS.litStep);
+}
+function turnHtml(t, ti) {
+  const last = ti === FS.turns.length - 1, ms = t.steps.reduce((a, s) => a + (s.ms || 0), 0);
+  return `<section class="fs-turn${last ? ' now' : ''}${FS.flashTurn === ti ? ' flash' : ''}" id="fsTurn${ti}"><header><b>${esc(T('fs.turn', { n: ti + 1 }))}</b>` +
+    `<small>${esc(T('fs.work.meta', { n: t.steps.length, ms: fms(ms) }))}</small><span class="fs-turn-q"${cjkOk(t.q)}>${esc(clip(t.q, 72))}</span></header>` +
+    `<ol>${t.steps.map((s, si) => stepHtml(s, ti, si, last)).join('')}</ol></section>`;
+}
+function stepHtml(s, ti, si, open) {
+  const lit = FS.litStep && FS.litStep[0] === ti && FS.litStep[1] === si, det = s.det ? s.det() : '', body = (open || lit) && s.body ? s.body() : '';
+  const tm = s.state === 'run' ? '…' : s.key === 'wait' ? (s.sec || 0).toFixed(1) + ' s' : fms(s.ms || 0);
+  return `<li class="fs-st ${s.state}${lit ? ' lit' : ''}${s.fresh ? ' new' : ''}" id="fsSt${ti}_${si}"><span class="fs-node">${I(s.icon, 's')}</span><div class="fs-st-b">` +
+    `<div class="fs-st-t"><b>${esc(T('fs.s.' + s.key))}</b>${s.tag ? `<code>${esc(typeof s.tag === 'function' ? s.tag() : s.tag)}</code>` : ''}<time>${tm}</time></div>` +
+    (det ? `<p class="fs-st-d"${cjkOk(det)}>${det}</p>` : '') + body + '</div></li>';
+}
+const linesHtml = (ls, cls) => `<ul class="fs-calc${cls ? ' ' + cls : ''}"${cjkOk(ls.join(''))}>${ls.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+function searchBody(r, ti) {
+  const top = r.res[0] ? r.res[0].s : 1, t = FS.turns[ti];
+  const hits = r.res.slice(0, 3).map(h => `<li><code>${h.pid}</code><span>${esc(POL[h.pid].t[AG.lang])}</span><i style="--w:${Math.max(4, Math.round(h.s / top * 100))}%"></i><em>${h.s.toFixed(1)}</em></li>`).join('');
+  const kw = r.kw.map(w => `<span class="${r.got.includes(w) ? 'y' : 'n'}">${esc(r.sm.get(w) || w)}</span>`).join('');
+  return (hits ? `<ul class="fs-hits">${hits}</ul>` : '') + (kw ? `<p class="fs-kw"${cjkOk(r.kw.join(''))}>${kw}</p>` : '') +
+    (r.plus ? `<p class="fs-plus"${cjkOk(r.plus)}>${esc(T('fs.d.plus', { w: r.plus }))}</p>` : '') +
+    (t && t.pre && !t.probed && !FS.busy ? `<button type="button" class="fs-probe" data-a="fsProbe:${ti}">${I('globe', 's')}<span>${esc(T('fs.pr.btn'))}</span></button>` : '');
+}
+const probeBody = rows => `<ul class="fs-probe-r">${rows.map(r => `<li><span class="fs-lg">${esc(T('fs.l.' + r.lg))}</span><span class="fs-pq"${cjkOk(r.q)}>${esc(r.q)}</span><code class="${r.top === rows[0].top ? 'y' : 'n'}">${r.top || '—'}</code><em>${r.s ? r.s.toFixed(1) : ''}</em></li>`).join('')}</ul>`;
+const ordBody = o => `<p class="fs-rec">${esc([oDate(o), T('fs.o.paid', { amt: cash(totalOf(o)) })].join(' · '))}</p>`;
+
+/* ---------- the sources ---------- */
+function paintKb() {
+  const k = $('#fsKb'); if (!k) return;
+  $$('.fs-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === FS.kb));
+  if (FS.kb === 'ord') k.innerHTML = `<p class="fs-kb-meta">${esc(T('fs.kb.ometa', { n: FS.orders.length }))}</p>` + FS.orders.map(ordHtml).join('');
+  else k.innerHTML = `<p class="fs-kb-meta">${esc(T('fs.kb.meta', { p: POLS.length, n: FS.ix ? FS.ix.size : 0, ms: fms(FS.ixMs) }))}</p>` +
+    CATS.map(c => { const ps = POLS.filter(p => p.cat === c); return `<h3>${esc(T('fs.cat.' + c))}<span>${ps.length}</span></h3>` + ps.map(polHtml).join(''); }).join('');
+  paintTabs(); kbScroll();
+}
+function kbScroll() { const k = $('#fsKb'), el = FS.kb === 'ord' ? (FS.litOrd && $('#fsOrd_' + FS.litOrd)) : (FS.litPol && $('#fsPol_' + FS.litPol.pid)); if (k && el) scrollIn(k, el, true); }
+function polHtml(p) {
+  const lit = FS.litPol && FS.litPol.pid === p.id ? FS.litPol : null, lg = lit ? lit.lg : AG.lang, cj = lg === 'zh' && AG.lang !== 'zh' ? ' data-cjk-ok' : '';
+  let body = esc(p.x[lg]);
+  if (lit) { const ss = E.sents(p.x[lg]); body = ss.map((s, j) => j === lit.si ? `<span class="fs-hl">${E.mark(s, lit.terms)}</span>` : E.mark(s, lit.terms)).join(sep(lg)); }
+  return `<article class="fs-pol${lit ? ' lit' : ''}" id="fsPol_${p.id}"${cj}><header><code>${p.id}</code><b>${esc(p.t[lg])}</b>${lit ? `<span class="fs-pol-n">${esc(T('fs.kb.src', { n: lit.n }))}</span>` : ''}</header>` +
+    `<p>${body}</p>${lit && lg !== AG.lang ? `<small>${esc(T('fs.kb.lang', { lang: T('fs.l.' + lg) }))}</small>` : ''}</article>`;
+}
+function ordHtml(o) {
+  return `<div class="fs-ord${FS.litOrd === o.id ? ' lit' : ''}${o.st !== 'ok' ? ' ch' : ''}" id="fsOrd_${o.id}"><span class="fs-ord-i">${I(o.kind === 'flight' ? 'plane' : o.kind === 'hotel' ? 'bed' : 'flag', 's')}</span>` +
+    `<div class="fs-ord-b"><div><code>${o.id}</code><b>${esc(o.name)}</b><span class="fs-ord-st">${esc(T('fs.o.st.' + o.st))}</span></div><small>${esc(oLine(o))}</small><small>${esc(oDate(o))}</small>${o.chg || o.note ? `<small class="fs-ord-n">${nb([o.chg, o.note].filter(Boolean).join(' · '))}</small>` : ''}</div>` +
+    `<button type="button" class="fs-ord-use" data-a="fsUse:${o.id}" aria-label="${esc(T('fs.o.use'))} ${o.id}" title="${esc(T('fs.o.use'))}">${I('chat', 's')}</button></div>`;
+}
+
+/* ---------- pointing at a source ---------- */
+/* the words of the customer's question that this passage matched */
+function litTerms(m, pid, lg) {
+  const tf = FS.docOf.get(pid + '/' + lg).tf, t = FS.turns[m.ti]; if (!t) return [];
+  return [...new Set(keyWords(t.q).concat(E.tok(t.q.replace(/[一-鿿]+/g, ' ')).filter(w => /^\d+$/.test(w) || w === 'kg')))].filter(w => tf.has(w) && !(hasCJK(w) && w.length < 2));
+}
+function lightCite(i, n, s) {
+  const m = FS.msgs[i]; if (!m || !m.srcs) return; const src = m.srcs[n - 1]; if (!src) return;
+  FS.litMsg = [i, n]; FS.litPol = null; FS.litStep = null; FS.litOrd = null; FS.flashTurn = -1; FS.focus = null;
+  if (src.kind === 'pol') {
+    const lg = m.lg, part = (typeof m.parts === 'function' ? m.parts() : m.parts)[s] || '', ss = E.sents(POL[src.pid].x[lg]);
+    FS.litPol = { pid: src.pid, lg, n, si: E.support(part.replace(/\[\d\]|\*\*/g, ''), ss).i, terms: litTerms(m, src.pid, lg) };
+    FS.kb = 'pol'; if (fsPhone()) setTab('kb');
+  } else if (src.kind === 'calc') { FS.litStep = [src.ti, src.si]; if (fsPhone()) setTab('work'); }
+  paintChat(); paintWork(); paintKb();
+  const c = $(`[data-a="fsCite:${i}:${n}:${s}"]`); if (c && !fsPhone()) scrollIn($('#fsLog'), c.closest('.fs-msg'), false);
+}
+
+AG.on('fsTab', (b, t) => setTab(t));
+AG.on('fsKbv', (b, v) => { FS.kb = v; paintKb(); });
+AG.on('fsCite', (b, a) => { const [i, n, s] = a.split(':').map(Number); lightCite(i, n, s); });
+AG.on('fsSteps', (b, ti) => { FS.flashTurn = +ti; FS.litStep = null; if (fsPhone()) setTab('work'); paintWork(); AG.after(1400, () => { FS.flashTurn = -1; const e = $('#fsTurn' + ti); if (e) e.classList.remove('flash'); }); });
+AG.on('fsChip', (b, k) => { if (!FS.busy) ask(T(k)); });
+AG.on('fsUse', (b, id) => { const q = $('#fsQ'); FS.litOrd = id; if (fsPhone()) setTab('chat'); paintKb(); q.value = id + ' '; q.focus(); });
+AG.on('fsNew', () => newChat());
+AG.onLang(() => render());
+
+'use strict';
+/* Farsail Travel, part 3: what happens when a customer writes. Every reply goes through visible steps (read, search, look up, work out,
+   write and check, wait for the customer, act, hand over). Each step's time is the time the work itself took; the pauses between steps
+   are only there so a person can follow them. */
+const pause = ms => FS.instant ? Promise.resolve() : AG.sleep(ms);
+const ICONS = { read: 'eye', search: 'search', order: 'receipt', calc: 'coins', recalc: 'coins', fares: 'cal', write: 'ticks', wait: 'hourglass', apply: 'check',
+  refund: 'wallet', credit: 'wallet', summary: 'note', hand: 'handoff', probe: 'globe', askid: 'hash', none: 'x' };
+async function step(turn, key, fn, o = {}) {
+  const st = { key, icon: ICONS[key], state: 'run', ms: null, fresh: true };
+  turn.steps.push(st); paintWork(); st.fresh = false;
+  await pause(o.pre != null ? o.pre : 420);
+  const t0 = performance.now(), out = fn(st); st.ms = performance.now() - t0;
+  st.state = 'done'; paintWork();
+  await pause(o.post != null ? o.post : 240);
+  return out;
+}
+function startWait(turn) {
+  const st = { key: 'wait', icon: ICONS.wait, state: 'wait', t0: performance.now(), sec: 0 };
+  st.det = () => T('fs.d.waiting', { s: Math.floor(st.sec) });
+  turn.steps.push(st); paintWork();
+  st.timer = setInterval(() => { st.sec = (performance.now() - st.t0) / 1000; const ti = FS.turns.indexOf(turn), e = ti < 0 ? null : $(`#fsSt${ti}_${turn.steps.indexOf(st)}`);
+    if (e) { e.querySelector('time').textContent = st.sec.toFixed(1) + ' s'; const d = e.querySelector('.fs-st-d'); if (d) d.textContent = st.det(); } }, 200);
+  return st;
+}
+function endWait(turn, ok) {
+  const st = turn && turn.steps.find(s => s.key === 'wait' && s.state === 'wait'); if (!st) return;
+  clearInterval(st.timer); st.sec = (performance.now() - st.t0) / 1000; st.state = ok ? 'done' : 'stop';
+  st.det = () => ok ? T('fs.d.ok', { s: st.sec.toFixed(1) }) : T('fs.d.no');
+}
+/* sources as text, in the reply's language, for the sentence check */
+const srcText = (lg, src) => inLang(lg, () => src.kind === 'pol' ? POL[src.pid].t[lg] + '. ' + POL[src.pid].x[lg]
+  : src.kind === 'calc' ? (FS.turns[src.ti].steps[src.si].lines || (() => []))().join('. ') : '');
+async function say(turn, lg, parts, srcs, cards, extra = [], main = false) {
+  const ti = FS.turns.indexOf(turn);
+  let check = null;
+  if (srcs.length) check = await step(turn, 'write', st => { const v = verify(lg, parts, srcs.map(s => srcText(lg, s)).concat(extra)); st.det = () => T('fs.d.check', { k: v.k, n: v.n }); return v; });
+  const m = { who: 'a', lg, at: new Date(), parts, srcs, cards: cards || [], ti, check, main, fresh: true, streaming: !FS.instant && !AG.quick };
+  FS.msgs.push(m); const i = FS.msgs.length - 1;
+  paintChat();
+  if (m.streaming) {
+    const el = $(`#fsLog [data-m="${i}"] .fs-txt`), keep = setInterval(scrollLog, 90);
+    await AG.stream(el, inLang(lg, () => textHtml(m, i)), { html: true, cps: 62 });
+    clearInterval(keep); m.streaming = false; m.fresh = true; paintChat();
+  }
+  paintWork();
+  return i;
+}
+const ordText = (lg, o) => inLang(lg, () => oRecord(o));
+function readDet(lg, it, e, ctxId) {
+  return esc([T('fs.l.' + lg), T('fs.i.' + it), e.id || (ctxId ? T('fs.e.prev', { id: ctxId }) : ''), e.kg != null ? T('fs.e.kg', { n: kgs(e.kg) }) : '',
+    e.days ? T(e.days > 0 ? 'fs.e.later' : 'fs.e.earlier', { n: Math.abs(e.days) }) : '', e.full ? T('fs.e.full') : '', e.upset ? T('fs.e.upset') : ''].filter(Boolean).join(' · '));
+}
+
+async function ask(q) {
+  if (FS.busy) return;
+  FS.busy = true; paintChips();
+  const pre = presetOf(q), lg = pre ? pre[1] : detect(q) || FS.ctx.lg || AG.lang;
+  FS.ctx.lg = lg;
+  FS.msgs.push({ who: 'me', text: q, lg, at: new Date(), fresh: true });
+  const turn = { q, lg, pre: pre && pre[0], steps: [] }; FS.turns.push(turn);
+  FS.litStep = null; FS.focus = null; FS.flashTurn = -1; FS.litPol = null; FS.litMsg = null;   /* a new question starts with nothing pointed at */
+  paintChat(); paintWork(); paintKb();
+  try {
+    const e = ents(q), it = intentOf(q, e), ctxId = !e.id && FS.ctx.order && ['bag', 'move', 'refund'].includes(it) ? FS.ctx.order : null;
+    turn.e = e; turn.it = it;
+    await step(turn, 'read', st => { st.det = () => readDet(lg, it, e, ctxId); });
+    if (it === 'confirm' && FS.ctx.quote) { FS.busy = false; await confirmMove(FS.ctx.quote.mi); return; }
+    /* the booking first (when the request needs one), then the policies, searched with the words for the intent and the booking */
+    let o = null;
+    if (['bag', 'move', 'refund', 'order'].includes(it)) { o = await needOrder(turn, e, lg); if (!o) return; }
+    const plus = plusFor(it, e, lg, o), sr = await step(turn, 'search', st => { const r = kbSearch(q, K, plus); const ti = FS.turns.indexOf(turn); st.det = () => esc(T('fs.d.search', { n: FS.ix.size, k: r.kw.length })); st.body = () => searchBody(r, ti); return r; });
+    turn.sr = sr;
+    if (it === 'human') await handoff(turn, lg, null, { q, e, sr });
+    else if (it === 'refund') await flowRefund(turn, q, e, sr, lg, o);
+    else if (it === 'move') await flowMove(turn, q, e, sr, lg, o);
+    else if (it === 'bag') await flowBag(turn, q, e, sr, lg, o);
+    else await flowAsk(turn, q, e, sr, lg, o);
+  } finally { FS.busy = false; paintChips(); paintWork(); }
+}
+async function needOrder(turn, e, lg) {
+  const id = e.id || FS.ctx.order;
+  if (!id) { await step(turn, 'askid', () => {}); await say(turn, lg, [TL(lg, 'fs.a.need_id')], []); return null; }
+  const o = await step(turn, 'order', st => { st.tag = id; const x = ordOf(id); st.det = () => esc(x ? oLine(x) : T('fs.o.notfound')); st.body = () => x ? ordBody(x) : ''; st.lines = () => x ? [oRecord(x)] : []; return x; });
+  if (!o) { await say(turn, lg, [TL(lg, 'fs.a.no_id', { id })], []); return null; }
+  FS.ctx.order = o.id; FS.litOrd = o.id; if (FS.kb === 'ord') paintKb();
+  return o;
+}
+
+/* ---------- bags: B-01 sets the allowance, B-03 the price of going over ---------- */
+async function flowBag(turn, q, e, sr, lg, o) {
+  if (o.kind !== 'flight') return flowAsk(turn, q, e, sr, lg, o);
+  const r = bagCalc(o, e.kg);
+  await step(turn, 'calc', st => { st.lines = () => bagLines(o, r); st.det = () => esc(T('fs.k.allow', { fam: o.fam, n: r.n, kg: r.max })); st.body = () => linesHtml(st.lines()); });
+  const csi = turn.steps.length - 1, ti = FS.turns.indexOf(turn), bags = TL(lg, r.n === 1 ? 'fs.n.bag1' : 'fs.n.bags', { n: r.n });
+  const parts = [r.n ? TL(lg, 'fs.a.allow', { id: o.id, fam: o.fam, bags, kg: r.max }) : TL(lg, 'fs.a.allow0', { id: o.id })];
+  if (r.kind === 'ok') parts.push(TL(lg, 'fs.a.bag_ok', { w: kgs(r.kg), kg: r.max }));
+  if (r.kind === 'over') parts.push(TL(lg, 'fs.a.bag_over', { w: kgs(r.kg), kg: r.max, fee: cash(RU.bag.over), route: TL(lg, r.segs > 1 ? 'fs.r.ret' : 'fs.r.one'), total: cash(r.total) }),
+    TL(lg, r.split >= r.total ? 'fs.a.split_more' : 'fs.a.split_less', { extra: cash(r.split), d: cash(Math.abs(r.split - r.total)) }));
+  if (r.kind === 'heavy') parts.push(TL(lg, 'fs.a.bag_heavy', { max: RU.bag.max, fee: cash(RU.bag.extra), total: cash(r.total) }));
+  if (r.kind === 'lite') parts.push(TL(lg, 'fs.a.bag_lite', { fee: cash(r.fee), total: cash(r.total) }));
+  if (r.kind === 'info') parts.push(TL(lg, 'fs.a.bag_tell', { kg: r.max }));
+  const srcs = [{ kind: 'pol', pid: 'B-01' }].concat(['over', 'heavy', 'lite'].includes(r.kind) ? [{ kind: 'pol', pid: 'B-03' }, { kind: 'calc', ti, si: csi }] : []);
+  const i = await say(turn, lg, parts, srcs, [{ t: 'pass', snap: snap(o) }], [ordText(lg, o)], true);
+  FS.log.bag = { id: o.id, r, i, lg, check: FS.msgs[i].check }; FS.done.bag = true;
+}
+
+/* ---------- date changes: C-01 and the fare table ---------- */
+async function flowMove(turn, q, e, sr, lg, o) {
+  if (o.kind !== 'flight') return flowAsk(turn, q, e, sr, lg, o);
+  const help = [{ t: 'btns', btns: [{ a: 'fsHuman', go: true, label: () => T('fs.b.human') }] }];
+  if (RU.change[o.fam] == null) return say(turn, lg, [TL(lg, 'fs.a.m_lite', { id: o.id })], [{ kind: 'pol', pid: 'C-01' }], help);
+  if (hoursTo(o) < RU.change.hours) return say(turn, lg, [TL(lg, 'fs.a.m_late', { h: RU.change.hours })], [{ kind: 'pol', pid: 'C-01' }], help);
+  const cur = curOff(o), want = e.days != null ? cur + e.days : null, offs = days7(want != null && want >= FARE_LO && want <= FARE_HI ? want : cur);
+  await step(turn, 'fares', st => { const fs = offs.map(x => fareOn(o, x)); st.tag = o.segs[0].f + '→' + o.segs[0].t;
+    st.det = () => esc(T('fs.d.fares', { n: offs.length, lo: cash(Math.min(...fs)), hi: cash(Math.max(...fs)) }));
+    st.lines = () => offs.map(x => dday(atDay(o.base + x, o.segs[0].h)) + ' ' + cash(fareOn(o, x))); st.body = () => linesHtml(st.lines(), 'fares'); });
+  const card = { t: 'quote', id: o.id, offs, cur, q: null, best: null, ti: FS.turns.indexOf(turn) };
+  if (want == null || want < FARE_LO || want > FARE_HI) return say(turn, lg, [TL(lg, 'fs.a.m_pick')], [{ kind: 'pol', pid: 'C-01' }], [card]);
+  const qt = quote(o, want);
+  if (!qt.ok) return say(turn, lg, [TL(lg, 'fs.a.m_after', { date: inLang(lg, () => dd(segAt(o.segs[1]))) })], [{ kind: 'pol', pid: 'C-01' }], [card]);
+  const best = bestOf(o, offs, cur), better = best && best.pay < qt.pay - 1e-9 ? best : null;
+  await step(turn, 'calc', st => { st.tag = () => dday(qt.date); st.lines = () => quoteLines(qt, better); st.det = () => esc(T('fs.k.total', { c: cash(qt.pay) })); st.body = () => linesHtml(st.lines()); });
+  const ti = FS.turns.indexOf(turn), csi = turn.steps.length - 1, D = d => inLang(lg, () => dd(d)), pax = TL(lg, qt.pax === 1 ? 'fs.o.pax1' : 'fs.o.pax', { n: qt.pax });
+  const parts = [qt.fee ? TL(lg, 'fs.a.m_rule', { id: o.id, fam: o.fam, fee: cash(qt.fee) }) : TL(lg, 'fs.a.m_rule0', { id: o.id })];
+  if (qt.diff > 0) parts.push(TL(lg, 'fs.a.m_up', { date: D(qt.date), nf: cash(qt.nf), of: cash(qt.of), d: cash(qt.diff), pax, total: cash(qt.pay) }));
+  else if (qt.credit) parts.push(TL(lg, 'fs.a.m_downflex', { date: D(qt.date), nf: cash(qt.nf), of: cash(qt.of), credit: cash(qt.credit) }));
+  else if (qt.diff < 0) parts.push(TL(lg, 'fs.a.m_down', { date: D(qt.date), nf: cash(qt.nf), of: cash(qt.of), fam: o.fam, pax, total: cash(qt.pay) }));
+  else parts.push(TL(lg, 'fs.a.m_same', { date: D(qt.date), nf: cash(qt.nf), pax, total: cash(qt.pay) }));
+  if (better) parts.push(TL(lg, 'fs.a.m_tip', { date: D(better.date), nf: cash(better.nf), total: cash(better.pay) }));
+  parts.push(TL(lg, 'fs.a.m_confirm'));
+  Object.assign(card, { q: qt, best: better ? better.off : null, csi });
+  const i = await say(turn, lg, parts, [{ kind: 'pol', pid: 'C-01' }, { kind: 'calc', ti, si: csi }], [card], [ordText(lg, o)], true);
+  startWait(turn); FS.ctx.quote = { mi: i, ti }; FS.log.quote = qt;
+}
+async function pickDay(i, off) {
+  const m = FS.msgs[i], c = m && (m.cards || []).find(x => x.t === 'quote'); if (!c || c.done || FS.busy) return;
+  const o = ordOf(c.id), qt = quote(o, off); if (!qt.ok || off === c.cur) return;
+  FS.busy = true;
+  const turn = FS.turns[c.ti], wst = turn.steps.find(s => s.key === 'wait' && s.state === 'wait');
+  if (wst) turn.steps.splice(turn.steps.indexOf(wst), 1);
+  await step(turn, 'recalc', st => { st.tag = () => dday(qt.date); st.lines = () => quoteLines(qt); st.det = () => esc(T('fs.k.total', { c: cash(qt.pay) })); st.body = () => linesHtml(st.lines()); });
+  c.q = qt; if (wst) turn.steps.push(wst); else startWait(turn);
+  FS.ctx.quote = { mi: i, ti: c.ti }; FS.log.quote = qt; FS.busy = false;
+  paintChat(); paintWork();
+}
+async function confirmMove(i) {
+  const m = FS.msgs[i], c = m && (m.cards || []).find(x => x.t === 'quote'); if (!c || !c.q || c.done || FS.busy) return;
+  FS.busy = true; paintChips();
+  const o = ordOf(c.id), qt = c.q, turn = FS.turns[c.ti], lg = m.lg, was = segAt(o.segs[0]), chg = 'CHG-' + FS.notes.chg++;
+  endWait(turn, true); c.done = 'ok'; c.chg = chg; FS.ctx.quote = null; paintChat();
+  await step(turn, 'apply', st => { st.tag = o.id; o.segs[0].d = o.base + qt.off; o.segs[0].fare = qt.nf; o.st = 'moved'; o.chg = chg;
+    const now = segAt(o.segs[0]); st.det = () => esc(T('fs.d.apply', { a: dday(was), b: dday(now) + ' ' + hm(now), chg })); });
+  FS.litOrd = o.id; FS.kb = 'ord'; paintKb();
+  const at = segAt(o.segs[0]);
+  await say(turn, lg, [TL(lg, 'fs.a.m_done', { date: inLang(lg, () => dd(at)), time: hm(at), chg, total: cash(qt.pay) })], [], [{ t: 'pass', snap: snap(o), stamp: chg }]);
+  FS.log.moved = { id: o.id, q: qt, chg }; FS.done.moved = true; FS.busy = false; paintChips();
+}
+async function keepMove(i) {
+  const m = FS.msgs[i], c = m && (m.cards || []).find(x => x.t === 'quote'); if (!c || c.done || FS.busy) return;
+  FS.busy = true; const turn = FS.turns[c.ti], o = ordOf(c.id);
+  endWait(turn, false); c.done = 'no'; FS.ctx.quote = null; paintChat(); paintWork();
+  await say(turn, m.lg, [TL(m.lg, 'fs.a.m_kept', { date: inLang(m.lg, () => dd(segAt(o.segs[0]))) })], []);
+  FS.busy = false; paintChips();
+}
+
+/* ---------- refunds: R-01 / R-02 / R-04 / R-05 set the amount; X-01 says who decides what the rules do not allow ---------- */
+const RKEY = { lite: 'fs.a.r_lite', classic: 'fs.a.r_classic', flex: 'fs.a.r_flex', free: 'fs.a.r_free', hfree: 'fs.a.r_hfree', hlate: 'fs.a.r_hlate', hsaver: 'fs.a.r_hsaver', tour: 'fs.a.r_tour', tdep: 'fs.a.r_tdep' };
+async function flowRefund(turn, q, e, sr, lg, o) {
+  const r = refundCalc(o), full = e.full && r.amt < r.total - 0.005;
+  await step(turn, 'calc', st => { st.lines = () => refundLines(o, r, full); st.det = () => esc(T('fs.k.back', { c: cash(r.amt) })); st.body = () => linesHtml(st.lines()); });
+  const ti = FS.turns.indexOf(turn), csi = turn.steps.length - 1;
+  const parts = [TL(lg, RKEY[r.rule], { id: o.id, amt: cash(r.amt), fee: cash(r.fee || 0), days: r.days, pct: r.pct })], srcs = [{ kind: 'pol', pid: r.code }];
+  let btns;
+  if (full) {
+    parts.push(TL(lg, 'fs.a.r_full')); srcs.push({ kind: 'pol', pid: 'X-01' });
+    if (o.ins !== 'plus' && e.family) { parts.push(TL(lg, 'fs.a.r_noins')); srcs.push({ kind: 'pol', pid: 'I-01' }); }
+    if (r.amt > 0) { parts.push(TL(lg, 'fs.a.r_offer', { amt: cash(r.amt) })); btns = [{ a: 'fsBoth', go: true, label: () => T('fs.b.both', { amt: cash(r.amt) }) }, { a: 'fsHand', label: () => T('fs.b.hand') }]; }
+    else btns = [{ a: 'fsHand', go: true, label: () => T('fs.b.hand') }];
+  } else if (r.amt > 0) {
+    parts.push(TL(lg, 'fs.a.r_credit', { credit: cash(r.credit) }), TL(lg, 'fs.a.r_ask')); srcs.push({ kind: 'pol', pid: 'R-06' });
+    btns = [{ a: 'fsRefund', go: true, label: () => T('fs.b.refund', { amt: cash(r.amt) }) }, { a: 'fsCredit', label: () => T('fs.b.credit', { amt: cash(r.credit) }) }, { a: 'fsNo', label: () => T('fs.b.no') }];
+  } else { parts.push(TL(lg, 'fs.a.r_zero')); btns = [{ a: 'fsHand', go: true, label: () => T('fs.b.human') }, { a: 'fsNo', label: () => T('fs.b.no') }]; }
+  const i = await say(turn, lg, parts, srcs, [{ t: 'btns', btns }], [ordText(lg, o), srcText(lg, { kind: 'calc', ti, si: csi })], true);
+  startWait(turn); FS.ctx.offer = { mi: i, ti, id: o.id, r, full, e, q, lg };
+}
+async function doRefund(i, credit, chain) {
+  const m = FS.msgs[i], c = m && (m.cards || []).find(x => x.t === 'btns'), off = FS.ctx.offer;
+  if (!c || c.done || !off || off.mi !== i || (FS.busy && !chain)) return null;
+  FS.busy = true; c.done = true; c.pick = credit ? 'fsCredit' : chain ? 'fsBoth' : 'fsRefund'; paintChips();
+  const o = ordOf(off.id), turn = FS.turns[off.ti], lg = m.lg, amt = credit ? off.r.credit : off.r.amt, no = (credit ? 'CR-' : 'RF-') + FS.notes.rf++;
+  endWait(turn, true); paintChat();
+  await step(turn, credit ? 'credit' : 'refund', st => { st.tag = no; o.st = credit ? 'credit' : 'cancel'; o.note = no; st.lines = () => [no, money(amt), o.id];
+    st.det = () => esc(T('fs.d.rf', { rf: no, amt: money(amt) })); });
+  const note = { no, amt, id: o.id, credit };
+  FS.litOrd = o.id; FS.kb = 'ord'; paintKb();
+  await say(turn, lg, [TL(lg, credit ? 'fs.a.c_done' : 'fs.a.r_done', { rf: no, amt: cash(amt) })], [{ kind: 'pol', pid: credit ? 'R-06' : 'R-03' }], [{ t: 'note', note }], [no + ' ' + cash(amt)]);
+  FS.log.refund = note; FS.done.refunded = true;
+  if (!chain) { FS.ctx.offer = null; FS.busy = false; paintChips(); }
+  return note;
+}
+async function doBoth(i) { const off = FS.ctx.offer; const note = await doRefund(i, false, true); if (!note) return; await handoff(FS.turns[off.ti], off.lg, note, off); }
+async function doHand(i) {
+  const m = FS.msgs[i], c = m && (m.cards || []).find(x => x.t === 'btns'); if (!c || c.done || FS.busy) return;
+  c.done = true; c.pick = 'fsHand'; FS.busy = true; paintChips();
+  const off = FS.ctx.offer && FS.ctx.offer.mi === i ? FS.ctx.offer : { q: FS.turns[m.ti].q, e: FS.turns[m.ti].e, sr: FS.turns[m.ti].sr, lg: m.lg };
+  endWait(FS.turns[m.ti], true); paintChat();
+  await handoff(FS.turns[m.ti], m.lg, null, off);
+}
+async function doNo(i) {
+  const m = FS.msgs[i], c = m && (m.cards || []).find(x => x.t === 'btns'); if (!c || c.done || FS.busy) return;
+  c.done = true; c.pick = 'fsNo'; FS.busy = true; endWait(FS.turns[m.ti], false); paintChat(); paintWork();
+  const off = FS.ctx.offer; FS.ctx.offer = null;
+  await say(FS.turns[m.ti], m.lg, [TL(m.lg, 'fs.a.r_kept', { id: off ? off.id : FS.ctx.order || '' })], []);
+  FS.busy = false; paintChips();
+}
+
+/* ---------- handing over: the agent writes the summary itself (X-01), the duty rules come from X-02 ---------- */
+async function handoff(turn, lg, note, off) {
+  FS.busy = true;
+  const o = off && off.id ? ordOf(off.id) : FS.ctx.order ? ordOf(FS.ctx.order) : null, r = off && off.r, e = off && off.e || {};
+  const urgent = !!o && hoursTo(o) < RU.duty.urgent, hr = new Date(NOW).getHours(), open = hr >= RU.duty.open && hr < RU.duty.close;
+  const sr = off && off.sr, q = off && off.q || turn.q;
+  const rows = () => {
+    const did = [];
+    if (o) did.push(T('fs.hc.d_look', { o: o.id + ' · ' + (o.fam || T('fs.o.k.' + o.kind)) }));
+    if (r) did.push(T('fs.hc.d_rule', { code: r.code, amt: cash(r.amt) }));
+    if (note) did.push(T('fs.hc.d_rf', { rf: note.no, amt: cash(note.amt) }));
+    if (o && r && o.ins !== 'plus' && e.family) did.push(T('fs.hc.d_ins', { code: 'I-01' }));
+    if (!r && sr) did.push(sr.found ? T('fs.hc.d_found', { n: FS.ix.size, code: sr.res[0].pid }) : T('fs.hc.d_search', { n: FS.ix.size }));
+    did.push(T('fs.hc.d_promise'));
+    return [['order', o ? o.id + ' · ' + oLine(o) + ' · ' + oWhen(o) : '—'],
+      ['issue', off && off.full ? T('fs.hc.i_ref', { why: T(e.family ? 'fs.why.family' : 'fs.why.none') }) : T('fs.hc.i_q', { q: clip(q, 90) })],
+      ['did', did], ['want', off && off.full ? T('fs.hc.w_rest', { rest: cash(r2(r.total - r.amt)) }) : T('fs.hc.w_person')],
+      ['mood', T(e.upset ? 'fs.mood.upset' : 'fs.mood.calm')], ['next', off && off.full ? T('fs.hc.n_ref') : sr && !sr.found ? T('fs.hc.n_q') : T('fs.hc.n_gen')]];
+  };
+  const h = { who: DATA.duty.who, desk: urgent ? '24' : 'day', later: !urgent && !open, rows };
+  await step(turn, 'summary', st => { st.lines = () => rows().map(([k, v]) => T('fs.hc.' + k) + ': ' + [].concat(v).join('; '));
+    st.det = () => esc(T('fs.hc.to', { who: h.who, desk: T('fs.desk.' + h.desk) })); st.body = () => summaryHtml(h); }, { pre: 520 });
+  FS.focus = [FS.turns.indexOf(turn), turn.steps.length - 1]; paintWork();
+  await step(turn, 'hand', st => { st.tag = h.who; if (o) o.st = 'hand'; st.det = () => esc(T('fs.d.hand', { who: h.who, desk: T('fs.desk.' + h.desk) })); });
+  if (o) { FS.litOrd = o.id; FS.kb = 'ord'; paintKb(); }
+  const key = urgent ? 'fs.a.h_24' : h.later ? 'fs.a.h_off' : 'fs.a.h_day', lead = TL(lg, note ? 'fs.a.lead_rest' : 'fs.a.lead_all');
+  const done = inLang(lg, () => [T('fs.s.summary'), T('fs.hc.to', { who: h.who, desk: T('fs.desk.' + h.desk) })].concat(rows().map(([k, v]) => T('fs.hc.' + k) + ': ' + [].concat(v).join('; '))).join('. '));
+  await say(turn, lg, [TL(lg, key, { lead, who: h.who, min: RU.duty.min })], [{ kind: 'pol', pid: 'X-02' }], [{ t: 'hand', h }], [done]);
+  FS.log.hand = { id: o && o.id, note, r, h, lg }; FS.done.handed = true; FS.ctx.offer = null; FS.busy = false; paintChips();
+}
+
+/* ---------- anything else: answer only from the passages found, or say nothing was found ---------- */
+async function flowAsk(turn, q, e, sr, lg, o) {
+  if (!sr.found) {
+    await step(turn, 'none', st => { st.det = () => esc(T('fs.d.none', { c: Math.round(sr.cov * 100) })); st.body = () => sr.miss.length ? `<p class="fs-st-d"${cjkOk(sr.miss.join(''))}>${esc(T('fs.d.miss', { w: sr.miss.join(' · ') }))}</p>` : ''; });
+    const i = await say(turn, lg, [TL(lg, 'fs.a.none', { n: POLS.length })], [], [{ t: 'btns', btns: [{ a: 'fsHand', go: true, label: () => T('fs.b.human') }] }]);
+    FS.ctx.offer = { mi: i, ti: FS.turns.indexOf(turn), q, e, sr, lg }; FS.log.none = sr; return;
+  }
+  /* the best passage, and a second one only if it carries the question's key words itself */
+  const top = sr.res[0], picks = sr.res.filter((r, j) => !j || (r.cov >= 0.5 && r.s >= top.s * 0.3)).slice(0, 2);
+  const parts = [(o && o.kind !== 'flight' ? TL(lg, 'fs.a.not_flight', { id: o.id }) : TL(lg, 'fs.a.found'))];
+  picks.forEach((r, j) => { const p = POL[r.pid], ss = E.sents(p.x[lg]); parts.push(`\n• **${p.t[lg]}**${lg === 'zh' ? '：' : ': '}${ss[bestSent(q, ss)]} [${j + 1}]`); });
+  parts.push('\n' + TL(lg, 'fs.a.found_end'));
+  await say(turn, lg, parts, picks.map(r => ({ kind: 'pol', pid: r.pid })), o && o.kind === 'flight' ? [{ t: 'pass', snap: snap(o) }] : [], [], true);
+}
+
+/* ---------- the same question in the other two languages ---------- */
+async function probe(ti) {
+  const turn = FS.turns[ti]; if (!turn || !turn.pre || turn.probed || FS.busy) return;
+  FS.busy = true; turn.probed = true; paintWork();
+  await step(turn, 'probe', st => { const rows = LANGS.map(lg => { const q = AG.W[lg][turn.pre], r = kbSearch(q, 3); return { lg, q, top: r.res[0] && r.res[0].pid, s: r.res[0] && r.res[0].s }; });
+    const same = rows.every(x => x.top === rows[0].top); st.rows = rows;
+    st.det = () => esc(same ? T('fs.d.same', { code: rows[0].top + ' ' + POL[rows[0].top].t[AG.lang] }) : T('fs.d.diff')); st.body = () => probeBody(rows);
+    FS.log.probe = { same, rows: rows.map(x => x.top) }; }, { pre: 520 });
+  FS.done.probe = true; FS.busy = false; paintWork(); paintChips();
+}
+
+function newChat() {
+  if (FS.busy) return;
+  FS.turns.forEach(t => t.steps.forEach(s => s.timer && clearInterval(s.timer)));
+  Object.assign(FS, { msgs: [], turns: [], litPol: null, litMsg: null, litStep: null, flashTurn: -1, ctx: { order: null, lg: null, quote: null, offer: null } });
+  if (fsPhone()) FS.tab = 'chat';
+  render();
+}
+AG.on('fsProbe', (b, ti) => probe(+ti));
+AG.on('fsDay', (b, a) => { const [i, off] = a.split(':').map(Number); pickDay(i, off); });
+AG.on('fsMoveOk', (b, i) => confirmMove(+i));
+AG.on('fsMoveNo', (b, i) => keepMove(+i));
+AG.on('fsRefund', (b, i) => doRefund(+i, false));
+AG.on('fsCredit', (b, i) => doRefund(+i, true));
+AG.on('fsBoth', (b, i) => doBoth(+i));
+AG.on('fsHand', (b, i) => doHand(+i));
+AG.on('fsHuman', (b, i) => doHand(+i));
+AG.on('fsNo', (b, i) => doNo(+i));
+
+/* ---------- the tour: bags with sources, the same question in three languages, a date change confirmed, a refund it may not grant ---------- */
+const citeSel = (i, n) => `[data-a^="fsCite:${i}:${n}:"]`;
+async function send(k, cps) { await A.type('#fsQ', T(k), { cps: cps || 18, after: 160 }); await A.tap('#fsSend', { after: 200 }); await A.until(() => !FS.busy, 30000, 'the reply'); }
+async function tour() {
+  const ph = fsPhone(), back = async () => { if (ph) await A.tap('#fsTab_chat', { after: 500 }); };
+  await send('fs.q1');
+  await A.wait(1400);
+  const bi = FS.log.bag.i;
+  await A.tap(citeSel(bi, 1), { after: 1700 }); await back();
+  await A.tap(citeSel(bi, 2), { after: 1700 }); await back();
+  if (ph) await A.tap('#fsTab_work', { after: 500 });
+  await A.tap('[data-a^="fsProbe:"]', { after: 300 });
+  await A.until(() => FS.done.probe && !FS.busy, 8000, 'the three languages');
+  await A.wait(2300); await back();
+  await send('fs.q2');
+  await A.wait(1600);
+  await A.tap('.fs-day.best', { after: 300 });
+  await A.until(() => !FS.busy, 8000, 'the new sum'); await A.wait(1500);
+  await A.tap('[data-a^="fsMoveOk:"]', { after: 300 });
+  await A.until(() => FS.done.moved && !FS.busy, 20000, 'the change');
+  await A.wait(2200);
+  await A.tap(ph ? '.fs-new-top' : '.fs-chat .fs-new', { after: 700 });
+  await send('fs.q3', 20);
+  await A.wait(1500);
+  await A.tap(citeSel(FS.ctx.offer.mi, 2), { after: 1800 }); await back();
+  await A.tap('[data-a^="fsBoth:"]', { after: 300 });
+  await A.until(() => FS.done.handed && !FS.busy, 30000, 'the handover');
+  await A.wait(2600);
+  if (ph) { await A.tap('#fsTab_work', { after: 1800 }); await back(); }
+}
+const J = async f => { FS.instant = true; try { await f(); } finally { FS.instant = false; } };
+AG.boot({ id: 'agent-farsail',
+  init: async () => { FS.orders = DATA.orders.map(prep); kbBuild(); render(); },
+  jumps: {
+    bags: () => J(async () => { await ask(T('fs.q1')); lightCite(FS.log.bag.i, 1, 0); }),
+    languages: () => J(async () => { await ask(T('fs.q1')); await probe(0); if (fsPhone()) setTab('work'); }),
+    quote: () => J(async () => { await ask(T('fs.q1')); await ask(T('fs.q2')); }),
+    rebooked: () => J(async () => { await ask(T('fs.q1')); await ask(T('fs.q2')); const i = FS.ctx.quote.mi, c = FS.msgs[i].cards[0]; await pickDay(i, c.best); await confirmMove(i); }),
+    refund: () => J(async () => { await ask(T('fs.q_flex')); await doRefund(FS.ctx.offer.mi, false); }),
+    handoff: () => J(async () => { await ask(T('fs.q3')); await doBoth(FS.ctx.offer.mi); }),
+    unknown: () => J(async () => { await ask(T('fs.q_none')); }),
+    bookings: () => J(async () => { await ask(T('fs.q1')); FS.kb = 'ord'; if (fsPhone()) setTab('kb'); paintKb(); }),
+  },
+  tour, end: () => FS.done.bag && FS.done.probe && FS.done.moved && FS.done.handed && FS.done.refunded });
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2EEE6">
+<title>卷宗 Folio · 文件知识库</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315171C'/%3E%3Ccircle cx='10' cy='11' r='2.2' fill='%238DB0D6'/%3E%3Ccircle cx='21' cy='9' r='2.2' fill='%23A7BF86'/%3E%3Ccircle cx='13' cy='22' r='2.2' fill='%23D8B270'/%3E%3Ccircle cx='22' cy='20' r='3' fill='%23D9573B'/%3E%3C/svg%3E">
+<style>
+/* the kit's own parts: type, icons, the language buttons, the sample note, the tour's finger, marks, a toast. Each sample draws everything else. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink,#16181d);background:var(--bg,#fff);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus,var(--acc,#2f6fed));outline-offset:2px}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.i.s{width:16px;height:16px;vertical-align:-3px}
+.i.l{width:28px;height:28px}
+code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 5px;border-radius:4px;background:rgba(127,127,127,.14)}
+mark{background:var(--markbg,rgba(255,206,84,.45));color:inherit;border-radius:3px;padding:0 1px}
+.ag-num{font-variant-numeric:tabular-nums}
+
+/* the page: the sample's #app takes all the room above a slim strip (the sample note and the language buttons); inside another page (?emb=1)
+   there is no strip and #app takes everything. Samples do not set a height on #app. */
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column}
+#app{flex:1 1 0;min-height:0;position:relative}
+.ag-strip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#15171c;color:rgba(255,255,255,.8);font-size:12px;line-height:1.35}
+.ag-out{margin:0;min-width:0}
+.ag-out a{color:#fff}
+.ag-lang{display:flex;gap:2px;flex:none}
+.ag-lang button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}
+.ag-lang button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+
+/* the tour's finger */
+.ag-finger{position:fixed;left:0;top:0;z-index:80;width:28px;height:28px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(255,255,255,.55);border:2px solid rgba(18,20,26,.55);box-shadow:0 2px 10px rgba(0,0,0,.22);
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(-40px,-40px)}
+.ag-finger.on{opacity:1}
+.ag-finger.down{background:rgba(255,255,255,.85);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.22)}
+
+/* the toast */
+.ag-toast{position:fixed;left:50%;bottom:58px;z-index:70;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(92vw,520px);
+  padding:9px 14px;border-radius:10px;background:#16181d;color:#fff;font-size:13.5px;transition:opacity .2s,transform .2s}
+.ag-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* streaming text: a caret while words arrive */
+.ag-typing::after{content:"";display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;opacity:.5;animation:agcar 1s steps(2) infinite}
+@keyframes agcar{50%{opacity:0}}
+
+.ag-quick *,.ag-quick *::before,.ag-quick *::after{transition:none!important;animation-duration:0s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Folio: archive paper around a dark map plate; one seal-red accent (the question, the quoted passages, the citation numbers);
+   quotes set in a book face; every citation written the same way, as § section and ¶ paragraph. */
+:root{--bg:#F2EEE6;--panel:#F8F5EF;--card:#FFFDF9;--raised:#ECE6DB;--ink:#1E1B17;--ink2:#575046;--mute:#71685D;--line:rgba(30,27,23,.11);--line2:rgba(30,27,23,.2);
+  --acc:#C4462B;--acc-ink:#A23820;--plate:#15171C;--markbg:rgba(196,70,43,.15);--focus:#A23820;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Serif CJK SC","Songti SC","Source Han Serif SC",SimSun,serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;--ease:cubic-bezier(.22,1,.36,1)}
+body{font-size:14px;background:var(--bg)}
+#app{display:grid;grid-template-columns:264px minmax(0,1fr) 400px;grid-template-rows:56px minmax(0,1fr);grid-template-areas:"top top top" "lib map chat";background:var(--bg)}
+button{border-radius:8px}
+[hidden]{display:none!important}
+.ag-num,.fo-cn,.fo-pct{font-variant-numeric:tabular-nums}
+
+/* the top bar */
+.fo-top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--panel);min-width:0}
+.fo-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.fo-mark{width:24px;height:24px;flex:none}
+.fo-brand b{font-size:15px;font-weight:600;white-space:nowrap}
+.fo-tag{color:var(--mute);font-size:13px;min-width:0}
+.fo-stats{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;color:var(--ink2);font-size:12.5px;min-width:0}
+.fo-stat b{font:600 13px/1 var(--mono);color:var(--ink)}
+
+/* shared heads */
+.fo-head{display:flex;align-items:baseline;gap:8px;padding:16px 20px 8px;min-width:0}
+.fo-head b{font-size:14px;font-weight:600}
+.fo-head span{color:var(--mute);font-size:12.5px;min-width:0}
+
+/* the files */
+.fo-lib{grid-area:lib;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+.fo-lib .fo-head span{font:500 12px var(--mono)}
+.fo-files{list-style:none;margin:0;padding:0 12px;display:flex;flex-direction:column;gap:4px}
+.fo-file{display:grid;grid-template-columns:4px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 8px 8px 0;border-radius:10px;min-height:52px}
+.fo-file:hover{background:var(--raised)}
+.fo-sw{width:4px;align-self:stretch;border-radius:2px;background:var(--dc)}
+.fo-fi{display:flex;flex-direction:column;min-width:0}
+.fo-fn{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo-fm{font-size:12px;line-height:1.5;color:var(--mute);font-variant-numeric:tabular-nums}
+.fo-fl{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;min-width:0}
+.fo-own{font-size:11px;font-weight:600;color:var(--dc);border:1px solid currentColor;border-radius:4px;padding:0 4px;line-height:16px}
+.fo-del{border:0;background:none;color:var(--mute);width:28px;height:28px;display:grid;place-items:center;opacity:.55;transition:opacity .15s,background-color .15s}
+.fo-file:hover .fo-del,.fo-del:focus-visible{opacity:1}
+.fo-del:hover{background:rgba(30,27,23,.07);color:var(--ink)}
+.fo-link{display:flex;align-items:center;gap:8px;margin:8px 20px 0;border:0;background:none;padding:4px 0;color:var(--acc-ink);font-weight:600;font-size:13px}
+.fo-drop{margin:16px 12px 16px;padding:16px;border:1.5px dashed var(--line2);border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:var(--ink2)}
+.fo-drop>.i{color:var(--mute);margin-bottom:4px}
+.fo-drop b{font-size:13.5px;color:var(--ink);font-weight:600}
+.fo-drop span{font-size:12.5px;color:var(--mute)}
+.fo-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fo-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--card);padding:6px 10px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;border-radius:8px;transition:background-color .15s}
+.fo-btn:hover{background:var(--raised)}
+.fo-btn[aria-pressed="true"]{background:var(--raised)}
+.fo-btn.go{background:var(--ink);border-color:var(--ink);color:#fff}
+.fo-btn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fo-btn:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.fo-pastebox{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:8px}
+.fo-pastebox textarea{width:100%;resize:vertical;min-height:88px;border:1px solid var(--line2);border-radius:8px;background:var(--card);padding:8px 10px;font-size:13.5px;line-height:1.5}
+.fo-pastebox .fo-btn{align-self:flex-start}
+
+.fo-pipe{margin:0 12px 16px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.fo-pipe>b{font-size:13px;font-weight:600}
+.fo-pipe ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fo-pipe li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;align-items:start;font-size:12px;line-height:1.45;color:var(--mute)}
+.fo-pipe li .i{color:var(--ink2);margin-top:1px}
+.fo-pipe li b{display:block;font-size:12.5px;font-weight:600;color:var(--ink)}
+
+/* the map plate */
+.fo-mapw{grid-area:map;position:relative;min-height:0;min-width:0;margin:12px;border-radius:16px;background:var(--plate);overflow:hidden;color:#ECE8E0}
+.fo-mapw canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.fo-maphead{position:absolute;left:20px;top:16px;right:20px;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+.fo-maphead b{font-size:14px;font-weight:600}
+.fo-maphead span{font-size:12.5px;color:rgba(236,232,224,.62)}
+.fo-axis{position:absolute;left:20px;right:20px;bottom:12px;margin:0;font-size:11.5px;color:rgba(236,232,224,.42);pointer-events:none}
+.fo-tip{position:absolute;z-index:3;max-width:min(300px,80%);padding:8px 10px;border-radius:8px;background:rgba(15,17,21,.96);border:1px solid rgba(255,255,255,.12);font-size:12.5px;line-height:1.45;pointer-events:none;display:flex;flex-direction:column;gap:2px}
+.fo-tip b{font-weight:600;color:var(--dc)}
+.fo-tip .fo-cn{color:rgba(236,232,224,.7);font:500 11.5px var(--mono)}
+.fo-peek{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;max-height:48%;overflow:auto;padding:12px 16px 14px;border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.fo-peekh{display:flex;align-items:center;gap:8px;min-width:0}
+.fo-peekh .fo-sw{width:4px;height:16px;align-self:center}
+.fo-peekh b{font-size:13.5px;font-weight:600;min-width:0}
+.fo-peekh .fo-cn{font:600 12px var(--mono);color:var(--dc)}
+.fo-x{margin-left:auto;border:0;background:none;width:28px;height:28px;display:grid;place-items:center;color:var(--mute)}
+.fo-x:hover{background:var(--raised);color:var(--ink)}
+.fo-peeks{margin:4px 0 0;font-size:12.5px;color:var(--mute)}
+.fo-peek .fo-src{margin:8px 0 0;font:15px/1.65 var(--serif);color:var(--ink)}
+.fo-over{position:absolute;z-index:5;inset:12px;border:2px dashed rgba(236,232,224,.6);border-radius:12px;display:grid;place-items:center;background:rgba(15,17,21,.62);pointer-events:none}
+.fo-over span{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;padding:0 16px;text-align:center}
+
+/* the conversation */
+.fo-chat{grid-area:chat;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border-left:1px solid var(--line)}
+.fo-log{flex:1;min-height:0;overflow:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.fo-msg{min-width:0;overflow-wrap:anywhere}
+.fo-msg.me{align-self:flex-end;max-width:88%;padding:8px 12px;border-radius:12px 12px 4px 12px;background:var(--ink);color:#fff;line-height:1.5}
+.fo-msg.ai{padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);line-height:1.55}
+.fo-msg.ai>p{margin:0}
+.fo-lead{font-weight:600;color:var(--ink)}
+.fo-msg.none .fo-lead{color:var(--acc-ink)}
+.fo-sub{margin:8px 0 0;color:var(--ink2);font-size:13.5px}
+.fo-try{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.fo-try>span{font-size:12px;color:var(--mute)}
+.fo-chips{display:flex;flex-wrap:wrap;gap:8px}
+.fo-chip{border:1px solid var(--line2);background:var(--panel);padding:6px 10px;font-size:13px;line-height:1.4;text-align:left;color:var(--ink);transition:background-color .15s,border-color .15s}
+.fo-chip:hover{background:var(--raised);border-color:var(--ink2)}
+.fo-demo{margin:12px 0 0!important;font-size:12px;color:var(--mute);line-height:1.5}
+.fo-steps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute)}
+.fo-steps li{display:flex;align-items:center;gap:4px}
+.fo-steps li.ok .i{color:#3E7A4E}
+.fo-steps li.no{color:var(--acc-ink)}
+.fo-quote{margin:10px 0 0;padding:10px 12px 8px;border-left:3px solid var(--dc);border-radius:0 8px 8px 0;background:var(--panel)}
+.fo-src{margin:0;font:14.5px/1.65 var(--serif);color:var(--ink2)}
+.fo-key{color:var(--ink)}
+.fo-cite{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:6px;border:0;background:none;padding:2px 0;font-size:12.5px;color:var(--ink2);text-align:left}
+.fo-cite:hover .fo-cf{text-decoration:underline}
+.fo-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:5px;background:var(--acc);color:#fff;font:600 11.5px/1 var(--mono)}
+.fo-cf{font-weight:600;color:var(--ink)}
+.fo-cn{font:600 12px var(--mono);color:var(--dc)}
+.fo-near{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fo-near li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:8px 10px;border-left:3px solid var(--dc);border-radius:0 8px 8px 0;background:var(--panel)}
+.fo-near .fo-cite{margin:0}
+.fo-near .fo-pct{font:600 12px var(--mono);color:var(--acc-ink);align-self:center}
+.fo-near .fo-src{grid-column:1/-1;font-size:13.5px;margin-top:2px}
+.fo-again{display:inline-flex;align-items:center;gap:6px;margin-top:12px;border:0;background:var(--ink);color:#fff;padding:7px 12px;font-weight:600;font-size:13px}
+.fo-again:hover{background:#000}
+.fo-how{margin-top:10px;font-size:12.5px;color:var(--ink2)}
+.fo-how summary{cursor:pointer;color:var(--mute);width:max-content;max-width:100%}
+.fo-how summary:hover{color:var(--ink)}
+.fo-how ol{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.fo-qm{color:var(--ink)}
+.fo-rank{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.fo-rank li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;font-size:12px}
+.fo-rank .fo-rf{color:var(--ink2);min-width:0}
+.fo-rank .ag-num{font-family:var(--mono);color:var(--mute)}
+.fo-in{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.fo-in input{flex:1;min-width:0;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:var(--card)}
+.fo-in button{border:0;border-radius:10px;padding:0 14px;background:var(--ink);color:#fff;display:flex;align-items:center}
+.fo-in button:disabled{opacity:.45;cursor:default}
+.fo-tabs{display:none}
+mark{background:var(--markbg);border-radius:3px;padding:0 1px}
+
+@media (max-width:1239px){#app{grid-template-columns:240px minmax(0,1fr) 380px}}
+@media (max-width:1099px){#app{grid-template-columns:216px minmax(0,1fr) 340px}.fo-tag{display:none}}
+@media (max-width:860px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(200px,36%) auto minmax(0,1fr);grid-template-areas:"top" "map" "tabs" "pane"}
+  .fo-top{padding:8px 14px;flex-wrap:wrap;gap:2px 12px;min-height:48px}
+  .fo-tag{display:none}
+  .fo-stats{justify-content:flex-start;gap:2px 12px;font-size:12px}
+  .fo-mapw{margin:4px 10px 0;border-radius:14px}
+  .fo-maphead{left:14px;top:10px;right:14px}
+  .fo-maphead b{font-size:13px}.fo-maphead span{font-size:11.5px}
+  .fo-axis{display:none}
+  .fo-peek{left:8px;right:8px;bottom:8px;max-height:46%;padding:8px 12px 10px}
+  .fo-peeks{display:none}
+  .fo-peek .fo-src{font-size:13.5px;line-height:1.55;margin-top:4px}
+  .fo-tabs{grid-area:tabs;display:flex;gap:4px;padding:8px 10px 0}
+  .fo-tabs button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border:0;padding:8px;background:none;font-weight:600;color:var(--mute)}
+  .fo-tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .fo-tabn{font:600 12px var(--mono)}
+  .fo-chat,.fo-lib{grid-area:pane;border:0;margin-top:4px}
+  .fo-chat .fo-head,.fo-lib .fo-head{display:none}
+  #app[data-tab="ask"] .fo-lib{display:none}
+  #app[data-tab="files"] .fo-chat{display:none}
+  .fo-lib{padding-top:8px}
+  .fo-log{padding:8px 12px 12px}
+  .fo-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none}
+  .fo-chips::-webkit-scrollbar{display:none}
+  .fo-chip{flex:none;max-width:78vw}
+  .fo-in{padding:8px 12px 12px}
+  .fo-del{opacity:1}
+  .fo-rank li{grid-template-columns:64px minmax(0,1fr) auto}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* one set of line icons for the AI agent samples: 24 px box, drawn with the stroke each sample sets (the mini app set plus the agent parts at the end) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/>',
+  docs: '<path d="M8.5 3.5h7l3.5 3.5v11h-10.5z"/><path d="M15.5 3.5V7H19M5.5 7v13.5h10"/>',
+  upload: '<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v4.5h15V15"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  layers: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
+  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>',
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3-9.6 6.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  chart: '<path d="M4 20.5h16M7 17V11M11.5 17V6.5M16 17v-4"/>',
+  trend: '<path d="M3.5 17.5 9 12l3.5 3.5 8-8"/><path d="M15 7.5h5.5V13"/>',
+  filter: '<path d="M4 5h16l-6.200 7.500v6L10.200 20v-7.500z"/>',
+  quote: '<path d="M5 17.500c2.500-.5 4-2.500 4-5.500V7.500H5v4.500h3M14 17.500c2.500-.5 4-2.500 4-5.500V7.500h-4v4.500h3"/>',
+  book: '<path d="M4.500 5.500c2.500-1 5-1 7.500.5v14c-2.500-1.500-5-1.500-7.500-.5zM19.500 5.500c-2.500-1-5-1-7.500.5v14c2.500-1.500 5-1.500 7.500-.5z"/>',
+  hash: '<path d="M9.500 4 8 20M16 4l-1.500 16M4.500 9h15M4 15h15"/>',
+  hourglass: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 9 5 9 8.500s-9 3.500-9 8.500M16.500 3.500c0 5-9 5-9 8.500s9 3.500 9 8.500"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.500a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  handoff: '<circle cx="8" cy="7.500" r="3"/><path d="M3 19.500c.5-3.500 2.500-5.500 5-5.500 1.500 0 2.800.6 3.700 1.700M14 15.500h7M18 12.500l3 3-3 3"/>',
+  eyeoff: '<path d="M4 4l16 16M10.500 6.200A9.600 9.600 0 0 1 12 6c5 0 8.500 6 8.500 6a15 15 0 0 1-2.800 3.300M6.300 7.800C4.500 9.300 3.500 12 3.500 12s3.500 6 8.500 6c1.300 0 2.500-.3 3.500-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  split: '<path d="M12 20.500V13M12 13 6 7M12 13l6-6M6 7V3.500M18 7V3.500M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500"/>',
+  thumb: '<path d="M7.500 10.500v9h-3v-9zM7.500 10.500 11 3.500c1.500 0 2.500 1 2.500 2.500v3h5c1 0 1.800.9 1.600 1.900l-1.400 7c-.2.9-1 1.600-1.900 1.600H7.500"/>',
+};
+
+'use strict';
+/* The kit under every AI agent sample: words in three languages, the address settings, a tour that plays by itself with a visible
+   finger, text that streams in, and a small engine that really does the work the samples show (search over a knowledge base,
+   a map of it, checking a sentence against its sources, reading numbers). Nothing here asks the network for anything.
+   ?lang=zh|en|ms  ?auto=1 (the tour)  ?s=<state> (open on one state)  ?fast=1 (for checks)  ?emb=1 (inside another page: no outer bits) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = { id: '', lang: 'en', W: {}, acts: {}, langFns: [], timers: [], jumps: {}, done: false, started: false, step: '',
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, auto: Q.get('auto') === '1', emb: Q.get('emb') === '1' };
+AG.quick = AG.fast || AG.calm;
+const T = (k, v) => { let s = (AG.W[AG.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const tri = (zh, en, ms) => ({ zh, en, ms });
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[AG.lang] != null ? o[AG.lang] : o.en));
+const pad2 = n => String(n).padStart(2, '0');
+const num = (n, d = 0) => { const f = Math.abs(n).toFixed(d).split('.'); return (n < 0 ? '-' : '') + f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f[1] ? '.' + f[1] : ''); };
+const money = (n, d = 2) => (n < 0 ? '-$' : '$') + num(Math.abs(n), d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dstr = (d, o) => new Intl.DateTimeFormat({ zh: 'zh-CN', en: 'en-GB', ms: 'ms' }[AG.lang], o).format(d);
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+/* text people wrote: **bold**, `code` */
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+/* a seeded random: the same sample plays the same way every time */
+const rng = seed => { let s = seed >>> 0 || 7; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
+
+AG.on = (n, f) => { AG.acts[n] = f; };
+AG.onLang = f => { AG.langFns.push(f); };
+AG.after = (ms, f) => { const id = setTimeout(f, AG.fast ? ms / 10 : (AG.calm ? Math.min(ms, 60) : ms)); AG.timers.push(id); return id; };
+AG.every = (ms, f) => { const id = setInterval(f, AG.fast ? Math.max(16, ms / 10) : ms); AG.timers.push(id); return id; };
+AG.sleep = ms => new Promise(r => AG.after(ms, r));
+AG.raf = f => AG.quick ? f() : requestAnimationFrame(() => requestAnimationFrame(f));
+
+/* every [data-a] in the page is an action: data-a="name" or "name:arg" */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+  const [n, ...rest] = t.dataset.a.split(':'), f = AG.acts[n]; if (!f) return;
+  e.preventDefault(); f(t, rest.join(':'), e);
+});
+
+AG.setLang = l => {
+  if (!LANGS.includes(l)) return; AG.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  $$('.ag-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const out = $('.ag-out'); if (out) out.innerHTML = T('k.out');
+  AG.langFns.forEach(f => f(l));
+};
+
+/* streaming text: the words arrive the way a model writes them. Resolves when it is all there. */
+AG.stream = (el, text, o = {}) => new Promise(res => {
+  const html = o.html ? text : fmt(text);
+  if (AG.quick || !el) { if (el) el.innerHTML = html; res(); return; }
+  const parts = html.match(/<[^>]+>|&[#\w]+;|[　-鿿＀-￯]|[^\s<&　-鿿＀-￯]+\s*|\s+/g) || [];
+  const cps = o.cps || 70; let i = 0, out = '', last = performance.now(), acc = 0;
+  el.classList.add('ag-typing');
+  const tick = now => {
+    acc += (now - last) / 1000 * cps; last = now;
+    while (acc >= 1 && i < parts.length) { const p = parts[i++]; out += p; if (p[0] !== '<' && p[0] !== '&') acc -= Math.max(1, Math.min(4, p.trim().length / 2)); }
+    el.innerHTML = out;
+    if (i < parts.length) requestAnimationFrame(tick); else { el.classList.remove('ag-typing'); res(); }
+  };
+  requestAnimationFrame(tick);
+});
+
+/* a small note at the bottom of the page */
+AG.toast = (text, ms = 2200) => {
+  let t = $('.ag-toast'); if (!t) { t = document.createElement('div'); t.className = 'ag-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = fmt(text); t.classList.add('on'); clearTimeout(t._h); t._h = AG.after(ms, () => t.classList.remove('on'));
+};
+
+/* ---------- the engine: real search, a real map, real checks ---------- */
+const STOP = new Set(('the a an of to in is are was were be been and or for on with at by it its this that these those as from not no can do does did ' +
+  'i you he she we they my your our their me us him her them what which who how when where why will would should could if then than so ' +
+  'yang dan di ke dari untuk ini itu adalah saya anda kami kita dengan boleh apa bagaimana bila mana ada tidak akan sudah pada atau juga oleh ' +
+  'dalam satu para lagi masih hanya mahu ingin tolong').split(' '));
+const ZSTOP = new Set('的了吗是我你他她它在和有么呢吧啊呀哦嗯也就都还要个这那些'.split(''));
+const E = {
+  /* words of a text: Latin and Malay words (light stemming), Chinese single characters and pairs */
+  tok(s) {
+    const out = [], low = String(s || '').toLowerCase().replace(/[’']/g, '');
+    for (const m of low.matchAll(/[a-z0-9][a-z0-9-]*|[一-鿿]+/g)) {
+      const w = m[0];
+      if (/[一-鿿]/.test(w)) {
+        const cs = [...w];
+        cs.forEach((c, i) => { if (!ZSTOP.has(c)) out.push(c); if (i + 1 < cs.length) out.push(c + cs[i + 1]); });
+      } else {
+        if (STOP.has(w)) continue;
+        if (w.includes('-')) w.split('-').forEach(part => { if (part.length > 1 && !STOP.has(part)) out.push(part); });
+        let x = w;
+        if (x.length > 4 && /ies$/.test(x)) x = x.slice(0, -3) + 'y'; else if (x.length > 3 && /[^s]s$/.test(x)) x = x.slice(0, -1);
+        if (x.length > 5 && /ing$/.test(x)) x = x.slice(0, -3); else if (x.length > 4 && /ed$/.test(x)) x = x.slice(0, -2);
+        out.push(x);
+      }
+    }
+    return out;
+  },
+  /* split a document into pieces of about n characters, on paragraph and sentence edges */
+  chunk(text, n = 420) {
+    const paras = String(text).split(/\n\s*\n|\n(?=[#•\-\d]+[.)\s])/).map(s => s.trim()).filter(Boolean), out = [];
+    for (const p of paras) {
+      if (p.length <= n) { out.push(p); continue; }
+      let cur = '';
+      for (const s of E.sents(p)) { if ((cur + s).length > n && cur) { out.push(cur.trim()); cur = ''; } cur += s + (/[一-鿿]$/.test(s) ? '' : ' '); }
+      if (cur.trim()) out.push(cur.trim());
+    }
+    return out;
+  },
+  sents(text) {
+    return String(text).replace(/([。！？!?])(?=\S)/g, '$1\u0000').replace(/([.!?])\s+(?=[A-Z0-9"“(])/g, '$1\u0000').split('\u0000').map(s => s.trim()).filter(Boolean);
+  },
+  /* BM25 over pieces {id, text, ...}: search(q, k) -> [{c, s, hits}] best first */
+  index(pieces) {
+    const docs = pieces.map(c => { const t = E.tok((c.title ? c.title + ' ' : '') + c.text), tf = new Map(); t.forEach(w => tf.set(w, (tf.get(w) || 0) + 1)); return { c, tf, n: t.length }; });
+    const df = new Map(); docs.forEach(d => d.tf.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1)));
+    const N = docs.length, avg = docs.reduce((a, d) => a + d.n, 0) / Math.max(1, N), k1 = 1.2, b = .75;
+    const idf = w => { const n = df.get(w) || 0; return Math.log(1 + (N - n + .5) / (n + .5)); };
+    return { size: N, docs, df, idf,
+      search(q, k = 5) {
+        const qs = [...new Set(E.tok(q))];
+        return docs.map(d => { let s = 0; const hits = [];
+          qs.forEach(w => { const f = d.tf.get(w); if (!f) return; hits.push(w); s += idf(w) * f * (k1 + 1) / (f + k1 * (1 - b + b * d.n / avg)); });
+          return { c: d.c, s, hits }; }).filter(r => r.s > 0).sort((a, b2) => b2.s - a.s).slice(0, k);
+      },
+      vec(d) { const v = new Map(); let n2 = 0; d.tf.forEach((f, w) => { const x = (1 + Math.log(f)) * idf(w); v.set(w, x); n2 += x * x; }); n2 = Math.sqrt(n2) || 1; v.forEach((x, w) => v.set(w, x / n2)); return v; } };
+  },
+  dot(a, b) { let s = 0; if (a.size > b.size) [a, b] = [b, a]; a.forEach((x, w) => { const y = b.get(w); if (y) s += x * y; }); return s; },
+  /* two-dimensional map of the pieces (principal components of their word vectors, through the Gram matrix) */
+  map(ix) {
+    const V = ix.docs.map(d => ix.vec(d)), n = V.length; if (n < 3) return V.map((_, i) => [i, 0]);
+    const G = V.map(a => V.map(b => E.dot(a, b)));
+    const rm = G.map(r => r.reduce((x, y) => x + y, 0) / n), tm = rm.reduce((x, y) => x + y, 0) / n;
+    const C = G.map((r, i) => r.map((g, j) => g - rm[i] - rm[j] + tm));
+    const eig = (M, skip) => { let v = M.map((_, i) => Math.sin(i * 1.7 + 1)), lam = 0;
+      for (let it = 0; it < 80; it++) { let w = M.map(r => r.reduce((s, x, j) => s + x * v[j], 0));
+        if (skip) { const d = w.reduce((s, x, i) => s + x * skip[i], 0); w = w.map((x, i) => x - d * skip[i]); }
+        lam = Math.sqrt(w.reduce((s, x) => s + x * x, 0)) || 1; v = w.map(x => x / lam); }
+      return [v, lam]; };
+    const [v1, l1] = eig(C), [v2, l2] = eig(C, v1);
+    return v1.map((x, i) => [x * Math.sqrt(l1), v2[i] * Math.sqrt(l2)]);
+  },
+  /* how much of a sentence its best source carries: share of the sentence's words found there */
+  support(sentence, sources) {
+    const st = [...new Set(E.tok(sentence).filter(w => !/^\d+$/.test(w) || w.length > 1))]; if (!st.length) return { i: -1, cov: 1, miss: [] };
+    let best = { i: -1, cov: 0, miss: st };
+    sources.forEach((src, i) => { const set = new Set(E.tok(src)); const miss = st.filter(w => !set.has(w)); const cov = 1 - miss.length / st.length; if (cov > best.cov) best = { i, cov, miss }; });
+    const nb = E.nums(sentence).filter(x => best.i >= 0 && !E.nums(sources[best.i]).some(y => Math.abs(y - x) < 1e-9));
+    return Object.assign(best, { badNums: nb });
+  },
+  /* the same, against several sources read together (a sentence may draw on two of them) */
+  cover(sentence, sources) {
+    const st = [...new Set(E.tok(sentence))]; if (!st.length) return { cov: 1, miss: [], badNums: [] };
+    const set = new Set(sources.flatMap(x => E.tok(x))), miss = st.filter(w => !set.has(w)), all = sources.join(' ');
+    return { cov: 1 - miss.length / st.length, miss, badNums: E.nums(sentence).filter(x => !E.nums(all).some(y => Math.abs(y - x) < 1e-9)) };
+  },
+  nums(s) { return (String(s).match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => parseFloat(x.replace(/,/g, ''))).filter(x => !isNaN(x)); },
+  /* mark the words of terms inside a text (escaped first) */
+  mark(text, terms) {
+    const html = esc(text); if (!terms || !terms.length) return html;
+    const lat = terms.filter(t => /^[a-z0-9-]+$/.test(t)).map(t => t.replace(/[-]/g, '\\-'));
+    /* Chinese: whole terms only, longest first, never a lone everyday character */
+    const han = [...new Set(terms.filter(t => /[一-鿿]/.test(t) && ![...t].every(c => ZSTOP.has(c))))].sort((a, b) => b.length - a.length);
+    let re = [];
+    if (lat.length) re.push(`\\b(?:${lat.join('|')})[a-z]*`);
+    if (han.length) re.push(han.join('|'));
+    if (!re.length) return html;
+    return html.replace(new RegExp(re.join('|'), 'gi'), m => `<mark>${m}</mark>`);
+  },
+};
+
+/* ---------- the tour: a visible finger that really taps, types and drops ---------- */
+const A = (() => {
+  let f = null;
+  const finger = () => { if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const el = s => typeof s === 'string' ? $(s) : s;
+  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 22)]; };
+  const move = async (e, ms = 520) => {
+    const fi = finger(); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const [x, y] = center(e); fi.classList.add('on');
+    fi.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; fi.style.transform = `translate(${x - 14}px,${y - 14}px)`;
+    await AG.sleep(AG.quick ? 0 : ms + 60);
+  };
+  const press = async () => { const fi = finger(); fi.classList.add('down'); await AG.sleep(140); fi.classList.remove('down'); };
+  return {
+    async tap(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await press(); e.focus && e.focus({ preventScroll: true }); e.click(); await AG.sleep(o.after != null ? o.after : 260); return e; },
+    async hover(s, o = {}) { const e = await A.until(() => el(s), 6000, s); await move(e, o.ms); e.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true })); await AG.sleep(o.after || 400); return e; },
+    async type(s, text, o = {}) {
+      const e = await A.tap(s, { after: 120 }); e.value = '';
+      const cs = [...text], d = AG.quick ? 0 : 1000 / (o.cps || 16);
+      for (const c of cs) { e.value += c; e.dispatchEvent(new Event('input', { bubbles: true })); if (d) await new Promise(r => setTimeout(r, d * (0.6 + Math.random() * 0.8))); }
+      if (o.enter) { e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }
+      await AG.sleep(o.after != null ? o.after : 300); return e;
+    },
+    /* drop files made from text onto an element: [{name, text, type}] */
+    async drop(s, files, o = {}) {
+      const e = await A.until(() => el(s), 6000, s); await move(e, o.ms || 700);
+      const dt = new DataTransfer(); files.forEach(x => dt.items.add(new File([x.text], x.name, { type: x.type || 'text/plain' })));
+      ['dragenter', 'dragover'].forEach(t => e.dispatchEvent(new DragEvent(t, { dataTransfer: dt, bubbles: true, cancelable: true })));
+      await AG.sleep(500); e.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); await press(); await AG.sleep(o.after || 400);
+    },
+    async scroll(s, o = {}) { const e = await A.until(() => el(s), 6000, s); e.scrollIntoView({ behavior: AG.quick ? 'auto' : 'smooth', block: o.block || 'center' }); await AG.sleep(o.after || 500); return e; },
+    wait: ms => AG.sleep(ms),
+    /* wait until f() is truthy; resolves with its value; rejects after ms */
+    until(fn, ms = 8000, what = '') {
+      return new Promise((res, rej) => { const t0 = performance.now(); const go = () => { let v; try { v = fn(); } catch (x) { v = null; }
+        if (v) { res(v); return; } if (performance.now() - t0 > (AG.fast ? ms * 3 : ms)) { rej(new Error('waited too long for ' + what)); return; }
+        setTimeout(go, 40); }; go(); });
+    },
+    rest() { if (f) f.classList.remove('on'); },
+  };
+})();
+
+/* ---------- start ---------- */
+AG.boot = async o => {
+  AG.id = o.id; AG.jumps = o.jumps || {}; AG.end = o.end || (() => AG.done);
+  const pick = Q.get('lang'), nav = (navigator.language || 'en').toLowerCase();
+  AG.lang = LANGS.includes(pick) ? pick : nav.startsWith('zh') ? 'zh' : nav.startsWith('ms') ? 'ms' : 'en';
+  document.documentElement.classList.toggle('ag-quick', AG.quick); document.documentElement.classList.toggle('ag-emb', AG.emb);
+  if (!AG.emb) {   /* a strip under the sample, in the page's flow, so it never covers the sample's own buttons */
+    const strip = document.createElement('div'); strip.className = 'ag-strip';
+    strip.innerHTML = `<p class="ag-out"></p><div class="ag-lang" role="group" aria-label="Language">${LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="false">${{ zh: '中文', en: 'EN', ms: 'BM' }[l]}</button>`).join('')}</div>`;
+    $('.ag-lang', strip).addEventListener('click', e => { const b = e.target.closest('button'); if (b) AG.setLang(b.dataset.l); });
+    document.body.appendChild(strip);
+  }
+  AG.setLang(AG.lang);
+  await o.init();
+  const s = Q.get('s');
+  if (s && AG.jumps[s]) { await AG.jumps[s](); AG.step = 's:' + s; }
+  AG.started = true;
+  if (AG.auto && o.tour) {
+    try { await AG.sleep(600); await o.tour(); } catch (err) { console.error('tour stopped: ' + err.message); }
+    A.rest(); AG.done = true;
+  }
+};
+window.AG = AG;
+
+AG.W = {"zh":{"k.out":"样板智能体 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/agents\">Dinamics</a> 制作","k.send":"发送","k.you":"你","k.agent":"智能体","k.sources":"出处","k.thinking":"正在想…","k.done":"完成","k.cancel":"取消","k.approve":"批准","k.reject":"不批准","k.edit":"改一下","k.copy":"复制","k.copied":"已复制","k.close":"关闭","app.title":"卷宗 Folio · 文件知识库","fo.brand":"卷宗 Folio","fo.tag":"把你自己的文件做成知识库","fo.files":"文件","fo.map":"知识地图","fo.map_sub":"每颗点是一块原文，挨得近的说的是同一件事","fo.axis":"坐标是真算的：所有块的词向量的前两个主成分","fo.ask":"问答","fo.ask_sub":"只用文件里的原话回答","fo.ph":"问文件里的事…","fo.u_file":"份文件","fo.u_file1":"份文件","fo.u_chunk":"块","fo.u_chunk1":"块","fo.u_term":"个索引词","fo.u_term1":"个索引词","fo.u_word":"字","fo.u_word1":"字","fo.u_sec":"章","fo.u_sec1":"章","fo.u_ms":"毫秒","fo.u_ms1":"毫秒","fo.placing":"{ms} 毫秒就切好、建好索引、算好坐标；现在一块一块放上地图","fo.ready":"同一份文件、同一件事的块自己聚在一起","fo.hi":"三份样板文件（员工手册、咖啡机说明书、供货合同）已经切成块、建好索引，画在中间的地图上。问我文件里的事；文件里没写的，我会直接说没写。","fo.try":"可以试试","fo.q1":"入职第一年有几天年假？","fo.q2":"咖啡机坏了谁来修？多久能修好？","fo.q3":"出差住酒店每晚最多能报多少？","fo.q4":"工作室有健身补贴吗？","fo.w_search":"在 {c}里检索","fo.w_weigh":"看文件盖住了问题的多少","fo.w_quote":"从原文里逐字摘出","fo.lead1":"文件里有写，在《{f}》{s}：","fo.lead1n":"文件里有写，在《{f}》：","fo.lead2":"这件事分在 {n} 份文件里：{f}。","fo.sec":"第 {n} 章“{t}”","fo.and":"和","fo.none":"文件里没有写这件事。","fo.none_sub":"最接近的几段都没有回答你的问题，匹配度都没到 {g}%：","fo.none_sub1":"最接近的一段也没有回答你的问题，匹配度没到 {g}%：","fo.none_tail":"我不替文件编答案。把写了这件事的文件拖进来，可以再问一次。","fo.again":"再问一次","fo.vague":"这句话里没有能拿到文件里找的词。换个问法，问一件具体的事。","fo.nolib":"知识库里现在没有文件。把文件拖进来，或者放回样板文件。","fo.match":"匹配度 {p}%","fo.gate":"门槛 {p}%","fo.verb":"{n} 段原文，逐字对过","fo.verb1":"1 段原文，逐字对过","fo.how":"怎么找到的","fo.t1":"在 {c}里检索（BM25），用了 {ms} 毫秒","fo.t2":"问题里拿去找的词（标出来的）：","fo.t3":"排在最前的几段（检索分 · 匹配度）","fo.t4y":"最好的一段匹配度 {p}%，过了 {g}% 的门槛，所以回答","fo.t4n":"最好的一段匹配度 {p}%，没到 {g}% 的门槛，所以不回答","fo.t5":"摘出的每一段都在原文里逐字找到","fo.drop":"把 .txt、.md、.csv 文件拖进来","fo.drop_sub":"只在你的浏览器里读，不传到任何地方","fo.pick":"选文件","fo.paste":"贴一段字","fo.paste_ph":"把一段文字贴在这里…","fo.add":"加进知识库","fo.pasted":"贴的字 {n}","fo.del":"删掉","fo.mine":"你的","fo.restore":"放回样板文件","fo.over":"松开，加进知识库","fo.added":"《{f}》切成 {c}，加进地图，用了 {ms} 毫秒","fo.removed":"删掉了《{f}》，地图上少了 {c}","fo.bad":"只收 .txt、.md、.csv：{f}","fo.big":"文件太大，最多 400 KB：{f}","fo.nowords":"这份文件里没有能读的字：{f}","fo.full":"最多放 8 份你自己的文件","fo.gone":"这段所在的文件已经删掉了","fo.pipe":"怎么做的","fo.p1":"切块","fo.p1d":"按段落切，每块最多 {n} 字","fo.p2":"建索引","fo.p2d":"BM25；中文按单字和相邻两字","fo.p3":"画地图","fo.p3d":"每块的词向量取前两个主成分","fo.p4":"门槛","fo.p4d":"匹配度不到 {g}% 就说没写","fo.p5":"引用","fo.p5d":"只摘原句，逐字对过原文","fo.you_q":"你的问题","fo.demo":"样板：回答只摘文件原文，前后的说法是样板里写好的；切块、检索、地图和核对都在你的浏览器里真算。"},"en":{"k.out":"A sample agent with demo content · made by <a href=\"https://dinamics.dev/craft/agents\">Dinamics</a>","k.send":"Send","k.you":"You","k.agent":"Agent","k.sources":"Sources","k.thinking":"Thinking…","k.done":"Done","k.cancel":"Cancel","k.approve":"Approve","k.reject":"Decline","k.edit":"Edit","k.copy":"Copy","k.copied":"Copied","k.close":"Close","app.title":"Folio · ask your own files","fo.brand":"Folio","fo.tag":"Turns your own files into a knowledge base","fo.files":"Files","fo.map":"Knowledge map","fo.map_sub":"Each dot is a chunk of a file; dots close together are about the same thing","fo.axis":"Real positions: the first two principal components of the chunks’ word vectors","fo.ask":"Ask","fo.ask_sub":"Answers only in the files’ own words","fo.ph":"Ask about the files…","fo.u_file":"files","fo.u_file1":"file","fo.u_chunk":"chunks","fo.u_chunk1":"chunk","fo.u_term":"index terms","fo.u_term1":"index term","fo.u_word":"words","fo.u_word1":"word","fo.u_sec":"sections","fo.u_sec1":"section","fo.u_ms":"ms","fo.u_ms1":"ms","fo.placing":"Cut, indexed and mapped in {ms} ms; now placing the chunks one by one","fo.ready":"Chunks of the same file and the same subject gather on their own","fo.hi":"Three sample files (a staff handbook, a coffee machine manual and a supply agreement) are cut into chunks, indexed and laid out on the map. Ask me what they say. If the files do not say it, I will tell you so.","fo.try":"Try","fo.q1":"How many days of annual leave do I get in my first year?","fo.q2":"Who repairs the coffee machine when it breaks down, and how long does it take?","fo.q3":"How much can I claim for a hotel per night on a work trip?","fo.q4":"Does the studio pay for a gym membership?","fo.w_search":"Searching {c}","fo.w_weigh":"Weighing how much of the question the files cover","fo.w_quote":"Copying the passages word for word","fo.lead1":"The files cover this: {f}, {s}.","fo.lead1n":"The files cover this, in {f}.","fo.lead2":"This is covered in {n} files: {f}.","fo.sec":"section {n} “{t}”","fo.and":"and","fo.none":"The files do not say anything about this.","fo.none_sub":"The closest passages do not answer it; none reaches the {g}% match needed:","fo.none_sub1":"The closest passage does not answer it; it does not reach the {g}% match needed:","fo.none_tail":"I do not make up what the files leave out. Drop in a file that covers it, then ask again.","fo.again":"Ask again","fo.vague":"There is nothing in this to look for in the files. Try asking about one specific thing.","fo.nolib":"The knowledge base has no files right now. Drop in a file or put the sample files back.","fo.match":"Match {p}%","fo.gate":"{p}% needed","fo.verb":"{n} passages, checked word for word","fo.verb1":"1 passage, checked word for word","fo.how":"How it was found","fo.t1":"Searched {c} (BM25) in {ms} ms","fo.t2":"Words looked for in the question (marked):","fo.t3":"Top passages (search score · match)","fo.t4y":"The best passage matches {p}%, above the {g}% needed, so it answers","fo.t4n":"The best passage matches {p}%, under the {g}% needed, so it does not answer","fo.t5":"Every quote was found word for word in its file","fo.drop":"Drop .txt, .md or .csv files here","fo.drop_sub":"Read in your browser only, sent nowhere","fo.pick":"Choose files","fo.paste":"Paste text","fo.paste_ph":"Paste some text here…","fo.add":"Add as a file","fo.pasted":"Pasted text {n}","fo.del":"Remove","fo.mine":"Yours","fo.restore":"Put the sample files back","fo.over":"Let go to add it to the knowledge base","fo.added":"{f}: {c} added to the map in {ms} ms","fo.removed":"Removed {f} and its {c} from the map","fo.bad":"Only .txt, .md and .csv files: {f}","fo.big":"Too large, 400 KB at most: {f}","fo.nowords":"Nothing readable in this file: {f}","fo.full":"Up to 8 of your own files","fo.gone":"The file of this passage has been removed","fo.pipe":"How it works","fo.p1":"Chunking","fo.p1d":"By paragraph, up to {n} characters a chunk","fo.p2":"Indexing","fo.p2d":"BM25 over words; Chinese by single characters and pairs","fo.p3":"Mapping","fo.p3d":"First two principal components of each chunk’s word vector","fo.p4":"Threshold","fo.p4d":"Under a {g}% match it says the files do not cover it","fo.p5":"Quoting","fo.p5d":"Only the files’ own sentences, checked word for word","fo.you_q":"Your question","fo.demo":"A sample: answers only quote the files, framed in wording written into the sample; the chunking, search, map and checks really run in your browser."},"ms":{"k.out":"Ejen contoh dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/agents\">Dinamics</a>","k.send":"Hantar","k.you":"Anda","k.agent":"Ejen","k.sources":"Sumber","k.thinking":"Sedang berfikir…","k.done":"Selesai","k.cancel":"Batal","k.approve":"Luluskan","k.reject":"Tolak","k.edit":"Ubah","k.copy":"Salin","k.copied":"Disalin","k.close":"Tutup","app.title":"Folio · tanya fail anda sendiri","fo.brand":"Folio","fo.tag":"Menjadikan fail anda sendiri pangkalan pengetahuan","fo.files":"Fail","fo.map":"Peta pengetahuan","fo.map_sub":"Setiap titik ialah satu cebisan fail; titik yang rapat membincangkan perkara yang sama","fo.axis":"Kedudukan sebenar: dua komponen utama pertama vektor perkataan cebisan","fo.ask":"Tanya","fo.ask_sub":"Menjawab dengan kata-kata fail sahaja","fo.ph":"Tanya tentang fail…","fo.u_file":"fail","fo.u_file1":"fail","fo.u_chunk":"cebisan","fo.u_chunk1":"cebisan","fo.u_term":"istilah indeks","fo.u_term1":"istilah indeks","fo.u_word":"kata","fo.u_word1":"kata","fo.u_sec":"bahagian","fo.u_sec1":"bahagian","fo.u_ms":"ms","fo.u_ms1":"ms","fo.placing":"Dipotong, diindeks dan dipetakan dalam {ms} ms; kini cebisan diletakkan satu demi satu","fo.ready":"Cebisan daripada fail dan perkara yang sama berkumpul dengan sendirinya","fo.hi":"Tiga fail contoh (buku panduan staf, manual mesin kopi dan perjanjian bekalan) sudah dipotong kepada cebisan, diindeks dan dipaparkan pada peta. Tanya saya apa yang disebut dalam fail. Jika fail tidak menyebutnya, saya akan berterus terang.","fo.try":"Cuba","fo.q1":"Berapa hari cuti tahunan saya pada tahun pertama?","fo.q2":"Siapa yang membaiki mesin kopi apabila rosak, dan dalam masa berapa hari?","fo.q3":"Berapa yang boleh dituntut untuk hotel setiap malam semasa perjalanan kerja?","fo.q4":"Adakah studio membayar yuran gim?","fo.w_search":"Mencari dalam {c}","fo.w_weigh":"Menimbang sejauh mana fail meliputi soalan","fo.w_quote":"Menyalin petikan perkataan demi perkataan","fo.lead1":"Fail ada menyebutnya: {f}, {s}.","fo.lead1n":"Fail ada menyebutnya, dalam {f}.","fo.lead2":"Perkara ini disebut dalam {n} fail: {f}.","fo.sec":"bahagian {n} “{t}”","fo.and":"dan","fo.none":"Fail-fail ini tidak menyebut perkara ini.","fo.none_sub":"Petikan yang paling hampir tidak menjawabnya; tiada yang mencapai padanan {g}% yang diperlukan:","fo.none_sub1":"Petikan yang paling hampir tidak menjawabnya; ia tidak mencapai padanan {g}% yang diperlukan:","fo.none_tail":"Saya tidak mereka apa yang tiada dalam fail. Letakkan fail yang menyebutnya, kemudian tanya lagi.","fo.again":"Tanya lagi","fo.vague":"Tiada apa-apa dalam ayat ini untuk dicari dalam fail. Cuba tanya tentang satu perkara yang khusus.","fo.nolib":"Pangkalan pengetahuan tiada fail sekarang. Letakkan fail atau letak semula fail contoh.","fo.match":"Padanan {p}%","fo.gate":"Perlu {p}%","fo.verb":"{n} petikan, disemak perkataan demi perkataan","fo.verb1":"1 petikan, disemak perkataan demi perkataan","fo.how":"Cara ia ditemui","fo.t1":"Mencari dalam {c} (BM25) dalam {ms} ms","fo.t2":"Perkataan yang dicari dalam soalan (bertanda):","fo.t3":"Petikan teratas (skor carian · padanan)","fo.t4y":"Petikan terbaik sepadan {p}%, melebihi {g}% yang diperlukan, jadi ia menjawab","fo.t4n":"Petikan terbaik sepadan {p}%, kurang daripada {g}% yang diperlukan, jadi ia tidak menjawab","fo.t5":"Setiap petikan ditemui perkataan demi perkataan dalam failnya","fo.drop":"Letakkan fail .txt, .md atau .csv di sini","fo.drop_sub":"Dibaca dalam pelayar anda sahaja, tidak dihantar ke mana-mana","fo.pick":"Pilih fail","fo.paste":"Tampal teks","fo.paste_ph":"Tampal teks di sini…","fo.add":"Tambah sebagai fail","fo.pasted":"Teks tampal {n}","fo.del":"Buang","fo.mine":"Anda","fo.restore":"Letak semula fail contoh","fo.over":"Lepaskan untuk menambahnya","fo.added":"{f}: {c} ditambah ke peta dalam {ms} ms","fo.removed":"{f} dan {c} dibuang daripada peta","fo.bad":"Hanya fail .txt, .md dan .csv: {f}","fo.big":"Terlalu besar, paling banyak 400 KB: {f}","fo.nowords":"Tiada teks yang boleh dibaca dalam fail ini: {f}","fo.full":"Paling banyak 8 fail anda sendiri","fo.gone":"Fail bagi petikan ini sudah dibuang","fo.pipe":"Cara ia berfungsi","fo.p1":"Memotong","fo.p1d":"Ikut perenggan, paling banyak {n} aksara secebis","fo.p2":"Mengindeks","fo.p2d":"BM25 atas perkataan; tulisan Cina ikut aksara tunggal dan berpasangan","fo.p3":"Memetakan","fo.p3d":"Dua komponen utama pertama vektor perkataan setiap cebisan","fo.p4":"Ambang","fo.p4d":"Di bawah padanan {g}%, ia menyatakan fail tidak menyebutnya","fo.p5":"Memetik","fo.p5d":"Hanya ayat fail itu sendiri, disemak perkataan demi perkataan","fo.you_q":"Soalan anda","fo.demo":"Contoh: jawapan hanya memetik fail, dengan ayat pengantar yang ditulis dalam contoh ini; pemotongan, carian, peta dan semakan benar-benar berjalan dalam pelayar anda."}};
+const DATA = {"docs":{"zh":[{"id":"hb","name":"员工手册.md","short":"员工手册","text":"# 林登工作室 员工手册\n\n## 1 总则\n\n本手册适用于林登工作室的全体正式员工和试用期员工。实习生、外包人员和顾问另有书面约定的，以约定为准。\n\n手册由人事部维护，每年一月修订一次。条款有变动时，人事部会提前 14 天在内部公告栏和全员邮件里通知，变动从通知写明的日期起生效。\n\n遇到手册没有写到的情况，先问你的直属主管；主管也无法确定的，由人事部在 5 个工作日内给出书面答复。\n\n## 2 工作时间与考勤\n\n标准工作时间是周一到周五，上午 9:30 到下午 6:30，中间午休一小时。公众假期按当年公布的日历放假。\n\n工作室实行弹性上班：最早 8:30、最晚 10:30 到岗，每天工作满 8 小时即可。每周三上午 10:00 的全员例会需要到场，确实来不了要提前告诉主管。\n\n每周最多可以在家办公两天，需要提前一个工作日在考勤系统里登记。在家办公期间，工作时间内要保持在线，30 分钟内回复同事的消息。\n\n加班须事先得到主管同意。工作日加班按 1:1 换成调休，周末加班按 1:1.5 换成调休，调休要在三个月内用完。\n\n## 3 休假\n\n正式员工入职第一年有 12 天带薪年假，之后每多工作一年加 1 天，最多 20 天。试用期内也可以按比例使用年假。\n\n年假至少要提前 5 个工作日在考勤系统里申请；连续休 3 天以上，要提前 10 个工作日申请，并安排好工作交接。\n\n当年没休完的年假可以留到次年 3 月 31 日，过期作废，平时不折算成现金。\n\n病假每年 10 天带薪。连续病假超过 2 天，回来上班时要补交医生证明。\n\n婚假 5 天、产假 98 天、陪产假 10 天、丧假 3 天，都是带薪假。需要请这些假时，提前告诉主管和人事部，回来后补齐证明材料。\n\n## 4 薪资与福利\n\n工资每月 25 日发放，遇到周末或公众假期，提前到前一个工作日。工资单会发到你的工作邮箱。\n\n每位员工每年有 $600 的学习预算，可以用来上课、买书和参加行业会议，凭发票报销，当年用不完的不累积到下一年。\n\n工作室为每位员工购买医疗保险，从入职第一天起生效。配偶和子女可以自费加入同一份保险。\n\n每月有 $40 的通讯补贴，随工资一起发放，不需要另外提交单据。\n\n每年 12 月发放年终奖，金额根据工作室全年的经营情况和个人表现决定，入职不满半年的按比例计算。\n\n## 5 报销\n\n因工作产生的费用，要在 30 天内通过报销系统提交，附上发票或收据的照片。超过 30 天才提交的，财务部可以不予受理。\n\n单笔超过 $200 的支出，事先要得到部门主管的书面同意；没有事先同意的，报销时要请主管补签说明。\n\n报销款在审批通过后的下一个发薪日，随工资一起打到你的工资账户。\n\n出差的交通、住宿和餐费标准另见《出差规定》，以人事部最新发布的版本为准。\n\n## 6 办公室与设备\n\n每位员工入职时领一台笔记本电脑和一台显示器，离职时归还。电脑坏了先找行政部报修，不要自行送到外面修理。\n\n门禁卡丢失要当天告诉行政部，补办一张收 $15 工本费。晚上 10 点以后离开办公室，要在前台的登记本上签名。\n\n茶水间的咖啡机、饮水机和冰箱大家共用。咖啡豆和牛奶由行政部统一采购，员工免费取用。\n\n用完咖啡机请清空滴水盘。咖啡机坏了或者屏幕出现故障代码，告诉行政部即可，由行政部联系供货方上门维修，不要自己拆机。\n\n会议室在共享日历里预约，一次最多预约 2 小时。用完请擦干净白板，把椅子放回原位。\n\n## 7 信息安全\n\n工作账号的密码至少 12 位，每 180 天更换一次。不要把账号借给别人，也不要把密码写在便利贴上。\n\n客户的文件只能存放在工作室的共享盘里，不要存到个人网盘，也不要发到私人邮箱。\n\n离开座位时请锁屏。在咖啡店、机场这类公共场合用电脑时，注意旁边的人能不能看到你的屏幕。\n\n发现可疑邮件、电脑中毒或者文件被误删，马上告诉行政部，不要自己尝试修复。\n\n## 8 行为准则\n\n尊重每一位同事、客户和供应商，不允许任何形式的骚扰和歧视。遇到这类情况，可以直接向人事部反映，人事部会保密处理。\n\n收到客户或供应商的礼品，价值超过 $50 的要向主管报备；现金和购物卡一律不能收。\n\n对外发言、接受采访或者在社交媒体上代表工作室发言，须事先得到工作室负责人的同意。\n\n## 9 离职\n\n试用期内离职要提前 3 天通知，转正后离职要提前 30 天以书面形式通知主管和人事部。\n\n离职前要交还电脑、显示器、门禁卡和所有工作资料，并和主管一起完成工作交接清单。\n\n离职时没休完的当年年假按日工资折算，和最后一个月的工资一起，在手续办完后的下一个发薪日发放。\n\n## 10 入职第一周\n\n入职第一天上午 9:30 到前台报到。行政部会给你门禁卡、笔记本电脑和工作账号，并介绍一位同伴同事给你，第一个月有问题可以先问他。\n\n第一周的安排是：第一天熟悉工具和共享盘，第二天到第四天跟着同伴参加项目会议，第五天和直属主管一起定下试用期的三个目标。\n\n试用期为三个月。试用期满前两周，主管会和你面谈，根据三个目标的完成情况决定是否转正，结果以书面形式通知。\n\n## 11 绩效与成长\n\n工作室每年六月和十二月各做一次绩效面谈。面谈前一周，你和主管各自填写评估表，面谈时一起对照上一期定下的目标。\n\n绩效面谈的结果会影响年终奖和调薪。调薪每年一次，从一月一日起生效，幅度在面谈后由人事部书面通知。\n\n想换到别的组或者申请晋升，可以在绩效面谈时提出，也可以随时写信给人事部，人事部会在 10 个工作日内安排面谈。\n\n## 12 办公室的日常\n\n每天上午 10:00 到 12:00 是安静时段，开放办公区请不要打电话或开会，需要通话请用三个电话间。\n\n访客要提前一天在前台系统里登记。访客到了由你本人到前台接待，并全程陪同，离开时交还访客证。\n\n办公室每周五下午 4 点大扫除，请把桌面上的私人物品收进抽屉。捡到的东西交到前台，保留一个月后由行政部处理。\n\n## 13 安全与急救\n\n每层楼的消防通道和灭火器位置图贴在电梯旁边。消防通道要一直保持畅通，不要堆放纸箱和杂物。\n\n每年三月和九月各做一次疏散演练。听到警报后放下手上的事，跟着楼层负责人走楼梯下楼，到大楼对面的集合点点名。\n\n急救箱放在前台和茶水间，里面有创可贴、消毒棉片和冰袋。用了里面的东西请告诉行政部，行政部每月检查一次。\n\n在办公室里受伤，不论轻重，都要在 24 小时内告诉人事部。人事部会做记录；需要看医生的，由人事部陪同或者安排车辆。\n\n需要调整座椅、显示器的高度，或者想申请站立办公桌，可以写信给行政部，行政部会在一周内安排。\n"},{"id":"mn","name":"C-200 说明书.md","short":"C-200 说明书","text":"# 北坡 C-200 商用咖啡机 使用说明书\n\n## 1 安全须知\n\n请把机器接在带接地线的插座上，电压 220–240 V。不要用拖线板，也不要和微波炉、烧水壶共用一个插座。\n\n冲煮头、蒸汽棒和热水出口在使用时温度很高，不要用手直接碰。清洁或搬动机器之前，先关机并拔掉插头，至少等 30 分钟让机器冷却。\n\n机器只能放在室内平稳的台面上，离水槽至少 50 厘米。儿童要在大人看护下才能靠近机器。\n\n## 2 机器各部分\n\n机器正面从左到右依次是：蒸汽棒、冲煮头和热水出口。顶部是温杯盘，右侧是 2.5 升的水箱，从顶部掀盖加水。\n\n操作面板上有四个按键：单杯、双杯、热水和蒸汽。面板中间的屏幕显示锅炉温度、今天的出杯数和故障代码。\n\n豆仓在机器顶部，最多装 1.2 公斤咖啡豆。研磨粗细用豆仓旁边的旋钮调，从 1 到 9 档，数字越小磨得越细。\n\n## 3 安装与第一次使用\n\n机器到货后，由北坡咖啡的技术员上门安装和调试，请不要自行连接进水管。\n\n第一次使用前，把水箱装满清水，按住热水键 10 秒，让机器冲洗一遍管路，再把前三杯咖啡倒掉。\n\n机器从冷机打开到可以做咖啡，大约需要 15 分钟。屏幕上的温度到了 93 ℃、指示灯变成绿色，就可以使用了。\n\n## 4 日常操作\n\n做一杯意式浓缩：把杯子放在冲煮头下面，按单杯键。机器会自动磨豆、压粉和萃取，大约 25 秒做好一杯 30 毫升的咖啡。\n\n打奶泡：先空喷蒸汽棒 2 秒，排掉冷凝水，再把蒸汽棒插进牛奶里，奶温到 65 ℃ 左右关掉蒸汽。用完马上用湿布擦干净蒸汽棒，再空喷一次。\n\n双杯键一次做两杯，适合早上人多的时候。连续做超过 40 杯，机器会提示休息 5 分钟，让锅炉回温。\n\n热水键出 80 ℃ 的热水，可以用来泡茶。热水和蒸汽不能同时使用。\n\n做美式咖啡：先按双杯键做两份浓缩，再用热水键加入 120 毫升热水。\n\n## 5 清洁\n\n每天下班前，清空渣盒和滴水盘，用清水冲干净，再用软布擦干机身。渣盒满了，屏幕会提示“清空渣盒”。\n\n每周做一次深度清洁：取下冲煮头的滤网，放在热水里泡 10 分钟再刷洗；然后放入一片清洁片，同时按住单杯键和双杯键 5 秒，启动自动清洗程序。\n\n不要用钢丝球或含氯的清洁剂，也不要把任何部件放进洗碗机。\n\n## 6 除垢\n\n屏幕出现“需要除垢”，或者每做满 3000 杯，就必须除垢一次。水质硬的地方，建议每个月除垢一次。\n\n除垢步骤：把除垢剂按 1 比 10 兑水倒进水箱，同时按住热水键和蒸汽键 5 秒，机器会自动运行大约 40 分钟。结束后用清水把水箱冲洗两遍。\n\n只能用北坡指定的除垢剂。用醋或者其他酸性液体除垢造成的损坏，不在保修范围内。\n\n## 7 故障代码\n\nE-01：水箱缺水。加满水后按任意键继续。\n\nE-03：豆仓缺豆或者磨豆机卡住。加了豆子还是报错，请关机检查豆仓里有没有异物。\n\nE-05：冲煮温度过低。刚开机时出现属于正常；开机 20 分钟后还出现，请联系售后。\n\nE-07：水泵压力异常。请关机，等 1 分钟后重新开机；重启后还是出现，请停止使用，联系北坡咖啡售后上门维修，不要自行拆开机器。\n\n屏幕完全不亮时，先检查插座和电源线；确认通了电还是不亮，请联系售后。\n\n## 8 保修与售后\n\n整机保修 24 个月，从安装那天算起。保修期内，维修和更换零件都免费。\n\n以下情况不在保修范围内：自行拆机或者改装；用了非指定的除垢剂；进水、摔落或电压不稳造成的损坏。\n\n售后服务时间是周一到周六 8:00 到 20:00。报修时请说明机器编号（在机器背面的铭牌上）和屏幕上显示的故障代码。\n\n## 9 技术规格\n\n尺寸：宽 42 厘米、深 50 厘米、高 46 厘米，重 32 公斤。\n\n功率 2800 W，锅炉容量 1.8 升，水泵压力 9 bar，每小时最多做 120 杯。\n\n磨豆时的声音大约 65 分贝，待机时几乎没有声音。\n\n## 10 节能与待机\n\n机器 30 分钟没有操作会自动待机，锅炉降到 60 ℃ 保温。按任意键唤醒，大约 2 分钟回到可以做咖啡的温度。\n\n可以在设置菜单里定开机和关机时间，例如工作日早上 8:00 开机、晚上 7:00 关机，周末不开机，每年大约能省下三分之一的电。\n\n长假前请关机并拔掉插头，清空水箱和渣盒，打开豆仓的盖子让里面保持干燥。\n\n## 11 咖啡豆与研磨\n\n请使用烘焙后 4 周内的咖啡豆，开封的豆子最好在 2 周内用完。不要把调过味的豆子或速溶咖啡粉倒进豆仓。\n\n研磨刻度建议从第 5 档开始：萃取不到 20 秒，说明磨得太粗，往小调一档；超过 30 秒，说明磨得太细，往大调一档。\n\n每次只调一档。调完先做一杯倒掉，再做一杯看效果，因为磨豆机里还留着上一档的粉。\n\n## 12 常见问题\n\n咖啡太酸、太淡：通常是磨得太粗或者豆子不够新鲜，先把研磨刻度往小调一档。\n\n咖啡太苦：通常是磨得太细或者水温太高，把研磨刻度往大调一档；还是太苦的话，看看是不是该除垢了。\n\n机器底下有水：先看滴水盘有没有放好、有没有满，再看水箱是否推到底；还在漏水就停止使用，联系售后。\n\n## 13 搬运与存放\n\n搬运前要先排空锅炉：关机冷却 30 分钟后，按住热水键把锅炉里的水放完，再取下水箱和渣盒。机器要竖着搬，至少两个人一起抬。\n\n存放机器的地方温度要保持在 5 ℃ 以上。锅炉里的水结冰会撑裂管路，这种损坏不在保修范围内。\n\n## 14 配件与耗材\n\n随机附带：滤网两个、清洁片一盒（30 片）、除垢剂一瓶、奶缸一个和清洁刷一把。\n\n滤网和密封圈属于易耗件，建议每 6 个月更换一次。清洁片、除垢剂和滤网都可以向北坡咖啡订购。\n\n奶缸每天下班前用热水冲洗干净。清洁刷用来刷掉冲煮头周围的咖啡粉，每周用温水洗一次，晾干后放回原处。\n\n## 15 使用环境\n\n机器适合在 10 ℃ 到 32 ℃ 的室内使用，空气湿度不超过 80%。不要放在阳光直射的窗边，也不要放在空调出风口下面。\n\n机器背面和两侧要离墙至少 10 厘米，让散热口保持通风。机器上方要留出 40 厘米的空间，方便打开豆仓和水箱的盖子。\n\n包装箱里附有一张水质测试纸。把测试纸在水箱的水里浸 1 秒，30 秒后对照颜色：显示 3 格以上属于硬水，建议加装滤水器，并且每个月除垢一次。\n\n机器周围请不要放易燃物品，也不要把毛巾盖在温杯盘上。\n\n## 16 常用词\n\n浓缩：用高压热水快速萃取出来的少量浓咖啡，一杯大约 30 毫升。\n萃取：热水穿过咖啡粉，把咖啡的味道带出来的过程。\n除垢：用除垢剂去掉锅炉和管路里积下的水垢。\n"},{"id":"ct","name":"供货合同.md","short":"供货合同","text":"# 咖啡机租赁与咖啡豆供货合同\n\n## 1 合同双方\n\n甲方：林登工作室（下称“甲方”）。乙方：北坡咖啡有限公司（下称“乙方”）。双方就咖啡机租赁、咖啡豆供货和维修保养达成以下约定，共同遵守。\n\n本合同里的“机器”指乙方提供的北坡 C-200 商用咖啡机一台；“咖啡豆”指乙方自己烘焙的拼配咖啡豆。\n\n## 2 合同期限\n\n合同期为两年，从 2026 年 3 月 1 日起到 2028 年 2 月 29 日止。\n\n合同期满前 60 天，任何一方都没有书面提出不续约的，合同自动续期一年，条件不变。\n\n合同期内，任何一方都不得单方面改变本合同的条件。\n\n## 3 机器租赁\n\n乙方把机器租给甲方使用，月租 $180，包含上门安装、调试和第一次员工培训。\n\n机器的所有权归乙方。甲方不得转租、抵押机器，也不得把机器搬离甲方的办公室。\n\n机器放在甲方办公室的哪个位置由甲方决定，但要符合说明书对电源、水源和通风的要求。\n\n合同结束后 10 个工作日内，乙方上门取回机器。正常使用造成的磨损，甲方不需要赔偿。\n\n## 4 咖啡豆供货\n\n乙方每两周送一次咖啡豆，每次 12 公斤，单价每公斤 $21。\n\n咖啡豆每袋 1 公斤，用充氮的密封袋包装，每袋印有烘焙日期。\n\n甲方需要加量时，至少提前 3 个工作日通知乙方；临时加量每次不少于 2 公斤，单价不变。\n\n送到的咖啡豆离烘焙日期不得超过 14 天。甲方收货时发现超过期限或者包装破损，可以当场拒收，乙方须在 3 个工作日内补送。\n\n节假日前一周，甲方可以要求乙方提前送豆，数量不变。\n\n## 5 价格与付款\n\n乙方每月 5 日前开出上个月的账单，包括机器月租和当月送的咖啡豆。\n\n甲方在收到账单后 15 天内付款。每逾期一天，按未付金额的 0.05% 计算逾期费。\n\n付款方式为银行转账，乙方的收款账户写在账单上。\n\n合同期内机器月租不变。咖啡豆单价每年最多调整一次，涨幅不超过 5%，乙方须提前 30 天书面通知甲方。\n\n## 6 维修与保养\n\n乙方每个季度上门保养一次，包括除垢、更换滤网和密封圈、检查水泵压力，费用已经包含在月租里。\n\n每次上门保养后，乙方在保养记录本上写明日期、做了哪些项目和下次保养的时间，由甲方签字确认。\n\n咖啡机坏了或者出现故障代码时，甲方可以通过电话或邮件报修。乙方须在接到报修后 4 小时内回复，并在 2 个工作日内派技术员上门修好。\n\n两个工作日内修不好的，乙方须免费提供一台备用机，直到原来的机器修好为止。\n\n乙方的技术员上门时要出示工作证，并在甲方前台登记。\n\n因为甲方使用不当造成的损坏，例如自行拆机、用了非指定的除垢剂，维修费用由甲方承担。\n\n## 7 双方的责任\n\n甲方负责机器的日常清洁：每天清空渣盒和滴水盘，并按说明书每周做一次自动清洗。\n\n乙方保证提供的咖啡豆符合食品安全规定，每一批都附上烘焙日期和检验记录。\n\n甲方发现咖啡豆有异味或者受潮的，可以在收到后 3 天内要求换货。\n\n机器在甲方办公室里因火灾、被盗等原因损坏或丢失的，由甲方的财产保险负责赔偿。\n\n## 8 保密\n\n双方对合作中知道的对方商业信息负有保密义务，不得告诉第三方。这项义务在合同结束后三年内仍然有效。\n\n双方的员工同样遵守本章的保密义务。\n\n## 9 违约与解除\n\n乙方连续两次没有按时送豆，或者同一个故障在一个季度内修了三次仍然没有解决，甲方可以提前解除合同，不需要支付违约金。\n\n甲方没有正当理由提前解除合同的，须支付剩余租期月租总额的 30% 作为违约金。\n\n任何一方要解除合同，都要提前 30 天书面通知对方。\n\n乙方送豆迟延的，每迟延一天，按当批咖啡豆金额的 1% 扣减货款。\n\n## 10 其他\n\n合同的修改和补充，须双方书面签字确认后才生效。\n\n本合同没有写到的事项，由双方另行书面约定。\n\n本合同一式两份，甲乙双方各执一份，自双方签字之日起生效。\n\n## 11 交付与验收\n\n乙方在合同签订后 10 个工作日内把机器送到甲方办公室并安装好。安装完成后双方一起验收：连续做 30 杯咖啡，温度、压力和出杯时间都要符合说明书上的数值。\n\n验收合格的，双方在验收单上签字，机器月租从验收的下一天开始计算。验收不合格的，乙方须在 3 个工作日内调好或者更换机器，再重新验收。\n\n## 12 员工培训\n\n安装当天，乙方为甲方员工做一次 1 小时的使用培训，最多 10 人，内容包括做咖啡、打奶泡、日常清洁和看懂故障代码。\n\n培训结束后，乙方在机器旁边贴一张简明操作卡。\n\n合同期内乙方每年再做一次复训。甲方有新员工需要额外培训的，每次收费 $50。\n\n## 13 价格表\n\n本合同涉及的价格如下：机器月租 $180；咖啡豆每公斤 $21；清洁片每片 $0.60；指定除垢剂每瓶 $14；工作时间以外的上门服务每次 $60。\n\n以上价格不含甲方另外要求的服务。合同期内调整价格的，按第 5 章的规定办理。\n\n## 14 联系人\n\n甲方的联系人是行政部主管，乙方的联系人是负责甲方的客户经理。双方的联系电话和邮箱写在本合同的附件里。\n\n联系人有变动的，变动的一方须在 5 个工作日内书面通知对方；通知发出前，发给原联系人的通知仍然有效。\n\n## 15 附件\n\n本合同的附件包括机器验收单、双方联系人名单和签了字的价格表。附件和本合同具有同等效力。\n\n## 16 续约与换机\n\n合同续期时，甲方可以要求乙方换一台同型号的新机器。换机不另外收费，原来的机器由乙方取回。\n\n续期后的第一个月，乙方免费做一次全面保养，并为甲方员工再做一次培训。\n\n## 17 签字\n\n甲方（盖章）：林登工作室；代表：行政部主管；日期：2026 年 2 月 20 日。\n\n乙方（盖章）：北坡咖啡有限公司；代表：客户经理；日期：2026 年 2 月 20 日。\n\n## 18 环保与回收\n\n乙方每次上门时收回上一批的空豆袋，统一回收，不另外收费。\n\n咖啡渣可以用来做堆肥。甲方需要的话，乙方每个季度免费提供 20 个可降解的收集袋。\n\n合同结束取回机器后，机器和零件由乙方按环保规定回收处理，费用由乙方承担。\n\n双方鼓励员工自带杯子。甲方在茶水间准备的纸杯，由乙方按每箱 $12 的价格供应。\n\n## 19 不可抗力\n\n因自然灾害、大范围停电、道路中断等双方都无法预见、也无法避免的原因，不能按时送豆或者上门服务的，受影响的一方要在 2 个工作日内通知对方，相应的期限顺延。\n\n这类原因持续超过 30 天的，任何一方都可以书面通知对方解除合同，双方都不需要支付违约金。\n"}],"en":[{"id":"hb","name":"staff-handbook.md","short":"Staff handbook","text":"# Linden Studio Staff Handbook\n\n## 1 General\n\nThis handbook applies to every permanent employee of Linden Studio and to everyone on probation. Where interns, contractors or advisers have a separate written agreement, that agreement applies.\n\nHR keeps this handbook and revises it every January. When a rule changes, HR gives 14 days' notice on the internal notice board and by email to all staff; the change takes effect on the date given in the notice.\n\nIf something is not covered here, ask your line manager first. If your manager is not sure either, HR will give you a written answer within 5 working days.\n\n## 2 Working hours and attendance\n\nStandard working hours are Monday to Friday, 9:30 am to 6:30 pm, with a one-hour lunch break. Public holidays follow the calendar published for the year.\n\nThe studio works flexible hours: arrive between 8:30 and 10:30 and work a full 8 hours each day. Everyone attends the all-staff meeting at 10:00 every Wednesday; if you really cannot come, tell your manager in advance.\n\nYou may work from home up to two days a week. Register each day in the attendance system at least one working day ahead. While working from home, stay online during working hours and reply to colleagues within 30 minutes.\n\nOvertime needs your manager's approval in advance. Overtime on a working day becomes time off at 1:1, and overtime at the weekend becomes time off at 1:1.5. Use the time off within three months.\n\n## 3 Leave\n\nIn your first year as a permanent employee you get 12 days of paid annual leave. You get one more day for each further year you work, up to 20 days. During probation you can take annual leave in proportion.\n\nApply for annual leave in the attendance system at least 5 working days ahead. For 3 days or more in a row, apply 10 working days ahead and arrange a handover of your work.\n\nAnnual leave you have not used by the end of the year can be carried over until 31 March of the next year; after that it lapses. It is normally not paid out as cash.\n\nSick leave is 10 paid days a year. If you are off sick for more than 2 days in a row, bring a doctor's note when you come back to work.\n\nMarriage leave is 5 days, maternity leave 98 days, paternity leave 10 days and bereavement leave 3 days, all paid. Tell your manager and HR in advance, and hand in the supporting papers when you are back.\n\n## 4 Pay and benefits\n\nSalaries are paid on the 25th of each month. If the 25th falls on a weekend or a public holiday, pay comes on the working day before. Your payslip is sent to your work email.\n\nEvery employee has a learning budget of $600 a year for courses, books and industry conferences, claimed with receipts. Any budget left at the end of the year does not carry over.\n\nThe studio pays for medical insurance for every employee from the first day of work. Spouses and children can join the same policy at their own cost.\n\nA phone allowance of $40 a month is paid with your salary; you do not need to hand in any receipts.\n\nA year-end bonus is paid every December. The amount depends on how the studio did over the year and on your own work; if you joined less than six months before, it is paid in proportion.\n\n## 5 Expenses\n\nClaim work expenses in the expense system within 30 days, with a photo of the invoice or receipt. Finance may turn down claims sent in after 30 days.\n\nAny single expense over $200 needs your department manager's written approval in advance. Without it, your manager has to sign an explanation before the claim is paid.\n\nApproved expenses are paid with your salary, into your salary account, on the next payday after approval.\n\nWhat you can claim for transport, hotels and meals on a trip is set out in the separate Travel rules; the latest version published by HR applies.\n\n## 6 Office and equipment\n\nEach employee receives a laptop and a monitor on joining and returns them on leaving. If your computer breaks, report it to the admin team first; do not take it to an outside repair shop yourself.\n\nReport a lost door card to the admin team the same day; a new card costs $15. If you leave the office after 10 pm, sign the book at reception.\n\nThe coffee machine, water dispenser and fridge in the kitchen are shared by everyone. The admin team buys coffee beans and milk for the whole studio, and staff help themselves for free.\n\nEmpty the drip tray after using the coffee machine. If the coffee machine breaks down or shows an error code, just tell the admin team; they call the supplier to come and repair it. Do not take the machine apart yourself.\n\nBook meeting rooms in the shared calendar, for up to 2 hours at a time. Wipe the whiteboard and put the chairs back when you finish.\n\n## 7 Information security\n\nWork account passwords must be at least 12 characters long and changed every 180 days. Do not lend your account to anyone, and do not write passwords on sticky notes.\n\nClient files may only be kept on the studio's shared drive. Do not save them to personal cloud storage or send them to a private email address.\n\nLock your screen when you leave your desk. When you work in public places such as cafes or airports, check that people nearby cannot see your screen.\n\nIf you notice a suspicious email, a virus or a file deleted by mistake, tell the admin team at once and do not try to fix it yourself.\n\n## 8 Code of conduct\n\nTreat every colleague, client and supplier with respect. Harassment and discrimination of any kind are not allowed. You can report such cases directly to HR, who handle them in confidence.\n\nGifts from clients or suppliers worth more than $50 must be reported to your manager. Never accept cash or gift cards.\n\nSpeaking for the studio in public, in interviews or on social media needs the studio head's approval in advance.\n\n## 9 Leaving the studio\n\nDuring probation, give 3 days' notice if you resign. After probation, give 30 days' notice in writing to your manager and HR.\n\nBefore you leave, return your laptop, monitor, door card and all work materials, and go through the handover checklist with your manager.\n\nAnnual leave from the current year that you have not taken is paid out at your daily rate, together with your last month's salary, on the next payday after your leaving process is complete.\n\n## 10 Your first week\n\nOn your first day, come to reception at 9:30 am. The admin team gives you your door card, laptop and work accounts, and introduces you to a buddy, a colleague you can ask first during your first month.\n\nYour first week goes like this: on day one you learn the tools and the shared drive; from day two to day four you join project meetings with your buddy; on day five you and your line manager set three goals for your probation.\n\nProbation lasts three months. Two weeks before it ends, your manager meets you to go through the three goals and decides whether you become a permanent employee. You get the decision in writing.\n\n## 11 Reviews and growth\n\nThe studio holds performance reviews every June and December. A week before the review, you and your manager each fill in a review form, and in the meeting you go through the goals set last time.\n\nReviews count towards the year-end bonus and pay rises. Pay rises happen once a year and take effect on 1 January; HR tells you the amount in writing after the review.\n\nIf you want to move to another team or apply for a promotion, raise it in your review or write to HR at any time. HR arranges a meeting within 10 working days.\n\n## 12 Everyday office life\n\nFrom 10:00 to 12:00 every day is quiet time. Please do not make calls or hold meetings in the open office then; use one of the three phone booths for calls.\n\nRegister visitors in the reception system one day ahead. Meet your visitor at reception yourself, stay with them the whole time, and hand the visitor pass back when they leave.\n\nThe office has a big clean every Friday at 4 pm, so put personal things on your desk away in a drawer. Hand anything you find to reception; it is kept for a month before the admin team clears it.\n\n## 13 Safety and first aid\n\nA plan of the fire exits and extinguishers on each floor hangs next to the lifts. Keep the fire exits clear at all times; do not leave boxes or other things in them.\n\nThere is an evacuation drill every March and September. When the alarm sounds, stop what you are doing, follow your floor warden to the stairs and gather at the meeting point across the street for a head count.\n\nFirst aid kits are at reception and in the kitchen, with plasters, cleaning wipes and an ice pack. Tell the admin team when you use something from a kit; they check the kits every month.\n\nIf you are hurt at the office, however lightly, tell HR within 24 hours. HR records it and, if you need a doctor, goes with you or arranges a car.\n\nIf you need your chair or monitor adjusted, or would like a standing desk, write to the admin team; they arrange it within a week.\n"},{"id":"mn","name":"c200-manual.md","short":"C-200 manual","text":"# Northslope C-200 Commercial Coffee Machine: User Manual\n\n## 1 Safety\n\nPlug the machine into an earthed socket rated 220–240 V. Do not use an extension lead, and do not share the socket with a microwave or a kettle.\n\nThe brew head, steam wand and hot water outlet get very hot in use, so do not touch them with your hands. Before cleaning or moving the machine, switch it off, unplug it and let it cool for at least 30 minutes.\n\nPlace the machine indoors on a firm, level counter, at least 50 cm from a sink. Children may only come near the machine with an adult watching.\n\n## 2 Parts of the machine\n\nOn the front, from left to right, are the steam wand, the brew head and the hot water outlet. On top is the cup warmer, and on the right is the 2.5-litre water tank, which you fill through the lid on top.\n\nThe control panel has four buttons: single cup, double cup, hot water and steam. The screen in the middle of the panel shows the boiler temperature, the number of cups made today and any error code.\n\nThe bean hopper sits on top of the machine and holds up to 1.2 kg of coffee beans. Set the grind with the dial beside the hopper, from 1 to 9; the lower the number, the finer the grind.\n\n## 3 Installation and first use\n\nWhen the machine arrives, a Northslope Coffee technician installs it and sets it up on site. Do not connect the water supply yourself.\n\nBefore first use, fill the water tank with clean water and hold the hot water button for 10 seconds to flush the pipes, then pour away the first three coffees.\n\nFrom cold, the machine takes about 15 minutes to be ready. When the screen shows 93 °C and the light turns green, you can start making coffee.\n\n## 4 Everyday use\n\nTo make an espresso, put a cup under the brew head and press the single cup button. The machine grinds, tamps and brews by itself, and makes a 30 ml coffee in about 25 seconds.\n\nTo froth milk, first run the steam wand empty for 2 seconds to clear the water, then put it into the milk and turn the steam off when the milk reaches about 65 °C. Wipe the wand with a damp cloth straight away and run it empty once more.\n\nThe double cup button makes two coffees at once, which helps in the busy morning hours. After more than 40 cups in a row, the machine asks for a 5-minute rest so the boiler can heat up again.\n\nThe hot water button gives water at 80 °C, which is good for tea. Hot water and steam cannot be used at the same time.\n\nTo make an americano, press the double cup button for two espressos, then add 120 ml of hot water with the hot water button.\n\n## 5 Cleaning\n\nEvery day before you leave, empty the grounds box and the drip tray, rinse them with clean water and dry the machine with a soft cloth. When the grounds box is full, the screen shows \"Empty grounds box\".\n\nOnce a week, clean the machine thoroughly: take out the brew head filter, soak it in hot water for 10 minutes and brush it clean; then put in one cleaning tablet and hold the single cup and double cup buttons together for 5 seconds to start the automatic cleaning cycle.\n\nDo not use steel wool or cleaners with chlorine, and do not put any part in a dishwasher.\n\n## 6 Descaling\n\nDescale the machine when the screen shows \"Descale needed\", or after every 3,000 cups. Where the water is hard, descaling once a month is a good idea.\n\nTo descale, mix the descaler with water at 1 to 10 and pour it into the water tank, then hold the hot water and steam buttons together for 5 seconds. The machine runs by itself for about 40 minutes. Afterwards, rinse the water tank twice with clean water.\n\nUse only the descaler that Northslope specifies. Damage caused by descaling with vinegar or other acids is not covered by the warranty.\n\n## 7 Error codes\n\nE-01: the water tank is empty. Fill it and press any button to continue.\n\nE-03: the bean hopper is empty or the grinder is stuck. If the error stays after you add beans, switch the machine off and check the hopper for anything that does not belong there.\n\nE-05: the brewing temperature is too low. This is normal just after switching on; if it still appears 20 minutes after switching on, call after-sales service.\n\nE-07: the pump pressure is wrong. Switch the machine off, wait 1 minute and switch it on again. If E-07 comes back, stop using the machine and call Northslope Coffee after-sales service for a repair visit; do not open the machine yourself.\n\nIf the screen stays dark, first check the socket and the power cable. If the power is on and the screen is still dark, call after-sales service.\n\n## 8 Warranty and after-sales service\n\nThe whole machine has a 24-month warranty from the day it is installed. Repairs and parts are free during the warranty.\n\nThe warranty does not cover opening or changing the machine yourself, using a descaler that Northslope does not specify, or damage from water, a fall or an unstable power supply.\n\nAfter-sales service is open Monday to Saturday, 8:00 to 20:00. When you report a fault, give the machine number (on the plate at the back of the machine) and the error code on the screen.\n\n## 9 Specifications\n\nSize: 42 cm wide, 50 cm deep and 46 cm high; weight 32 kg.\n\nPower 2,800 W, boiler 1.8 litres, pump pressure 9 bar, up to 120 cups an hour.\n\nThe grinder makes about 65 dB of noise; in standby the machine is almost silent.\n\n## 10 Saving energy and standby\n\nAfter 30 minutes without use, the machine goes into standby and keeps the boiler at 60 °C. Press any button to wake it; it is back at brewing temperature in about 2 minutes.\n\nYou can set on and off times in the settings menu, for example on at 8:00 and off at 19:00 on working days, and off at weekends. This saves about a third of the power used in a year.\n\nBefore a long holiday, switch the machine off and unplug it, empty the water tank and the grounds box, and leave the hopper lid open so the hopper stays dry.\n\n## 11 Coffee beans and grinding\n\nUse beans within 4 weeks of roasting, and finish an opened bag within 2 weeks. Never put flavoured beans or instant coffee powder in the hopper.\n\nStart the grind at setting 5. If a coffee brews in under 20 seconds, the grind is too coarse: turn it one step finer. If it takes over 30 seconds, the grind is too fine: turn it one step coarser.\n\nChange the grind one step at a time. Make one coffee and pour it away before you judge the next one, because the grinder still holds some coffee from the old setting.\n\n## 12 Common problems\n\nCoffee too sour or too weak: the grind is usually too coarse or the beans are not fresh enough. Turn the grind one step finer first.\n\nCoffee too bitter: the grind is usually too fine or the water too hot. Turn the grind one step coarser; if it is still too bitter, check whether the machine needs descaling.\n\nWater under the machine: check that the drip tray is in place and not full, and that the water tank is pushed all the way in. If it still leaks, stop using the machine and call after-sales service.\n\n## 13 Moving and storage\n\nEmpty the boiler before moving the machine: switch it off, let it cool for 30 minutes, hold the hot water button until the boiler is empty, then take out the water tank and the grounds box. Keep the machine upright and lift it with at least two people.\n\nStore the machine where the temperature stays above 5 °C. Water freezing in the boiler can split the pipes, and that damage is not covered by the warranty.\n\n## 14 Parts and supplies\n\nIn the box: two filters, a box of 30 cleaning tablets, a bottle of descaler, a milk jug and a cleaning brush.\n\nFilters and seals wear out and should be replaced every 6 months. Cleaning tablets, descaler and filters can be ordered from Northslope Coffee.\n\nRinse the milk jug with hot water before you leave each day. Use the cleaning brush to sweep ground coffee from around the brew head, and wash the brush in warm water once a week, letting it dry before you put it back.\n\n## 15 Where the machine works best\n\nUse the machine indoors between 10 °C and 32 °C, with humidity no higher than 80%. Keep it out of direct sunlight by a window and away from the air of an air conditioner.\n\nLeave at least 10 cm between the back and sides of the machine and the wall, so the vents can breathe, and 40 cm of space above it so you can open the lids of the hopper and the water tank.\n\nThe box includes a water hardness test strip. Dip it in the water from the tank for 1 second and compare the colours after 30 seconds. Three marks or more means hard water: fit a water filter and descale once a month.\n\nDo not put anything that burns easily near the machine, and do not cover the cup warmer with a towel.\n\n## 16 Words used in this manual\n\nEspresso: a small, strong coffee made by pushing hot water through ground coffee under high pressure; one cup is about 30 ml.\nExtraction: hot water passing through the ground coffee and carrying its flavour out.\nDescaling: removing the scale that builds up in the boiler and pipes, using descaler.\n"},{"id":"ct","name":"supply-agreement.md","short":"Supply agreement","text":"# Coffee Machine Rental and Coffee Bean Supply Agreement\n\n## 1 The parties\n\nClient: Linden Studio (the \"Client\"). Supplier: Northslope Coffee Ltd (the \"Supplier\"). The two parties agree the following terms for the rental of a coffee machine, the supply of coffee beans, and repairs and servicing.\n\nIn this agreement, the \"machine\" means one Northslope C-200 commercial coffee machine provided by the Supplier, and \"coffee beans\" means the blended coffee beans roasted by the Supplier.\n\n## 2 Term\n\nThe agreement runs for two years, from 1 March 2026 to 29 February 2028.\n\nIf neither party gives written notice at least 60 days before the end of the term that it will not renew, the agreement renews automatically for one more year on the same terms.\n\nDuring the term, neither party may change the terms of this agreement on its own.\n\n## 3 Machine rental\n\nThe Supplier rents the machine to the Client for $180 a month, including installation on site, set-up and the first staff training.\n\nThe machine belongs to the Supplier. The Client may not sublet or pledge the machine, or move it out of the Client's office.\n\nThe Client decides where the machine stands in its office, as long as the place meets the manual's requirements for power, water and air flow.\n\nWithin 10 working days after the agreement ends, the Supplier collects the machine. The Client does not pay for normal wear and tear.\n\n## 4 Coffee bean supply\n\nThe Supplier delivers coffee beans every two weeks, 12 kg each time, at $21 per kg.\n\nBeans come in 1 kg bags sealed with nitrogen, with the roasting date printed on each bag.\n\nIf the Client needs more, it tells the Supplier at least 3 working days ahead. Each extra order is at least 2 kg, at the same price.\n\nBeans must be delivered within 14 days of their roasting date. If the Client finds beans past that date or in damaged packs on delivery, it may turn them down on the spot, and the Supplier delivers new beans within 3 working days.\n\nIn the week before a public holiday, the Client may ask for the next bean order to come early, in the same amount.\n\n## 5 Prices and payment\n\nBy the 5th of each month the Supplier sends the invoice for the month before, covering the machine rental and the beans delivered that month.\n\nThe Client pays within 15 days of receiving the invoice. For each day of late payment, a late fee of 0.05% of the unpaid amount applies.\n\nPayment is by bank transfer to the account shown on the invoice.\n\nThe monthly rental does not change during the term. The bean price may change at most once a year, by no more than 5%, with 30 days' written notice to the Client.\n\n## 6 Repairs and servicing\n\nThe Supplier services the machine on site once every quarter, including descaling, new filters and seals, and a check of the pump pressure. This is included in the monthly rental.\n\nAfter each service visit the Supplier writes the date, the work done and the next service date in the service log, and the Client signs it.\n\nIf the coffee machine breaks down or shows an error code, the Client may report it by phone or email. The Supplier must reply within 4 hours of the report and send a technician to repair the machine on site within 2 working days.\n\nIf the machine cannot be repaired within two working days, the Supplier provides a stand-in machine free of charge until the original machine is repaired.\n\nThe Supplier's technicians show their staff cards and sign in at the Client's reception on each visit.\n\nThe Client pays for repairs needed because of misuse, such as opening the machine itself or using a descaler the Supplier does not specify.\n\n## 7 Duties of the parties\n\nThe Client is responsible for daily cleaning: emptying the grounds box and the drip tray every day, and running the automatic cleaning cycle once a week as the manual describes.\n\nThe Supplier guarantees that its coffee beans meet food safety rules, and sends the roasting date and the inspection record with every batch.\n\nIf the Client finds beans that smell wrong or are damp, it may ask for new beans within 3 days of delivery.\n\nIf the machine is damaged or lost in the Client's office through fire, theft or a similar cause, the Client's property insurance pays for it.\n\n## 8 Confidentiality\n\nEach party keeps confidential the business information it learns about the other while working together and does not share it with third parties. This duty continues for three years after the agreement ends.\n\nBoth parties' staff are bound by the duty in this section as well.\n\n## 9 Breach and ending the agreement\n\nIf the Supplier misses two bean deliveries in a row, or the same fault is repaired three times in one quarter and is still not solved, the Client may end the agreement early without paying any penalty.\n\nIf the Client ends the agreement early without good reason, it pays 30% of the total rental for the rest of the term as a penalty.\n\nEither party that wants to end the agreement gives the other party 30 days' written notice.\n\nFor each day a bean delivery is late, the Supplier takes 1% off the price of that delivery.\n\n## 10 Other terms\n\nChanges and additions to this agreement are valid only when both parties have signed them in writing.\n\nAnything this agreement does not cover is agreed separately in writing.\n\nThis agreement is made in two copies, one for each party, and takes effect on the day both parties sign it.\n\n## 11 Delivery and acceptance\n\nThe Supplier delivers and installs the machine in the Client's office within 10 working days after the agreement is signed. After installation the parties test it together: the machine makes 30 coffees in a row, and the temperature, pressure and brewing time must match the values in the manual.\n\nWhen the test is passed, both parties sign the acceptance form, and the monthly rental starts the day after acceptance. If it is not passed, the Supplier adjusts or replaces the machine within 3 working days and the machine is tested again.\n\n## 12 Staff training\n\nOn the day of installation the Supplier gives a one-hour training for up to 10 of the Client's staff, covering making coffee, frothing milk, daily cleaning and reading error codes.\n\nAfter the training, the Supplier puts a short instruction card next to the machine.\n\nDuring the term the Supplier gives one refresher training a year. Extra training for new staff costs $50 each time.\n\n## 13 Price list\n\nThe prices in this agreement are: machine rental $180 a month; coffee beans $21 per kg; cleaning tablets $0.60 each; the specified descaler $14 a bottle; a service visit outside working hours $60.\n\nThese prices do not include services the Client asks for separately. Price changes during the term follow section 5.\n\n## 14 Contacts\n\nThe Client's contact is the head of the admin team; the Supplier's contact is the account manager for the Client. Phone numbers and email addresses for both are in the annex to this agreement.\n\nIf a contact changes, the party concerned tells the other in writing within 5 working days. Until then, notices to the old contact remain valid.\n\n## 15 Annexes\n\nThe annexes to this agreement are the acceptance form, the list of contacts and the signed price list. The annexes have the same force as the agreement itself.\n\n## 16 Renewal and a new machine\n\nWhen the agreement renews, the Client may ask for a new machine of the same model. The exchange is free of charge, and the Supplier takes the old machine back.\n\nIn the first month after renewal, the Supplier gives the machine a full service free of charge and trains the Client's staff again.\n\n## 17 Signatures\n\nFor the Client (with seal): Linden Studio, represented by the head of the admin team. Date: 20 February 2026.\n\nFor the Supplier (with seal): Northslope Coffee Ltd, represented by the account manager. Date: 20 February 2026.\n\n## 18 Recycling\n\nEach time the Supplier comes by, it collects the empty bags from the last order for recycling, free of charge.\n\nUsed coffee grounds can be composted. If the Client wants, the Supplier provides 20 compostable collection bags every quarter at no cost.\n\nWhen the machine is collected at the end of the agreement, the Supplier recycles the machine and its parts as the rules require, at its own cost.\n\nBoth parties encourage staff to bring their own cups. Paper cups for the Client's kitchen are supplied by the Supplier at $12 a box.\n\n## 19 Events beyond control\n\nIf natural disasters, wide power cuts, closed roads or other causes that neither party could foresee or avoid stop a bean order or a service visit, the party affected tells the other within 2 working days, and the time limits move back accordingly.\n\nIf such a cause lasts more than 30 days, either party may end the agreement by written notice, and neither pays a penalty.\n"}],"ms":[{"id":"hb","name":"panduan-staf.md","short":"Panduan staf","text":"# Buku Panduan Staf Linden Studio\n\n## 1 Am\n\nBuku panduan ini terpakai kepada semua pekerja tetap Linden Studio dan semua pekerja dalam tempoh percubaan. Jika pelatih, kontraktor atau penasihat mempunyai perjanjian bertulis yang berasingan, perjanjian itu yang terpakai.\n\nSumber Manusia menjaga buku panduan ini dan menyemaknya setiap Januari. Apabila sesuatu peraturan berubah, Sumber Manusia memberi notis 14 hari di papan notis dalaman dan melalui e-mel kepada semua staf; perubahan itu berkuat kuasa pada tarikh yang dinyatakan dalam notis.\n\nJika sesuatu perkara tidak ada dalam buku panduan ini, tanya pengurus anda dahulu. Jika pengurus anda juga tidak pasti, Sumber Manusia akan memberi jawapan bertulis dalam masa 5 hari bekerja.\n\n## 2 Waktu kerja dan kehadiran\n\nWaktu kerja biasa ialah Isnin hingga Jumaat, 9:30 pagi hingga 6:30 petang, dengan rehat makan tengah hari selama satu jam. Cuti umum mengikut kalendar yang diumumkan bagi tahun itu.\n\nStudio mengamalkan waktu kerja fleksibel: tiba antara 8:30 dan 10:30 dan bekerja genap 8 jam setiap hari. Semua staf menghadiri mesyuarat semua staf pada pukul 10:00 setiap hari Rabu; jika anda benar-benar tidak dapat hadir, beritahu pengurus anda lebih awal.\n\nAnda boleh bekerja dari rumah sehingga dua hari seminggu. Daftarkan setiap hari itu dalam sistem kehadiran sekurang-kurangnya satu hari bekerja lebih awal. Semasa bekerja dari rumah, kekal dalam talian sepanjang waktu kerja dan balas mesej rakan sekerja dalam masa 30 minit.\n\nKerja lebih masa perlu diluluskan oleh pengurus anda lebih awal. Kerja lebih masa pada hari bekerja ditukar kepada cuti ganti 1:1, dan kerja lebih masa pada hujung minggu ditukar kepada cuti ganti 1:1.5. Gunakan cuti ganti dalam masa tiga bulan.\n\n## 3 Cuti\n\nPada tahun pertama sebagai pekerja tetap, anda mendapat 12 hari cuti tahunan bergaji. Anda mendapat satu hari tambahan bagi setiap tahun kerja berikutnya, sehingga 20 hari. Semasa tempoh percubaan, anda boleh mengambil cuti tahunan mengikut kadar.\n\nMohon cuti tahunan dalam sistem kehadiran sekurang-kurangnya 5 hari bekerja lebih awal. Untuk cuti 3 hari atau lebih berturut-turut, mohon 10 hari bekerja lebih awal dan aturkan serahan kerja anda.\n\nCuti tahunan yang belum digunakan pada akhir tahun boleh dibawa ke hadapan hingga 31 Mac tahun berikutnya; selepas itu ia luput. Biasanya ia tidak dibayar sebagai wang tunai.\n\nCuti sakit ialah 10 hari bergaji setahun. Jika anda cuti sakit lebih daripada 2 hari berturut-turut, bawa surat doktor apabila anda kembali bekerja.\n\nCuti perkahwinan 5 hari, cuti bersalin 98 hari, cuti paterniti 10 hari dan cuti kematian 3 hari, semuanya bergaji. Beritahu pengurus anda dan Sumber Manusia lebih awal, dan serahkan dokumen sokongan apabila anda kembali.\n\n## 4 Gaji dan faedah\n\nGaji dibayar pada 25 haribulan setiap bulan. Jika 25 haribulan jatuh pada hujung minggu atau cuti umum, gaji dibayar pada hari bekerja sebelumnya. Slip gaji dihantar ke e-mel kerja anda.\n\nSetiap pekerja mempunyai bajet pembelajaran $600 setahun untuk kursus, buku dan persidangan industri, dituntut dengan resit. Baki bajet pada akhir tahun tidak dibawa ke tahun berikutnya.\n\nStudio membayar insurans perubatan untuk setiap pekerja mulai hari pertama bekerja. Pasangan dan anak-anak boleh menyertai polisi yang sama dengan kos sendiri.\n\nElaun telefon $40 sebulan dibayar bersama gaji; anda tidak perlu menyerahkan sebarang resit.\n\nBonus akhir tahun dibayar setiap Disember. Jumlahnya bergantung pada prestasi studio sepanjang tahun dan prestasi anda sendiri; jika anda menyertai studio kurang daripada enam bulan sebelumnya, ia dibayar mengikut kadar.\n\n## 5 Tuntutan perbelanjaan\n\nTuntut perbelanjaan kerja dalam sistem tuntutan dalam masa 30 hari, bersama gambar invois atau resit. Bahagian Kewangan boleh menolak tuntutan yang dihantar selepas 30 hari.\n\nSebarang perbelanjaan tunggal melebihi $200 memerlukan kelulusan bertulis pengurus jabatan anda lebih awal. Tanpa kelulusan itu, pengurus anda perlu menandatangani penjelasan sebelum tuntutan dibayar.\n\nTuntutan yang diluluskan dibayar bersama gaji ke dalam akaun gaji anda, pada hari gaji berikutnya selepas kelulusan.\n\nKos pengangkutan, penginapan dan makan yang boleh dituntut semasa perjalanan ditetapkan dalam Peraturan Perjalanan yang berasingan; versi terkini yang diterbitkan oleh Sumber Manusia yang terpakai.\n\n## 6 Pejabat dan peralatan\n\nSetiap pekerja menerima sebuah komputer riba dan sebuah monitor semasa mula bekerja dan memulangkannya apabila berhenti. Jika komputer anda rosak, laporkan kepada pasukan pentadbiran dahulu; jangan bawa sendiri ke kedai baiki luar.\n\nLaporkan kad pintu yang hilang kepada pasukan pentadbiran pada hari yang sama; kad baharu berharga $15. Jika anda meninggalkan pejabat selepas pukul 10 malam, tandatangani buku di kaunter penyambut tetamu.\n\nMesin kopi, mesin air dan peti sejuk di pantri dikongsi oleh semua. Pasukan pentadbiran membeli biji kopi dan susu untuk seluruh studio, dan staf boleh mengambilnya secara percuma.\n\nKosongkan dulang titisan selepas menggunakan mesin kopi. Jika mesin kopi rosak atau menunjukkan kod ralat, beritahu pasukan pentadbiran sahaja; mereka menghubungi pembekal untuk datang membaiki mesin. Jangan buka mesin itu sendiri.\n\nTempah bilik mesyuarat dalam kalendar bersama, sehingga 2 jam setiap kali. Lap papan putih dan susun semula kerusi selepas selesai.\n\n## 7 Keselamatan maklumat\n\nKata laluan akaun kerja mesti sekurang-kurangnya 12 aksara dan ditukar setiap 180 hari. Jangan pinjamkan akaun anda kepada sesiapa, dan jangan tulis kata laluan pada nota pelekat.\n\nFail pelanggan hanya boleh disimpan dalam pemacu bersama studio. Jangan simpan dalam storan awan peribadi atau hantar ke alamat e-mel peribadi.\n\nKunci skrin anda apabila meninggalkan meja. Apabila bekerja di tempat awam seperti kafe atau lapangan terbang, pastikan orang di sekeliling tidak dapat melihat skrin anda.\n\nJika anda melihat e-mel yang mencurigakan, virus atau fail yang terpadam secara tidak sengaja, beritahu pasukan pentadbiran dengan segera dan jangan cuba membaikinya sendiri.\n\n## 8 Tatakelakuan\n\nHormati setiap rakan sekerja, pelanggan dan pembekal. Gangguan dan diskriminasi dalam apa jua bentuk tidak dibenarkan. Anda boleh melaporkan kes seperti ini terus kepada Sumber Manusia, yang akan mengendalikannya secara sulit.\n\nHadiah daripada pelanggan atau pembekal yang bernilai lebih daripada $50 mesti dilaporkan kepada pengurus anda. Jangan sekali-kali menerima wang tunai atau kad hadiah.\n\nBercakap bagi pihak studio di khalayak ramai, dalam temu bual atau di media sosial memerlukan kelulusan ketua studio lebih awal.\n\n## 9 Berhenti kerja\n\nSemasa tempoh percubaan, beri notis 3 hari jika anda meletak jawatan. Selepas tempoh percubaan, beri notis bertulis 30 hari kepada pengurus anda dan Sumber Manusia.\n\nSebelum berhenti, pulangkan komputer riba, monitor, kad pintu dan semua bahan kerja, dan lengkapkan senarai semak serahan kerja bersama pengurus anda.\n\nCuti tahunan tahun semasa yang belum diambil dibayar mengikut kadar gaji harian anda, bersama gaji bulan terakhir, pada hari gaji berikutnya selepas proses berhenti kerja selesai.\n\n## 10 Minggu pertama anda\n\nPada hari pertama, datang ke kaunter penyambut tetamu pada pukul 9:30 pagi. Pasukan pentadbiran memberi anda kad pintu, komputer riba dan akaun kerja, dan memperkenalkan anda kepada seorang rakan pembimbing yang boleh anda tanya dahulu sepanjang bulan pertama.\n\nMinggu pertama anda berjalan begini: pada hari pertama anda mengenali alat kerja dan pemacu bersama; dari hari kedua hingga hari keempat anda menyertai mesyuarat projek bersama rakan pembimbing; pada hari kelima anda dan pengurus anda menetapkan tiga sasaran untuk tempoh percubaan.\n\nTempoh percubaan ialah tiga bulan. Dua minggu sebelum ia tamat, pengurus anda bertemu anda untuk menyemak tiga sasaran itu dan memutuskan sama ada anda menjadi pekerja tetap. Keputusan diberikan secara bertulis.\n\n## 11 Penilaian dan perkembangan\n\nStudio mengadakan penilaian prestasi setiap Jun dan Disember. Seminggu sebelum penilaian, anda dan pengurus anda masing-masing mengisi borang penilaian, dan dalam pertemuan itu anda menyemak sasaran yang ditetapkan sebelum ini.\n\nHasil penilaian diambil kira untuk bonus akhir tahun dan kenaikan gaji. Kenaikan gaji berlaku setahun sekali dan berkuat kuasa pada 1 Januari; Sumber Manusia memaklumkan jumlahnya secara bertulis selepas penilaian.\n\nJika anda mahu berpindah ke pasukan lain atau memohon kenaikan pangkat, nyatakannya semasa penilaian atau tulis kepada Sumber Manusia pada bila-bila masa. Sumber Manusia mengatur pertemuan dalam masa 10 hari bekerja.\n\n## 12 Kehidupan harian di pejabat\n\nPukul 10:00 hingga 12:00 setiap hari ialah waktu senyap. Jangan buat panggilan atau mesyuarat di ruang pejabat terbuka pada waktu itu; gunakan salah satu daripada tiga bilik telefon untuk panggilan.\n\nDaftarkan pelawat dalam sistem kaunter penyambut tetamu sehari lebih awal. Sambut pelawat anda sendiri di kaunter, temani mereka sepanjang masa, dan pulangkan pas pelawat apabila mereka pergi.\n\nPejabat dibersihkan secara menyeluruh setiap Jumaat pukul 4 petang, jadi simpan barang peribadi di atas meja ke dalam laci. Serahkan barang yang dijumpai kepada kaunter penyambut tetamu; ia disimpan selama sebulan sebelum diuruskan oleh pasukan pentadbiran.\n\n## 13 Keselamatan dan pertolongan cemas\n\nPelan laluan kecemasan dan alat pemadam api bagi setiap tingkat dipaparkan di sebelah lif. Pastikan laluan kecemasan sentiasa lapang; jangan letak kotak atau barang lain di situ.\n\nLatihan pemindahan kecemasan diadakan setiap Mac dan September. Sebaik sahaja penggera berbunyi, hentikan kerja anda, ikut ketua tingkat ke tangga dan berkumpul di titik perhimpunan di seberang bangunan untuk dikira.\n\nPeti pertolongan cemas terletak di kaunter penyambut tetamu dan di pantri, mengandungi plaster, kapas pembersih dan pek ais. Beritahu pasukan pentadbiran jika anda menggunakan sesuatu daripada peti itu; mereka memeriksanya setiap bulan.\n\nJika anda tercedera di pejabat, walaupun ringan, beritahu Sumber Manusia dalam masa 24 jam. Sumber Manusia merekodkannya dan, jika anda perlu berjumpa doktor, menemani anda atau mengaturkan kenderaan.\n\nJika kerusi atau ketinggian monitor anda perlu dilaraskan, atau anda mahukan meja berdiri, tulis kepada pasukan pentadbiran; mereka akan mengaturkannya dalam masa seminggu.\n"},{"id":"mn","name":"manual-c200.md","short":"Manual C-200","text":"# Manual Pengguna Mesin Kopi Komersial Northslope C-200\n\n## 1 Keselamatan\n\nPasang mesin pada soket yang dibumikan dengan voltan 220–240 V. Jangan gunakan wayar sambungan, dan jangan kongsi soket dengan ketuhar gelombang mikro atau cerek.\n\nKepala bancuhan, batang wap dan saluran air panas menjadi sangat panas semasa digunakan, jadi jangan sentuh dengan tangan. Sebelum membersihkan atau mengalihkan mesin, matikan mesin, cabut palam dan biarkan ia sejuk sekurang-kurangnya 30 minit.\n\nLetakkan mesin di dalam bangunan di atas kaunter yang kukuh dan rata, sekurang-kurangnya 50 cm dari singki. Kanak-kanak hanya boleh menghampiri mesin dengan pengawasan orang dewasa.\n\n## 2 Bahagian mesin\n\nDi bahagian depan, dari kiri ke kanan, terdapat batang wap, kepala bancuhan dan saluran air panas. Di atas ialah pemanas cawan, dan di sebelah kanan ialah tangki air 2.5 liter yang diisi melalui penutup di atas.\n\nPanel kawalan mempunyai empat butang: satu cawan, dua cawan, air panas dan wap. Skrin di tengah panel menunjukkan suhu dandang, bilangan cawan yang dibuat hari ini dan sebarang kod ralat.\n\nBekas biji kopi terletak di atas mesin dan memuatkan sehingga 1.2 kg biji kopi. Tetapkan kehalusan kisaran dengan tombol di sebelah bekas, dari 1 hingga 9; semakin kecil nombornya, semakin halus kisarannya.\n\n## 3 Pemasangan dan penggunaan pertama\n\nApabila mesin tiba, juruteknik Northslope Coffee memasang dan menyediakannya di tempat. Jangan sambungkan bekalan air sendiri.\n\nSebelum penggunaan pertama, isi tangki air dengan air bersih dan tekan butang air panas selama 10 saat untuk membilas paip, kemudian buang tiga cawan kopi yang pertama.\n\nDari keadaan sejuk, mesin mengambil masa kira-kira 15 minit untuk bersedia. Apabila skrin menunjukkan 93 °C dan lampu bertukar hijau, anda boleh mula membuat kopi.\n\n## 4 Penggunaan harian\n\nUntuk membuat espresso, letakkan cawan di bawah kepala bancuhan dan tekan butang satu cawan. Mesin mengisar, memadatkan dan membancuh sendiri, dan menghasilkan kopi 30 ml dalam kira-kira 25 saat.\n\nUntuk membuih susu, jalankan batang wap tanpa susu selama 2 saat untuk membuang air, kemudian masukkan ke dalam susu dan matikan wap apabila susu mencapai kira-kira 65 °C. Lap batang wap dengan kain lembap serta-merta dan jalankan sekali lagi tanpa susu.\n\nButang dua cawan membuat dua kopi sekali gus, sesuai untuk waktu pagi yang sibuk. Selepas lebih daripada 40 cawan berturut-turut, mesin meminta rehat 5 minit supaya dandang panas semula.\n\nButang air panas memberi air pada suhu 80 °C, sesuai untuk teh. Air panas dan wap tidak boleh digunakan pada masa yang sama.\n\nUntuk membuat americano, tekan butang dua cawan untuk dua espresso, kemudian tambah 120 ml air panas dengan butang air panas.\n\n## 5 Pembersihan\n\nSetiap hari sebelum pulang, kosongkan kotak hampas dan dulang titisan, bilas dengan air bersih dan keringkan mesin dengan kain lembut. Apabila kotak hampas penuh, skrin menunjukkan \"Kosongkan kotak hampas\".\n\nSeminggu sekali, bersihkan mesin dengan teliti: keluarkan penapis kepala bancuhan, rendam dalam air panas selama 10 minit dan berus sehingga bersih; kemudian masukkan satu tablet pembersih dan tekan butang satu cawan dan dua cawan serentak selama 5 saat untuk memulakan kitaran pembersihan automatik.\n\nJangan gunakan span besi atau pencuci yang mengandungi klorin, dan jangan masukkan mana-mana bahagian ke dalam mesin basuh pinggan.\n\n## 6 Penyahkerakan\n\nNyahkerak mesin apabila skrin menunjukkan \"Perlu nyahkerak\", atau selepas setiap 3,000 cawan. Di kawasan yang airnya keras, nyahkerak sebulan sekali adalah digalakkan.\n\nUntuk menyahkerak, campurkan bahan nyahkerak dengan air pada nisbah 1 kepada 10 dan tuang ke dalam tangki air, kemudian tekan butang air panas dan wap serentak selama 5 saat. Mesin berjalan sendiri selama kira-kira 40 minit. Selepas itu, bilas tangki air dua kali dengan air bersih.\n\nGunakan hanya bahan nyahkerak yang ditetapkan oleh Northslope. Kerosakan akibat menyahkerak dengan cuka atau asid lain tidak dilindungi oleh waranti.\n\n## 7 Kod ralat\n\nE-01: tangki air kosong. Isi tangki dan tekan mana-mana butang untuk meneruskan.\n\nE-03: bekas biji kopi kosong atau pengisar tersekat. Jika ralat masih ada selepas anda menambah biji kopi, matikan mesin dan periksa sama ada terdapat benda asing dalam bekas.\n\nE-05: suhu bancuhan terlalu rendah. Ini biasa sejurus selepas mesin dihidupkan; jika ia masih muncul 20 minit selepas dihidupkan, hubungi khidmat selepas jualan.\n\nE-07: tekanan pam tidak normal. Matikan mesin, tunggu 1 minit dan hidupkan semula. Jika E-07 muncul lagi, berhenti menggunakan mesin dan hubungi khidmat selepas jualan Northslope Coffee supaya juruteknik datang membaikinya; jangan buka mesin sendiri.\n\nJika skrin langsung tidak menyala, periksa soket dan kabel kuasa dahulu. Jika kuasa ada tetapi skrin masih gelap, hubungi khidmat selepas jualan.\n\n## 8 Waranti dan khidmat selepas jualan\n\nSeluruh mesin mempunyai waranti 24 bulan dari hari ia dipasang. Pembaikan dan alat ganti adalah percuma dalam tempoh waranti.\n\nWaranti tidak meliputi perbuatan membuka atau mengubah suai mesin sendiri, penggunaan bahan nyahkerak yang tidak ditetapkan oleh Northslope, atau kerosakan akibat air, mesin terjatuh atau bekalan kuasa yang tidak stabil.\n\nKhidmat selepas jualan dibuka Isnin hingga Sabtu, 8:00 hingga 20:00. Apabila melaporkan kerosakan, berikan nombor mesin (pada plat di belakang mesin) dan kod ralat pada skrin.\n\n## 9 Spesifikasi\n\nSaiz: lebar 42 cm, dalam 50 cm dan tinggi 46 cm; berat 32 kg.\n\nKuasa 2,800 W, dandang 1.8 liter, tekanan pam 9 bar, sehingga 120 cawan sejam.\n\nPengisar menghasilkan bunyi kira-kira 65 dB; dalam mod sedia, mesin hampir tidak berbunyi.\n\n## 10 Penjimatan tenaga dan mod sedia\n\nSelepas 30 minit tanpa digunakan, mesin masuk ke mod sedia dan mengekalkan dandang pada 60 °C. Tekan mana-mana butang untuk menghidupkannya semula; ia kembali ke suhu bancuhan dalam kira-kira 2 minit.\n\nAnda boleh menetapkan waktu hidup dan mati dalam menu tetapan, contohnya hidup pada 8:00 dan mati pada 19:00 pada hari bekerja, dan mati pada hujung minggu. Cara ini menjimatkan kira-kira satu pertiga tenaga setahun.\n\nSebelum cuti panjang, matikan mesin dan cabut palam, kosongkan tangki air dan kotak hampas, dan biarkan penutup bekas biji kopi terbuka supaya bekas itu kekal kering.\n\n## 11 Biji kopi dan kisaran\n\nGunakan biji kopi dalam masa 4 minggu selepas dipanggang, dan habiskan bungkusan yang sudah dibuka dalam masa 2 minggu. Jangan masukkan biji kopi berperisa atau serbuk kopi segera ke dalam bekas.\n\nMulakan kisaran pada tahap 5. Jika kopi siap dibancuh dalam masa kurang daripada 20 saat, kisaran terlalu kasar: haluskan satu tahap. Jika ia mengambil masa lebih daripada 30 saat, kisaran terlalu halus: kasarkan satu tahap.\n\nUbah kisaran satu tahap pada satu masa. Buat satu kopi dan buang sebelum menilai kopi seterusnya, kerana pengisar masih menyimpan sedikit serbuk daripada tahap lama.\n\n## 12 Masalah biasa\n\nKopi terlalu masam atau terlalu cair: biasanya kisaran terlalu kasar atau biji kopi kurang segar. Haluskan kisaran satu tahap dahulu.\n\nKopi terlalu pahit: biasanya kisaran terlalu halus atau air terlalu panas. Kasarkan kisaran satu tahap; jika masih terlalu pahit, periksa sama ada mesin perlu dinyahkerak.\n\nAda air di bawah mesin: pastikan dulang titisan berada di tempatnya dan tidak penuh, dan tangki air ditolak hingga habis ke dalam. Jika masih bocor, berhenti menggunakan mesin dan hubungi khidmat selepas jualan.\n\n## 13 Mengalih dan menyimpan\n\nKosongkan dandang sebelum mengalihkan mesin: matikan mesin, biarkan ia sejuk selama 30 minit, tekan butang air panas sehingga dandang kosong, kemudian keluarkan tangki air dan kotak hampas. Pastikan mesin sentiasa tegak dan angkat dengan sekurang-kurangnya dua orang.\n\nSimpan mesin di tempat yang suhunya kekal melebihi 5 °C. Air yang membeku dalam dandang boleh memecahkan paip, dan kerosakan itu tidak dilindungi oleh waranti.\n\n## 14 Alat ganti dan bahan guna habis\n\nDalam kotak: dua penapis, sekotak 30 tablet pembersih, sebotol bahan nyahkerak, sebuah jag susu dan sebatang berus pembersih.\n\nPenapis dan pengedap akan haus dan perlu diganti setiap 6 bulan. Tablet pembersih, bahan nyahkerak dan penapis boleh dipesan daripada Northslope Coffee.\n\nBilas jag susu dengan air panas setiap hari sebelum pulang. Gunakan berus pembersih untuk menyapu serbuk kopi di sekeliling kepala bancuhan, dan basuh berus itu dengan air suam seminggu sekali, kemudian biarkan kering sebelum disimpan semula.\n\n## 15 Persekitaran penggunaan\n\nGunakan mesin di dalam bangunan pada suhu 10 °C hingga 32 °C, dengan kelembapan tidak melebihi 80%. Jauhkan daripada cahaya matahari terus di tepi tingkap dan daripada aliran udara penyaman udara.\n\nBiarkan sekurang-kurangnya 10 cm antara bahagian belakang dan sisi mesin dengan dinding supaya lubang udara tidak tersekat, dan ruang 40 cm di atasnya supaya penutup bekas biji kopi dan tangki air boleh dibuka.\n\nKotak mesin disertakan sekeping jalur penguji kekerasan air. Celup jalur itu ke dalam air tangki selama 1 saat dan bandingkan warnanya selepas 30 saat. Tiga tanda atau lebih bermaksud air keras: pasang penapis air dan nyahkerak sebulan sekali.\n\nJangan letak barang mudah terbakar berhampiran mesin, dan jangan tutup pemanas cawan dengan tuala.\n\n## 16 Istilah dalam manual ini\n\nEspresso: kopi pekat dalam kuantiti kecil yang dibancuh dengan menolak air panas melalui serbuk kopi pada tekanan tinggi; secawan kira-kira 30 ml.\nPengekstrakan: air panas mengalir melalui serbuk kopi dan membawa keluar rasanya.\nPenyahkerakan: membuang kerak yang terkumpul dalam dandang dan paip dengan bahan nyahkerak.\n"},{"id":"ct","name":"perjanjian-bekalan.md","short":"Perjanjian bekalan","text":"# Perjanjian Sewaan Mesin Kopi dan Bekalan Biji Kopi\n\n## 1 Pihak-pihak\n\nPelanggan: Linden Studio (\"Pelanggan\"). Pembekal: Northslope Coffee Ltd (\"Pembekal\"). Kedua-dua pihak bersetuju dengan syarat berikut bagi sewaan mesin kopi, bekalan biji kopi, serta pembaikan dan servis.\n\nDalam perjanjian ini, \"mesin\" bermaksud sebuah mesin kopi komersial Northslope C-200 yang disediakan oleh Pembekal, dan \"biji kopi\" bermaksud biji kopi campuran yang dipanggang oleh Pembekal.\n\n## 2 Tempoh\n\nPerjanjian ini berjalan selama dua tahun, dari 1 Mac 2026 hingga 29 Februari 2028.\n\nJika tiada pihak memberi notis bertulis sekurang-kurangnya 60 hari sebelum tempoh tamat bahawa ia tidak akan menyambung, perjanjian ini disambung secara automatik selama setahun lagi dengan syarat yang sama.\n\nSepanjang tempoh perjanjian, tiada pihak boleh mengubah syarat perjanjian ini secara sepihak.\n\n## 3 Sewaan mesin\n\nPembekal menyewakan mesin kepada Pelanggan dengan sewa $180 sebulan, termasuk pemasangan di tempat, penyediaan dan latihan staf yang pertama.\n\nMesin itu milik Pembekal. Pelanggan tidak boleh menyewakan semula atau menggadaikan mesin, atau memindahkannya keluar dari pejabat Pelanggan.\n\nPelanggan menentukan tempat mesin diletakkan di pejabatnya, asalkan tempat itu memenuhi keperluan manual bagi bekalan kuasa, air dan pengudaraan.\n\nDalam masa 10 hari bekerja selepas perjanjian tamat, Pembekal mengambil semula mesin. Pelanggan tidak perlu membayar untuk haus dan lusuh biasa.\n\n## 4 Bekalan biji kopi\n\nPembekal menghantar biji kopi setiap dua minggu, 12 kg setiap kali, pada harga $21 sekilogram.\n\nBiji kopi dibekalkan dalam bungkusan 1 kg yang dimeterai dengan nitrogen, dan tarikh panggang dicetak pada setiap bungkusan.\n\nJika Pelanggan memerlukan lebih, ia memberitahu Pembekal sekurang-kurangnya 3 hari bekerja lebih awal. Setiap pesanan tambahan sekurang-kurangnya 2 kg, pada harga yang sama.\n\nBiji kopi mesti dihantar dalam masa 14 hari dari tarikh panggang. Jika Pelanggan mendapati biji kopi melebihi tarikh itu atau bungkusannya rosak semasa penghantaran, ia boleh menolaknya serta-merta, dan Pembekal menghantar biji kopi baharu dalam masa 3 hari bekerja.\n\nPada minggu sebelum cuti umum, Pelanggan boleh meminta pesanan biji kopi seterusnya sampai lebih awal, dengan jumlah yang sama.\n\n## 5 Harga dan bayaran\n\nSebelum 5 haribulan setiap bulan, Pembekal menghantar invois bagi bulan sebelumnya, merangkumi sewa mesin dan biji kopi yang dihantar pada bulan itu.\n\nPelanggan membayar dalam masa 15 hari selepas menerima invois. Bagi setiap hari bayaran lewat, caj lewat sebanyak 0.05% daripada jumlah yang belum dibayar dikenakan.\n\nBayaran dibuat melalui pindahan bank ke akaun yang dinyatakan dalam invois.\n\nSewa bulanan mesin tidak berubah sepanjang tempoh perjanjian. Harga biji kopi boleh berubah paling banyak sekali setahun, tidak lebih daripada 5%, dengan notis bertulis 30 hari kepada Pelanggan.\n\n## 6 Pembaikan dan servis\n\nPembekal menservis mesin di tempat sekali setiap suku tahun, termasuk penyahkerakan, penapis dan pengedap baharu, serta pemeriksaan tekanan pam. Kos ini sudah termasuk dalam sewa bulanan.\n\nSelepas setiap lawatan servis, Pembekal mencatat tarikh, kerja yang dibuat dan tarikh servis seterusnya dalam log servis, dan Pelanggan menandatanganinya.\n\nApabila mesin kopi rosak atau menunjukkan kod ralat, Pelanggan boleh melaporkannya melalui telefon atau e-mel. Pembekal mesti membalas dalam masa 4 jam selepas laporan dan menghantar juruteknik untuk membaiki mesin di tempat dalam masa 2 hari bekerja.\n\nJika mesin tidak dapat dibaiki dalam masa dua hari bekerja, Pembekal menyediakan mesin ganti secara percuma sehingga mesin asal dibaiki.\n\nJuruteknik Pembekal menunjukkan kad pekerja dan mendaftar di kaunter penyambut tetamu Pelanggan pada setiap lawatan.\n\nPelanggan membayar kos pembaikan akibat salah guna, seperti membuka mesin sendiri atau menggunakan bahan nyahkerak yang tidak ditetapkan oleh Pembekal.\n\n## 7 Tanggungjawab pihak-pihak\n\nPelanggan bertanggungjawab atas pembersihan harian: mengosongkan kotak hampas dan dulang titisan setiap hari, dan menjalankan kitaran pembersihan automatik seminggu sekali seperti yang diterangkan dalam manual.\n\nPembekal menjamin bahawa biji kopinya mematuhi peraturan keselamatan makanan, dan menghantar tarikh panggang serta rekod pemeriksaan bersama setiap kelompok.\n\nJika Pelanggan mendapati biji kopi berbau pelik atau lembap, ia boleh meminta biji kopi baharu dalam masa 3 hari selepas penghantaran.\n\nJika mesin rosak atau hilang di pejabat Pelanggan akibat kebakaran, kecurian atau sebab yang serupa, insurans harta Pelanggan yang menanggungnya.\n\n## 8 Kerahsiaan\n\nSetiap pihak merahsiakan maklumat perniagaan yang diketahuinya tentang pihak yang satu lagi semasa bekerjasama dan tidak mendedahkannya kepada pihak ketiga. Kewajipan ini berterusan selama tiga tahun selepas perjanjian tamat.\n\nKakitangan kedua-dua pihak juga terikat dengan kewajipan dalam bahagian ini.\n\n## 9 Pelanggaran dan penamatan\n\nJika Pembekal terlepas dua penghantaran biji kopi berturut-turut, atau kerosakan yang sama dibaiki tiga kali dalam satu suku tahun dan masih belum selesai, Pelanggan boleh menamatkan perjanjian lebih awal tanpa membayar sebarang penalti.\n\nJika Pelanggan menamatkan perjanjian lebih awal tanpa sebab yang munasabah, ia membayar 30% daripada jumlah sewa bagi baki tempoh sebagai penalti.\n\nMana-mana pihak yang ingin menamatkan perjanjian memberi notis bertulis 30 hari kepada pihak yang satu lagi.\n\nBagi setiap hari penghantaran biji kopi lewat, Pembekal memotong 1% daripada harga penghantaran itu.\n\n## 10 Syarat lain\n\nPindaan dan tambahan kepada perjanjian ini sah hanya apabila kedua-dua pihak menandatanganinya secara bertulis.\n\nPerkara yang tidak dinyatakan dalam perjanjian ini dipersetujui secara berasingan dan bertulis.\n\nPerjanjian ini dibuat dalam dua salinan, satu untuk setiap pihak, dan berkuat kuasa pada hari kedua-dua pihak menandatanganinya.\n\n## 11 Penghantaran dan penerimaan\n\nPembekal menghantar dan memasang mesin di pejabat Pelanggan dalam masa 10 hari bekerja selepas perjanjian ditandatangani. Selepas pemasangan, kedua-dua pihak menguji mesin bersama: mesin membuat 30 cawan kopi berturut-turut, dan suhu, tekanan serta masa bancuhan mesti sepadan dengan nilai dalam manual.\n\nApabila mesin lulus, kedua-dua pihak menandatangani borang penerimaan, dan sewa bulanan bermula pada hari selepas penerimaan. Jika mesin tidak lulus, Pembekal melaraskan atau menggantikan mesin dalam masa 3 hari bekerja, kemudian mesin diuji sekali lagi.\n\n## 12 Latihan staf\n\nPada hari pemasangan, Pembekal memberi latihan selama satu jam kepada paling ramai 10 orang staf Pelanggan, meliputi cara membuat kopi, membuih susu, pembersihan harian dan membaca kod ralat.\n\nSelepas latihan, Pembekal meletakkan kad arahan ringkas di sebelah mesin.\n\nSepanjang tempoh perjanjian, Pembekal memberi satu latihan ulangan setahun. Latihan tambahan untuk staf baharu dikenakan $50 setiap kali.\n\n## 13 Senarai harga\n\nHarga dalam perjanjian ini ialah: sewa mesin $180 sebulan; biji kopi $21 sekilogram; tablet pembersih $0.60 sebiji; bahan nyahkerak yang ditetapkan $14 sebotol; lawatan servis di luar waktu kerja $60.\n\nHarga ini tidak termasuk perkhidmatan yang diminta secara berasingan oleh Pelanggan. Perubahan harga sepanjang tempoh perjanjian mengikut bahagian 5.\n\n## 14 Orang hubungan\n\nOrang hubungan Pelanggan ialah ketua pasukan pentadbiran; orang hubungan Pembekal ialah pengurus akaun bagi Pelanggan. Nombor telefon dan alamat e-mel kedua-duanya dinyatakan dalam lampiran perjanjian ini.\n\nJika orang hubungan berubah, pihak berkenaan memberitahu pihak yang satu lagi secara bertulis dalam masa 5 hari bekerja. Sehingga itu, notis kepada orang hubungan lama masih sah.\n\n## 15 Lampiran\n\nLampiran perjanjian ini ialah borang penerimaan, senarai orang hubungan dan senarai harga yang ditandatangani. Lampiran mempunyai kuat kuasa yang sama dengan perjanjian ini.\n\n## 16 Penyambungan dan mesin baharu\n\nApabila perjanjian disambung, Pelanggan boleh meminta mesin baharu daripada model yang sama. Pertukaran ini percuma, dan Pembekal mengambil semula mesin lama.\n\nDalam bulan pertama selepas penyambungan, Pembekal menservis mesin secara menyeluruh tanpa bayaran dan melatih semula staf Pelanggan.\n\n## 17 Tandatangan\n\nBagi pihak Pelanggan (dengan cap): Linden Studio, diwakili oleh ketua pasukan pentadbiran. Tarikh: 20 Februari 2026.\n\nBagi pihak Pembekal (dengan cap): Northslope Coffee Ltd, diwakili oleh pengurus akaun. Tarikh: 20 Februari 2026.\n\n## 18 Kitar semula\n\nSetiap kali Pembekal datang, ia mengambil semula bungkusan kosong daripada pesanan sebelumnya untuk dikitar semula, tanpa bayaran.\n\nHampas kopi boleh dijadikan kompos. Jika Pelanggan mahu, Pembekal memberi 20 beg pengumpul yang boleh terurai setiap suku tahun secara percuma.\n\nSelepas mesin diambil semula pada akhir perjanjian, Pembekal mengitar semula mesin dan alat gantinya mengikut peraturan, dengan kos sendiri.\n\nKedua-dua pihak menggalakkan staf membawa cawan sendiri. Cawan kertas untuk pantri Pelanggan dibekalkan oleh Pembekal pada harga $12 sekotak.\n\n## 19 Keadaan di luar kawalan\n\nJika bencana alam, gangguan bekalan elektrik yang meluas, laluan yang ditutup atau sebab lain yang tidak dapat dijangka atau dielakkan oleh kedua-dua pihak menghalang pesanan biji kopi atau lawatan servis, pihak yang terjejas memberitahu pihak yang satu lagi dalam masa 2 hari bekerja, dan tempoh yang berkaitan dilanjutkan.\n\nJika keadaan ini berterusan lebih daripada 30 hari, mana-mana pihak boleh menamatkan perjanjian dengan notis bertulis tanpa membayar penalti.\n"}]},"travel":{"zh":{"name":"出差规定.md","short":"出差规定","text":"# 林登工作室 出差规定\n\n## 1 申请\n\n出差前至少 3 个工作日，在系统里提交出差申请，写明目的地、日期和预算。部门主管批准后才能订机票和酒店。\n\n## 2 交通\n\n飞行时间在 4 小时以内的坐经济舱，超过 4 小时的可以坐优选经济舱。坐火车一律坐二等座。\n\n往返机场或车站可以坐出租车或网约车，凭电子发票报销。\n\n## 3 住宿\n\n出差住酒店，每晚最多报 $160；去物价特别高的城市，每晚最多 $220，要在出差申请里写明原因。\n\n两位同性别的同事一起出差、住三晚以上的，建议合住一间双床房。\n\n## 4 餐费补贴\n\n出差期间每天有 $45 的餐费补贴，不需要发票，按出差天数随报销一起发放。\n\n## 5 报销\n\n出差回来后 10 个工作日内提交报销，附上登机牌或车票和酒店账单。\n\n没有事先批准的出差，费用一律不予报销。\n"},"en":{"name":"travel-rules.md","short":"Travel rules","text":"# Linden Studio Travel Rules\n\n## 1 Requests\n\nSubmit a travel request in the system at least 3 working days before the trip, with the destination, dates and budget. Book flights and hotels only after your department manager approves it.\n\n## 2 Transport\n\nFly economy on flights of up to 4 hours; on longer flights you may fly premium economy. Trains are always second class.\n\nTaxis or ride-hailing cars to and from airports and stations can be claimed with an electronic receipt.\n\n## 3 Hotels\n\nOn a work trip you can claim up to $160 per night for a hotel. In cities where prices are especially high, the limit is $220 per night, with the reason given in the travel request.\n\nWhen two colleagues of the same gender travel together for three nights or more, they are asked to share a twin room.\n\n## 4 Meal allowance\n\nOn a work trip you receive a meal allowance of $45 a day, with no receipts needed, paid with your expense claim for each day of the trip.\n\n## 5 Expense claims\n\nSubmit your claim within 10 working days after you return, with your boarding pass or train ticket and the hotel bill.\n\nCosts of a trip that was not approved in advance are not paid.\n"},"ms":{"name":"peraturan-perjalanan.md","short":"Peraturan perjalanan","text":"# Peraturan Perjalanan Linden Studio\n\n## 1 Permohonan\n\nHantar permohonan perjalanan dalam sistem sekurang-kurangnya 3 hari bekerja sebelum perjalanan, dengan destinasi, tarikh dan bajet. Tempah penerbangan dan hotel hanya selepas pengurus jabatan anda meluluskannya.\n\n## 2 Pengangkutan\n\nTerbang kelas ekonomi bagi penerbangan sehingga 4 jam; bagi penerbangan yang lebih lama anda boleh terbang kelas ekonomi premium. Perjalanan kereta api sentiasa kelas kedua.\n\nTeksi atau kereta tempahan aplikasi ke dan dari lapangan terbang dan stesen boleh dituntut dengan resit elektronik.\n\n## 3 Hotel\n\nSemasa perjalanan kerja, kos hotel yang boleh dituntut ialah sehingga $160 setiap malam. Di bandar yang harganya sangat tinggi, hadnya $220 setiap malam, dengan sebab dinyatakan dalam permohonan perjalanan.\n\nApabila dua rakan sekerja yang sama jantina berjalan bersama selama tiga malam atau lebih, mereka diminta berkongsi bilik dua katil.\n\n## 4 Elaun makan\n\nSemasa perjalanan kerja, anda menerima elaun makan $45 sehari tanpa perlu resit, dibayar bersama tuntutan perbelanjaan anda bagi setiap hari perjalanan.\n\n## 5 Tuntutan\n\nHantar tuntutan anda dalam masa 10 hari bekerja selepas pulang, bersama pas masuk pesawat atau tiket kereta api dan bil hotel.\n\nKos perjalanan yang tidak diluluskan lebih awal tidak dibayar.\n"}},"expect":{"zh":{"q1":"12 天带薪年假","q3":"$160"},"en":{"q1":"12 days of paid annual leave","q3":"$160"},"ms":{"q1":"12 hari cuti tahunan bergaji","q3":"$160"}}};
+'use strict';
+/* Folio's engine, on top of the kit's E. A file becomes sections ("## 3 Leave"), each section is cut by E.chunk, all chunks go into one
+   BM25 index (E.index) and onto one map (E.map: the first two principal components of the chunks' word vectors). A question is placed on
+   the same map with the same components, scored for how much of it the files really carry, and answered only with sentences copied
+   word for word from the chunks it found. Nothing here touches the page. */
+const FOE = (() => {
+  const CHUNK = 640, GATE = 0.5, POOL = 12, NOVEL = 2;
+  /* words that ask without saying what about, in the three languages; they leave the question before it is weighed */
+  const QW = new Set(('how many much long often get need any there kind sort whether please tell know want also ' +
+    'berapa siapa bila bilakah adakah apakah bolehkah mengapa kenapa macam manakah perlukah kerap banyak buat lakukan').split(' '));
+  const ZQ = ['什么时候', '多长时间', '可不可以', '能不能', '是不是', '有没有', '为什么', '怎么办', '怎么样', '多少钱', '是多少', '做什么', '请问',
+    '多少', '多久', '多长', '什么', '怎么', '怎样', '如何', '哪些', '哪里', '哪个', '是否', '能否', '可以', '一下', '几', '哪', '谁', '吗', '呢', '吧', '呀', '啊', '能', '会'];
+  /* where a Chinese question breaks into words: its small words (the kit's stop characters and a few more) */
+  const ZCUT = /[的了吗是我你他她它在和有么呢吧啊呀哦嗯也就都还要个这那些来去到给让被把跟向从与或及并而但才又再很太们]+/;
+  const HAN = /[一-鿿]/;
+  const strip = q => { let s = String(q || '').toLowerCase(); ZQ.forEach(w => { s = s.split(w).join(' '); }); return s; };
+
+  /* '# Title' names the file; '## 3 Leave' opens section 3; text before the first section is section 0 */
+  function sections(text) {
+    const secs = []; let title = '', cur = { n: 0, title: '', lines: [] }, k = 0;
+    for (const line of String(text).replace(/\r\n?/g, '\n').split('\n')) {
+      const m = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+      if (m && m[1].length === 1 && !title && !secs.length && !cur.lines.join('').trim()) { title = m[2]; continue; }
+      if (m) {
+        if (cur.lines.join('').trim() || cur.n) secs.push(cur);
+        const t = m[2].match(/^(\d+)[.、:：)\s]+(.+)$/); k = t ? +t[1] : k + 1;
+        cur = { n: k, title: t ? t[2] : m[2], lines: [] };
+      } else cur.lines.push(line);
+    }
+    if (cur.lines.join('').trim()) secs.push(cur);
+    return { title, secs: secs.map(s => ({ n: s.n, title: s.title, body: s.lines.join('\n').trim() })).filter(s => s.body) };
+  }
+  /* a table: one line per row ("header: value · header: value"), a few rows to a paragraph, so E.chunk cuts it by rows */
+  function csvText(text) {
+    const rows = [], s = String(text).replace(/\r\n?/g, '\n'); let row = [], cell = '', q = false;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === '"' && s[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+      else if (c === '"') q = true; else if (c === ',' || c === ';' || c === '\t') { row.push(cell.trim()); cell = ''; }
+      else if (c === '\n') { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; } else cell += c;
+    }
+    row.push(cell.trim()); if (row.some(Boolean)) rows.push(row);
+    if (!rows.length) return '';
+    const head = rows[0], body = rows.length > 1 ? rows.slice(1) : rows, per = Math.max(1, Math.ceil(body.length / 60));
+    const lines = body.map(r => r.map((v, i) => v ? (rows.length > 1 && head[i] ? head[i] + ': ' : '') + v : '').filter(Boolean).join(' · '));
+    const paras = []; for (let i = 0; i < lines.length; i += per) paras.push(lines.slice(i, i + per).join('\n'));
+    return paras.join('\n\n');
+  }
+  const words = t => (String(t).match(/[一-鿿]|[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
+
+  /* a file the library can hold: {id, name, short, title, text, own, kind, words, secs} */
+  function file(o) {
+    const kind = /\.csv$/i.test(o.name) ? 'csv' : /\.md$/i.test(o.name) ? 'md' : 'txt';
+    const text = kind === 'csv' ? csvText(o.text) : String(o.text);
+    /* a dropped file goes by its own name: travel-rules.md -> Travel rules */
+    const nm = String(o.name).replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').trim(), sx = sections(text);
+    const short = o.short || (nm ? nm[0].toUpperCase() + nm.slice(1) : sx.title) || sx.title;
+    return Object.assign({}, o, { kind, text, title: sx.title || short, short, secs: sx.secs, words: words(text) });
+  }
+
+  /* the best turn (and mirror) that lays new map points onto the old ones they share: the map keeps its shape when a file comes or goes */
+  function turn(A, B) {
+    const n = A.length; if (n < 3) return [[1, 0], [0, 1]];
+    const ca = [0, 1].map(k => A.reduce((s, p) => s + p[k], 0) / n), cb = [0, 1].map(k => B.reduce((s, p) => s + p[k], 0) / n);
+    let best = null;
+    for (const f of [1, -1]) {
+      let sc = 0, ss = 0;
+      A.forEach((p, i) => { const ax = p[0] - ca[0], ay = (p[1] - ca[1]) * f, bx = B[i][0] - cb[0], by = B[i][1] - cb[1]; sc += ax * bx + ay * by; ss += ax * by - ay * bx; });
+      const th = Math.atan2(ss, sc), c = Math.cos(th), s = Math.sin(th);
+      const R = [[c, s], [-s * f, c * f]];   /* row vector p·R: x' = x·c − y·f·s, y' = x·s + y·f·c */
+      let err = 0; A.forEach((p, i) => { const x = p[0] - ca[0], y = p[1] - ca[1]; const nx = x * R[0][0] + y * R[1][0], ny = x * R[0][1] + y * R[1][1]; err += (nx - B[i][0] + cb[0]) ** 2 + (ny - B[i][1] + cb[1]) ** 2; });
+      if (!best || err < best.err) best = { R, err };
+    }
+    return best.R;
+  }
+  const rot = (p, R) => [p[0] * R[0][0] + p[1] * R[1][0], p[0] * R[0][1] + p[1] * R[1][1]];
+
+  /* cut, index and map every file; prev (the library before) keeps the map turned the same way */
+  function build(files, prev) {
+    const t0 = performance.now(), chunks = [];
+    for (const f of files) {
+      let p = 0;
+      for (const s of f.secs) for (const c of E.chunk(s.body, CHUNK)) {
+        p++; chunks.push({ id: chunks.length, f: f.id, key: f.id + ':' + p, para: p, sec: s.n, stitle: s.title, title: s.title, text: c });
+      }
+    }
+    const ix = E.index(chunks), raw = chunks.length >= 3 ? E.map(ix) : chunks.map((_, i) => [i * .1, 0]);
+    const V = ix.docs.map(d => ix.vec(d)), n = V.length, M = new Map();
+    V.forEach(v => v.forEach((x, w) => M.set(w, (M.get(w) || 0) + x / n)));
+    const rm = V.map(v => E.dot(v, M)), tm = E.dot(M, M), lam = [0, 1].map(k => raw.reduce((s, p) => s + p[k] * p[k], 0) || 1e-9);
+    let R = [[1, 0], [0, 1]];
+    if (prev && prev.chunks.length) {
+      const old = new Map(prev.chunks.map((c, i) => [c.key, prev.P[i]])), A = [], B = [];
+      chunks.forEach((c, i) => { if (old.has(c.key)) { A.push(raw[i]); B.push(old.get(c.key)); } });
+      R = turn(A, B);
+    }
+    const P = raw.map(p => rot(p, R));
+    const byFile = new Map(files.map(f => [f.id, chunks.filter(c => c.f === f.id)])), rdf = new Map();
+    ix.df.forEach((n, w) => { if (!HAN.test(w)) { const r = root(w); rdf.set(r, Math.max(rdf.get(r) || 0, n)); } });
+    return { files, chunks, ix, raw, P, V, M, rm, tm, lam, R, byFile, rdf, terms: ix.df.size, ms: performance.now() - t0 };
+  }
+
+  /* Malay and English words share a root across their prefixes and suffixes (membayar, dibayar, bayaran -> bayar): used only to weigh */
+  const root = w => {
+    if (!/^[a-z]{6,}$/.test(w)) return w;
+    let x = w.replace(/^(meng|meny|mem|men|peng|pem|pen|ber|ter|di|me|pe|se)(?=[a-z]{4,})/, '');
+    const s = x.match(/(kan|nya|an|i)$/); if (s && x.length - s[0].length >= 4) x = x.slice(0, -s[0].length);
+    return x;
+  };
+  /* the words a question is really about: question words out; Chinese cut at its small words, then into the pairs the files use
+     as words (the pair turns up in two passages or more), else single characters */
+  function qterms(q, ix) {
+    const out = [];
+    for (const m of strip(q).matchAll(/[a-z0-9][a-z0-9-]*|[一-鿿]+/g)) {
+      const w = m[0];
+      if (HAN.test(w)) {
+        for (const seg of w.split(ZCUT)) {
+          const cs = [...seg]; let i = 0;
+          while (i < cs.length) {
+            const bi = cs[i] + (cs[i + 1] || ''), n = ix.df.get(bi) || 0;
+            if (i + 1 < cs.length && n >= 2) { out.push(bi); i += 2; }
+            else { if (!ZSTOP.has(cs[i])) out.push(cs[i]); i++; }
+          }
+        }
+      } else for (const t of E.tok(w)) if (!QW.has(t)) out.push(t);
+    }
+    return [...new Set(out)];
+  }
+  /* a word's weight: how rare it is in the files; a word the files never use weighs most of all, so a question about it stays unanswered */
+  function weight(t, lib) {
+    const ix = lib.ix, N = ix.size;
+    if (ix.df.has(t)) return ix.idf(t);
+    const r = !HAN.test(t) && lib.rdf.get(root(t));
+    return r ? Math.log(1 + (N - r + .5) / (r + .5)) : NOVEL * Math.log(1 + (N + .5) / .5);
+  }
+  const has = (set, t) => set.has(t) || (!HAN.test(t) && set.has('~' + root(t)));
+  const bag = text => { const s = new Set(E.tok(text)); [...s].forEach(t => { if (!HAN.test(t)) s.add('~' + root(t)); }); return s; };
+  /* how much of the question's weight a text carries (0 to 1) */
+  function cover(terms, text, lib) {
+    const have = bag(text); let all = 0, got = 0;
+    terms.forEach(t => { const w = weight(t, lib); all += w; if (has(have, t)) got += w; });
+    return all ? got / all : 0;
+  }
+  /* the question's place on the map: its word vector through the same two components (kernel PCA projection), turned like the map */
+  function place(lib, q) {
+    const tf = new Map(); E.tok(strip(q)).forEach(w => tf.set(w, (tf.get(w) || 0) + 1));
+    if (!tf.size || lib.chunks.length < 3) return [0, 0];
+    const v = lib.ix.vec({ tf }), k = lib.V.map(x => E.dot(v, x)), km = E.dot(v, lib.M);
+    const y = [0, 1].map(a => lib.raw.reduce((s, p, i) => s + p[a] * (k[i] - km - lib.rm[i] + lib.tm), 0) / lib.lam[a]);
+    return rot(y, lib.R);
+  }
+
+  /* ask the files: rank with BM25, weigh each passage by how much of the question it carries, quote only what the files say */
+  function ask(lib, q) {
+    const t0 = performance.now(), ix = lib.ix, terms = lib.chunks.length ? qterms(q, ix) : [];
+    const res = { q, terms, hits: [], conf: 0, ok: false, quotes: [], near: [], files: [], gate: GATE, pos: [0, 0], n: lib.chunks.length };
+    if (!terms.length) { res.ms = performance.now() - t0; return res; }
+    const pool = ix.search(strip(q), POOL);
+    res.pos = place(lib, q);
+    if (!pool.length) { res.ms = performance.now() - t0; return res; }
+    const top = pool[0].s;
+    pool.forEach(h => { h.cov = cover(terms, h.c.title + ' ' + h.c.text, lib); h.rank = h.cov + .05 * h.s / top; });
+    const order = pool.slice().sort((a, b) => b.rank - a.rank), lead = order[0];
+    res.hits = order; res.conf = lead.cov; res.ok = lead.cov >= GATE;
+    res.near = order.slice(0, 3).filter((h, i) => !i || h.cov >= Math.max(lead.cov * .6, .15));   /* the closest, and any nearly as close */
+    if (res.ok) {
+      const all = terms.reduce((s, w) => s + weight(w, lib), 0), got = new Set();
+      const gain = t => { const b = bag(t); return terms.reduce((s, w) => s + (!got.has(w) && has(b, w) ? weight(w, lib) : 0), 0) / all; };
+      const keep = t => { const b = bag(t); terms.forEach(w => { if (has(b, w)) got.add(w); }); };
+      /* a short passage is quoted whole; a long one by its best sentence, and the one after it when that adds to the answer */
+      const quote = h => {
+        const txt = h.c.text, short = txt.length <= (HAN.test(txt) ? 200 : 520);
+        const ss = E.sents(txt), sc = ss.map(t => cover(terms, t, lib)), bi = sc.indexOf(Math.max(...sc));
+        let span = short ? txt : ss[bi];
+        if (!short && ss[bi + 1]) {
+          const b0 = bag(ss[bi]), b1 = bag(ss[bi + 1]);
+          const add = terms.reduce((s, w) => s + (!got.has(w) && !has(b0, w) && has(b1, w) ? weight(w, lib) : 0), 0) / all;
+          const a = txt.indexOf(ss[bi]), b = txt.indexOf(ss[bi + 1], a) + ss[bi + 1].length;
+          if (add >= .15 && a >= 0 && b > a) span = txt.slice(a, b);
+        }
+        const key = ss[bi];
+        res.quotes.push({ c: h.c, text: span, key, cov: h.cov, s: h.s, hits: terms.filter(w => has(bag(span), w)) }); keep(span);
+      };
+      quote(lead);
+      /* other files that speak to the same question: their best passage, if it carries the question nearly as well and adds to it */
+      const seen = new Set([lead.c.f]);
+      for (const h of order) {
+        if (res.quotes.length >= 3) break;
+        if (seen.has(h.c.f) || h.cov < Math.max(GATE * .8, lead.cov * .6)) continue;
+        seen.add(h.c.f); if (gain(h.c.text) >= .05 || h.cov >= GATE) quote(h);
+      }
+      res.files = [...new Set(res.quotes.map(x => x.c.f))];
+    }
+    res.ms = performance.now() - t0;
+    return res;
+  }
+  return { CHUNK, GATE, sections, csvText, file, build, qterms, cover, weight, place, ask, strip, words, root };
+})();
+
+'use strict';
+/* The knowledge map: every chunk is a dot at its real map position (the library's two principal components), coloured by its file.
+   New chunks fly in from where their file came from; when the library changes the dots glide to their new places; a question drops in
+   as a pin with threads to the passages it quotes. Drawn on one canvas. It only animates while something moves and the map can be
+   seen, and with reduced motion it does not move at all. */
+const FOMAP = (() => {
+  let wrap = null, cv = null, g = null, W = 0, H = 0, dpr = 1, raf = 0, seen = true, ro = null, io = null, lastFrame = 0, top = 60;
+  const pts = new Map();          /* key -> dot */
+  let dying = [], fitT = null, files = [], cols = {}, pin = null, lit = new Map(), hover = null, focus = null, onFrame = null, busyUntil = 0, scan = null;
+  const still = () => AG.quick;   /* ?fast=1 or reduced motion: every move lands at once */
+  const now = () => performance.now();
+  const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const FONT = '500 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Microsoft YaHei",sans-serif';
+  const SMALL = '600 11px ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace';
+
+  function mount(el) {
+    wrap = el; cv = el.querySelector('canvas'); g = cv.getContext('2d');
+    if (ro) ro.disconnect(); ro = new ResizeObserver(() => { size(); draw(); }); ro.observe(el);
+    if (io) io.disconnect(); io = new IntersectionObserver(es => { seen = es.some(e => e.isIntersecting); if (seen) kick(); }); io.observe(el);
+    cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') setHover(near(e)); });
+    cv.addEventListener('pointerleave', () => setHover(null));
+    cv.addEventListener('click', e => { const k = near(e, e.pointerType === 'mouse' ? 12 : 22); if (k && FOMAP.onPick) FOMAP.onPick(k); });
+    size(); draw();
+  }
+  function size() {
+    if (!wrap) return; const r = wrap.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const hd = wrap.querySelector('.fo-maphead'); top = hd ? hd.offsetTop + hd.offsetHeight + 6 : 60;   /* the map's title sits above the dots */
+    refit();
+  }
+  /* map space -> screen: robust bounds (a stray chunk does not squash the rest), nearly the same scale on both axes */
+  function refit() {
+    const all = [...pts.values()].filter(p => !p.gone); if (!all.length) { fitT = null; return; }
+    const q = (arr, f) => { const s = arr.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.max(0, Math.round(f * (s.length - 1))))]; };
+    const xs = all.map(p => p.mx), ys = all.map(p => p.my);
+    let x0 = q(xs, .02), x1 = q(xs, .98), y0 = q(ys, .02), y1 = q(ys, .98);
+    const ex = (x1 - x0) * .08 || .1, ey = (y1 - y0) * .08 || .1; x0 -= ex; x1 += ex; y0 -= ey; y1 += ey;
+    const narrow = W < 520, pl = narrow ? 18 : 30, pr = narrow ? 18 : 30, pt = top + (narrow ? 10 : 16), pb = narrow ? 24 : 56;
+    const bw = Math.max(40, W - pl - pr), bh = Math.max(40, H - pt - pb);
+    let sx = bw / (x1 - x0), sy = bh / (y1 - y0); const s = Math.min(sx, sy); sx = Math.min(sx, s * 1.3); sy = Math.min(sy, s * 1.3);
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    fitT = { sx, sy, cx, cy, ox: pl + bw / 2, oy: pt + bh / 2, l: pl - 10, r: W - pr + 10, t: pt - 14, b: H - pb + 10 };
+  }
+  const scr = (mx, my) => fitT ? [clamp(fitT.ox + (mx - fitT.cx) * fitT.sx, fitT.l, fitT.r), clamp(fitT.oy - (my - fitT.cy) * fitT.sy, fitT.t, fitT.b)] : [W / 2, H / 2];
+  /* where a dot is drawn right now */
+  function at(p, t) {
+    const [tx, ty] = scr(p.mx, p.my); if (still()) return [tx, ty, 1];
+    const k = ease((t - p.t0) / p.dur); let x = lerp(p.fx, tx, k), y = lerp(p.fy, ty, k);
+    if (!AG.calm) { x += Math.sin(t / 1900 + p.ph) * .7; y += Math.cos(t / 2300 + p.ph * 1.3) * .7; }
+    return [x, y, t < p.t0 ? 0 : 1];
+  }
+
+  /* lay out a library. o.fly: file ids whose chunks fly in; o.from: {file id: [x, y]} screen points they start from */
+  function setLib(lib, o = {}) {
+    files = lib.files; cols = o.cols || cols; const t = now(), keep = new Set();
+    if (o.reset) { pts.clear(); dying = []; }
+    lib.chunks.forEach((c, i) => {
+      const key = c.key, [mx, my] = lib.P[i]; keep.add(key);
+      const old = pts.get(key);
+      if (old && !old.gone) { const [x, y] = at(old, t); Object.assign(old, { mx, my, c, fx: x, fy: y, t0: t, dur: 900 }); return; }
+      pts.set(key, { key, c, mx, my, fx: 0, fy: 0, t0: t, dur: 760, ph: (i * 2.399) % 6.283, fresh: true });
+    });
+    pts.forEach((p, k) => { if (!keep.has(k)) { const [x, y] = at(p, t); dying.push({ x, y, col: colOf(p.c.f), t0: t }); pts.delete(k); } });
+    refit();
+    /* the flying ones: file by file, one dot after another */
+    const fly = [...pts.values()].filter(p => p.fresh); let n = 0; const per = o.per || 26;
+    fly.forEach(p => {
+      p.fresh = false; const src = (o.from && o.from[p.c.f]) || [ -20, H * .5 ];
+      p.fx = src[0]; p.fy = src[1]; p.t0 = t + n * per + (o.delay || 0); n++;
+    });
+    busyUntil = still() ? 0 : t + (o.delay || 0) + n * per + 1000;
+    lit = new Map(); pin = null; focus = null; hover = null;
+    kick();
+    return still() ? Promise.resolve() : new Promise(r => setTimeout(r, Math.max(0, busyUntil - now())));
+  }
+  const colOf = f => (cols[f] || ['#c8c4bb'])[0];
+  /* how many dots of each file have landed (the file list counts along) */
+  function landed() { const t = now(), out = {}; pts.forEach(p => { if (still() || t >= p.t0 + p.dur * .6) out[p.c.f] = (out[p.c.f] || 0) + 1; }); return out; }
+
+  /* a question: the pin at its map position, threads to the quoted passages (lit one by one with light()) or to the nearest ones */
+  function question(res, label) {
+    const t = now(); lit = new Map(); focus = null;
+    pin = { mx: res.pos[0], my: res.pos[1], t0: t, label, ok: res.ok };
+    /* the search, shown: a ring spreads from the question and the best-ranked passages answer in rank order */
+    scan = still() ? null : { t0: t + 380, keys: res.hits.slice(0, 8).map(h => h.c.key) };
+    (res.ok ? [] : res.near).forEach((h, i) => lit.set(h.c.key, { kind: 'near', t0: t + 300 + i * 160, para: h.c.para }));
+    kick();
+  }
+  function light(key, para) { lit.set(key, { kind: 'quote', t0: now(), para }); kick(); }
+  function setFocus(key) { focus = key ? { key, t0: now() } : null; kick(); }
+  function clear() { pin = null; lit = new Map(); focus = null; scan = null; kick(); }
+  function setHover(k) { if (k === hover) return; hover = k; kick(); if (FOMAP.onHover) FOMAP.onHover(k, k && pos(k)); }
+  function pos(key) { const p = pts.get(key); return p ? at(p, now()).slice(0, 2) : null; }
+  function near(e, r = 12) {
+    const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, t = now(); let best = null, bd = r * r;
+    pts.forEach(p => { const [px, py] = at(p, t), d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = p.key; } });
+    return best;
+  }
+
+  /* with ?fast=1 or reduced motion every change is drawn at once and nothing loops */
+  function kick() { if (still()) { draw(); return; } if (!raf && wrap) raf = requestAnimationFrame(tick); }
+  function tick(t) {
+    raf = 0; if (!wrap || !wrap.isConnected) return;
+    const moving = t < busyUntil || dying.length || (pin && t < pin.t0 + 900) || (scan && t < scan.t0 + 1400) || [...lit.values()].some(l => t < l.t0 + 900) || (focus && t < focus.t0 + 1200);
+    const idle = !AG.calm && !AG.quick && seen && !document.hidden;
+    if (moving || t - lastFrame > 33) { draw(t); lastFrame = t; if (onFrame) onFrame(); }
+    if ((moving || idle) && seen && !document.hidden) raf = requestAnimationFrame(tick);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+
+  function draw(t = now()) {
+    if (!g || !W) return;
+    if (still()) t = Infinity;
+    const T0 = Number.isFinite(t) ? t : now();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    /* the plate: a quiet grid */
+    g.strokeStyle = 'rgba(255,255,255,.045)'; g.lineWidth = 1; g.beginPath();
+    const step = W < 520 ? 36 : 48;
+    for (let x = (W % step) / 2; x < W; x += step) { g.moveTo(Math.round(x) + .5, 0); g.lineTo(Math.round(x) + .5, H); }
+    for (let y = (H % step) / 2; y < H; y += step) { g.moveTo(0, Math.round(y) + .5); g.lineTo(W, Math.round(y) + .5); }
+    g.stroke();
+    const narrow = W < 520, R = narrow ? 3.4 : 4.2, active = !!pin;
+    const P = new Map(); pts.forEach(p => P.set(p.key, at(p, Number.isFinite(t) ? t : T0 + 1e9)));
+    /* dots leaving */
+    dying = dying.filter(d => T0 - d.t0 < 500);
+    dying.forEach(d => { g.globalAlpha = 1 - (T0 - d.t0) / 500; g.fillStyle = d.col; g.beginPath(); g.arc(d.x, d.y, R, 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+    /* the dots */
+    const dim = k => active && !lit.has(k) && !(focus && focus.key === k) ? .38 : 1;
+    pts.forEach(p => {
+      const [x, y, on] = P.get(p.key); if (!on) return;
+      g.globalAlpha = dim(p.key); g.fillStyle = colOf(p.c.f); g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+    });
+    g.globalAlpha = 1;
+    /* the file names, placed where they cover the fewest dots and miss the pin and each other */
+    g.font = FONT; g.textBaseline = 'middle';
+    const boxes = [], tags = [];
+    lit.forEach((l, key) => { const v = P.get(key); if (v) tags.push([v[0] - 10, v[1] - 11, 56, 22]); });
+    let pinTag = null;
+    if (pin) {   /* the question's label: above the pin, else below, right or left, wherever it covers no passage it points at */
+      const [qx, qy] = scr(pin.mx, pin.my), w = g.measureText(pin.label).width + 12, h = 20;
+      const free = b => !tags.some(o => b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]);
+      const spots = [[qx - w / 2, qy - 36], [qx - w / 2, qy + 16], [qx + 18, qy - h / 2], [qx - 18 - w, qy - h / 2]].map(([x, y]) => [clamp(x, 4, W - w - 4), clamp(y, top, H - h - 4), w, h]);
+      pinTag = spots.find(free) || spots[0]; boxes.push(pinTag, [qx - 16, qy - 16, 32, 32]);
+    }
+    tags.forEach(b => boxes.push(b));
+    /* resting positions (no drift), so a name does not hop between places while the dots breathe */
+    const dots = [...pts.values()].filter(p => P.get(p.key)[2]).map(p => scr(p.mx, p.my)), hit = (b, x, y) => x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3];
+    const order = files.map(f => ({ f, mine: [...pts.values()].filter(p => p.c.f === f.id && P.get(p.key)[2]) })).filter(o => o.mine.length).sort((a, b) => b.mine.length - a.mine.length);
+    order.forEach(({ f, mine }) => {
+      const xy = mine.map(p => scr(p.mx, p.my)), cx = xy.reduce((s2, v) => s2 + v[0], 0) / xy.length, cy = xy.reduce((s2, v) => s2 + v[1], 0) / xy.length;
+      const r = Math.max(26, xy.map(v => Math.hypot(v[0] - cx, v[1] - cy)).sort((a, b) => a - b)[Math.floor(xy.length / 2)]);
+      g.font = FONT; const tw = g.measureText(f.short).width; g.font = SMALL; const nw = g.measureText(String(mine.length)).width; const w = tw + nw + 22, h = 20;
+      let best = null;
+      for (const k of [0, .7, 1.2, 1.7, 2.3]) for (let a = 0; a < (k ? 16 : 1); a++) {
+        const th = a / 16 * Math.PI * 2, x = cx + Math.cos(th) * k * r - w / 2, y = cy + Math.sin(th) * k * r - h / 2, b = [x, y, w, h];
+        let sc = Math.hypot(x + w / 2 - cx, y + h / 2 - cy) * .03;
+        if (x < 8 || y < top || x + w > W - 8 || y + h > H - (narrow ? 8 : 30)) sc += 1e3;
+        dots.forEach(v => { if (hit([x - 3, y - 3, w + 6, h + 6], v[0], v[1])) sc += 3; });
+        boxes.forEach(o => { if (x < o[0] + o[2] && x + w > o[0] && y < o[1] + o[3] && y + h > o[1]) sc += 200; });
+        if (!best || sc < best.sc) best = { sc, b };
+      }
+      boxes.push(best.b); const [x, y] = best.b;
+      g.globalAlpha = active ? .6 : 1; g.fillStyle = 'rgba(17,19,24,.82)'; round(x, y, w, h, 6); g.fill();
+      g.fillStyle = colOf(f.id); g.font = FONT; g.fillText(f.short, x + 8, y + h / 2 + .5);
+      g.font = SMALL; g.globalAlpha = active ? .45 : .7; g.fillText(String(mine.length), x + 8 + tw + 6, y + h / 2 + .5);
+    });
+    g.globalAlpha = 1;
+    /* the pin and its threads */
+    if (pin) {
+      const [qx0, qy0] = scr(pin.mx, pin.my), k = still() ? 1 : ease((T0 - pin.t0) / 520), qx = qx0, qy = lerp(qy0 - 46, qy0, k);
+      if (scan && T0 < scan.t0 + 1400) {
+        const far = Math.max(60, ...scan.keys.map(key => { const v = P.get(key); return v ? Math.hypot(v[0] - qx0, v[1] - qy0) : 0; })), u = clamp((T0 - scan.t0) / 900, 0, 1);
+        if (u > 0 && u < 1) { g.globalAlpha = (1 - u) * .5; g.strokeStyle = '#E2623F'; g.lineWidth = 1.2; g.beginPath(); g.arc(qx0, qy0, ease(u) * far, 0, 7); g.stroke(); }
+        scan.keys.forEach((key, i) => { const v = P.get(key), a = (T0 - scan.t0 - 160 - i * 90) / 520; if (!v || a <= 0 || a >= 1) return;
+          g.globalAlpha = 1 - a; g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.4; g.beginPath(); g.arc(v[0], v[1], R + 3 + a * 6, 0, 7); g.stroke(); });
+        g.globalAlpha = 1;
+      }
+      lit.forEach((l, key) => {
+        const v = P.get(key); if (!v) return; const kk = still() ? 1 : ease((T0 - l.t0) / 560); if (kk <= 0) return;
+        g.save(); g.lineWidth = l.kind === 'quote' ? 1.6 : 1.2; g.strokeStyle = l.kind === 'quote' ? '#E2623F' : 'rgba(255,255,255,.55)';
+        if (l.kind === 'near') g.setLineDash([3, 4]);
+        g.beginPath(); g.moveTo(qx, qy); g.lineTo(lerp(qx, v[0], kk), lerp(qy, v[1], kk)); g.stroke(); g.restore();
+      });
+      lit.forEach((l, key) => {
+        const v = P.get(key); if (!v) return; const kk = still() ? 1 : ease((T0 - l.t0 - 300) / 420); if (kk <= 0) return;
+        const p = pts.get(key), r = R + 2.6 * kk;
+        g.fillStyle = colOf(p.c.f); g.beginPath(); g.arc(v[0], v[1], r, 0, 7); g.fill();
+        g.lineWidth = 2; g.strokeStyle = l.kind === 'quote' ? '#E2623F' : 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(v[0], v[1], r + 2.5, 0, 7); g.stroke();
+        if (l.kind === 'quote' && !AG.calm && !AG.quick) {   /* a ring that spreads from a quoted passage now and then */
+          const ph = ((T0 - l.t0) % 2400) / 2400; g.globalAlpha = (1 - ph) * .5; g.beginPath(); g.arc(v[0], v[1], r + 3 + ph * 14, 0, 7); g.stroke(); g.globalAlpha = 1;
+        }
+        tag('¶' + l.para, v[0] + r + 6, v[1], l.kind === 'quote' ? '#F3B29E' : 'rgba(255,255,255,.75)');
+      });
+      g.globalAlpha = k; g.strokeStyle = '#E2623F'; g.fillStyle = '#E2623F'; g.lineWidth = 2;
+      g.beginPath(); g.arc(qx, qy, 8, 0, 7); g.stroke(); g.beginPath(); g.arc(qx, qy, 2.6, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(qx - 13, qy); g.lineTo(qx - 9.5, qy); g.moveTo(qx + 9.5, qy); g.lineTo(qx + 13, qy); g.moveTo(qx, qy - 13); g.lineTo(qx, qy - 9.5); g.moveTo(qx, qy + 9.5); g.lineTo(qx, qy + 13); g.stroke();
+      if (pinTag) tag(pin.label, pinTag[0] + 6, pinTag[1] + pinTag[3] / 2 + (qy - qy0), '#F6C9BB', true);
+      g.globalAlpha = 1;
+    }
+    /* the passage looked at, and the one under the mouse */
+    [[focus && focus.key, '#FFFFFF'], [hover, 'rgba(255,255,255,.85)']].forEach(([key, c]) => {
+      const v = key && P.get(key); if (!v) return; g.lineWidth = 1.5; g.strokeStyle = c; g.beginPath(); g.arc(v[0], v[1], R + 6, 0, 7); g.stroke();
+    });
+  }
+  /* a small label on a dark backing, so it reads over the dots */
+  function tag(text, x, y, col, big) {
+    g.font = big ? FONT : SMALL; const w = g.measureText(text).width, h = big ? 20 : 16;
+    g.fillStyle = 'rgba(15,17,21,.86)'; round(x - 4, y - h / 2, w + 8, h, 4); g.fill();
+    g.fillStyle = col; g.textBaseline = 'middle'; g.fillText(text, x, y + .5);
+  }
+  function round(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+  return { mount, setLib, question, light, setFocus, clear, landed, pos, draw: () => draw(), set onFrame(f) { onFrame = f; }, onPick: null, onHover: null,
+    get busy() { return now() < busyUntil && !still(); }, get size() { return [W, H]; } };
+})();
+
+'use strict';
+/* Folio: the page. Files on the left, the knowledge map in the middle, questions on the right (on a phone: the map on top, questions and
+   files under it). Everything the page says about the files comes from FOE; the words around the quotes come from words.py. */
+const FO = { files: [], lib: null, libv: 0, msgs: [], busy: false, ready: false, on: false, tab: 'ask', paste: false, peek: null, uid: 0, pasted: 0,
+  last: null, done: '', ms: 0, shown: null };
+const FO_COLS = { hb: ['#8DB0D6', '#3D648C'], mn: ['#A7BF86', '#557038'], ct: ['#D8B270', '#86611F'] };
+const FO_MORE = [['#C6A2D3', '#7A5687'], ['#7EC4BC', '#2F756E'], ['#D7CB8E', '#6B6430'], ['#9FB5E0', '#3F5C96'], ['#D9A0A8', '#8E4B55'], ['#B8C7A0', '#566B3A'], ['#E0B98F', '#875B2E'], ['#A9A3C9', '#544D7E']];
+const FO_QS = ['fo.q1', 'fo.q2', 'fo.q3', 'fo.q4'];
+const foCols = () => { const o = Object.assign({}, FO_COLS); FO.files.forEach(f => { if (f.own) o[f.id] = FO_MORE[f.slot % FO_MORE.length]; }); return o; };
+const foFile = id => FO.files.find(f => f.id === id);
+const foDeep = id => (foCols()[id] || ['#999', '#6b6b6b'])[1];
+const foU = (name, n) => T('fo.u_' + name + (n === 1 ? '1' : ''));
+const foC = n => num(n) + ' ' + foU('chunk', n);   /* "8 chunks", "1 chunk" */
+const foStamp = c => (c.sec ? '§' + c.sec + ' ' : '') + '¶' + c.para;
+const foSec = c => c.sec ? T('fo.sec', { n: c.sec, t: c.stitle }) : '';
+const foPct = x => Math.round(x * 100);
+const foJoin = names => { const w = AG.lang === 'zh' ? names.map(n => '《' + n + '》') : names; return w.length < 2 ? w.join('') : w.slice(0, -1).join(AG.lang === 'zh' ? '、' : ', ') + (AG.lang === 'zh' ? '' : ' ') + T('fo.and') + (AG.lang === 'zh' ? '' : ' ') + w[w.length - 1]; };
+const foBundled = () => DATA.docs[AG.lang].map(d => FOE.file(d));
+const foTravel = () => ({ name: DATA.travel[AG.lang].name, text: DATA.travel[AG.lang].text });
+const foMark = '<svg class="fo-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#15171C"/><circle cx="7.5" cy="8.5" r="1.8" fill="#8DB0D6"/><circle cx="16" cy="7" r="1.8" fill="#A7BF86"/><circle cx="9" cy="16.5" r="1.8" fill="#D8B270"/><circle cx="16.5" cy="15.5" r="2.4" fill="#E2623F"/></svg>';
+
+/* ---------- the shell ---------- */
+function render() {
+  const app = $('#app'); app.dataset.tab = FO.tab;
+  app.innerHTML = `
+  <header class="fo-top">
+    <div class="fo-brand">${foMark}<b>${esc(T('fo.brand'))}</b><span class="fo-tag">${esc(T('fo.tag'))}</span></div>
+    <div class="fo-stats" id="foStats" aria-live="polite"></div>
+  </header>
+  <aside class="fo-lib" id="foLib" aria-label="${esc(T('fo.files'))}"></aside>
+  <section class="fo-mapw" id="foMap" aria-label="${esc(T('fo.map'))}">
+    <canvas id="foCv" role="img" aria-label="${esc(T('fo.map') + ': ' + T('fo.map_sub'))}"></canvas>
+    <div class="fo-maphead"><b>${esc(T('fo.map'))}</b><span id="foMapSub">${esc(T('fo.map_sub'))}</span></div>
+    <p class="fo-axis">${esc(T('fo.axis'))}</p>
+    <div class="fo-tip" id="foTip" hidden></div>
+    <div class="fo-peek" id="foPeek" hidden></div>
+    <div class="fo-over" id="foOver" hidden><span>${I('upload')}${esc(T('fo.over'))}</span></div>
+  </section>
+  <nav class="fo-tabs" role="group">
+    <button type="button" data-a="tab:ask" aria-pressed="${FO.tab === 'ask'}">${I('chat', 's')}${esc(T('fo.ask'))}</button>
+    <button type="button" data-a="tab:files" aria-pressed="${FO.tab === 'files'}">${I('docs', 's')}${esc(T('fo.files'))} <span class="fo-tabn" id="foTabN"></span></button>
+  </nav>
+  <section class="fo-chat" aria-label="${esc(T('fo.ask'))}">
+    <div class="fo-head"><b>${esc(T('fo.ask'))}</b><span>${esc(T('fo.ask_sub'))}</span></div>
+    <div class="fo-log" id="foLog" aria-live="polite"></div>
+    <form class="fo-in" id="foIn"><input id="foQ" autocomplete="off" placeholder="${esc(T('fo.ph'))}" aria-label="${esc(T('fo.ph'))}"><button type="submit" id="foSend" aria-label="${esc(T('k.send'))}">${I('send')}</button></form>
+  </section>`;
+  $('#foIn').addEventListener('submit', e => { e.preventDefault(); const q = $('#foQ').value.trim(); if (q && !FO.busy) { $('#foQ').value = ''; ask(q); } });
+  FOMAP.mount($('#foMap'));
+  FOMAP.onPick = k => peek(k);
+  FOMAP.onHover = (k, p) => tip(k, p);
+  FOMAP.onFrame = () => { const t = performance.now(); if (t - (FO._ft || 0) < 90) return; FO._ft = t; FO.shown = FOMAP.busy ? FOMAP.landed() : null; paintStats(); paintCounts(); };
+  paintStats(); paintLib(); paintLog();
+}
+
+function paintStats() {
+  const el = $('#foStats'); if (!el) return; const L = FO.lib, sh = FO.shown;
+  const c = sh ? Object.values(sh).reduce((s, n) => s + n, 0) : L ? L.chunks.length : 0;
+  const ms = Math.max(1, Math.round(FO.ms)), terms = L ? L.terms : 0;
+  el.innerHTML = [[FO.files.length, 'file'], [c, 'chunk'], [terms, 'term'], [ms, 'ms']]
+    .map(([n, u]) => `<span class="fo-stat" data-k="${u}"><b class="ag-num">${num(n)}</b> ${esc(foU(u, n))}</span>`).join('');
+  const tn = $('#foTabN'); if (tn) tn.textContent = FO.files.length;
+}
+function fileMeta(f) {
+  const n = FO.shown ? (FO.shown[f.id] || 0) : FO.lib && FO.lib.byFile.get(f.id) ? FO.lib.byFile.get(f.id).length : 0;
+  return [[n, 'chunk'], [f.words, 'word']].map(([v, u]) => `${num(v)} ${foU(u, v)}`).join(' · ');
+}
+function paintCounts() { FO.files.forEach(f => { const el = $(`#foFm-${f.id}`); if (el) el.textContent = fileMeta(f); }); }
+function paintLib() {
+  const el = $('#foLib'); if (!el) return; const cols = foCols(), missing = foBundled().filter(d => !foFile(d.id));
+  el.innerHTML = `
+    <div class="fo-head"><b>${esc(T('fo.files'))}</b><span class="ag-num">${FO.files.length}</span></div>
+    <ul class="fo-files">${FO.files.map(f => `
+      <li class="fo-file${f.own ? ' own' : ''}" style="--dc:${cols[f.id][1]}" id="foF-${f.id}">
+        <span class="fo-sw" aria-hidden="true"></span>
+        <div class="fo-fi"><b class="fo-fn" data-clip-ok${f.own ? ' data-cjk-ok' : ''} title="${esc(f.name)}">${esc(f.name)}</b>
+          <span class="fo-fl">${f.own ? `<span class="fo-own">${esc(T('fo.mine'))}</span>` : ''}<span class="fo-fm" id="foFm-${f.id}">${esc(fileMeta(f))}</span></span></div>
+        <button type="button" class="fo-del" data-a="del:${f.id}" aria-label="${esc(T('fo.del') + ' ' + f.name)}" title="${esc(T('fo.del'))}">${I('trash', 's')}</button>
+      </li>`).join('')}</ul>
+    ${missing.length ? `<button type="button" class="fo-link" data-a="restore">${I('undo', 's')}${esc(T('fo.restore'))}</button>` : ''}
+    <div class="fo-drop" id="foDrop">
+      ${I('upload')}
+      <b>${esc(T('fo.drop'))}</b><span>${esc(T('fo.drop_sub'))}</span>
+      <div class="fo-btns">
+        <label class="fo-btn">${I('docs', 's')}${esc(T('fo.pick'))}<input type="file" id="foFile" accept=".txt,.md,.markdown,.csv,text/plain,text/markdown,text/csv" multiple></label>
+        <button type="button" class="fo-btn" data-a="paste" aria-pressed="${FO.paste}">${I('edit', 's')}${esc(T('fo.paste'))}</button>
+      </div>
+      ${FO.paste ? `<div class="fo-pastebox"><textarea id="foPaste" rows="4" placeholder="${esc(T('fo.paste_ph'))}" aria-label="${esc(T('fo.paste'))}"></textarea>
+        <button type="button" class="fo-btn go" data-a="addpaste">${I('plus', 's')}${esc(T('fo.add'))}</button></div>` : ''}
+    </div>`;
+  el.insertAdjacentHTML('beforeend', `<section class="fo-pipe" aria-label="${esc(T('fo.pipe'))}"><b>${esc(T('fo.pipe'))}</b><ol>${[
+      ['scissors', 'fo.p1', T('fo.p1d', { n: FOE.CHUNK })], ['hash', 'fo.p2', T('fo.p2d')], ['map', 'fo.p3', T('fo.p3d')],
+      ['filter', 'fo.p4', T('fo.p4d', { g: foPct(FOE.GATE) })], ['quote', 'fo.p5', T('fo.p5d')]]
+    .map(([ic, k, d]) => `<li>${I(ic, 's')}<span><b>${esc(T(k))}</b>${esc(d)}</span></li>`).join('')}</ol></section>`);
+  $('#foFile').addEventListener('change', e => { const fl = [...e.target.files]; e.target.value = ''; addFiles(fl); });
+}
+
+/* ---------- the conversation ---------- */
+function paintLog() {
+  const el = $('#foLog'); if (!el) return;
+  el.innerHTML = FO.msgs.map((m, i) => msgHTML(m, i)).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function paintMsg(m) {
+  const i = FO.msgs.indexOf(m), el = $(`#foLog [data-m="${i}"]`); if (!el) return paintLog();
+  el.outerHTML = msgHTML(m, i); const log = $('#foLog'); log.scrollTop = log.scrollHeight;
+}
+function msgHTML(m, i) {
+  if (m.who === 'me') return `<div class="fo-msg me" data-m="${i}" data-cjk-ok>${esc(m.text)}</div>`;
+  if (m.kind === 'hi') return `<div class="fo-msg ai hi" data-m="${i}"><p>${esc(T('fo.hi'))}</p>
+    <div class="fo-try"><span>${esc(T('fo.try'))}</span><div class="fo-chips" data-scroll-x>${FO_QS.map((k, j) => `<button type="button" class="fo-chip" data-a="try:${j}">${esc(T(k))}</button>`).join('')}</div></div>
+    <p class="fo-demo">${esc(T('fo.demo'))}</p></div>`;
+  const steps = m.steps.length ? `<ol class="fo-steps">${m.steps.map(s => `<li class="${s.cls || ''}">${I(s.icon, 's')}<span>${esc(s.t)}</span></li>`).join('')}</ol>` : '';
+  if (m.kind === 'work') return `<div class="fo-msg ai" data-m="${i}">${steps}</div>`;
+  if (m.kind === 'vague' || m.kind === 'nolib') return `<div class="fo-msg ai" data-m="${i}"><p class="fo-lead">${esc(T(m.kind === 'vague' ? 'fo.vague' : 'fo.nolib'))}</p></div>`;
+  const r = m.res, lead = `<p class="fo-lead" id="foLead${i}">${m.stage > 0 ? esc(m.lead) : ''}</p>`;
+  if (m.kind === 'none') {
+    const fresh = m.libv !== FO.libv;
+    return `<div class="fo-msg ai none" data-m="${i}">${steps}${lead}${m.stage > 1 ? `
+      <p class="fo-sub">${esc(T(r.near.length > 1 ? 'fo.none_sub' : 'fo.none_sub1', { g: foPct(r.gate) }))}</p>
+      <ul class="fo-near">${r.near.map((h, j) => nearHTML(h, i, j)).join('')}</ul>
+      <p class="fo-sub">${esc(T('fo.none_tail'))}</p>
+      ${fresh ? `<button type="button" class="fo-again" data-a="again:${i}">${I('refresh', 's')}${esc(T('fo.again'))}</button>` : ''}
+      ${howHTML(m)}` : ''}</div>`;
+  }
+  return `<div class="fo-msg ai" data-m="${i}">${steps}${lead}${r.quotes.slice(0, Math.max(0, m.stage - 1)).map((q, j) => quoteHTML(q, i, j)).join('')}${m.stage > r.quotes.length ? howHTML(m) : ''}</div>`;
+}
+/* a quote: the passage word for word, the sentence that answers in full ink, the question's words marked, and where it is */
+function quoteHTML(q, i, j) {
+  const c = q.c, f = foFile(c.f) || { short: '—', own: false, id: c.f }, own = f.own ? ' data-cjk-ok' : '';
+  const k = q.text.indexOf(q.key), parts = k >= 0 && q.key !== q.text ? [q.text.slice(0, k), q.key, q.text.slice(k + q.key.length)] : ['', q.text, ''];
+  const terms = markTerms(q.hits, q.text);
+  const body = parts.map((s, n) => s ? (n === 1 ? `<span class="fo-key">${E.mark(s, terms)}</span>` : E.mark(s, terms)) : '').join('');
+  return `<figure class="fo-quote" style="--dc:${foDeep(c.f)}"><blockquote class="fo-src"${own}>${body}</blockquote>
+    <figcaption><button type="button" class="fo-cite" data-a="cite:${i}:${j}"${own}><span class="fo-n">${j + 1}</span><span class="fo-cf">${esc(f.short)}</span><span class="fo-cn">${esc(foStamp(c))}</span></button></figcaption></figure>`;
+}
+function nearHTML(h, i, j) {
+  const c = h.c, f = foFile(c.f) || { short: '—', own: false }, own = f.own ? ' data-cjk-ok' : '', t = c.text, cut = /[一-鿿]/.test(t) ? 64 : 140;
+  return `<li style="--dc:${foDeep(c.f)}"><button type="button" class="fo-cite" data-a="near:${i}:${j}"${own}><span class="fo-cf">${esc(f.short)}</span><span class="fo-cn">${esc(foStamp(c))}</span></button>
+    <span class="fo-pct ag-num">${foPct(h.cov)}%</span><p class="fo-src"${own}>${esc(t.length > cut ? t.slice(0, cut).trim() + '…' : t)}</p></li>`;
+}
+function howHTML(m) {
+  const r = m.res, cjk = /[一-鿿]/.test(m.q) ? ' data-cjk-ok' : '';
+  return `<details class="fo-how"><summary>${esc(T('fo.how'))}</summary><ol>
+    <li>${esc(T('fo.t1', { c: foC(r.n), ms: Math.max(1, Math.round(r.ms)) }))}</li>
+    <li>${esc(T('fo.t2'))} <span class="fo-qm"${cjk}>${E.mark(m.q, r.terms)}</span></li>
+    <li>${esc(T('fo.t3'))}<ul class="fo-rank">${r.hits.slice(0, 5).map(h => { const f = foFile(h.c.f) || { short: '—', own: false }; return `<li style="--dc:${foDeep(h.c.f)}"${f.own ? ' data-cjk-ok' : ''}><span class="fo-cn">${esc(foStamp(h.c))}</span><span class="fo-rf">${esc(f.short)}</span><span class="ag-num">${h.s.toFixed(1)} · ${foPct(h.cov)}%</span></li>`; }).join('')}</ul></li>
+    <li>${esc(T(r.ok ? 'fo.t4y' : 'fo.t4n', { p: foPct(r.conf), g: foPct(r.gate) }))}</li>
+    ${r.ok ? `<li>${esc(T('fo.t5'))}</li>` : ''}</ol></details>`;
+}
+/* the words to mark in a quote: Chinese pairs (a lone character would light up everywhere), Latin words and the forms that share their root */
+function markTerms(hits, text) {
+  const out = hits.filter(t => !/[一-鿿]/.test(t) || t.length > 1);
+  if (!hits.some(t => /[一-鿿]/.test(t))) { const rs = new Set(hits.map(FOE.root)); E.tok(text).forEach(w => { if (!/[一-鿿]/.test(w) && rs.has(FOE.root(w))) out.push(w); }); }
+  return [...new Set(out)];
+}
+
+/* ---------- asking ---------- */
+const step = async (m, icon, t, cls) => { m.steps.push({ icon, t, cls }); paintMsg(m); await AG.sleep(680); };
+async function ask(q) {
+  if (FO.busy) return; FO.busy = true; peek(null); setTab('ask');
+  const send = $('#foSend'); if (send) send.disabled = true;
+  FO.msgs.push({ who: 'me', text: q });
+  const m = { who: 'a', kind: 'work', steps: [], q, libv: FO.libv, stage: 0 }; FO.msgs.push(m); paintLog();
+  const gone = () => !FO.msgs.includes(m);   /* the conversation was cleared (a language switch) while this answer was being written */
+  try {
+    if (!FO.lib || !FO.lib.chunks.length) { m.kind = 'nolib'; paintMsg(m); return; }
+    const r = FOE.ask(FO.lib, q); m.res = r;
+    await step(m, 'search', T('fo.w_search', { c: foC(r.n) })); if (gone()) return;
+    m.steps[0].t += ' · ' + Math.max(1, Math.round(r.ms)) + ' ' + foU('ms', 2);
+    if (!r.terms.length) { m.kind = 'vague'; paintMsg(m); return; }
+    FOMAP.question(r, T('fo.you_q'));
+    await step(m, 'filter', T('fo.w_weigh')); if (gone()) return;
+    m.steps[1] = { icon: r.ok ? 'check' : 'x', t: T('fo.match', { p: foPct(r.conf) }) + ' · ' + T('fo.gate', { p: foPct(r.gate) }), cls: r.ok ? 'ok' : 'no' };
+    if (r.ok) {
+      await step(m, 'quote', T('fo.w_quote')); if (gone()) return;
+      const ok = r.quotes.filter(x => x.text && x.c.text.includes(x.text)).length;   /* each quote, found word for word in the passage it came from */
+      m.steps[2] = { icon: 'quote', t: ok === 1 ? T('fo.verb1') : T('fo.verb', { n: ok }), cls: ok === r.quotes.length ? 'ok' : 'no' };
+      m.verified = ok;
+      const fs = r.files.map(id => (foFile(id) || {}).short);
+      const q0 = r.quotes[0].c;
+      m.lead = fs.length > 1 ? T('fo.lead2', { n: fs.length, f: foJoin(fs) }) : q0.sec ? T('fo.lead1', { f: fs[0], s: foSec(q0) }) : T('fo.lead1n', { f: fs[0] });
+      m.kind = 'ans'; m.stage = 0; paintMsg(m);
+      await AG.stream($('#foLead' + FO.msgs.indexOf(m)), m.lead); if (gone()) return;
+      m.stage = 1;
+      for (const x of r.quotes) { m.stage++; paintMsg(m); FOMAP.light(x.c.key, x.c.para); await AG.sleep(900); if (gone()) return; }
+      m.stage = r.quotes.length + 1; paintMsg(m);
+      if (r.quotes.some(x => (foFile(x.c.f) || {}).own)) FO.done = 'own';
+    } else {
+      m.lead = T('fo.none'); m.kind = 'none'; m.stage = 0; paintMsg(m);
+      await AG.stream($('#foLead' + FO.msgs.indexOf(m)), m.lead);
+      m.stage = 2; paintMsg(m);
+    }
+    FO.last = r;
+  } finally { FO.busy = false; if (send) send.disabled = false; }
+}
+
+/* ---------- the passage card and the tip on the map ---------- */
+function peek(key, terms) {
+  FO.peek = key ? { key, terms: terms || [] } : null; FOMAP.setFocus(key || null);
+  const el = $('#foPeek'); if (!el) return;
+  const c = key && FO.lib && FO.lib.chunks.find(x => x.key === key), f = c && foFile(c.f);
+  if (!c || !f) { el.hidden = true; el.innerHTML = ''; return; }
+  const own = f.own ? ' data-cjk-ok' : '';
+  el.style.setProperty('--dc', foDeep(c.f)); el.hidden = false;
+  el.innerHTML = `<div class="fo-peekh"><span class="fo-sw" aria-hidden="true"></span><b${own}>${esc(f.short)}</b><span class="fo-cn">${esc(foStamp(c))}</span>
+      <button type="button" class="fo-x" data-a="unpeek" aria-label="${esc(T('k.close'))}">${I('close', 's')}</button></div>
+    ${c.stitle ? `<p class="fo-peeks"${own}>${esc(foSec(c))}</p>` : ''}<p class="fo-src"${own}>${E.mark(c.text, markTerms(FO.peek.terms, c.text))}</p>`;
+}
+function tip(key, p) {
+  const el = $('#foTip'); if (!el) return;
+  const c = key && FO.lib && FO.lib.chunks.find(x => x.key === key), f = c && foFile(c.f);
+  if (!c || !f || !p) { el.hidden = true; return; }
+  const own = f.own ? ' data-cjk-ok' : '', cut = /[一-鿿]/.test(c.text) ? 54 : 110;
+  el.innerHTML = `<b${own}>${esc(f.short)} <span class="fo-cn">${esc(foStamp(c))}</span></b><span${own}>${esc(c.text.length > cut ? c.text.slice(0, cut).trim() + '…' : c.text)}</span>`;
+  el.style.setProperty('--dc', foCols()[c.f][0]); el.hidden = false;
+  const [W, H] = FOMAP.size, w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = clamp(p[0] + 14, 8, W - w - 8) + 'px'; el.style.top = clamp(p[1] - h - 12, 8, H - h - 8) + 'px';
+}
+
+/* ---------- the library: building it, adding to it, taking from it ---------- */
+function srcFor(id, at) {
+  if (at) return at;
+  const map = $('#foMap'), row = $('#foF-' + id), [W] = FOMAP.size;
+  if (map && row && row.offsetParent && getComputedStyle($('#foLib')).display !== 'none') { const a = map.getBoundingClientRect(), b = row.getBoundingClientRect(); return [-14, clamp(b.top + b.height / 2 - a.top, 0, a.height)]; }
+  return [W * .5, -14];
+}
+function rebuild(o = {}) {
+  const t0 = o.t0 || performance.now();
+  FO.lib = FOE.build(FO.files, o.fresh ? null : FO.lib); FO.libv++; FO.ms = performance.now() - t0;
+  paintLib();
+  const from = {}; (o.fly || []).forEach(id => { from[id] = srcFor(id, o.at); });
+  const done = FOMAP.setLib(FO.lib, { cols: foCols(), from, per: o.per, delay: o.delay, reset: o.fresh });
+  FO.shown = FOMAP.busy ? FOMAP.landed() : null;
+  paintStats(); paintCounts();
+  /* answers that said "not written" can now be asked again */
+  FO.msgs.forEach(m => { if (m.kind === 'none') paintMsg(m); });
+  return done.then(() => { FO.shown = null; paintStats(); paintCounts(); });
+}
+async function addTexts(items, at, notes = []) {
+  const t0 = performance.now(), fs = [];
+  for (const x of items) {
+    const f = FOE.file({ id: 'u' + (FO.uid + 1), name: x.name, text: x.text, own: true });
+    if (!f.secs.length) { notes.push(T('fo.nowords', { f: x.name })); continue; }
+    FO.uid++; f.slot = FO.uid - 1; fs.push(f);
+  }
+  if (!fs.length) { if (notes.length) AG.toast(notes.join('\n'), 3600); return; }
+  FO.files.push(...fs);
+  const p = rebuild({ fly: fs.map(f => f.id), at, t0, per: 60, delay: 120 });
+  /* one note for the whole drop: what went in, and anything that did not */
+  AG.toast(fs.map(f => T('fo.added', { f: f.short, c: foC(FO.lib.byFile.get(f.id).length), ms: Math.max(1, Math.round(FO.ms)) })).concat(notes).join('\n'), 3200 + notes.length * 800);
+  $('#foMapSub').textContent = T('fo.ready');
+  await p;
+}
+async function addFiles(list, at) {
+  const ok = [], notes = []; let mine = FO.files.filter(f => f.own).length;
+  for (const file of list) {
+    if (!/\.(txt|md|markdown|csv)$/i.test(file.name) && !/^text\/(plain|markdown|csv)/.test(file.type)) { notes.push(T('fo.bad', { f: file.name })); continue; }
+    if (file.size > 400 * 1024) { notes.push(T('fo.big', { f: file.name })); continue; }
+    if (mine >= 8) { notes.push(T('fo.full')); break; }
+    let text = ''; try { text = await file.text(); } catch (e) { text = ''; }
+    if (!text.trim()) { notes.push(T('fo.nowords', { f: file.name })); continue; }
+    ok.push({ name: file.name, text }); mine++;
+  }
+  if (ok.length) await addTexts(ok, at, notes); else if (notes.length) AG.toast(notes.join('\n'), 3600);
+}
+function setTab(t) {
+  FO.tab = t; const app = $('#app'); if (!app) return; app.dataset.tab = t;
+  $$('.fo-tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === 'tab:' + t));
+}
+/* files dropped anywhere on the page: read from dataTransfer.files */
+(() => {
+  let depth = 0;
+  const files = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+  const over = on => { const el = $('#foOver'); if (el) el.hidden = !on; };
+  document.addEventListener('dragenter', e => { if (!files(e)) return; e.preventDefault(); depth++; over(true); });
+  document.addEventListener('dragover', e => { if (!files(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; over(true); });
+  document.addEventListener('dragleave', e => { if (!files(e)) return; depth = Math.max(0, depth - 1); if (!depth) over(false); });
+  document.addEventListener('drop', e => {
+    if (!files(e)) return; e.preventDefault(); depth = 0; over(false);
+    const map = $('#foMap'), r = map && map.getBoundingClientRect();
+    /* the chunks fly out from where the file was let go; a drop with no point (a script) lets go over the middle of the map */
+    const inMap = r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    const at = !r ? null : (e.clientX || e.clientY) ? (inMap ? [e.clientX - r.left, e.clientY - r.top] : null) : [r.width / 2, Math.min(r.height / 2, 22)];
+    addFiles([...e.dataTransfer.files], at);
+  });
+})();
+
+/* ---------- actions ---------- */
+AG.on('tab', (b, t) => setTab(t));
+AG.on('try', (b, j) => ask(T(FO_QS[+j])));
+AG.on('again', (b, i) => { const m = FO.msgs[+i]; if (m) ask(m.q); });
+AG.on('cite', (b, a) => { const [i, j] = a.split(':').map(Number), m = FO.msgs[i], x = m && m.res && m.res.quotes[j]; if (!x) return;
+  if (!FO.lib.chunks.some(c => c.key === x.c.key)) { AG.toast(T('fo.gone')); return; } peek(x.c.key, x.hits); });
+AG.on('near', (b, a) => { const [i, j] = a.split(':').map(Number), m = FO.msgs[i], h = m && m.res && m.res.near[j]; if (!h) return;
+  if (!FO.lib.chunks.some(c => c.key === h.c.key)) { AG.toast(T('fo.gone')); return; } peek(h.c.key, FOE.qterms(m.q, FO.lib.ix).filter(t => new Set(E.tok(h.c.text)).has(t))); });
+AG.on('unpeek', () => peek(null));
+AG.on('del', (b, id) => {
+  const f = foFile(id); if (!f || FO.busy) return; const n = (FO.lib.byFile.get(id) || []).length;
+  FO.files = FO.files.filter(x => x !== f); FOMAP.clear(); peek(null); rebuild(); AG.toast(T('fo.removed', { f: f.short, c: foC(n) }));
+});
+AG.on('restore', () => {
+  const back = foBundled().filter(d => !foFile(d.id)); if (!back.length) return;
+  const order = ['hb', 'mn', 'ct']; FO.files = FO.files.concat(back).sort((a, b) => (a.own ? 9 : order.indexOf(a.id)) - (b.own ? 9 : order.indexOf(b.id)));
+  rebuild({ fly: back.map(f => f.id), per: 20 });
+});
+AG.on('paste', () => { FO.paste = !FO.paste; paintLib(); const t = $('#foPaste'); if (t) t.focus(); });
+AG.on('addpaste', () => {
+  const t = $('#foPaste'), text = t ? t.value.trim() : ''; if (!text) { if (t) t.focus(); return; }
+  FO.pasted++; FO.paste = false; addTexts([{ name: T('fo.pasted', { n: FO.pasted }), text }]);
+});
+AG.onLang(() => { if (!FO.on) return; const own = FO.files.filter(f => f.own); FO.files = foBundled().concat(own); FO.msgs = [{ who: 'a', kind: 'hi' }]; FO.peek = null; render(); start(); });
+
+/* ---------- start: cut, index and map the sample files, then place the chunks one by one ---------- */
+function start() {
+  FO.on = true; if (!FO.msgs.length) FO.msgs = [{ who: 'a', kind: 'hi' }];
+  if (!FO.files.length) FO.files = foBundled();
+  FO.ready = false; paintLog();
+  const sub = $('#foMapSub');
+  const p = rebuild({ fresh: true, fly: FO.files.map(f => f.id), per: 26, delay: 250 });
+  if (sub) sub.textContent = T('fo.placing', { ms: Math.max(1, Math.round(FO.ms)) });
+  p.then(() => { FO.ready = true; const s = $('#foMapSub'); if (s) s.textContent = T('fo.ready'); });
+}
+
+/* ---------- the engine's own checks ---------- */
+AG.selfcheck = () => {
+  const L = AG.lang, ex = DATA.expect[L], base = foBundled(), tr = FOE.file(Object.assign({ id: 'tr', own: true }, foTravel()));
+  const lib0 = FOE.build(base), lib1 = FOE.build(base.concat([tr]), lib0), lib2 = FOE.build(base, lib1);
+  const a1 = FOE.ask(lib0, T('fo.q1')), a2 = FOE.ask(lib0, T('fo.q2')), a3 = FOE.ask(lib0, T('fo.q3')), a3b = FOE.ask(lib1, T('fo.q3')), a4 = FOE.ask(lib1, T('fo.q4')), a3c = FOE.ask(lib2, T('fo.q3'));
+  const q1 = a1.quotes[0] || { c: {}, text: '' }, q3 = a3b.quotes[0] || { c: {}, text: '' };
+  /* the travel rules counted another way: paragraphs that are not headings */
+  const paras = foTravel().text.split(/\n\s*\n/).map(s => s.trim()).filter(s => s && !/^#/.test(s)).length;
+  /* the map: finite, and one file's dots closer together than dots of different files */
+  const P = lib1.P, C = lib1.chunks; let wi = 0, wn = 0, bi = 0, bn = 0;
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const d = Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); if (C[i].f === C[j].f) { wi += d; wn++; } else { bi += d; bn++; } }
+  const finite = P.every(p => p.length === 2 && p.every(Number.isFinite)) && a1.pos.every(Number.isFinite);
+  /* the pin: nearer the passage it quotes than most dots on the map are to it */
+  const dq = P.map(p => Math.hypot(p[0] - a3b.pos[0], p[1] - a3b.pos[1])).sort((a, b) => a - b), qi = C.findIndex(c => c.key === q3.c.key);
+  const qd = qi >= 0 ? Math.hypot(P[qi][0] - a3b.pos[0], P[qi][1] - a3b.pos[1]) : Infinity, rank = dq.filter(d => d < qd).length / dq.length;
+  /* every quote copied word for word: the four tour answers, and every answer on the page */
+  const shown = FO.msgs.filter(m => m.res && m.res.ok);
+  const quotes = [a1, a2, a3b].flatMap(a => a.quotes.map(x => [x, a === a3b ? lib1 : lib0])).concat(shown.flatMap(m => m.res.quotes.map(x => [x, null])));
+  const verb = quotes.filter(([x, lib]) => (lib ? lib.chunks[x.c.id].text : x.c.text).includes(x.text) && x.text.length > 0).length;
+  /* the numbers on the screen are the library's */
+  const st = $('#foStats [data-k="chunk"] b'), onScreen = st ? parseInt(st.textContent.replace(/,/g, ''), 10) : -1;
+  const rows = FO.files.every(f => { const el = $('#foFm-' + f.id); return !el || el.textContent.startsWith(num((FO.lib.byFile.get(f.id) || []).length) + ' '); });
+  return [
+    ['handbook question: the first quote is the handbook paragraph with the answer', a1.ok && q1.c.f === 'hb' && q1.text.includes(ex.q1), [foPct(a1.conf), q1.c.key]],
+    ['cross-file question: the answer quotes two different files', a2.ok && a2.files.length >= 2, a2.files],
+    ['not in the files: the gym question and the hotel question (before the travel rules) score under the gate', !a4.ok && a4.conf < FOE.GATE && !a3.ok && a3.conf < FOE.GATE, [foPct(a4.conf), foPct(a3.conf), foPct(FOE.GATE)]],
+    ['after the travel rules are added the hotel question is answered from them, with the limit in the quote', a3b.ok && q3.c.f === 'tr' && q3.text.includes(ex.q3), [foPct(a3b.conf), q3.c.key]],
+    ['the dropped file becomes one chunk per paragraph, and the map holds every chunk', lib1.byFile.get('tr').length === paras && P.length === C.length && C.length === lib0.chunks.length + paras, [lib1.byFile.get('tr').length, paras, C.length]],
+    ['map positions are finite, and dots of one file sit closer together than dots of different files', finite && wi / wn < bi / bn, [+(wi / wn).toFixed(4), +(bi / bn).toFixed(4)]],
+    ['the question lands closer to its quoted passage than most dots do', rank < .25, +rank.toFixed(3)],
+    ['every quote is found word for word in its chunk', quotes.length > 0 && verb === quotes.length, [verb, quotes.length]],
+    ['removing the file takes exactly its chunks off, and the answer goes with it', lib2.chunks.length === lib0.chunks.length && !lib2.chunks.some(c => c.f === 'tr') && !a3c.ok, [lib2.chunks.length, foPct(a3c.conf)]],
+    ['the chunk counts on the screen are the library’s', onScreen === FO.lib.chunks.length && rows, [onScreen, FO.lib.chunks.length]],
+  ];
+};
+
+/* ---------- the tour: three questions, a dropped file, the question again ---------- */
+async function tourAsk(q) {
+  if (FO.tab !== 'ask') await A.tap('[data-a="tab:ask"]');
+  await A.type('#foQ', q, { cps: 13 });
+  await A.tap('#foSend', { after: 200 });
+  await A.until(() => !FO.busy, 30000, 'the answer');
+}
+const lastOf = s => () => { const all = $$(s); return all[all.length - 1]; };
+AG.boot({ id: 'agent-folio',
+  init: async () => { render(); start(); },
+  jumps: {
+    answer: async () => { await ask(T('fo.q1')); },
+    cite: async () => { await ask(T('fo.q1')); AG.acts.cite(null, (FO.msgs.length - 1) + ':0'); },
+    cross: async () => { await ask(T('fo.q2')); },
+    none: async () => { await ask(T('fo.q3')); },
+    dropped: async () => { await ask(T('fo.q3')); await addTexts([foTravel()]); },
+    own: async () => { await ask(T('fo.q3')); await addTexts([foTravel()]); await ask(T('fo.q3')); },
+    files: async () => { setTab('files'); FO.paste = true; paintLib(); },
+  },
+  tour: async () => {
+    await A.until(() => FO.ready, 20000, 'the map');
+    await A.wait(2400);
+    await tourAsk(T('fo.q1'));
+    await A.wait(2600);
+    await A.tap(await A.until(lastOf('.fo-msg:last-child .fo-cite'), 6000, 'a citation'), { after: 3200 });
+    await tourAsk(T('fo.q2'));
+    await A.wait(4200);
+    await tourAsk(T('fo.q3'));
+    await A.wait(4200);
+    const tr = foTravel();
+    await A.drop('#foMap', [{ name: tr.name, text: tr.text, type: 'text/markdown' }], { ms: 800, after: 300 });
+    await A.until(() => FO.files.some(f => f.own) && !FOMAP.busy, 15000, 'the new file on the map');
+    await A.wait(2400);
+    await A.tap(await A.until(lastOf('.fo-again'), 6000, 'ask again'), { after: 200 });
+    await A.until(() => !FO.busy && FO.done === 'own', 30000, 'the answer from the new file');
+    await A.wait(4400);
+  },
+  end: () => FO.done === 'own' });
+
+</script>
+</body>
+</html>

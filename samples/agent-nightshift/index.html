@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0E14">
+<title>值夜 Nightshift · 网店的夜班智能体</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0E14'/%3E%3Cpath d='M22.5 18.6A8 8 0 0 1 13.4 9.5a8 8 0 1 0 9.1 9.1z' fill='%23F0A43A'/%3E%3C/svg%3E">
+<style>
+/* the kit's own parts: type, icons, the language buttons, the sample note, the tour's finger, marks, a toast. Each sample draws everything else. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink,#16181d);background:var(--bg,#fff);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus,var(--acc,#2f6fed));outline-offset:2px}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.i.s{width:16px;height:16px;vertical-align:-3px}
+.i.l{width:28px;height:28px}
+code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 5px;border-radius:4px;background:rgba(127,127,127,.14)}
+mark{background:var(--markbg,rgba(255,206,84,.45));color:inherit;border-radius:3px;padding:0 1px}
+.ag-num{font-variant-numeric:tabular-nums}
+
+/* the page: the sample's #app takes all the room above a slim strip (the sample note and the language buttons); inside another page (?emb=1)
+   there is no strip and #app takes everything. Samples do not set a height on #app. */
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column}
+#app{flex:1 1 0;min-height:0;position:relative}
+.ag-strip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#15171c;color:rgba(255,255,255,.8);font-size:12px;line-height:1.35}
+.ag-out{margin:0;min-width:0}
+.ag-out a{color:#fff}
+.ag-lang{display:flex;gap:2px;flex:none}
+.ag-lang button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}
+.ag-lang button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+
+/* the tour's finger */
+.ag-finger{position:fixed;left:0;top:0;z-index:80;width:28px;height:28px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(255,255,255,.55);border:2px solid rgba(18,20,26,.55);box-shadow:0 2px 10px rgba(0,0,0,.22);
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(-40px,-40px)}
+.ag-finger.on{opacity:1}
+.ag-finger.down{background:rgba(255,255,255,.85);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.22)}
+
+/* the toast */
+.ag-toast{position:fixed;left:50%;bottom:58px;z-index:70;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(92vw,520px);
+  padding:9px 14px;border-radius:10px;background:#16181d;color:#fff;font-size:13.5px;transition:opacity .2s,transform .2s}
+.ag-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* streaming text: a caret while words arrive */
+.ag-typing::after{content:"";display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;opacity:.5;animation:agcar 1s steps(2) infinite}
+@keyframes agcar{50%{opacity:0}}
+
+.ag-quick *,.ag-quick *::before,.ag-quick *::after{transition:none!important;animation-duration:0s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Nightshift: a night desk. Ink-blue dark from one neutral ramp, one sodium-lamp amber for "now" and for what waits on you, figures in mono at a
+   light weight, and the morning report as the only sheet of paper on the desk. The signature is the night ribbon: one tick per order. */
+:root{--bg:#0B0E14;--deep:#080A0F;--card:#10141C;--raise:#171C26;--ink:#E8EBF1;--sec:#A3AAB8;--mut:#7C8496;
+  --line:rgba(232,235,241,.08);--line2:rgba(232,235,241,.15);--acc:#F0A43A;--late:#E8846E;--good:#7CC6A0;
+  --paper:#F2EDE3;--pink:#1E1A15;--psec:#5B5347;--pmut:#766D60;--pline:rgba(30,26,21,.13);--pacc:#9A5705;--plate:#A3402A;--pgood:#2B714D;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;
+  --ease:cubic-bezier(.22,1,.36,1);--markbg:rgba(240,164,58,.28);--focus:#F0A43A}
+#app{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);background:var(--bg);color:var(--ink);font-size:14px;line-height:20px}
+#app p{overflow-wrap:anywhere}
+.ns-top{grid-row:1}.ns-rib{grid-row:2}.ns-tabs{grid-row:3}.ns-body{grid-row:4}
+#app mark{color:var(--ink)}
+
+/* the top: name, shop, the shop's clock */
+.ns-top{display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;background:var(--deep);border-bottom:1px solid var(--line)}
+.ns-brand{display:flex;align-items:center;gap:8px;flex:none}
+.ns-brand .i{color:var(--acc)}
+.ns-brand b{font-size:16px;line-height:20px;font-weight:500}
+.ns-brand span{font:12px/16px var(--mono);color:var(--mut);padding-top:2px}
+.ns-shop{margin:0;flex:1;min-width:0;padding-left:16px;border-left:1px solid var(--line2);color:var(--sec);font-size:13px;line-height:18px}
+.ns-clock{display:flex;align-items:baseline;gap:8px;flex:none}
+.ns-clock span{font-size:12px;color:var(--mut)}
+.ns-clock b{font:300 24px/28px var(--mono);letter-spacing:.02em}
+.ns-clock p{margin:0;white-space:nowrap}
+.ns-clock small{font:12px/16px var(--mono);color:var(--mut)}
+
+/* the night ribbon */
+.ns-rib{display:flex;align-items:flex-start;gap:16px;padding:10px 20px 2px;background:var(--deep);border-bottom:1px solid var(--line)}
+.ns-rib-n{flex:none;display:flex;flex-direction:column;width:112px}
+.ns-rib-n b{font:300 20px/24px var(--mono);color:var(--ink)}
+.ns-rib-n span{font-size:11px;line-height:14px;color:var(--mut)}
+.ns-rib-tr{position:relative;flex:1;min-width:0;height:48px}
+.ns-rib-tr svg{position:absolute;left:0;top:0;width:100%;height:28px;overflow:visible}
+.ns-rib .dawn{fill:rgba(240,164,58,.07)}
+.ns-rib .hr{stroke:rgba(232,235,241,.16);stroke-width:1;vector-effect:non-scaling-stroke}
+.ns-rib .t{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.18;transition:opacity .5s var(--ease)}
+.ns-rib .t.rd{opacity:.82}
+.ns-rib .t.cx{stroke-dasharray:2 2;opacity:.12}
+.ns-rib .t.cx.rd{opacity:.42}
+.ns-rl{position:absolute;top:32px;font:11px/14px var(--mono);color:var(--mut);transform:translateX(-50%)}
+.ns-rl0{transform:none}
+.ns-rl-end{left:auto;right:0;transform:none;color:var(--sec)}
+.ns-rl-end b{display:none;font-weight:400}
+.ns-rl-end i{font-style:normal}
+.ns-now{position:absolute;top:-4px;height:34px;width:2px;margin-left:-1px;background:var(--acc)}
+.ns-now b{position:absolute;left:6px;top:0;font:500 11px/14px var(--mono);color:var(--acc)}
+.ns-now.l b{left:auto;right:6px}
+
+/* tabs, for narrow screens */
+.ns-tabs{display:none;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.ns-tab{position:relative;flex:1;min-width:0;border:0;border-radius:8px;padding:8px 4px;background:none;color:var(--sec);font-size:13px;line-height:18px;font-weight:500;transition:background-color .15s,color .15s}
+.ns-tab[aria-pressed="true"]{background:var(--raise);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.ns-tab[aria-disabled="true"]{color:var(--mut);opacity:.55;cursor:default}
+.ns-dot{position:absolute;top:8px;margin-left:4px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+
+/* three columns */
+.ns-body{display:grid;grid-template-columns:272px minmax(0,1fr) 312px;min-height:0}
+#app[data-view="report"] .ns-body{grid-template-columns:272px minmax(0,1fr)}
+.ns-col{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--line)}
+.ns-col.ns-log,.ns-col.ns-rep{border-right:0}
+.ns-col.ns-rep{display:none}
+#app[data-view="report"] .ns-col.ns-work,#app[data-view="report"] .ns-col.ns-log{display:none}
+#app[data-view="report"] .ns-col.ns-rep{display:flex}
+.ns-col-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px;padding:0 20px;border-bottom:1px solid var(--line)}
+.ns-col-h h2{margin:0;font-size:13px;line-height:18px;font-weight:500;color:var(--sec)}
+.ns-scroll{flex:1;min-height:0;overflow:auto;padding:16px 20px 24px;scrollbar-width:thin;scrollbar-color:rgba(232,235,241,.16) transparent}
+.ns-seg{display:flex;gap:2px;margin-left:-6px;padding:2px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.ns-seg button{border:0;border-radius:6px;padding:2px 10px;background:none;color:var(--sec);font-size:12px;line-height:20px;font-weight:500}
+.ns-seg button[aria-pressed="true"]{background:var(--raise);color:var(--ink)}
+.ns-seg button[aria-disabled="true"]{opacity:.45;cursor:default}
+
+/* buttons */
+.ns-b1,.ns-b2,.ns-b3{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;border-radius:8px;font-weight:500;line-height:18px;transition:background-color .15s,border-color .15s,color .15s,transform .12s}
+.ns-b1{padding:8px 16px;border:0;background:var(--ink);color:#0B0E14}
+.ns-b1:hover{background:#fff}
+.ns-b2{padding:8px 14px;border:1px solid var(--line2);background:var(--raise);color:var(--ink)}
+.ns-b2:hover{border-color:rgba(232,235,241,.3)}
+.ns-b3{padding:8px 10px;border:0;background:none;color:var(--sec)}
+.ns-b3:hover{color:var(--ink)}
+.ns-b1:active,.ns-b2:active,.ns-st:active{transform:scale(.98)}
+.ns-b1[disabled],.ns-b2[disabled]{opacity:.4;cursor:default}
+.ns-sm{min-height:28px;padding:4px 10px;font-size:12px;gap:6px}
+
+/* left: the brief, the plan */
+.ns-ask{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.ns-ask textarea{width:100%;resize:none;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);padding:12px;font-size:15px;line-height:22px}
+.ns-ask textarea::placeholder{color:var(--mut)}
+.ns-ask textarea:focus{outline:none;border-color:rgba(240,164,58,.55)}
+.ns-ask-b{display:flex;justify-content:flex-end}
+.ns-chips p{margin:0 0 4px;color:var(--mut);font-size:12px}
+.ns-chips button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--sec);padding:10px 0;font-size:13px;line-height:18px;transition:color .15s}
+.ns-chips button:hover{color:var(--ink)}
+.ns-thread{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.ns-me,.ns-say{display:flex;flex-direction:column;gap:4px}
+.ns-me small,.ns-say small{font-size:12px;line-height:16px;color:var(--mut)}
+.ns-me p{margin:0;padding:10px 12px;border-radius:10px;background:var(--raise);font-size:15px;line-height:22px}
+.ns-say p{margin:0;color:var(--sec);font-size:13px;line-height:20px}
+.ns-say p.ns-heard{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px}
+.ns-heard span{font-size:12px;color:var(--mut)}
+.ns-heard em{font-style:normal;font-size:12px;line-height:16px;padding:2px 8px;border-radius:6px;border:1px solid var(--line2);color:var(--ink)}
+.ns-end{margin-bottom:16px}
+.ns-end p{color:var(--ink)}
+.ns-plan h3{margin:0 0 4px;font-size:12px;line-height:16px;font-weight:500;color:var(--mut)}
+.ns-plan ol{list-style:none;margin:0 0 20px;padding:0}
+.ns-plan li button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:start;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--sec);text-align:left;padding:8px 0;font-size:13px;line-height:18px}
+.ns-plan li:first-child button{border-top:0}
+.ns-plan .ns-no{line-height:18px}
+.ns-pl{display:flex;flex-direction:column;min-width:0}
+.ns-pl em{font-style:normal;font-size:11px;line-height:16px;color:var(--mut)}
+.ns-ps{display:flex;align-items:center;gap:4px;min-height:18px;font:12px/18px var(--mono);color:var(--mut)}
+.ns-plan li[data-st="run"] button,.ns-plan li[data-st="done"] button,.ns-plan li[data-st="ok"] button,.ns-plan li[data-st="wait"] button{color:var(--ink)}
+.ns-plan li[data-st="wait"] .ns-ps,.ns-plan li[data-st="wait"] .ns-pl em{color:var(--acc)}
+.ns-plan li[data-st="skip"] .ns-pl>span{text-decoration:line-through;color:var(--mut)}
+.ns-plan li[data-st="no"] .ns-ps{color:var(--late)}
+.ns-live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);animation:nslive 1.2s ease-in-out infinite}
+@keyframes nslive{50%{opacity:.25}}
+.ns-restart{margin-bottom:4px}
+.ns-demo{margin:20px 0 0;font-size:11px;line-height:16px;color:var(--mut)}
+
+/* middle: the tools at work */
+.ns-empty{margin:0 0 24px;max-width:520px;color:var(--sec)}
+.ns-h3{margin:0 0 4px;font-size:12px;line-height:16px;font-weight:500;color:var(--mut)}
+.ns-tools{list-style:none;margin:0;padding:0;max-width:520px}
+.ns-tools li{display:grid;grid-template-columns:16px 132px minmax(0,1fr);align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);color:var(--sec);font-size:13px;line-height:18px}
+.ns-tools code,.ns-sh code{background:none;padding:0;font-size:12px}
+.ns-tools code{color:var(--ink)}
+.ns-tools .i{color:var(--mut)}
+.ns-step{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:12px}
+.ns-step[data-st="wait"]{border-color:rgba(240,164,58,.32)}
+.ns-step[data-st="queue"]{background:none;margin-bottom:8px}
+.ns-step[data-st="queue"]>header{padding:8px 16px}
+.ns-step[data-st="queue"] .ns-sh b,.ns-step[data-st="queue"] .ns-when{color:var(--mut);font-weight:400}
+.ns-step>header{display:flex;align-items:flex-start;gap:10px;padding:12px 16px}
+.ns-step>header .i{color:var(--mut);margin-top:2px}
+.ns-step[data-st="run"]>header .i,.ns-step[data-st="wait"]>header .i{color:var(--acc)}
+.ns-no{flex:none;min-width:18px;font:12px/20px var(--mono);color:var(--mut)}
+.ns-sh{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.ns-sh b{font-weight:500}
+.ns-sh code{color:var(--mut)}
+.ns-step[data-st="skip"] .ns-sh b{text-decoration:line-through;color:var(--mut)}
+.ns-when{flex:none;font:12px/20px var(--mono);color:var(--sec)}
+.ns-io{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:0 16px 12px}
+.ns-k{font-size:12px;line-height:20px;color:var(--mut)}
+.ns-args{display:block;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--deep);color:var(--sec);font-size:12px;line-height:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ns-desc{margin:4px 0 0;font-size:12px;line-height:18px;color:var(--mut)}
+.ns-sum{margin:0 0 8px}
+.ns-meta{margin:8px 0 0;font-size:11px;line-height:16px;color:var(--mut)}
+.ns-prog{height:2px;margin:0 16px 14px 72px;border-radius:1px;background:var(--line)}
+.ns-prog i{display:block;height:100%;border-radius:inherit;background:var(--acc);transform-origin:left center;animation:nsprog linear both}
+@keyframes nsprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ns-skip{margin:0;padding:0 16px 12px 72px;color:var(--mut);font-size:13px}
+/* tables in the outputs */
+.ns-tb{border-top:1px solid var(--line);font-size:13px;line-height:18px}
+.ns-tb.open{max-height:360px;overflow:auto}
+.ns-tr{display:grid;gap:12px;align-items:start;padding:6px 0;border-bottom:1px solid var(--line)}
+.ns-tr>span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.ns-tr b{font-weight:400}
+.ns-tr small{font-size:12px;line-height:16px;color:var(--mut)}
+.ns-tr.th{padding:4px 0}
+.ns-tr.th>span{font-size:11px;line-height:16px;color:var(--mut)}
+.ns-tr .c4{align-items:flex-end;text-align:right}
+.ns-tr.cx b{color:var(--mut);text-decoration:line-through}
+.tb-o .ns-tr{grid-template-columns:76px minmax(0,1fr) minmax(0,1.3fr) 76px}
+.tb-p .ns-tr,.tb-l .ns-tr{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr) 68px}
+.tb-s .ns-tr{grid-template-columns:minmax(0,1.4fr) 64px minmax(0,1fr) 72px}
+.ns-tr b[data-r]{color:var(--late)}
+.ns-tr b[data-ps="customs"]{color:var(--late)}
+.ns-tr b[data-ps="delivered"]{color:var(--good)}
+.tb-s .ns-tr.lo .c3 b{color:var(--late)}
+.tb-s .ns-tr.lo .c4 b{font-weight:500}
+.ns-more{margin-top:8px;padding:4px 0;border:0;background:none;color:var(--sec);font-size:12px;line-height:16px;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.ns-more:hover{color:var(--ink)}
+/* messages */
+.ns-msgs{display:flex;flex-direction:column;gap:8px}
+.ns-msg{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--deep)}
+.ns-msg-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:6px}
+.ns-lg{padding:0 6px;border:1px solid var(--line2);border-radius:4px;font-size:11px;line-height:16px;color:var(--sec)}
+.ns-msg-h b{font-weight:500}
+.ns-msg-h small{font-size:12px;line-height:16px;color:var(--mut)}
+.ns-mst{margin-left:auto;font-size:12px;line-height:16px;color:var(--sec)}
+.ns-mst[data-k="sent"]{color:var(--good)}
+.ns-mst[data-k="wait"]{color:var(--acc)}
+.ns-mst[data-k="withdrawn"],.ns-mst[data-k="no"],.ns-mst[data-k="left"],.ns-mst[data-k="held"]{color:var(--mut)}
+.ns-msg[data-st="withdrawn"] .ns-msg-t,.ns-msg[data-st="no"] .ns-msg-t,.ns-msg[data-st="left"] .ns-msg-t{color:var(--mut)}
+.ns-msg-t{margin:0;font-size:13px;line-height:20px}
+.ns-gist{margin:6px 0 0;font-size:12px;line-height:16px;color:var(--mut)}
+/* the step that waits for a person */
+.ns-gatebox{padding:16px;border-radius:10px;background:var(--raise);box-shadow:inset 2px 0 0 var(--acc)}
+.ns-gtag{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;line-height:16px;font-weight:500;color:var(--acc)}
+.ns-gatebox h4{margin:0 0 4px;font-size:17px;line-height:24px;font-weight:500}
+.ns-gatebox>p{margin:0 0 12px;color:var(--sec);font-size:13px}
+.ns-gatebox>p.ns-hint,.ns-hint{margin:8px 0;color:var(--mut);font-size:12px;line-height:16px}
+.ns-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ns-edit .ns-msg-h{cursor:pointer}
+.ns-edit input{margin:0;accent-color:var(--acc);align-self:center}
+.ns-edit textarea{width:100%;resize:vertical;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 10px;font-size:13px;line-height:20px}
+.ns-edit textarea:disabled{color:var(--mut)}
+.ns-po{border-top:1px solid var(--line2)}
+.ns-pol{display:grid;grid-template-columns:minmax(0,1fr) auto 88px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ns-pol .c1{display:flex;flex-direction:column;min-width:0}
+.ns-pol .c1 small{font-size:11px;line-height:16px;color:var(--mut)}
+.ns-q{display:flex;align-items:center;gap:6px;font:14px/20px var(--mono)}
+.ns-q b{font-weight:400;min-width:24px;text-align:center}
+.ns-q s{color:var(--mut)}
+.ns-pol.ch .ns-q b{color:var(--acc)}
+.ns-st{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--line2);border-radius:6px;background:var(--card);color:var(--ink);transition:border-color .15s,transform .12s}
+.ns-st:hover{border-color:rgba(232,235,241,.32)}
+.ns-st[disabled]{opacity:.35;cursor:default}
+.ns-pol .c4{text-align:right;font-family:var(--mono)}
+.ns-pol.ns-pot{border-bottom:0;color:var(--sec)}
+.ns-pot .c4 b{font-weight:500;color:var(--ink)}
+.ns-dec{display:flex;align-items:flex-start;gap:8px;margin:0 0 8px}
+.ns-dec .i{margin-top:2px}
+.ns-dec.ok .i{color:var(--good)}
+.ns-dec.no .i{color:var(--mut)}
+.ns-open{margin-top:4px}
+
+/* right: the shift log */
+.ns-logl{list-style:none;margin:0;padding:0}
+.ns-logl li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:18px}
+.ns-logl li:first-child{border-top:0;padding-top:0}
+.ns-logl time{font:11px/18px var(--mono);color:var(--mut)}
+.ns-logl b{font-size:12px;line-height:16px;font-weight:500;color:var(--mut)}
+.ns-logl li[data-who="me"] b{color:var(--sec)}
+.ns-logl p{margin:0;color:var(--sec)}
+.ns-logl li[data-who="me"] p{color:var(--ink)}
+.ns-lx{grid-column:1 / -1}
+.ns-logl .ns-lx .ns-sm{margin-left:68px}
+.ns-qr .ns-sm{flex:none;white-space:nowrap}
+.ns-qb{margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.ns-qb>p{margin:0 0 4px;font-size:11px;line-height:16px;color:var(--mut)}
+.ns-qr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.ns-qr>span{display:flex;flex-direction:column;min-width:0}
+.ns-qr b{font-size:13px;line-height:18px;font-weight:400;color:var(--ink)}
+.ns-qr small{font-size:11px;line-height:16px;color:var(--mut)}
+.ns-qr em,.ns-gone{font-style:normal;font-size:12px;line-height:16px;color:var(--mut);text-align:right}
+.ns-qr[data-st="withdrawn"] b{color:var(--mut);text-decoration:line-through}
+
+/* the morning report: the one sheet of paper on the desk */
+.ns-scroll.ns-desk{background:#06080C;padding:16px 24px 32px}
+.ns-rep-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;max-width:880px;margin:0 auto 12px}
+.ns-rep-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ns-paper{container-type:inline-size;max-width:880px;margin:0 auto;padding:32px 36px 28px;border-radius:6px;background:var(--paper);color:var(--pink);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.ns-ph h2{margin:0;font-size:26px;line-height:32px;font-weight:500;letter-spacing:-.01em}
+.ns-ph p{margin:4px 0 0;color:var(--psec);font-size:13px;line-height:18px}
+.ns-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 28px;border-top:1px solid var(--pline);border-bottom:1px solid var(--pline)}
+.ns-kpi{display:flex;flex-direction:column;min-width:0;padding:16px 16px 16px 0}
+.ns-kpi+.ns-kpi{padding-left:16px;border-left:1px solid var(--pline)}
+.ns-kpi b{font:300 30px/36px var(--mono);letter-spacing:-.02em}
+.ns-kpi:first-child b{color:var(--pacc)}
+.ns-kpi span{margin-top:6px;font-size:13px;line-height:18px;font-weight:500}
+.ns-kpi small{font-size:12px;line-height:16px;color:var(--pmut)}
+.ns-chart{margin:0 0 28px}
+.ns-chart figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.ns-chart h3,.ns-sec h3{margin:0;font-size:15px;line-height:20px;font-weight:500}
+.ns-chart figcaption span{font-size:12px;line-height:16px;color:var(--psec)}
+.ns-plot{position:relative;height:150px;margin-top:28px}
+.ns-plot svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.ns-plot rect{fill:rgba(30,26,21,.74)}
+.ns-plot rect.pk{fill:var(--pacc)}
+.ns-plot .gl{stroke:var(--pline);stroke-width:1;vector-effect:non-scaling-stroke}
+.ns-plot .us{stroke:var(--psec);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.ns-bv{position:absolute;transform:translate(-50%,-4px);font:11px/14px var(--mono);color:var(--psec)}
+.ns-bv.pk{color:var(--pacc);font-weight:500}
+.ns-hours{position:relative;height:22px;border-top:1px solid var(--pline)}
+.ns-hl{position:absolute;top:6px;transform:translateX(-50%);font:11px/14px var(--mono);color:var(--pmut)}
+.ns-hl b{font-weight:400}
+.ns-hl i{font-style:normal}
+.ns-two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+.ns-side{display:flex;flex-direction:column;gap:28px;min-width:0}
+.ns-sec h3{margin-bottom:8px}
+.ns-paper>.ns-demo{margin-top:28px}
+.ns-rl-t{border-top:1px solid var(--pline)}
+.ns-rr{display:grid;grid-template-columns:64px minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--pline);font-size:12px;line-height:16px}
+.ns-rr>span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.ns-rr b{font-size:13px;line-height:18px;font-weight:500}
+.ns-rr small{color:var(--pmut)}
+.ns-rr>span:first-child{font-family:var(--mono);font-size:11px;line-height:18px;color:var(--psec)}
+.ns-rr [data-r] b{color:var(--plate)}
+.ns-rr.ns-rr2{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+.ns-rr.ns-rr2>span:first-child{font-family:inherit;font-size:12px;line-height:16px;color:var(--pink)}
+.ns-rr2 small{color:var(--pmut)}
+.ns-mk{text-align:right;color:var(--psec);font-size:12px;line-height:16px}
+.ns-rr .ns-mk b{font-size:12px;line-height:16px;font-weight:400}
+.ns-rr .ns-mk small{color:var(--pmut)}
+.ns-mk[data-k="sent"],.ns-mk[data-k="ordered"]{color:var(--pgood)}
+.ns-mk[data-k="withdrawn"],.ns-mk[data-k="back"],.ns-mk[data-k="no"]{color:var(--plate)}
+.ns-pnote{margin:8px 0 0;color:var(--psec);font-size:12px;line-height:16px}
+.ns-todo ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--pline)}
+.ns-todo li{position:relative;padding:8px 0 8px 16px;border-bottom:1px solid var(--pline);font-size:13px;line-height:20px}
+.ns-todo li::before{content:"";position:absolute;left:2px;top:18px;width:6px;height:1px;background:var(--pink)}
+.ns-paper .ns-demo{color:var(--pmut)}
+@container (max-width:680px){
+  .ns-two{grid-template-columns:minmax(0,1fr);gap:28px}
+}
+@container (max-width:600px){
+  .ns-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ns-kpi:nth-child(3){padding-left:0;border-left:0}
+  .ns-kpi:nth-child(n+3){border-top:1px solid var(--pline)}
+  .ns-kpi b{font-size:24px;line-height:30px}
+  .ns-hl i,.ns-hl.odd{display:none}
+}
+@container (max-width:400px){
+  .ns-kpi b{font-size:21px;line-height:28px;letter-spacing:-.03em}
+  .ns-ph h2{font-size:22px;line-height:28px}
+  .ns-rr{grid-template-columns:60px minmax(0,1fr) minmax(0,auto)}
+  .ns-rr>span:nth-child(3){grid-column:2;grid-row:2}
+  .ns-rr>span:nth-child(4){grid-column:3;grid-row:1 / span 2}
+  .ns-rr.ns-rr2{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+}
+
+/* two columns: the brief stays, the rest take turns */
+@media (max-width:1099px){
+  .ns-body,#app[data-view="report"] .ns-body{grid-template-columns:272px minmax(0,1fr)}
+  .ns-tabs{display:flex}
+  .ns-tab-brief,.ns-seg,.ns-work .ns-col-h,.ns-log .ns-col-h{display:none}
+  .ns-col.ns-log{display:none}
+  #app[data-pane="log"] .ns-col.ns-log{display:flex}
+  #app[data-pane="log"] .ns-col.ns-work{display:none}
+}
+/* one column on a phone */
+@media (max-width:759px){
+  .ns-body,#app[data-view="report"] .ns-body{grid-template-columns:minmax(0,1fr)}
+  .ns-tab-brief{display:block}
+  .ns-col{border-right:0}
+  .ns-col.ns-brief{display:none}
+  #app[data-pane="brief"] .ns-col.ns-brief{display:flex}
+  #app[data-pane="brief"] .ns-col.ns-work{display:none}
+  .ns-brief .ns-col-h,.ns-shop,.ns-rib-n,.ns-rl3,.ns-rl9,.ns-rl-end i{display:none}
+  .ns-rl-end b{display:inline}
+  .ns-top{height:48px;padding:0 12px}
+  .ns-clock b{font-size:22px;line-height:26px}
+  .ns-rib{padding:8px 12px 0}
+  .ns-rib-tr{height:46px}
+  .ns-tabs{padding:6px 8px}
+  .ns-scroll{padding:12px 12px 20px}
+  .ns-ask textarea{font-size:16px}
+  .ns-step>header,.ns-step[data-st="queue"]>header{padding:12px}
+  .ns-io{grid-template-columns:minmax(0,1fr);gap:2px;padding:0 12px 12px}
+  .ns-prog{margin:0 12px 14px}
+  .ns-skip{padding:0 12px 12px}
+  .tb-o .ns-tr{grid-template-columns:72px minmax(0,1fr) 68px}
+  .tb-p .ns-tr,.tb-l .ns-tr{grid-template-columns:72px minmax(0,1fr) minmax(0,.9fr)}
+  .tb-s .ns-tr{grid-template-columns:minmax(0,1fr) 64px 64px}
+  .tb-o .c3,.tb-p .c4,.tb-l .c4,.tb-s .c2{display:none}
+  .tb-s .ns-tr .c3{align-items:flex-end;text-align:right}
+  .ns-gatebox{padding:12px}
+  .ns-pol{grid-template-columns:minmax(0,1fr) auto 72px;gap:8px}
+  .ns-scroll.ns-desk{padding:12px 8px 24px}
+  .ns-rep-bar{padding:0 4px}
+  .ns-paper{padding:20px 16px}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* one set of line icons for the AI agent samples: 24 px box, drawn with the stroke each sample sets (the mini app set plus the agent parts at the end) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/>',
+  docs: '<path d="M8.5 3.5h7l3.5 3.5v11h-10.5z"/><path d="M15.5 3.5V7H19M5.5 7v13.5h10"/>',
+  upload: '<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v4.5h15V15"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  layers: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
+  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>',
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3-9.6 6.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  chart: '<path d="M4 20.5h16M7 17V11M11.5 17V6.5M16 17v-4"/>',
+  trend: '<path d="M3.5 17.5 9 12l3.5 3.5 8-8"/><path d="M15 7.5h5.5V13"/>',
+  filter: '<path d="M4 5h16l-6.200 7.500v6L10.200 20v-7.500z"/>',
+  quote: '<path d="M5 17.500c2.500-.5 4-2.500 4-5.500V7.500H5v4.500h3M14 17.500c2.500-.5 4-2.500 4-5.500V7.500h-4v4.500h3"/>',
+  book: '<path d="M4.500 5.500c2.500-1 5-1 7.500.5v14c-2.500-1.500-5-1.500-7.500-.5zM19.500 5.500c-2.500-1-5-1-7.500.5v14c2.500-1.500 5-1.500 7.500-.5z"/>',
+  hash: '<path d="M9.500 4 8 20M16 4l-1.500 16M4.500 9h15M4 15h15"/>',
+  hourglass: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 9 5 9 8.500s-9 3.500-9 8.500M16.500 3.500c0 5-9 5-9 8.500s9 3.500 9 8.500"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.500a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  handoff: '<circle cx="8" cy="7.500" r="3"/><path d="M3 19.500c.5-3.500 2.500-5.500 5-5.500 1.500 0 2.800.6 3.700 1.700M14 15.500h7M18 12.500l3 3-3 3"/>',
+  eyeoff: '<path d="M4 4l16 16M10.500 6.200A9.600 9.600 0 0 1 12 6c5 0 8.500 6 8.500 6a15 15 0 0 1-2.800 3.300M6.300 7.800C4.500 9.300 3.500 12 3.500 12s3.500 6 8.500 6c1.300 0 2.500-.3 3.500-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  split: '<path d="M12 20.500V13M12 13 6 7M12 13l6-6M6 7V3.500M18 7V3.500M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500"/>',
+  thumb: '<path d="M7.500 10.500v9h-3v-9zM7.500 10.500 11 3.500c1.500 0 2.500 1 2.500 2.500v3h5c1 0 1.800.9 1.600 1.900l-1.400 7c-.2.9-1 1.600-1.900 1.600H7.500"/>',
+};
+
+'use strict';
+/* The kit under every AI agent sample: words in three languages, the address settings, a tour that plays by itself with a visible
+   finger, text that streams in, and a small engine that really does the work the samples show (search over a knowledge base,
+   a map of it, checking a sentence against its sources, reading numbers). Nothing here asks the network for anything.
+   ?lang=zh|en|ms  ?auto=1 (the tour)  ?s=<state> (open on one state)  ?fast=1 (for checks)  ?emb=1 (inside another page: no outer bits) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = { id: '', lang: 'en', W: {}, acts: {}, langFns: [], timers: [], jumps: {}, done: false, started: false, step: '',
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, auto: Q.get('auto') === '1', emb: Q.get('emb') === '1' };
+AG.quick = AG.fast || AG.calm;
+const T = (k, v) => { let s = (AG.W[AG.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const tri = (zh, en, ms) => ({ zh, en, ms });
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[AG.lang] != null ? o[AG.lang] : o.en));
+const pad2 = n => String(n).padStart(2, '0');
+const num = (n, d = 0) => { const f = Math.abs(n).toFixed(d).split('.'); return (n < 0 ? '-' : '') + f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f[1] ? '.' + f[1] : ''); };
+const money = (n, d = 2) => (n < 0 ? '-$' : '$') + num(Math.abs(n), d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dstr = (d, o) => new Intl.DateTimeFormat({ zh: 'zh-CN', en: 'en-GB', ms: 'ms' }[AG.lang], o).format(d);
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+/* text people wrote: **bold**, `code` */
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+/* a seeded random: the same sample plays the same way every time */
+const rng = seed => { let s = seed >>> 0 || 7; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
+
+AG.on = (n, f) => { AG.acts[n] = f; };
+AG.onLang = f => { AG.langFns.push(f); };
+AG.after = (ms, f) => { const id = setTimeout(f, AG.fast ? ms / 10 : (AG.calm ? Math.min(ms, 60) : ms)); AG.timers.push(id); return id; };
+AG.every = (ms, f) => { const id = setInterval(f, AG.fast ? Math.max(16, ms / 10) : ms); AG.timers.push(id); return id; };
+AG.sleep = ms => new Promise(r => AG.after(ms, r));
+AG.raf = f => AG.quick ? f() : requestAnimationFrame(() => requestAnimationFrame(f));
+
+/* every [data-a] in the page is an action: data-a="name" or "name:arg" */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+  const [n, ...rest] = t.dataset.a.split(':'), f = AG.acts[n]; if (!f) return;
+  e.preventDefault(); f(t, rest.join(':'), e);
+});
+
+AG.setLang = l => {
+  if (!LANGS.includes(l)) return; AG.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  $$('.ag-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const out = $('.ag-out'); if (out) out.innerHTML = T('k.out');
+  AG.langFns.forEach(f => f(l));
+};
+
+/* streaming text: the words arrive the way a model writes them. Resolves when it is all there. */
+AG.stream = (el, text, o = {}) => new Promise(res => {
+  const html = o.html ? text : fmt(text);
+  if (AG.quick || !el) { if (el) el.innerHTML = html; res(); return; }
+  const parts = html.match(/<[^>]+>|&[#\w]+;|[　-鿿＀-￯]|[^\s<&　-鿿＀-￯]+\s*|\s+/g) || [];
+  const cps = o.cps || 70; let i = 0, out = '', last = performance.now(), acc = 0;
+  el.classList.add('ag-typing');
+  const tick = now => {
+    acc += (now - last) / 1000 * cps; last = now;
+    while (acc >= 1 && i < parts.length) { const p = parts[i++]; out += p; if (p[0] !== '<' && p[0] !== '&') acc -= Math.max(1, Math.min(4, p.trim().length / 2)); }
+    el.innerHTML = out;
+    if (i < parts.length) requestAnimationFrame(tick); else { el.classList.remove('ag-typing'); res(); }
+  };
+  requestAnimationFrame(tick);
+});
+
+/* a small note at the bottom of the page */
+AG.toast = (text, ms = 2200) => {
+  let t = $('.ag-toast'); if (!t) { t = document.createElement('div'); t.className = 'ag-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = fmt(text); t.classList.add('on'); clearTimeout(t._h); t._h = AG.after(ms, () => t.classList.remove('on'));
+};
+
+/* ---------- the engine: real search, a real map, real checks ---------- */
+const STOP = new Set(('the a an of to in is are was were be been and or for on with at by it its this that these those as from not no can do does did ' +
+  'i you he she we they my your our their me us him her them what which who how when where why will would should could if then than so ' +
+  'yang dan di ke dari untuk ini itu adalah saya anda kami kita dengan boleh apa bagaimana bila mana ada tidak akan sudah pada atau juga oleh ' +
+  'dalam satu para lagi masih hanya mahu ingin tolong').split(' '));
+const ZSTOP = new Set('的了吗是我你他她它在和有么呢吧啊呀哦嗯也就都还要个这那些'.split(''));
+const E = {
+  /* words of a text: Latin and Malay words (light stemming), Chinese single characters and pairs */
+  tok(s) {
+    const out = [], low = String(s || '').toLowerCase().replace(/[’']/g, '');
+    for (const m of low.matchAll(/[a-z0-9][a-z0-9-]*|[一-鿿]+/g)) {
+      const w = m[0];
+      if (/[一-鿿]/.test(w)) {
+        const cs = [...w];
+        cs.forEach((c, i) => { if (!ZSTOP.has(c)) out.push(c); if (i + 1 < cs.length) out.push(c + cs[i + 1]); });
+      } else {
+        if (STOP.has(w)) continue;
+        if (w.includes('-')) w.split('-').forEach(part => { if (part.length > 1 && !STOP.has(part)) out.push(part); });
+        let x = w;
+        if (x.length > 4 && /ies$/.test(x)) x = x.slice(0, -3) + 'y'; else if (x.length > 3 && /[^s]s$/.test(x)) x = x.slice(0, -1);
+        if (x.length > 5 && /ing$/.test(x)) x = x.slice(0, -3); else if (x.length > 4 && /ed$/.test(x)) x = x.slice(0, -2);
+        out.push(x);
+      }
+    }
+    return out;
+  },
+  /* split a document into pieces of about n characters, on paragraph and sentence edges */
+  chunk(text, n = 420) {
+    const paras = String(text).split(/\n\s*\n|\n(?=[#•\-\d]+[.)\s])/).map(s => s.trim()).filter(Boolean), out = [];
+    for (const p of paras) {
+      if (p.length <= n) { out.push(p); continue; }
+      let cur = '';
+      for (const s of E.sents(p)) { if ((cur + s).length > n && cur) { out.push(cur.trim()); cur = ''; } cur += s + (/[一-鿿]$/.test(s) ? '' : ' '); }
+      if (cur.trim()) out.push(cur.trim());
+    }
+    return out;
+  },
+  sents(text) {
+    return String(text).replace(/([。！？!?])(?=\S)/g, '$1\u0000').replace(/([.!?])\s+(?=[A-Z0-9"“(])/g, '$1\u0000').split('\u0000').map(s => s.trim()).filter(Boolean);
+  },
+  /* BM25 over pieces {id, text, ...}: search(q, k) -> [{c, s, hits}] best first */
+  index(pieces) {
+    const docs = pieces.map(c => { const t = E.tok((c.title ? c.title + ' ' : '') + c.text), tf = new Map(); t.forEach(w => tf.set(w, (tf.get(w) || 0) + 1)); return { c, tf, n: t.length }; });
+    const df = new Map(); docs.forEach(d => d.tf.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1)));
+    const N = docs.length, avg = docs.reduce((a, d) => a + d.n, 0) / Math.max(1, N), k1 = 1.2, b = .75;
+    const idf = w => { const n = df.get(w) || 0; return Math.log(1 + (N - n + .5) / (n + .5)); };
+    return { size: N, docs, df, idf,
+      search(q, k = 5) {
+        const qs = [...new Set(E.tok(q))];
+        return docs.map(d => { let s = 0; const hits = [];
+          qs.forEach(w => { const f = d.tf.get(w); if (!f) return; hits.push(w); s += idf(w) * f * (k1 + 1) / (f + k1 * (1 - b + b * d.n / avg)); });
+          return { c: d.c, s, hits }; }).filter(r => r.s > 0).sort((a, b2) => b2.s - a.s).slice(0, k);
+      },
+      vec(d) { const v = new Map(); let n2 = 0; d.tf.forEach((f, w) => { const x = (1 + Math.log(f)) * idf(w); v.set(w, x); n2 += x * x; }); n2 = Math.sqrt(n2) || 1; v.forEach((x, w) => v.set(w, x / n2)); return v; } };
+  },
+  dot(a, b) { let s = 0; if (a.size > b.size) [a, b] = [b, a]; a.forEach((x, w) => { const y = b.get(w); if (y) s += x * y; }); return s; },
+  /* two-dimensional map of the pieces (principal components of their word vectors, through the Gram matrix) */
+  map(ix) {
+    const V = ix.docs.map(d => ix.vec(d)), n = V.length; if (n < 3) return V.map((_, i) => [i, 0]);
+    const G = V.map(a => V.map(b => E.dot(a, b)));
+    const rm = G.map(r => r.reduce((x, y) => x + y, 0) / n), tm = rm.reduce((x, y) => x + y, 0) / n;
+    const C = G.map((r, i) => r.map((g, j) => g - rm[i] - rm[j] + tm));
+    const eig = (M, skip) => { let v = M.map((_, i) => Math.sin(i * 1.7 + 1)), lam = 0;
+      for (let it = 0; it < 80; it++) { let w = M.map(r => r.reduce((s, x, j) => s + x * v[j], 0));
+        if (skip) { const d = w.reduce((s, x, i) => s + x * skip[i], 0); w = w.map((x, i) => x - d * skip[i]); }
+        lam = Math.sqrt(w.reduce((s, x) => s + x * x, 0)) || 1; v = w.map(x => x / lam); }
+      return [v, lam]; };
+    const [v1, l1] = eig(C), [v2, l2] = eig(C, v1);
+    return v1.map((x, i) => [x * Math.sqrt(l1), v2[i] * Math.sqrt(l2)]);
+  },
+  /* how much of a sentence its best source carries: share of the sentence's words found there */
+  support(sentence, sources) {
+    const st = [...new Set(E.tok(sentence).filter(w => !/^\d+$/.test(w) || w.length > 1))]; if (!st.length) return { i: -1, cov: 1, miss: [] };
+    let best = { i: -1, cov: 0, miss: st };
+    sources.forEach((src, i) => { const set = new Set(E.tok(src)); const miss = st.filter(w => !set.has(w)); const cov = 1 - miss.length / st.length; if (cov > best.cov) best = { i, cov, miss }; });
+    const nb = E.nums(sentence).filter(x => best.i >= 0 && !E.nums(sources[best.i]).some(y => Math.abs(y - x) < 1e-9));
+    return Object.assign(best, { badNums: nb });
+  },
+  /* the same, against several sources read together (a sentence may draw on two of them) */
+  cover(sentence, sources) {
+    const st = [...new Set(E.tok(sentence))]; if (!st.length) return { cov: 1, miss: [], badNums: [] };
+    const set = new Set(sources.flatMap(x => E.tok(x))), miss = st.filter(w => !set.has(w)), all = sources.join(' ');
+    return { cov: 1 - miss.length / st.length, miss, badNums: E.nums(sentence).filter(x => !E.nums(all).some(y => Math.abs(y - x) < 1e-9)) };
+  },
+  nums(s) { return (String(s).match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => parseFloat(x.replace(/,/g, ''))).filter(x => !isNaN(x)); },
+  /* mark the words of terms inside a text (escaped first) */
+  mark(text, terms) {
+    const html = esc(text); if (!terms || !terms.length) return html;
+    const lat = terms.filter(t => /^[a-z0-9-]+$/.test(t)).map(t => t.replace(/[-]/g, '\\-'));
+    /* Chinese: whole terms only, longest first, never a lone everyday character */
+    const han = [...new Set(terms.filter(t => /[一-鿿]/.test(t) && ![...t].every(c => ZSTOP.has(c))))].sort((a, b) => b.length - a.length);
+    let re = [];
+    if (lat.length) re.push(`\\b(?:${lat.join('|')})[a-z]*`);
+    if (han.length) re.push(han.join('|'));
+    if (!re.length) return html;
+    return html.replace(new RegExp(re.join('|'), 'gi'), m => `<mark>${m}</mark>`);
+  },
+};
+
+/* ---------- the tour: a visible finger that really taps, types and drops ---------- */
+const A = (() => {
+  let f = null;
+  const finger = () => { if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const el = s => typeof s === 'string' ? $(s) : s;
+  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 22)]; };
+  const move = async (e, ms = 520) => {
+    const fi = finger(); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const [x, y] = center(e); fi.classList.add('on');
+    fi.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; fi.style.transform = `translate(${x - 14}px,${y - 14}px)`;
+    await AG.sleep(AG.quick ? 0 : ms + 60);
+  };
+  const press = async () => { const fi = finger(); fi.classList.add('down'); await AG.sleep(140); fi.classList.remove('down'); };
+  return {
+    async tap(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await press(); e.focus && e.focus({ preventScroll: true }); e.click(); await AG.sleep(o.after != null ? o.after : 260); return e; },
+    async hover(s, o = {}) { const e = await A.until(() => el(s), 6000, s); await move(e, o.ms); e.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true })); await AG.sleep(o.after || 400); return e; },
+    async type(s, text, o = {}) {
+      const e = await A.tap(s, { after: 120 }); e.value = '';
+      const cs = [...text], d = AG.quick ? 0 : 1000 / (o.cps || 16);
+      for (const c of cs) { e.value += c; e.dispatchEvent(new Event('input', { bubbles: true })); if (d) await new Promise(r => setTimeout(r, d * (0.6 + Math.random() * 0.8))); }
+      if (o.enter) { e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }
+      await AG.sleep(o.after != null ? o.after : 300); return e;
+    },
+    /* drop files made from text onto an element: [{name, text, type}] */
+    async drop(s, files, o = {}) {
+      const e = await A.until(() => el(s), 6000, s); await move(e, o.ms || 700);
+      const dt = new DataTransfer(); files.forEach(x => dt.items.add(new File([x.text], x.name, { type: x.type || 'text/plain' })));
+      ['dragenter', 'dragover'].forEach(t => e.dispatchEvent(new DragEvent(t, { dataTransfer: dt, bubbles: true, cancelable: true })));
+      await AG.sleep(500); e.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); await press(); await AG.sleep(o.after || 400);
+    },
+    async scroll(s, o = {}) { const e = await A.until(() => el(s), 6000, s); e.scrollIntoView({ behavior: AG.quick ? 'auto' : 'smooth', block: o.block || 'center' }); await AG.sleep(o.after || 500); return e; },
+    wait: ms => AG.sleep(ms),
+    /* wait until f() is truthy; resolves with its value; rejects after ms */
+    until(fn, ms = 8000, what = '') {
+      return new Promise((res, rej) => { const t0 = performance.now(); const go = () => { let v; try { v = fn(); } catch (x) { v = null; }
+        if (v) { res(v); return; } if (performance.now() - t0 > (AG.fast ? ms * 3 : ms)) { rej(new Error('waited too long for ' + what)); return; }
+        setTimeout(go, 40); }; go(); });
+    },
+    rest() { if (f) f.classList.remove('on'); },
+  };
+})();
+
+/* ---------- start ---------- */
+AG.boot = async o => {
+  AG.id = o.id; AG.jumps = o.jumps || {}; AG.end = o.end || (() => AG.done);
+  const pick = Q.get('lang'), nav = (navigator.language || 'en').toLowerCase();
+  AG.lang = LANGS.includes(pick) ? pick : nav.startsWith('zh') ? 'zh' : nav.startsWith('ms') ? 'ms' : 'en';
+  document.documentElement.classList.toggle('ag-quick', AG.quick); document.documentElement.classList.toggle('ag-emb', AG.emb);
+  if (!AG.emb) {   /* a strip under the sample, in the page's flow, so it never covers the sample's own buttons */
+    const strip = document.createElement('div'); strip.className = 'ag-strip';
+    strip.innerHTML = `<p class="ag-out"></p><div class="ag-lang" role="group" aria-label="Language">${LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="false">${{ zh: '中文', en: 'EN', ms: 'BM' }[l]}</button>`).join('')}</div>`;
+    $('.ag-lang', strip).addEventListener('click', e => { const b = e.target.closest('button'); if (b) AG.setLang(b.dataset.l); });
+    document.body.appendChild(strip);
+  }
+  AG.setLang(AG.lang);
+  await o.init();
+  const s = Q.get('s');
+  if (s && AG.jumps[s]) { await AG.jumps[s](); AG.step = 's:' + s; }
+  AG.started = true;
+  if (AG.auto && o.tour) {
+    try { await AG.sleep(600); await o.tour(); } catch (err) { console.error('tour stopped: ' + err.message); }
+    A.rest(); AG.done = true;
+  }
+};
+window.AG = AG;
+
+AG.W = {"zh":{"k.out":"样板智能体 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/agents\">Dinamics</a> 制作","k.send":"发送","k.you":"你","k.agent":"智能体","k.sources":"出处","k.thinking":"正在想…","k.done":"完成","k.cancel":"取消","k.approve":"批准","k.reject":"不批准","k.edit":"改一下","k.copy":"复制","k.copied":"已复制","k.close":"关闭","app.title":"值夜 Nightshift · 网店的夜班智能体","ns.brand":"值夜","ns.shop":"Wrenfold 生活杂货 · 网店","ns.clock":"店里时间","ns.dayshift":"早班 08:00 到","ns.night_l":"昨晚的订单","ns.demo":"样板：网店、订单、客人都是编的。值夜说的话由写好的句子拼成；拆计划、查表、算钱都是真算的；消息和补货单不会真的发出去。","ns.tab_brief":"交代","ns.tab_work":"过程","ns.tab_log":"记录","ns.tab_report":"早报","ns.brief_h":"交代一句","ns.brief_ph":"交代值夜做什么","ns.go":"交代","ns.or":"也可以这样说","ns.ask_all":"把昨晚的单子理一理","ns.ask_late":"只看延误的包裹，给客人道个歉","ns.ask_stock":"看看什么快卖完了，补点货","ns.ask_report":"出一份早报给早班，先别花钱、别发消息","ns.heard":"听懂的","ns.i_orders":"订单","ns.i_late":"延误","ns.i_msg":"给客人道歉","ns.i_stock":"补货","ns.i_report":"早报","ns.i_nomsg":"先别发消息","ns.i_nospend":"先别花钱","ns.plan_h":"计划 · {n} 步","ns.say_plan":"拆成 {n} 步，其中 {k} 步要花钱或发消息，会停下来等你批准；别的我自己做完。","ns.say_plan1":"拆成 {n} 步，其中 1 步要花钱或发消息，会停下来等你批准；别的我自己做完。","ns.say_plan0":"拆成 {n} 步，都不花钱也不发消息，我自己做完。","ns.say_unknown":"这句话里我没找到要做的事。我会做的是：理订单、查物流和延误、给客人写道歉、算补货、出早报。","ns.say_done":"做完了。早报写好了，留给早班 {k} 件事。","ns.restart":"重新交代","ns.step_read":"读订单表","ns.step_track":"查物流","ns.step_late":"找出延误的","ns.step_draft":"按客人的语言写道歉","ns.step_send":"发消息给客人","ns.step_stock":"算补货","ns.step_po":"下补货单","ns.step_report":"出早报","ns.st_queue":"排队","ns.st_run":"在做","ns.st_done":"做完","ns.st_wait":"等你批准","ns.st_skip":"跳过","ns.st_no":"没批准","ns.st_ok":"批准了","ns.skip_nomsg":"你说先别发","ns.skip_nospend":"你说先别花钱","ns.gate":"要你批准","ns.work_h":"过程","ns.work_empty":"交代一句，值夜先列计划，再一步步用工具。每一步的输入和输出都摆在这里，要花钱、要发消息的那一步会停下来等你。","ns.in_read":"昨晚 18:00 到今早 06:00 的订单表","ns.in_track":"还没确认送到的 {n} 件包裹，{k} 家快递","ns.in_send":"{n} 条写好的道歉","ns.in_po":"{n} 行，{cost}","ns.m_held":"你说先别发，没发","ns.tools_h":"值夜会用的工具","ns.usual":"平常每小时 {n} 单","ns.in":"输入","ns.out":"输出","ns.ms":"算了 {ms} 毫秒","ns.more_rows":"看全部 {n} 行","ns.less_rows":"收起","ns.o_read":"{rows} 行：有效 {paid} 单，{cx} 单客人取消；共 {rev}，来自 {cn} 个国家和地区；最忙 {peak}，{pk} 单。","ns.c_order":"单号","ns.c_cust":"客人","ns.c_items":"货","ns.c_total":"金额","ns.c_status":"状态","ns.c_reason":"原因","ns.c_item":"货","ns.c_left":"剩","ns.c_sold":"昨晚卖","ns.c_cover":"够卖","ns.c_min":"最少","ns.c_max":"补到","ns.c_qty":"订","ns.c_cost":"金额","ns.c_eta":"新的送达日","ns.c_promised":"答应送到","ns.late_h0":"延误","ns.low_h0":"快卖完的货","ns.td_low":"{n} 样货快卖完，这次没交代补货","ns.n_items":"{n} 件","ns.n_item1":"1 件","ns.cancelled":"已取消","ns.o_track":"{n} 件：送到 {d}，派送中 {o}，在路上 {m}，在海关 {c}。","ns.ps_delivered":"送到了","ns.ps_out":"派送中","ns.ps_moving":"在路上","ns.ps_customs":"在海关","ns.scan":"{h} 小时前有记录","ns.in_late":"过了答应的日子；72 小时没有新记录；在海关","ns.o_late":"{n} 件：晚到 {a}，没动静 {b}，卡在海关 {c}。","ns.o_late0":"没有延误的包裹。","ns.r_late":"晚到","ns.r_stuck":"没动静","ns.r_customs":"在海关","ns.rd_late":"晚了 {d} 天","ns.rd_stuck":"{d} 天没动","ns.rd_customs":"海关扣着","ns.in_draft":"{n} 位客人，{k} 种语言；客人当地 09:00 到 21:00 才发","ns.o_draft":"{n} 条，{k} 种语言。{a} 条现在就能发，{b} 条要等客人当地 09:00。","ns.lg_en":"英语","ns.lg_es":"西班牙语","ns.lg_fr":"法语","ns.lg_de":"德语","ns.lg_pt":"葡萄牙语","ns.lg_ptbr":"葡萄牙语（巴西）","ns.lg_zh":"中文","ns.lg_zhtw":"中文（繁体）","ns.lg_ja":"日语","ns.local":"当地 {t}","ns.send_now":"现在发","ns.send_at":"等到当地 09:00，店里 {t}","ns.g_late":"意思：晚了 {d} 天，新的送达日 {eta}；不想等可以退款","ns.g_stuck":"意思：{d} 天没动，已请快递追查，两天内再告诉客人","ns.g_customs":"意思：在海关等放行，客人什么都不用做，预计 {eta} 左右到","ns.all_msgs":"看全部 {n} 条","ns.edited":"你改过","ns.include":"发这条","ns.gs_h":"要发 {n} 条消息给客人","ns.gs_d":"{a} 条马上发，客人那边已经是白天；{b} 条排到客人当地 09:00 再发。","ns.gs_h1":"要发 1 条消息给客人","ns.gs_edit":"勾掉不发的，字也可以改。","ns.approve_n":"批准 {n} 条","ns.ok_send":"你批准了：已发 {a} 条，{b} 条排队。","ns.no_send":"你没批准，一条消息都没发。","ns.m_sent":"已发","ns.m_queued":"排队，店里 {t} 发","ns.m_q1":"排队","ns.m_q2":"店里 {t} 发","ns.m_withdrawn":"撤回了，没有发","ns.m_draft":"写好了，没发","ns.m_sending":"在发","ns.m_left":"你勾掉了，没发","ns.m_no":"没批准，没发","ns.m_none":"这次没交代发","ns.m_wait":"等你批准","ns.in_stock":"{n} 样货。剩下的 = 现有 − 昨晚卖出；剩下加在路上的少于「最少」，就补到「补到」，按整箱取；够卖几天按过去 14 天的日均算。","ns.o_stock":"{n} 样快卖完，补货单 {cost}。","ns.o_stock0":"没有快卖完的货，不用补。","ns.days":"{d} 天","ns.enough":"在路上 {n}，够了","ns.gp_h":"要下 {cost} 的补货单","ns.gp_d":"{n} 样货，最快 {d} 天到。","ns.gp_edit":"每次加减一整箱。","ns.approve_cost":"批准 {cost}","ns.ok_po":"你批准了：补货单 {po} 已下，{cost}。","ns.no_po":"你没批准，没有下单。","ns.po_back":"补货单 {po} 撤回了，没有下。","ns.case":"每箱 {n}","ns.fewer":"少一箱","ns.more":"多一箱","ns.in_report":"订单按小时；延误名单；快卖完的货；留给早班的事","ns.o_report":"一页，{k} 件事留给早班。","ns.open_report":"打开早报","ns.log_h":"交班簿","ns.log_empty":"每一步都记在这里；能撤回的，旁边有撤回键。","ns.l_brief":"交代：「{q}」","ns.l_plan":"列出计划，{n} 步","ns.l_read":"读了订单表，{n} 行","ns.l_track":"查了 {n} 件包裹的物流","ns.l_late":"找到 {n} 件延误","ns.l_draft":"写好 {n} 条道歉，{k} 种语言","ns.l_wait":"停下来等你：{w}","ns.l_ok_send":"批准：发 {n} 条","ns.l_sent":"发出 {a} 条，{b} 条排队","ns.l_no":"不批准：{w}","ns.l_skip":"跳过：{w}（{why}）","ns.l_stock":"算好补货：{n} 样，{cost}","ns.l_edit":"改了数量：{w}","ns.l_edit_msg":"改了消息：{a} 条不发，{b} 条改了字","ns.l_ok_po":"批准：补货单 {po}，{cost}","ns.l_report":"写好早报","ns.l_undo_msg":"撤回给 {name} 的消息，还没发","ns.l_undo_po":"撤回补货单 {po}","ns.undo":"撤回","ns.undo_po":"撤回补货单","ns.undone":"已撤回","ns.gone":"已发出，撤不回","ns.queued_h":"排队的消息，发出前都能撤回","ns.who_me":"你","ns.r_h":"早报","ns.r_sub":"昨晚 18:00 到今早 06:00 · 值夜 {t} 写","ns.k_orders":"有效订单","ns.k_orders_d":"另有 {n} 单取消；比平常的夜里多 {p}%","ns.k_rev":"金额","ns.k_rev_d":"含运费","ns.k_aov":"客单价","ns.k_aov_d":"每单平均","ns.k_cn":"国家和地区","ns.k_cn_d":"客人来自","ns.chart_h":"每小时订单","ns.chart_peak":"最忙 {h}，{n} 单","ns.late_h":"延误 {n} 件","ns.low_h":"快卖完 {n} 样","ns.lo_ordered":"已下单 {q}","ns.lo_back":"补货单撤回了","ns.lo_no":"没批准","ns.lo_held":"你说先别花钱","ns.lo_wait":"等你批准","ns.lo_none":"这次没交代补货","ns.lo_cut":"你去掉了","ns.r_none_late":"这次没交代查物流。","ns.r_none_low":"这次没交代算补货。","ns.todo_h":"留给早班","ns.td_cancel":"{n} 单客人取消了，要退 {amt}","ns.td_stuck":"{n} 件没动静的包裹在追查，两天内要再告诉客人","ns.td_customs":"{n} 件在海关，后天再看一次","ns.td_queued1":"1 条消息在排队，店里 {t} 发","ns.td_queued":"{n} 条消息在排队，第一条店里 {t} 发","ns.td_back1":"1 条消息撤回了，没有发：{names}","ns.td_back":"{n} 条消息撤回了，没有发：{names}","ns.td_msg_no":"{n} 条道歉没发（没批准），客人还不知道包裹晚了","ns.td_msg_held":"{n} 条道歉写好了，你说发再发","ns.td_po_no":"补货单没批准：{n} 样货还是快卖完","ns.td_po_back":"补货单 {po} 撤回了：{n} 样货还是快卖完","ns.td_po_held":"{n} 样货快卖完，补货单算好了没下（你说先别花钱）","ns.td_po_ok":"补货单 {po} 已下，{cost}，最快 {d} 天到","ns.td_none":"没有要早班处理的事。","ns.csv":"下载 CSV","ns.back":"回到过程","ns.t_csv":"CSV 做好了，{n} 行","ns.t_copied":"早报已复制","ns.t_nocopy":"这个页面不让复制，请手动选中早报","ns.sec_sum":"汇总","ns.sec_late":"延误","ns.sec_low":"补货","ns.sec_todo":"早班","ns.csv_cols":"部分,编号,名称,地方,说明,状态,金额","ns.csv_sum":"{paid} 单有效，{cx} 单取消"},"en":{"k.out":"A sample agent with demo content · made by <a href=\"https://dinamics.dev/craft/agents\">Dinamics</a>","k.send":"Send","k.you":"You","k.agent":"Agent","k.sources":"Sources","k.thinking":"Thinking…","k.done":"Done","k.cancel":"Cancel","k.approve":"Approve","k.reject":"Decline","k.edit":"Edit","k.copy":"Copy","k.copied":"Copied","k.close":"Close","app.title":"Nightshift · the night shift agent for a web shop","ns.brand":"Nightshift","ns.shop":"Wrenfold home goods · web shop","ns.clock":"Shop time","ns.dayshift":"Day shift at 08:00","ns.night_l":"orders last night","ns.demo":"A sample: the shop, its orders and its customers are made up. What Nightshift says is put together from lines written into the sample; the plan, the lookups and the sums really run, and no message or order leaves this page.","ns.tab_brief":"Brief","ns.tab_work":"Work","ns.tab_log":"Log","ns.tab_report":"Report","ns.brief_h":"Leave it one line","ns.brief_ph":"Tell Nightshift what to do","ns.go":"Hand over","ns.or":"Or say","ns.ask_all":"Sort out last night’s orders","ns.ask_late":"Just the late parcels: say sorry to those customers","ns.ask_stock":"See what is running low and restock it","ns.ask_report":"Write the morning report for the day shift; don’t spend or send anything yet","ns.heard":"What I took from it","ns.i_orders":"orders","ns.i_late":"late parcels","ns.i_msg":"apologies","ns.i_stock":"restock","ns.i_report":"morning report","ns.i_nomsg":"send nothing yet","ns.i_nospend":"spend nothing yet","ns.plan_h":"Plan · {n} steps","ns.say_plan":"That makes {n} steps. {k} of them spend money or message customers, so I stop for your OK there; I do the rest myself.","ns.say_plan1":"That makes {n} steps. One of them spends money or messages customers, so I stop for your OK there; I do the rest myself.","ns.say_plan0":"That makes {n} steps. None of them spends money or sends anything, so I do them all myself.","ns.say_unknown":"I could not find a job in that line. What I can do: go through the orders, check tracking and late parcels, write apologies to customers, work out a restock, write the morning report.","ns.say_done":"Done. The morning report is written, with {k} things left for the day shift.","ns.restart":"Start over","ns.step_read":"Read the order sheet","ns.step_track":"Check tracking","ns.step_late":"Find the late parcels","ns.step_draft":"Write apologies in each customer’s language","ns.step_send":"Send the messages","ns.step_stock":"Work out the restock","ns.step_po":"Place the restock order","ns.step_report":"Write the morning report","ns.st_queue":"Queued","ns.st_run":"Working","ns.st_done":"Done","ns.st_wait":"Needs your OK","ns.st_skip":"Skipped","ns.st_no":"Declined","ns.st_ok":"Approved","ns.skip_nomsg":"you said not to send yet","ns.skip_nospend":"you said not to spend yet","ns.gate":"Needs your OK","ns.work_h":"Work","ns.work_empty":"Give it one line. Nightshift lists a plan, then uses its tools one step at a time. Every input and output is laid out here, and the steps that spend money or message customers wait for you.","ns.in_read":"The order sheet from 18:00 last night to 06:00 today","ns.in_track":"{n} parcels not yet confirmed delivered, {k} carriers","ns.in_send":"{n} written apologies","ns.in_po":"{n} lines, {cost}","ns.m_held":"Held: you said not to send","ns.tools_h":"The tools Nightshift can use","ns.usual":"usual {n} an hour","ns.in":"Input","ns.out":"Output","ns.ms":"ran in {ms} ms","ns.more_rows":"Show all {n} rows","ns.less_rows":"Show fewer","ns.o_read":"{rows} rows: {paid} paid, {cx} cancelled by the customer; {rev} in all, from {cn} countries and regions; busiest {peak}, {pk} orders.","ns.c_order":"Order","ns.c_cust":"Customer","ns.c_items":"Items","ns.c_total":"Total","ns.c_status":"Status","ns.c_reason":"Why","ns.c_item":"Item","ns.c_left":"Left","ns.c_sold":"Sold","ns.c_cover":"Lasts","ns.c_min":"Min","ns.c_max":"Up to","ns.c_qty":"Order","ns.c_cost":"Cost","ns.c_eta":"New date","ns.c_promised":"Promised","ns.late_h0":"Late parcels","ns.low_h0":"Items running low","ns.td_low":"{n} items are running low; no restock was asked for","ns.n_items":"{n} items","ns.n_item1":"1 item","ns.cancelled":"Cancelled","ns.o_track":"{n} parcels: {d} delivered, {o} out for delivery, {m} on the way, {c} at customs.","ns.ps_delivered":"Delivered","ns.ps_out":"Out for delivery","ns.ps_moving":"On the way","ns.ps_customs":"At customs","ns.scan":"last scan {h} h ago","ns.in_late":"past the promised date; no scan for 72 hours; at customs","ns.o_late":"{n} parcels: {a} late, {b} not moving, {c} held at customs.","ns.o_late0":"No parcel is late.","ns.r_late":"Late","ns.r_stuck":"Not moving","ns.r_customs":"At customs","ns.rd_late":"{d} days late","ns.rd_stuck":"no scan for {d} days","ns.rd_customs":"held at customs","ns.in_draft":"{n} customers, {k} languages; sent only between 09:00 and 21:00 their time","ns.o_draft":"{n} messages in {k} languages. {a} can go now; {b} wait for 09:00 where the customer is.","ns.lg_en":"English","ns.lg_es":"Spanish","ns.lg_fr":"French","ns.lg_de":"German","ns.lg_pt":"Portuguese","ns.lg_ptbr":"Portuguese (Brazil)","ns.lg_zh":"Chinese","ns.lg_zhtw":"Chinese (Traditional)","ns.lg_ja":"Japanese","ns.local":"{t} there","ns.send_now":"Goes now","ns.send_at":"Waits for 09:00 there, {t} shop time","ns.g_late":"Says: {d} days late, new delivery date {eta}; a refund if they would rather not wait","ns.g_stuck":"Says: no scan for {d} days, a trace is open, news within two days","ns.g_customs":"Says: waiting at customs, nothing for them to do, expected around {eta}","ns.all_msgs":"Show all {n}","ns.edited":"Edited by you","ns.include":"Send this one","ns.gs_h":"Send {n} messages to customers","ns.gs_d":"Now: {a}, where it is already daytime. At 09:00 where the customer is: {b}.","ns.gs_h1":"Send 1 message to a customer","ns.gs_edit":"Untick any you do not want sent; you can change the words too.","ns.approve_n":"Approve {n}","ns.ok_send":"Approved: {a} sent, {b} queued.","ns.no_send":"Declined: no message was sent.","ns.m_sent":"Sent","ns.m_queued":"Queued, goes {t} shop time","ns.m_q1":"Queued","ns.m_q2":"goes {t} shop time","ns.m_withdrawn":"Withdrawn, not sent","ns.m_draft":"Written, not sent","ns.m_sending":"Sending","ns.m_left":"Left out by you, not sent","ns.m_no":"Declined, not sent","ns.m_none":"Not asked to send","ns.m_wait":"Waiting for your OK","ns.in_stock":"{n} items. Left = on hand − sold last night; when left plus coming is under the minimum, order up to the top level in whole cases; days it lasts use the 14-day daily average.","ns.o_stock":"{n} items are running low; the restock order comes to {cost}.","ns.o_stock0":"Nothing is running low; no order needed.","ns.days":"{d} days","ns.enough":"{n} coming, enough","ns.gp_h":"Place a {cost} restock order","ns.gp_d":"Items: {n}. The earliest arrive in {d} days.","ns.gp_edit":"Each step is one whole case.","ns.approve_cost":"Approve {cost}","ns.ok_po":"Approved: order {po} placed, {cost}.","ns.no_po":"Declined: no order was placed.","ns.po_back":"Order {po} was withdrawn; nothing is on order.","ns.case":"case of {n}","ns.fewer":"One case fewer","ns.more":"One case more","ns.in_report":"orders by hour; the late list; items running low; what is left for the day shift","ns.o_report":"One page, {k} things for the day shift.","ns.open_report":"Open the report","ns.log_h":"Shift log","ns.log_empty":"Every step is written down here; anything that can still be undone has an undo button.","ns.l_brief":"Brief: “{q}”","ns.l_plan":"Listed a plan of {n} steps","ns.l_read":"Read the order sheet, {n} rows","ns.l_track":"Checked tracking for {n} parcels","ns.l_late":"Found {n} late parcels","ns.l_draft":"Wrote {n} apologies in {k} languages","ns.l_wait":"Stopped for your OK: {w}","ns.l_ok_send":"Approved: send {n}","ns.l_sent":"Sent {a}, {b} queued","ns.l_no":"Declined: {w}","ns.l_skip":"Skipped: {w} ({why})","ns.l_stock":"Worked out the restock: {n} items, {cost}","ns.l_edit":"Changed amounts: {w}","ns.l_edit_msg":"Changed the messages: {a} left out, {b} reworded","ns.l_ok_po":"Approved: order {po}, {cost}","ns.l_report":"Wrote the morning report","ns.l_undo_msg":"Withdrew the message to {name}, before it went","ns.l_undo_po":"Withdrew order {po}","ns.undo":"Undo","ns.undo_po":"Withdraw the order","ns.undone":"Undone","ns.gone":"Already sent, cannot be undone","ns.queued_h":"Queued messages can be withdrawn until they go","ns.who_me":"You","ns.r_h":"Morning report","ns.r_sub":"Last night 18:00 to 06:00 · written by Nightshift at {t}","ns.k_orders":"Paid orders","ns.k_orders_d":"plus {n} cancelled; {p}% more than a usual night","ns.k_rev":"Takings","ns.k_rev_d":"shipping included","ns.k_aov":"Average order","ns.k_aov_d":"per paid order","ns.k_cn":"Countries and regions","ns.k_cn_d":"customers came from","ns.chart_h":"Orders by hour","ns.chart_peak":"Busiest {h}, {n} orders","ns.late_h":"{n} late parcels","ns.low_h":"{n} items running low","ns.lo_ordered":"Ordered {q}","ns.lo_back":"Order withdrawn","ns.lo_no":"Not approved","ns.lo_held":"You said not to spend","ns.lo_wait":"Waiting for your OK","ns.lo_none":"Restock not asked for","ns.lo_cut":"Taken off by you","ns.r_none_late":"Tracking was not part of this brief.","ns.r_none_low":"The restock was not part of this brief.","ns.todo_h":"For the day shift","ns.td_cancel":"{n} orders were cancelled: refund {amt}","ns.td_stuck":"{n} parcels that stopped moving are being traced; tell those customers again within two days","ns.td_customs":"{n} parcels are at customs; look again the day after tomorrow","ns.td_queued1":"1 message is queued; it goes at {t} shop time","ns.td_queued":"{n} messages are queued; the first goes at {t} shop time","ns.td_back1":"1 message was withdrawn and not sent: {names}","ns.td_back":"{n} messages were withdrawn and not sent: {names}","ns.td_msg_no":"{n} apologies were not sent (declined); those customers do not know yet","ns.td_msg_held":"{n} apologies are written and wait for your word","ns.td_po_no":"Restock declined: {n} items are still running low","ns.td_po_back":"Order {po} was withdrawn: {n} items are still running low","ns.td_po_held":"{n} items are running low; the order is worked out but not placed (you said not to spend)","ns.td_po_ok":"Order {po} is placed, {cost}; the first items arrive in {d} days","ns.td_none":"Nothing is left for the day shift.","ns.csv":"Download CSV","ns.back":"Back to the work","ns.t_csv":"CSV made, {n} rows","ns.t_copied":"Report copied","ns.t_nocopy":"This page may not copy; select the report by hand","ns.sec_sum":"summary","ns.sec_late":"late","ns.sec_low":"restock","ns.sec_todo":"day shift","ns.csv_cols":"section,ref,name,place,detail,status,amount","ns.csv_sum":"{paid} paid, {cx} cancelled"},"ms":{"k.out":"Ejen contoh dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/agents\">Dinamics</a>","k.send":"Hantar","k.you":"Anda","k.agent":"Ejen","k.sources":"Sumber","k.thinking":"Sedang berfikir…","k.done":"Selesai","k.cancel":"Batal","k.approve":"Luluskan","k.reject":"Tolak","k.edit":"Ubah","k.copy":"Salin","k.copied":"Disalin","k.close":"Tutup","app.title":"Nightshift · ejen syif malam untuk kedai dalam talian","ns.brand":"Nightshift","ns.shop":"Wrenfold barangan rumah · kedai dalam talian","ns.clock":"Waktu kedai","ns.dayshift":"Syif siang 08:00","ns.night_l":"pesanan semalam","ns.demo":"Contoh: kedai, pesanan dan pelanggannya semua rekaan. Kata-kata Nightshift disusun daripada ayat yang ditulis dalam contoh ini; pelan, semakan dan kiraan benar-benar berjalan, dan tiada mesej atau pesanan keluar dari halaman ini.","ns.tab_brief":"Arahan","ns.tab_work":"Kerja","ns.tab_log":"Log","ns.tab_report":"Laporan","ns.brief_h":"Beri satu arahan","ns.brief_ph":"Beritahu Nightshift apa perlu dibuat","ns.go":"Serahkan","ns.or":"Atau katakan","ns.ask_all":"Kemaskan pesanan semalam","ns.ask_late":"Bungkusan lewat sahaja: minta maaf kepada pelanggan itu","ns.ask_stock":"Lihat barang yang hampir habis dan tambah stok","ns.ask_report":"Tulis laporan pagi untuk syif siang; jangan belanja atau hantar apa-apa dulu","ns.heard":"Yang saya faham","ns.i_orders":"pesanan","ns.i_late":"bungkusan lewat","ns.i_msg":"mesej maaf","ns.i_stock":"stok tambahan","ns.i_report":"laporan pagi","ns.i_nomsg":"jangan hantar dulu","ns.i_nospend":"jangan belanja dulu","ns.plan_h":"Pelan · {n} langkah","ns.say_plan":"Itu {n} langkah. {k} daripadanya membelanjakan wang atau menghantar mesej kepada pelanggan, jadi saya berhenti untuk kelulusan anda; selebihnya saya buat sendiri.","ns.say_plan1":"Itu {n} langkah. Satu daripadanya membelanjakan wang atau menghantar mesej kepada pelanggan, jadi saya berhenti untuk kelulusan anda; selebihnya saya buat sendiri.","ns.say_plan0":"Itu {n} langkah. Tiada yang membelanjakan wang atau menghantar apa-apa, jadi saya buat semuanya sendiri.","ns.say_unknown":"Saya tidak jumpa tugasan dalam ayat itu. Yang saya boleh buat: semak pesanan, semak penjejakan dan bungkusan lewat, tulis mesej maaf kepada pelanggan, kira stok tambahan, tulis laporan pagi.","ns.say_done":"Siap. Laporan pagi sudah ditulis, dengan {k} perkara untuk syif siang.","ns.restart":"Mula semula","ns.step_read":"Baca senarai pesanan","ns.step_track":"Semak penjejakan","ns.step_late":"Cari bungkusan lewat","ns.step_draft":"Tulis mesej maaf dalam bahasa pelanggan","ns.step_send":"Hantar mesej","ns.step_stock":"Kira stok tambahan","ns.step_po":"Buat pesanan stok","ns.step_report":"Tulis laporan pagi","ns.st_queue":"Menunggu","ns.st_run":"Sedang dibuat","ns.st_done":"Siap","ns.st_wait":"Perlu kelulusan","ns.st_skip":"Dilangkau","ns.st_no":"Ditolak","ns.st_ok":"Diluluskan","ns.skip_nomsg":"anda kata jangan hantar dulu","ns.skip_nospend":"anda kata jangan belanja dulu","ns.gate":"Perlu kelulusan anda","ns.work_h":"Kerja","ns.work_empty":"Beri satu arahan. Nightshift menyusun pelan, kemudian menggunakan alatnya satu langkah demi satu langkah. Setiap input dan output dipaparkan di sini, dan langkah yang membelanjakan wang atau menghantar mesej menunggu anda.","ns.in_read":"Senarai pesanan dari 18:00 semalam hingga 06:00 hari ini","ns.in_track":"{n} bungkusan belum disahkan sampai, {k} kurier","ns.in_send":"{n} mesej maaf yang sudah ditulis","ns.in_po":"{n} baris, {cost}","ns.m_held":"Ditahan: anda kata jangan hantar","ns.tools_h":"Alat yang Nightshift boleh guna","ns.usual":"biasa {n} sejam","ns.in":"Input","ns.out":"Output","ns.ms":"siap dalam {ms} ms","ns.more_rows":"Tunjuk semua {n} baris","ns.less_rows":"Tunjuk kurang","ns.o_read":"{rows} baris: {paid} dibayar, {cx} dibatalkan pelanggan; {rev} semuanya, dari {cn} negara dan wilayah; paling sibuk {peak}, {pk} pesanan.","ns.c_order":"Pesanan","ns.c_cust":"Pelanggan","ns.c_items":"Barang","ns.c_total":"Jumlah","ns.c_status":"Status","ns.c_reason":"Sebab","ns.c_item":"Barang","ns.c_left":"Baki","ns.c_sold":"Dijual","ns.c_cover":"Cukup","ns.c_min":"Min","ns.c_max":"Hingga","ns.c_qty":"Pesan","ns.c_cost":"Kos","ns.c_eta":"Tarikh baharu","ns.c_promised":"Dijanji","ns.late_h0":"Bungkusan lewat","ns.low_h0":"Barang hampir habis","ns.td_low":"{n} barang hampir habis; stok tambahan tidak diminta","ns.n_items":"{n} barang","ns.n_item1":"1 barang","ns.cancelled":"Dibatalkan","ns.o_track":"{n} bungkusan: {d} sampai, {o} sedang dihantar, {m} dalam perjalanan, {c} di kastam.","ns.ps_delivered":"Sampai","ns.ps_out":"Sedang dihantar","ns.ps_moving":"Dalam perjalanan","ns.ps_customs":"Di kastam","ns.scan":"imbasan {h} jam lalu","ns.in_late":"lepas tarikh dijanji; tiada imbasan 72 jam; di kastam","ns.o_late":"{n} bungkusan: {a} lewat, {b} tidak bergerak, {c} ditahan kastam.","ns.o_late0":"Tiada bungkusan lewat.","ns.r_late":"Lewat","ns.r_stuck":"Tidak bergerak","ns.r_customs":"Di kastam","ns.rd_late":"lewat {d} hari","ns.rd_stuck":"{d} hari tiada imbasan","ns.rd_customs":"ditahan kastam","ns.in_draft":"{n} pelanggan, {k} bahasa; dihantar hanya antara 09:00 dan 21:00 waktu mereka","ns.o_draft":"{n} mesej dalam {k} bahasa. {a} boleh dihantar sekarang; {b} menunggu 09:00 waktu pelanggan.","ns.lg_en":"Inggeris","ns.lg_es":"Sepanyol","ns.lg_fr":"Perancis","ns.lg_de":"Jerman","ns.lg_pt":"Portugis","ns.lg_ptbr":"Portugis (Brazil)","ns.lg_zh":"Cina","ns.lg_zhtw":"Cina (Tradisional)","ns.lg_ja":"Jepun","ns.local":"{t} di sana","ns.send_now":"Dihantar sekarang","ns.send_at":"Tunggu 09:00 di sana, {t} waktu kedai","ns.g_late":"Maksudnya: lewat {d} hari, tarikh hantar baharu {eta}; bayaran balik jika tidak mahu menunggu","ns.g_stuck":"Maksudnya: {d} hari tiada imbasan, jejakan dibuka, berita dalam dua hari","ns.g_customs":"Maksudnya: menunggu di kastam, mereka tidak perlu buat apa-apa, dijangka sekitar {eta}","ns.all_msgs":"Tunjuk semua {n}","ns.edited":"Diubah oleh anda","ns.include":"Hantar yang ini","ns.gs_h":"Hantar {n} mesej kepada pelanggan","ns.gs_d":"Sekarang: {a}, di tempat yang sudah siang. Pada 09:00 waktu pelanggan: {b}.","ns.gs_h1":"Hantar 1 mesej kepada pelanggan","ns.gs_edit":"Nyahtanda yang tidak mahu dihantar; anda juga boleh ubah perkataannya.","ns.approve_n":"Luluskan {n}","ns.ok_send":"Diluluskan: {a} dihantar, {b} beratur.","ns.no_send":"Ditolak: tiada mesej dihantar.","ns.m_sent":"Dihantar","ns.m_queued":"Beratur, dihantar {t} waktu kedai","ns.m_q1":"Beratur","ns.m_q2":"dihantar {t} waktu kedai","ns.m_withdrawn":"Ditarik balik, tidak dihantar","ns.m_draft":"Sudah ditulis, tidak dihantar","ns.m_sending":"Menghantar","ns.m_left":"Anda keluarkan, tidak dihantar","ns.m_no":"Ditolak, tidak dihantar","ns.m_none":"Tidak diminta hantar","ns.m_wait":"Menunggu kelulusan anda","ns.in_stock":"{n} barang. Baki = stok − dijual semalam; jika baki tambah dalam jalan di bawah minimum, pesan hingga paras atas ikut kotak penuh; tempoh cukup dikira dengan purata harian 14 hari.","ns.o_stock":"{n} barang hampir habis; pesanan stok berjumlah {cost}.","ns.o_stock0":"Tiada barang hampir habis; tidak perlu pesan.","ns.days":"{d} hari","ns.enough":"{n} dalam jalan, cukup","ns.gp_h":"Buat pesanan stok {cost}","ns.gp_d":"{n} barang; yang pertama sampai dalam {d} hari.","ns.gp_edit":"Setiap langkah satu kotak penuh.","ns.approve_cost":"Luluskan {cost}","ns.ok_po":"Diluluskan: pesanan {po} dibuat, {cost}.","ns.no_po":"Ditolak: tiada pesanan dibuat.","ns.po_back":"Pesanan {po} ditarik balik; tiada apa-apa dipesan.","ns.case":"sekotak {n}","ns.fewer":"Kurang sekotak","ns.more":"Tambah sekotak","ns.in_report":"pesanan ikut jam; senarai lewat; barang hampir habis; perkara untuk syif siang","ns.o_report":"Satu halaman, {k} perkara untuk syif siang.","ns.open_report":"Buka laporan","ns.log_h":"Buku syif","ns.log_empty":"Setiap langkah dicatat di sini; yang masih boleh dibatalkan ada butang tarik balik.","ns.l_brief":"Arahan: “{q}”","ns.l_plan":"Menyusun pelan {n} langkah","ns.l_read":"Membaca senarai pesanan, {n} baris","ns.l_track":"Menyemak penjejakan {n} bungkusan","ns.l_late":"Menjumpai {n} bungkusan lewat","ns.l_draft":"Menulis {n} mesej maaf dalam {k} bahasa","ns.l_wait":"Berhenti untuk kelulusan anda: {w}","ns.l_ok_send":"Diluluskan: hantar {n}","ns.l_sent":"Dihantar {a}, {b} beratur","ns.l_no":"Ditolak: {w}","ns.l_skip":"Dilangkau: {w} ({why})","ns.l_stock":"Mengira stok tambahan: {n} barang, {cost}","ns.l_edit":"Mengubah kuantiti: {w}","ns.l_edit_msg":"Mengubah mesej: {a} dikeluarkan, {b} diubah","ns.l_ok_po":"Diluluskan: pesanan {po}, {cost}","ns.l_report":"Menulis laporan pagi","ns.l_undo_msg":"Menarik balik mesej kepada {name}, sebelum dihantar","ns.l_undo_po":"Menarik balik pesanan {po}","ns.undo":"Tarik balik","ns.undo_po":"Tarik balik pesanan","ns.undone":"Ditarik balik","ns.gone":"Sudah dihantar, tidak boleh ditarik balik","ns.queued_h":"Mesej beratur boleh ditarik balik sebelum dihantar","ns.who_me":"Anda","ns.r_h":"Laporan pagi","ns.r_sub":"Semalam 18:00 hingga 06:00 · ditulis oleh Nightshift pada {t}","ns.k_orders":"Pesanan dibayar","ns.k_orders_d":"tambah {n} dibatalkan; {p}% lebih daripada malam biasa","ns.k_rev":"Jualan","ns.k_rev_d":"termasuk penghantaran","ns.k_aov":"Purata pesanan","ns.k_aov_d":"setiap pesanan dibayar","ns.k_cn":"Negara dan wilayah","ns.k_cn_d":"asal pelanggan","ns.chart_h":"Pesanan ikut jam","ns.chart_peak":"Paling sibuk {h}, {n} pesanan","ns.late_h":"{n} bungkusan lewat","ns.low_h":"{n} barang hampir habis","ns.lo_ordered":"Dipesan {q}","ns.lo_back":"Pesanan ditarik balik","ns.lo_no":"Tidak diluluskan","ns.lo_held":"Anda kata jangan belanja","ns.lo_wait":"Menunggu kelulusan","ns.lo_none":"Stok tidak diminta","ns.lo_cut":"Dikeluarkan oleh anda","ns.r_none_late":"Penjejakan bukan sebahagian arahan ini.","ns.r_none_low":"Stok tambahan bukan sebahagian arahan ini.","ns.todo_h":"Untuk syif siang","ns.td_cancel":"{n} pesanan dibatalkan: bayar balik {amt}","ns.td_stuck":"{n} bungkusan yang tidak bergerak sedang dijejak; beritahu pelanggan itu semula dalam dua hari","ns.td_customs":"{n} bungkusan di kastam; semak semula lusa","ns.td_queued1":"1 mesej beratur; dihantar {t} waktu kedai","ns.td_queued":"{n} mesej beratur; yang pertama dihantar {t} waktu kedai","ns.td_back1":"1 mesej ditarik balik dan tidak dihantar: {names}","ns.td_back":"{n} mesej ditarik balik dan tidak dihantar: {names}","ns.td_msg_no":"{n} mesej maaf tidak dihantar (ditolak); pelanggan itu belum tahu","ns.td_msg_held":"{n} mesej maaf sudah ditulis dan menunggu arahan anda","ns.td_po_no":"Stok ditolak: {n} barang masih hampir habis","ns.td_po_back":"Pesanan {po} ditarik balik: {n} barang masih hampir habis","ns.td_po_held":"{n} barang hampir habis; pesanan sudah dikira tetapi tidak dibuat (anda kata jangan belanja)","ns.td_po_ok":"Pesanan {po} dibuat, {cost}; barang pertama sampai dalam {d} hari","ns.td_none":"Tiada apa-apa untuk syif siang.","ns.csv":"Muat turun CSV","ns.back":"Kembali ke kerja","ns.t_csv":"CSV siap, {n} baris","ns.t_copied":"Laporan disalin","ns.t_nocopy":"Halaman ini tidak boleh menyalin; pilih laporan secara manual","ns.sec_sum":"ringkasan","ns.sec_late":"lewat","ns.sec_low":"stok","ns.sec_todo":"syif siang","ns.csv_cols":"bahagian,nombor,nama,tempat,butiran,status,jumlah","ns.csv_sum":"{paid} dibayar, {cx} dibatalkan"}};
+const DATA = {"items":[["MUG-STN","石釉马克杯","Stoneware mug","Mug tembikar",1800,650,27,7.0,0,24,50,6,6],["CND-FIG","无花果香薰蜡烛","Fig candle","Lilin buah tin",2400,800,27,6.0,0,18,42,5,12],["CND-CDR","雪松香薰蜡烛","Cedar candle","Lilin sedar",2400,800,23,4.5,36,18,42,5,12],["TWL-LIN","亚麻茶巾（两条）","Linen tea towels, pair","Tuala teh linen, sepasang",1600,500,50,3.0,0,15,40,7,10],["TEA-OOL","乌龙茶 100 克","Oolong tea, 100 g","Teh oolong, 100 g",1400,420,27,5.5,0,20,50,4,12],["TEA-EGR","伯爵茶 100 克","Earl Grey tea, 100 g","Teh Earl Grey, 100 g",1200,360,31,4.0,0,18,48,4,12],["NTB-A5D","A5 点格本","A5 dot notebook","Buku nota titik A5",1100,310,101,5.0,0,30,120,10,20],["PEN-BRS","黄铜圆珠笔","Brass pen","Pen loyang",2900,950,39,2.0,0,10,40,12,5],["BLK-WOL","羊毛毯","Wool throw","Selimut bulu bebiri",8900,3400,5,1.2,0,4,11,8,2],["CUS-OAT","燕麦色靠垫套","Oat cushion cover","Sarung kusyen oat",2600,840,48,2.5,0,12,40,9,6],["BRD-OAK","橡木砧板","Oak serving board","Papan hidangan oak",3800,1300,16,1.5,0,6,20,10,4],["GLS-TMB","玻璃杯（四只）","Tumblers, set of four","Gelas, set empat",3200,1100,31,2.0,0,8,28,7,4],["SOP-OLV","橄榄油手工皂","Olive oil soap","Sabun minyak zaitun",900,240,137,8.0,0,40,160,6,24],["DIF-RED","藤条香薰","Reed diffuser","Penyebar wangian rotan",3400,1150,11,1.6,0,8,15,6,6],["BAG-CNV","帆布托特包","Canvas tote","Beg tote kanvas",2200,680,57,3.0,0,15,60,8,10],["CRD-SET","手绘贺卡（六张）","Hand-drawn cards, set of six","Kad lukisan tangan, set enam",1500,400,79,4.0,0,20,80,6,20]],"cities":[["lis","里斯本","Lisbon","Lisbon","PT",0],["opo","波尔图","Porto","Porto","PT",0],["dub","都柏林","Dublin","Dublin","IE",0],["man","曼彻斯特","Manchester","Manchester","GB",0],["edi","爱丁堡","Edinburgh","Edinburgh","GB",0],["lyo","里昂","Lyon","Lyon","FR",1],["bod","波尔多","Bordeaux","Bordeaux","FR",1],["bru","布鲁塞尔","Brussels","Brussels","BE",1],["mad","马德里","Madrid","Madrid","ES",1],["vlc","瓦伦西亚","Valencia","Valencia","ES",1],["ber","柏林","Berlin","Berlin","DE",1],["ham","汉堡","Hamburg","Hamburg","DE",1],["vie","维也纳","Vienna","Vienna","AT",1],["zrh","苏黎世","Zurich","Zurich","CH",1],["ams","阿姆斯特丹","Amsterdam","Amsterdam","NL",1],["cph","哥本哈根","Copenhagen","Copenhagen","DK",1],["cpt","开普敦","Cape Town","Cape Town","ZA",2],["ath","雅典","Athens","Athens","GR",2],["dxb","迪拜","Dubai","Dubai","AE",4],["bom","孟买","Mumbai","Mumbai","IN",5.5],["tpe","台北","Taipei","Taipei","TW",8],["ctu","成都","Chengdu","Chengdu","CN",8],["osa","大阪","Osaka","Osaka","JP",9],["tyo","东京","Tokyo","Tokyo","JP",9],["sel","首尔","Seoul","Seoul","KR",9],["mel","墨尔本","Melbourne","Melbourne","AU",11],["syd","悉尼","Sydney","Sydney","AU",11],["akl","奥克兰","Auckland","Auckland","NZ",13],["sao","圣保罗","São Paulo","São Paulo","BR",-3],["bue","布宜诺斯艾利斯","Buenos Aires","Buenos Aires","AR",-3],["yyz","多伦多","Toronto","Toronto","CA",-5],["yul","蒙特利尔","Montreal","Montreal","CA",-5],["bos","波士顿","Boston","Boston","US",-5],["aus","奥斯汀","Austin","Austin","US",-6],["mex","墨西哥城","Mexico City","Mexico City","MX",-6],["den","丹佛","Denver","Denver","US",-7],["yvr","温哥华","Vancouver","Vancouver","CA",-8],["sea","西雅图","Seattle","Seattle","US",-8]],"cust":[["Lin Yuchen","林雨辰",20,"zh-TW"],["Aoi Tanaka","田中",22,"ja"],["Grace Bell","",25,"en"],["Omar Haddad","",18,"en"],["Arjun Mehta","",19,"en"],["Hana Kim","",24,"en"],["Lukas Becker","",10,"de"],["Camille Laurent","",5,"fr"],["Lucía García","",8,"es"],["Inês Costa","",0,"pt"],["Finn Walsh","",2,"en"],["Olivia Hart","",30,"en"],["Javier Morales","",34,"es"],["Rafael Oliveira","",28,"pt-BR"],["Liam Carter","",3,"en"],["Ava Brooks","",32,"en"],["Noah Price","",33,"en"],["Ethan Ward","",35,"en"],["Mia Collins","",37,"en"],["Lucas Reed","",36,"en"],["Chloe Hughes","",4,"en"],["Owen Fraser","",26,"en"],["Isla Grant","",27,"en"],["Jack Moore","",25,"en"],["Ruby Lane","",30,"en"],["Leo Hayes","",32,"en"],["Amelia Ross","",37,"en"],["Zara Patel","",19,"en"],["Min-jun Park","",24,"en"],["Thandi Nkosi","",16,"en"],["Daniel Smit","",16,"en"],["Layla Nasser","",18,"en"],["Sofie Jensen","",15,"en"],["Daan de Vries","",14,"en"],["Eleni Pappas","",17,"en"],["Mateo López","",9,"es"],["Sofía Martín","",8,"es"],["Diego Ruiz","",8,"es"],["Valentina Torres","",29,"es"],["Camila Reyes","",34,"es"],["Hugo Bernard","",6,"fr"],["Léa Moreau","",5,"fr"],["Louis Fournier","",7,"fr"],["Chloé Girard","",31,"fr"],["Antoine Roy","",31,"fr"],["Manon Dubois","",7,"fr"],["Anna Schmidt","",11,"de"],["Jonas Wagner","",10,"de"],["Lea Hoffmann","",11,"de"],["Felix Gruber","",12,"de"],["Nina Keller","",13,"de"],["Tiago Santos","",1,"pt"],["Beatriz Almeida","",0,"pt"],["João Ferreira","",1,"pt"],["Ana Souza","",28,"pt-BR"],["Chen Jiahui","陈佳慧",21,"zh"],["Wang Hao","王浩",21,"zh"],["Huang Yiting","黄怡婷",20,"zh-TW"],["Ren Sato","佐藤",23,"ja"],["Yui Suzuki","鈴木",23,"ja"],["Ella Murphy","",2,"en"],["Harvey Quinn","",3,"en"],["Maya Singh","",30,"en"],["Nora Lindqvist","",15,"en"],["Sam Okafor","",33,"en"],["Iris Novak","",12,"de"],["Theo Marchetti","",13,"de"]],"orders":[["WF-30401",1,46,[[0,1],[4,1]],600,3800,"paid"],["WF-30402",11,24,[[9,1]],600,3200,"paid"],["WF-30403",12,46,[[12,1]],600,1500,"paid"],["WF-30404",13,31,[[0,1]],600,2400,"paid"],["WF-30405",14,31,[[13,1]],600,4000,"paid"],["WF-30406",16,54,[[3,1],[13,1]],600,5600,"paid"],["WF-30407",17,3,[[12,1],[15,1]],600,3000,"paid"],["WF-30408",20,37,[[4,1],[8,1]],0,10300,"paid"],["WF-30409",23,60,[[12,1]],600,1500,"paid"],["WF-30410",25,51,[[15,1]],600,2100,"paid"],["WF-30411",35,62,[[6,1]],600,1700,"paid"],["WF-30412",36,45,[[2,1]],600,3000,"paid"],["WF-30413",38,35,[[5,1]],600,1800,"paid"],["WF-30414",45,62,[[0,2],[5,1],[12,1]],600,6300,"paid"],["WF-30415",46,9,[[4,1],[12,1]],600,2900,"paid"],["WF-30416",50,37,[[0,1],[14,1]],600,4600,"paid"],["WF-30417",53,43,[[3,1],[4,1]],600,3600,"paid"],["WF-30418",54,48,[[1,1],[12,1]],600,3900,"cancelled"],["WF-30419",60,13,[[12,1]],600,1500,"paid"],["WF-30420",67,38,[[7,1]],600,3500,"paid"],["WF-30421",74,52,[[1,1]],600,3000,"paid"],["WF-30422",75,34,[[9,1]],600,3200,"paid"],["WF-30423",76,48,[[9,1],[14,1]],600,5400,"paid"],["WF-30424",78,60,[[4,1],[15,1]],600,3500,"paid"],["WF-30425",82,43,[[6,1],[7,1]],600,4600,"paid"],["WF-30426",88,30,[[2,2],[12,1]],600,6300,"paid"],["WF-30427",92,44,[[5,2]],600,3000,"paid"],["WF-30428",94,62,[[0,2]],600,4200,"paid"],["WF-30429",98,62,[[4,2]],600,3400,"paid"],["WF-30430",101,45,[[1,1]],600,3000,"paid"],["WF-30431",103,44,[[4,1]],600,2000,"paid"],["WF-30432",104,29,[[4,1]],600,2000,"paid"],["WF-30433",108,66,[[2,1]],600,3000,"paid"],["WF-30434",109,8,[[11,1]],600,3800,"paid"],["WF-30435",111,54,[[4,1],[9,1]],600,4600,"paid"],["WF-30436",112,50,[[7,1]],600,3500,"paid"],["WF-30437",113,34,[[1,1],[7,1]],600,5900,"paid"],["WF-30438",115,11,[[0,1]],600,2400,"paid"],["WF-30439",116,64,[[0,1]],600,2400,"paid"],["WF-30440",117,48,[[2,1],[12,1],[15,1]],600,5400,"paid"],["WF-30441",120,32,[[8,1]],0,8900,"paid"],["WF-30442",122,50,[[1,1]],600,3000,"paid"],["WF-30443",123,60,[[0,1],[1,2]],0,6600,"paid"],["WF-30444",124,41,[[2,2],[5,1]],0,6000,"paid"],["WF-30445",125,66,[[13,1]],600,4000,"paid"],["WF-30446",127,49,[[4,1],[9,2]],0,6600,"paid"],["WF-30447",131,35,[[1,2],[5,1]],0,6000,"paid"],["WF-30448",133,32,[[6,2]],600,2800,"paid"],["WF-30449",138,53,[[15,1]],600,2100,"paid"],["WF-30450",145,18,[[0,1],[9,1]],600,5000,"paid"],["WF-30451",148,44,[[4,1]],600,2000,"paid"],["WF-30452",149,41,[[12,2]],600,2400,"paid"],["WF-30453",152,0,[[6,2]],600,2800,"paid"],["WF-30454",157,50,[[4,1]],600,2000,"paid"],["WF-30455",161,46,[[1,1]],600,3000,"paid"],["WF-30456",162,43,[[0,1],[11,1]],600,5600,"paid"],["WF-30457",165,50,[[2,1],[12,1]],600,3900,"paid"],["WF-30458",166,48,[[5,1]],600,1800,"paid"],["WF-30459",177,34,[[5,1]],600,1800,"cancelled"],["WF-30460",178,35,[[1,1],[2,1]],600,5400,"paid"],["WF-30461",185,49,[[1,2],[4,1]],0,6200,"paid"],["WF-30462",187,66,[[1,1]],600,3000,"paid"],["WF-30463",191,2,[[12,1]],600,1500,"paid"],["WF-30464",193,52,[[2,1]],600,3000,"paid"],["WF-30465",195,14,[[4,1],[12,1]],600,2900,"paid"],["WF-30466",197,8,[[4,1]],600,2000,"paid"],["WF-30467",199,45,[[3,1],[15,1]],600,3700,"paid"],["WF-30468",200,47,[[0,2]],600,4200,"paid"],["WF-30469",203,45,[[5,1]],600,1800,"paid"],["WF-30470",212,30,[[3,1],[12,2]],600,4000,"paid"],["WF-30471",214,7,[[10,1]],600,4400,"paid"],["WF-30472",215,44,[[13,1]],600,4000,"paid"],["WF-30473",221,14,[[11,1]],600,3800,"paid"],["WF-30474",229,61,[[0,1]],600,2400,"paid"],["WF-30475",230,38,[[7,1],[14,1]],600,5700,"paid"],["WF-30476",236,21,[[3,1]],600,2200,"paid"],["WF-30477",248,60,[[7,1],[9,1]],600,6100,"paid"],["WF-30478",252,20,[[6,2]],600,2800,"paid"],["WF-30479",260,23,[[8,1]],0,8900,"paid"],["WF-30480",262,33,[[12,1],[15,1]],600,3000,"paid"],["WF-30481",266,50,[[4,1]],600,2000,"paid"],["WF-30482",270,35,[[3,1]],600,2200,"paid"],["WF-30483",272,9,[[6,1]],600,1700,"paid"],["WF-30484",273,20,[[1,1]],600,3000,"paid"],["WF-30485",276,64,[[0,1]],600,2400,"paid"],["WF-30486",277,6,[[2,1],[11,2]],0,8800,"paid"],["WF-30487",279,52,[[15,1]],600,2100,"paid"],["WF-30488",282,47,[[2,1],[3,1],[14,1]],0,6200,"paid"],["WF-30489",316,18,[[5,1]],600,1800,"paid"],["WF-30490",320,14,[[7,1],[13,1],[14,1]],0,8500,"paid"],["WF-30491",323,9,[[4,1]],600,2000,"paid"],["WF-30492",327,52,[[5,1]],600,1800,"paid"],["WF-30493",328,11,[[5,1]],600,1800,"paid"],["WF-30494",331,15,[[11,1]],600,3800,"paid"],["WF-30495",339,14,[[14,1]],600,2800,"paid"],["WF-30496",340,9,[[1,1]],600,3000,"paid"],["WF-30497",352,43,[[11,1]],600,3800,"paid"],["WF-30498",366,25,[[13,1]],600,4000,"paid"],["WF-30499",368,22,[[4,1]],600,2000,"paid"],["WF-30500",379,13,[[3,1]],600,2200,"paid"],["WF-30501",385,48,[[2,1]],600,3000,"paid"],["WF-30502",391,58,[[0,2],[3,1],[11,1]],0,8400,"cancelled"],["WF-30503",416,13,[[8,1]],0,8900,"paid"],["WF-30504",460,15,[[1,1],[14,1]],600,5200,"paid"],["WF-30505",471,44,[[6,1],[14,2]],600,6100,"paid"],["WF-30506",475,44,[[14,1]],600,2800,"paid"],["WF-30507",478,62,[[4,1]],600,2000,"paid"],["WF-30508",490,54,[[0,1],[1,1]],600,4800,"paid"],["WF-30509",516,64,[[10,1]],600,4400,"paid"],["WF-30510",525,21,[[9,1],[11,2]],0,9000,"paid"],["WF-30511",542,3,[[14,1]],600,2800,"paid"],["WF-30512",546,21,[[3,1]],600,2200,"paid"],["WF-30513",594,16,[[4,1],[15,1]],600,3500,"paid"],["WF-30514",596,26,[[6,2]],600,2800,"paid"],["WF-30515",617,26,[[9,1]],600,3200,"paid"],["WF-30516",620,26,[[1,1]],600,3000,"paid"],["WF-30517",621,18,[[9,1]],600,3200,"paid"],["WF-30518",651,19,[[13,2]],0,6800,"paid"],["WF-30519",656,64,[[1,1]],600,3000,"paid"],["WF-30520",674,19,[[12,1]],600,1500,"paid"],["WF-30521",677,56,[[0,1],[7,1]],600,5300,"paid"],["WF-30522",688,26,[[5,1]],600,1800,"paid"],["WF-30523",690,17,[[1,2]],600,5400,"paid"],["WF-30524",698,28,[[6,1]],600,1700,"paid"],["WF-30525",703,58,[[5,1]],600,1800,"paid"],["WF-30526",718,56,[[4,1],[14,2]],600,6400,"paid"]],"parcels":[["WF-30120",0,"Larkpost",6,-3,20,"moving",2],["WF-30122",11,"Quillway",8,-1,77,"moving",0],["WF-30129",31,"Larkpost",6,3,14,"moving",3],["WF-30130",23,"Swiftfern",5,1,18,"moving",1],["WF-30141",12,"Larkpost",7,0,40,"customs",4],["WF-30143",4,"Larkpost",9,-4,14,"moving",2],["WF-30147",63,"Quillway",5,0,10,"moving",0],["WF-30155",62,"Larkpost",5,1,34,"moving",1],["WF-30164",40,"Swiftfern",4,0,11,"delivered",0],["WF-30181",13,"Swiftfern",10,-3,16,"moving",3],["WF-30184",36,"Quillway",5,0,18,"out",0],["WF-30188",51,"Swiftfern",3,0,6,"out",0],["WF-30194",5,"Quillway",6,1,26,"customs",2],["WF-30199",1,"Swiftfern",5,1,30,"customs",3],["WF-30213",56,"Quillway",4,2,34,"moving",2],["WF-30218",17,"Larkpost",4,0,20,"delivered",0],["WF-30231",24,"Quillway",4,2,11,"moving",2],["WF-30233",44,"Quillway",2,2,23,"moving",2],["WF-30235",46,"Larkpost",5,2,6,"moving",2],["WF-30241",20,"Larkpost",2,1,24,"moving",1],["WF-30279",28,"Quillway",6,0,15,"delivered",0],["WF-30281",9,"Larkpost",9,-5,22,"moving",3],["WF-30287",47,"Swiftfern",3,3,20,"moving",3],["WF-30288",6,"Larkpost",6,-3,11,"moving",1],["WF-30291",42,"Quillway",5,3,26,"moving",3],["WF-30293",7,"Swiftfern",7,0,81,"moving",0],["WF-30295",39,"Quillway",3,0,9,"delivered",0],["WF-30297",18,"Swiftfern",5,0,31,"out",0],["WF-30301",29,"Quillway",4,0,70,"moving",0],["WF-30317",25,"Larkpost",2,-1,20,"delivered",-1],["WF-30318",50,"Swiftfern",3,1,20,"moving",1],["WF-30319",41,"Swiftfern",2,0,26,"out",0],["WF-30332",60,"Quillway",4,1,37,"moving",1],["WF-30336",10,"Swiftfern",4,-2,5,"out",0],["WF-30354",49,"Swiftfern",2,-1,13,"delivered",-1],["WF-30356",2,"Quillway",7,-2,9,"moving",1],["WF-30357",8,"Quillway",5,-2,18,"moving",2],["WF-30360",19,"Swiftfern",5,-1,2,"delivered",-1],["WF-30373",3,"Swiftfern",8,-1,96,"moving",0],["WF-30378",43,"Quillway",5,2,24,"moving",2]],"msg":{"en":["Hi {name}, your order {order} is {days} days later than we promised, and we are sorry. The carrier now expects to deliver it on {eta}. If you would rather have a refund than wait, just reply to this message. — Wrenfold","Hi {name}, your order {order} has not moved for {days} days, and we are sorry for the wait. We have asked the carrier to trace it and will write again within two days with a new date, or send you a replacement. — Wrenfold","Hi {name}, your order {order} is waiting at customs, which is why it is late. There is nothing you need to do: it usually clears in two to three days, and we expect it to reach you around {eta}. Sorry for the delay. — Wrenfold"],"es":["Hola, {name}: tu pedido {order} llega {days} días más tarde de lo prometido y lo sentimos. La empresa de transporte prevé entregarlo el {eta}. Si prefieres el reembolso en lugar de esperar, responde a este mensaje. — Wrenfold","Hola, {name}: tu pedido {order} lleva {days} días sin moverse y sentimos la espera. Hemos pedido a la empresa de transporte que lo localice y te escribiremos en un plazo de dos días con una fecha nueva o con un envío de reposición. — Wrenfold","Hola, {name}: tu pedido {order} está retenido en aduanas y por eso llega tarde. No tienes que hacer nada: suele liberarse en dos o tres días y esperamos que te llegue hacia el {eta}. Perdona el retraso. — Wrenfold"],"fr":["Bonjour {name}, votre commande {order} a {days} jours de retard sur la date promise, et nous en sommes désolés. Le transporteur prévoit désormais de la livrer le {eta}. Si vous préférez un remboursement plutôt que d’attendre, répondez simplement à ce message. — Wrenfold","Bonjour {name}, votre commande {order} n’a pas bougé depuis {days} jours, et nous sommes désolés de cette attente. Nous avons demandé au transporteur de la rechercher et vous écrirons d’ici deux jours avec une nouvelle date, ou un nouvel envoi. — Wrenfold","Bonjour {name}, votre commande {order} est retenue en douane, d’où ce retard. Vous n’avez rien à faire : le dédouanement prend en général deux à trois jours et elle devrait vous parvenir vers le {eta}. Toutes nos excuses pour ce délai. — Wrenfold"],"de":["Hallo {name}, Ihre Bestellung {order} kommt {days} Tage später als versprochen, das tut uns leid. Der Paketdienst rechnet jetzt mit der Zustellung am {eta}. Wenn Sie statt zu warten lieber eine Erstattung möchten, antworten Sie einfach auf diese Nachricht. — Wrenfold","Hallo {name}, Ihre Bestellung {order} hat sich seit {days} Tagen nicht bewegt, entschuldigen Sie die Wartezeit. Wir haben beim Paketdienst eine Nachforschung beauftragt und melden uns innerhalb von zwei Tagen mit einem neuen Termin oder schicken Ersatz. — Wrenfold","Hallo {name}, Ihre Bestellung {order} liegt beim Zoll, deshalb verspätet sie sich. Sie müssen nichts tun: Die Freigabe dauert meist zwei bis drei Tage, wir erwarten die Zustellung um den {eta}. Entschuldigen Sie die Verzögerung. — Wrenfold"],"pt":["Olá, {name}. A sua encomenda {order} está {days} dias atrasada em relação à data prometida, e pedimos desculpa. A transportadora prevê agora entregá-la a {eta}. Se preferir um reembolso em vez de esperar, basta responder a esta mensagem. — Wrenfold","Olá, {name}. A sua encomenda {order} não tem movimento há {days} dias, e lamentamos a espera. Pedimos à transportadora que a localize e voltamos a escrever-lhe dentro de dois dias com uma nova data, ou enviamos outra. — Wrenfold","Olá, {name}. A sua encomenda {order} está retida na alfândega, e é por isso que está atrasada. Não precisa de fazer nada: costuma ser libertada em dois a três dias e esperamos que chegue por volta de {eta}. Pedimos desculpa pelo atraso. — Wrenfold"],"pt-BR":["Olá, {name}. Seu pedido {order} está {days} dias atrasado em relação à data prometida, e pedimos desculpas. A transportadora agora prevê a entrega em {eta}. Se preferir o reembolso em vez de esperar, é só responder a esta mensagem. — Wrenfold","Olá, {name}. Seu pedido {order} está há {days} dias sem movimentação, e pedimos desculpas pela espera. Pedimos à transportadora que o localize e voltaremos a escrever em até dois dias com uma nova data, ou enviaremos outro. — Wrenfold","Olá, {name}. Seu pedido {order} está retido na alfândega, por isso está atrasado. Você não precisa fazer nada: a liberação costuma levar de dois a três dias e esperamos que chegue por volta de {eta}. Desculpe pela demora. — Wrenfold"],"zh":["{name}你好，你的订单 {order} 比我们答应的日子晚了 {days} 天，很抱歉。快递公司现在预计 {eta}送到。如果不想再等，回复这条消息就可以退款。— Wrenfold","{name}你好，你的订单 {order} 已经 {days} 天没有新的物流记录，让你久等了。我们已请快递公司追查，两天内会再告诉你新的送达日期，或者给你补寄一份。— Wrenfold","{name}你好，你的订单 {order} 正在海关等待放行，所以晚了。你不用做任何事，一般两到三天放行，预计 {eta}左右送到。抱歉让你久等。— Wrenfold"],"zh-TW":["{name}您好，您的訂單 {order} 比我們承諾的日期晚了 {days} 天，非常抱歉。物流公司目前預計 {eta}送達。如果不想再等，回覆這則訊息即可退款。— Wrenfold","{name}您好，您的訂單 {order} 已經 {days} 天沒有新的物流紀錄，讓您久等了。我們已請物流公司追查，兩天內會再告知新的送達日期，或為您補寄一份。— Wrenfold","{name}您好，您的訂單 {order} 正在海關等待放行，因此延誤了。您不需要做任何事，通常兩到三天會放行，預計 {eta}左右送達。抱歉讓您久等。— Wrenfold"],"ja":["{name}様　ご注文 {order} のお届けが、お約束の日より {days} 日遅れております。大変申し訳ございません。配送会社による新しいお届け予定日は {eta}です。お待ちいただくより返金をご希望の場合は、このメッセージにご返信ください。— Wrenfold","{name}様　ご注文 {order} の配送状況が {days} 日間更新されておりません。お待たせしており申し訳ございません。配送会社に調査を依頼いたしました。2 日以内に、新しいお届け日または再送についてご連絡いたします。— Wrenfold","{name}様　ご注文 {order} は現在、税関で通関手続き中のため、お届けが遅れております。お客様にご対応いただくことはございません。通常 2〜3 日で通関し、{eta}頃のお届けとなる見込みです。ご迷惑をおかけして申し訳ございません。— Wrenfold"]},"usual":72,"po":"PO-1207","now":372};
+'use strict';
+/* Nightshift, the model: last night's data, the tools the agent uses, how one line of brief becomes a plan, and the morning report.
+   All of it is plain computing over DATA. The screens (2_screen.js) only show what is worked out here; 3_run.js drives it. */
+
+const NSD = (() => {
+  const items = DATA.items.map(([sku, zh, en, ms, price, cost, onHand, daily, coming, min, max, lead, cs]) => ({ sku, name: { zh, en, ms }, price, cost, onHand, daily, coming, min, max, lead, cs }));
+  const cities = DATA.cities.map(([key, zh, en, ms, cc, tz]) => ({ key, name: { zh, en, ms }, cc, tz }));
+  const cust = DATA.cust.map(([name, nat, city, lang], i) => ({ i, name, nat, city: cities[city], lang }));
+  const orders = DATA.orders.map(([id, t, c, it, ship, total, st]) => ({ id, t, c: cust[c], it: it.map(([s, q]) => ({ item: items[s], q })), ship, total, st }));
+  const parcels = DATA.parcels.map(([id, c, carrier, shipped, promised, scan, st, eta]) => ({ id, c: cust[c], carrier, shipped, promised, scan, st, eta }));
+  return { items, cities, cust, orders, parcels };
+})();
+
+/* ---------- time: the shop's clock runs in seconds from today's midnight; the night is yesterday 18:00 to today 06:00 ---------- */
+const NS_DAY = 86400, NS_START = DATA.now * 60;
+const nsHM = s => { s = ((Math.floor(s) % NS_DAY) + NS_DAY) % NS_DAY; return pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor(s / 60) % 60); };
+const nsHMS = s => nsHM(s) + ':' + pad2(Math.floor(s) % 60);
+const nsOrderHM = t => nsHM((18 * 60 + t) * 60);                       /* an order's minute after 18:00 yesterday */
+const nsHourLabel = i => pad2((18 + i) % 24) + ':00–' + pad2((19 + i) % 24) + ':00';
+const nsDay = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+const nsDate = n => dstr(nsDay(n), { day: 'numeric', month: 'short' });
+const NS_LOC = { en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-PT', 'pt-BR': 'pt-BR', zh: 'zh-CN', 'zh-TW': 'zh-TW', ja: 'ja-JP' };
+const NS_LGK = { en: 'en', es: 'es', fr: 'fr', de: 'de', pt: 'pt', 'pt-BR': 'ptbr', zh: 'zh', 'zh-TW': 'zhtw', ja: 'ja' };
+const nsCustDate = (lang, n) => new Intl.DateTimeFormat(NS_LOC[lang], { day: 'numeric', month: 'long' }).format(nsDay(n));
+const nsLang = lang => T('ns.lg_' + NS_LGK[lang]);
+const nsCity = c => L(c.city.name);
+/* a customer's own clock, and when a message to them may go: 09:00 to 21:00 their time */
+const nsLocal = (c, now) => ((now + c.city.tz * 3600) % NS_DAY + NS_DAY) % NS_DAY;
+const nsSendAt = (c, now) => { const loc = nsLocal(c, now), a = 9 * 3600, b = 21 * 3600;
+  return loc >= a && loc < b ? now : now + (loc < a ? a - loc : NS_DAY - loc + a); };
+const nsCents = n => money(n / 100);
+/* the one-thing form of a counted line, where the language needs it (key + '1') */
+const NS_ONE = ['ns.gs_h1', 'ns.td_back1', 'ns.td_queued1'];
+const T1 = (k, n, v) => T(n === 1 && NS_ONE.includes(k + '1') ? k + '1' : k, v);
+
+/* ---------- the tools ---------- */
+const NS_REASONS = ['late', 'stuck', 'customs'];
+const TOOL = {
+  /* read_orders: last night's sheet; paid orders count, cancelled ones do not */
+  read() {
+    const rows = NSD.orders, paid = rows.filter(o => o.st === 'paid'), gone = rows.filter(o => o.st !== 'paid');
+    const rev = paid.reduce((a, o) => a + o.total, 0), byHour = Array(12).fill(0);
+    paid.forEach(o => { byHour[Math.floor(o.t / 60)]++; });
+    const peakI = byHour.indexOf(Math.max(...byHour)), sold = new Map();
+    paid.forEach(o => o.it.forEach(l => sold.set(l.item.sku, (sold.get(l.item.sku) || 0) + l.q)));
+    return { rows: rows.length, list: rows, paid: paid.length, cx: gone.length, refund: gone.reduce((a, o) => a + o.total, 0), rev,
+      aov: paid.length ? Math.round(rev / paid.length) : 0, byHour, peakI, pk: byHour[peakI], cn: new Set(paid.map(o => o.c.city.cc)).size, sold,
+      vsUsual: Math.round((paid.length - DATA.usual) / DATA.usual * 100) };
+  },
+  /* track_parcels: every parcel still out from earlier days */
+  track() {
+    const cnt = { delivered: 0, out: 0, moving: 0, customs: 0 };
+    NSD.parcels.forEach(p => { cnt[p.st]++; });
+    return { n: NSD.parcels.length, cnt, carriers: [...new Set(NSD.parcels.map(p => p.carrier))], rows: NSD.parcels };
+  },
+  /* find_late: held at customs, or no scan for 72 hours, or past the promised date (in that order of reason) */
+  late(tr) {
+    const list = [];
+    tr.rows.forEach(p => {
+      if (p.st === 'delivered') return;
+      if (p.st === 'customs') list.push({ p, reason: 'customs', days: 0, eta: p.eta });
+      else if (p.scan >= 72) list.push({ p, reason: 'stuck', days: Math.floor(p.scan / 24), eta: p.eta });
+      else if (p.promised < 0) list.push({ p, reason: 'late', days: -p.promised, eta: p.eta });
+    });
+    list.sort((a, b) => NS_REASONS.indexOf(a.reason) - NS_REASONS.indexOf(b.reason) || b.days - a.days || a.p.id.localeCompare(b.p.id));
+    const c = { late: 0, stuck: 0, customs: 0 }; list.forEach(l => { c[l.reason]++; });
+    return { list, c };
+  },
+  /* draft_messages: one apology per late parcel, in the customer's own language, with the date written their way */
+  draft(lt, now) {
+    return lt.list.map((l, i) => {
+      const c = l.p.c, tpl = DATA.msg[c.lang][NS_REASONS.indexOf(l.reason)];
+      const text = tpl.replace('{name}', c.nat || c.name.split(' ')[0]).replace('{order}', l.p.id).replace('{days}', String(l.days)).replace('{eta}', nsCustDate(c.lang, l.eta));
+      return { id: 'm' + i, l, c, lang: c.lang, text, orig: text, on: true, st: 'draft', at: nsSendAt(c, now), sentAt: null };
+    });
+  },
+  /* count_stock + plan_restock: left = on hand - sold last night; below the minimum (counting what is coming) -> up to the top level, whole cases */
+  stock(rd) {
+    const lines = NSD.items.map(it => { const sold = rd.sold.get(it.sku) || 0, left = it.onHand - sold, low = left + it.coming < it.min;
+      const qty = low ? Math.ceil(Math.max(0, it.max - left - it.coming) / it.cs) * it.cs : 0;
+      return { it, sold, left, cover: left / it.daily, low, qty, cost: qty * it.cost }; });
+    const order = lines.filter(x => x.low);
+    return { lines, order, total: order.reduce((a, x) => a + x.cost, 0), first: order.length ? Math.min(...order.map(x => x.it.lead)) : 0 };
+  },
+};
+const nsLangs = msgs => new Set(msgs.map(m => m.lang.split('-')[0])).size;
+const nsPoTotal = lines => lines.reduce((a, x) => a + x.qty * x.it.cost, 0);
+
+/* ---------- one line of brief -> a plan. The words it reacts to, in the three languages of the page ---------- */
+const NS_RX = {
+  orders: /单子|订单|单|orders?\b|pesanan/i,
+  late: /延误|延迟|晚到|迟到|物流|快递|包裹|追踪|late|delay|track|parcel|shipping|deliver|lewat|lambat|bungkusan|penghantaran|jejak/i,
+  msg: /道歉|道个歉|致歉|消息|通知|sorry|apolog|messag|notify|tell (?:the |those |our )?customers|email|maaf|mesej|beritahu|maklum/i,
+  stock: /补.{0,2}货|库存|卖完|缺货|进货|存货|restock|stock|inventory|running low|sold out|reorder|stok|habis/i,
+  report: /早报|报告|日报|汇总|小结|总结|report|summary|laporan|ringkasan/i,
+  all: /理一理|整理|全部|所有|都做|处理一下|sort out|everything|all of it|tidy|go through|kemas|semua|uruskan/i,
+};
+const NS_NEG = '(?:别|不要|先不|不用|暂时不|暂不|无须|don[\'’]?t|do not|no\\b|without|hold off|not yet|jangan|tanpa|tak perlu|tidak perlu|usah)[^,，。.;；?？]{0,24}?';
+const NS_NO = { msg: new RegExp(NS_NEG + '(?:发|消息|通知|send|messag|hantar|mesej)', 'i'), spend: new RegExp(NS_NEG + '(?:花钱|下单|买|付钱|spend|buy|purchase|pay|belanja|beli|bayar)', 'i') };
+const NS_GATES = ['send', 'po'];
+function nsPlan(q) {
+  const has = k => NS_RX[k].test(q), noMsg = NS_NO.msg.test(q), noSpend = NS_NO.spend.test(q);
+  let all = has('all'), late = has('late'), msg = has('msg') && !noMsg, stock = has('stock'), report = has('report');
+  const orders = has('orders');
+  if (!all && !late && !msg && !stock && !report && !orders) return null;
+  if (all) { late = stock = report = true; msg = !noMsg; }
+  const steps = ['read'];
+  if (late || msg || report) steps.push('track', 'late');
+  if (msg || report) steps.push('draft');
+  if (msg || noMsg) steps.push('send');
+  if (stock || report || noSpend) steps.push('stock');
+  if (stock || noSpend) steps.push('po');
+  steps.push('report');
+  const heard = ['orders'].concat(late || msg ? ['late'] : [], msg ? ['msg'] : [], stock ? ['stock'] : [], report || all ? ['report'] : [], noMsg ? ['nomsg'] : [], noSpend ? ['nospend'] : []);
+  return { steps: steps.map(id => ({ id, gate: NS_GATES.includes(id), skip: (id === 'send' && noMsg) ? 'nomsg' : (id === 'po' && noSpend) ? 'nospend' : '', st: 'queue', t: null, ms: null })),
+    heard, noMsg, noSpend };
+}
+/* the brief with the words it reacted to marked */
+function nsMarkBrief(q) {
+  const spans = [];
+  [...Object.values(NS_RX), NS_NO.msg, NS_NO.spend].forEach(rx => { const g = new RegExp(rx.source, 'gi'); let m;
+    while ((m = g.exec(q))) { if (!m[0]) { g.lastIndex++; continue; } let a = m.index, b = m.index + m[0].length;
+      while (a > 0 && /[A-Za-zÀ-ÿ’']/.test(q[a - 1]) && /[A-Za-zÀ-ÿ]/.test(q[a])) a--;            /* whole words for the latin scripts */
+      while (b < q.length && /[A-Za-zÀ-ÿ]/.test(q[b]) && /[A-Za-zÀ-ÿ]/.test(q[b - 1])) b++;
+      spans.push([a, b]); } });
+  spans.sort((a, b) => a[0] - b[0]); const merged = [];
+  spans.forEach(s => { const l = merged[merged.length - 1]; if (l && s[0] <= l[1]) l[1] = Math.max(l[1], s[1]); else merged.push(s.slice()); });
+  let out = '', at = 0; merged.forEach(([a, b]) => { out += esc(q.slice(at, a)) + '<mark>' + esc(q.slice(a, b)) + '</mark>'; at = b; });
+  return out + esc(q.slice(at));
+}
+
+/* ---------- the morning report, always worked out from the run as it stands now (an undo changes it at once) ---------- */
+function nsReport(run) {
+  const R = run.res, rd = R.read || TOOL.read(), rep = { rd, late: null, low: null, todo: [], at: run.reportAt };
+  if (R.late) rep.late = R.late.list.map(l => ({ l, m: run.msgs.find(m => m.l === l) || null }));
+  if (R.stock) rep.low = R.stock.order.map(x => ({ x, line: run.po ? run.po.lines.find(y => y.it === x.it) : null }));
+  const td = (k, v) => rep.todo.push(T(k, v));
+  if (rd.cx) td('ns.td_cancel', { n: rd.cx, amt: nsCents(rd.refund) });
+  if (R.late) { if (R.late.c.stuck) td('ns.td_stuck', { n: R.late.c.stuck }); if (R.late.c.customs) td('ns.td_customs', { n: R.late.c.customs }); }
+  const by = st => run.msgs.filter(m => m.st === st);
+  const q = by('queued').sort((a, b) => a.at - b.at), back = by('withdrawn'), no = by('no'), held = run.msgs.filter(m => m.st === 'draft' || m.st === 'held');
+  if (q.length) rep.todo.push(T1('ns.td_queued', q.length, { n: q.length, t: nsHM(q[0].at) }));
+  if (back.length) rep.todo.push(T1('ns.td_back', back.length, { n: back.length, names: back.map(m => m.c.name).join(', ') }));
+  if (no.length) td('ns.td_msg_no', { n: no.length });
+  if (held.length) td('ns.td_msg_held', { n: held.length });
+  if (!run.po && R.stock && R.stock.order.length) td('ns.td_low', { n: R.stock.order.length });
+  if (run.po && R.stock && R.stock.order.length) {
+    const p = run.po, n = R.stock.order.length;
+    if (p.st === 'placed') td('ns.td_po_ok', { po: p.no, cost: nsCents(nsPoTotal(p.lines)), d: Math.min(...p.lines.filter(x => x.qty).map(x => x.it.lead)) });
+    else if (p.st === 'withdrawn') td('ns.td_po_back', { po: p.no, n });
+    else if (p.st === 'no') td('ns.td_po_no', { n });
+    else if (p.st === 'held') td('ns.td_po_held', { n });
+  }
+  return rep;
+}
+/* what the report says about one message, one restock line */
+const nsMsgState = m => !m ? T('ns.m_none') : m.st === 'queued' ? T('ns.m_queued', { t: nsHM(m.at) }) : T('ns.m_' + m.st);
+function nsLowState(run, row) {
+  const p = run.po; if (!p) return { k: 'none', s: T('ns.lo_none') };
+  if (p.st === 'placed') return row.line && row.line.qty ? { k: 'ordered', s: T('ns.lo_ordered', { q: row.line.qty }) } : { k: 'cut', s: T('ns.lo_cut') };
+  const k = { withdrawn: 'back', no: 'no', held: 'held' }[p.st] || 'wait';
+  return { k, s: T('ns.lo_' + k) };
+}
+const nsReasonText = l => T('ns.rd_' + l.reason, { d: l.days });
+
+/* the report as a CSV table and as plain text, both from nsReport() */
+const nsCsvCell = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function nsCsv(run) {
+  const rep = nsReport(run), rd = rep.rd, rows = [T('ns.csv_cols').split(',')];
+  rows.push([T('ns.sec_sum'), 'orders', T('ns.k_orders'), '', T('ns.csv_sum', { paid: rd.paid, cx: rd.cx }), '', (rd.rev / 100).toFixed(2)]);
+  (rep.late || []).forEach(({ l, m }) => rows.push([T('ns.sec_late'), l.p.id, l.p.c.name, nsCity(l.p.c), nsReasonText(l), nsMsgState(m), '']));
+  (rep.low || []).forEach(row => { const s = nsLowState(run, row); rows.push([T('ns.sec_low'), row.x.it.sku, L(row.x.it.name), '', T('ns.c_left') + ' ' + row.x.left + ' · ' + T('ns.days', { d: num(row.x.cover, 1) }), s.s, s.k === 'ordered' ? (row.line.qty * row.x.it.cost / 100).toFixed(2) : '']); });
+  rep.todo.forEach(t => rows.push([T('ns.sec_todo'), '', t, '', '', '', '']));
+  return rows.map(r => r.map(nsCsvCell).join(',')).join('\r\n') + '\r\n';
+}
+/* a small CSV reader, so the check can read the file back the way a spreadsheet would */
+function nsCsvRead(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) { const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch; }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+function nsText(run) {
+  const rep = nsReport(run), rd = rep.rd, out = [];
+  out.push(T('ns.r_h') + ' · ' + dstr(nsDay(0), { weekday: 'short', day: 'numeric', month: 'long' }) + ' · ' + T('ns.shop'));
+  out.push(T('ns.r_sub', { t: nsHM(rep.at || run.clock) }), '');
+  out.push(T('ns.k_orders') + ' ' + rd.paid + ' (' + T('ns.k_orders_d', { n: rd.cx, p: rd.vsUsual }) + ')');
+  out.push(T('ns.k_rev') + ' ' + nsCents(rd.rev) + ' · ' + T('ns.k_aov') + ' ' + nsCents(rd.aov) + ' · ' + T('ns.k_cn') + ' ' + rd.cn);
+  out.push(T('ns.chart_peak', { h: nsHourLabel(rd.peakI), n: rd.pk }));
+  if (rep.late) { out.push('', T('ns.late_h', { n: rep.late.length })); rep.late.forEach(({ l, m }) => out.push('- ' + [l.p.id, l.p.c.name, nsCity(l.p.c), nsReasonText(l), nsMsgState(m)].join(' · '))); }
+  if (rep.low) { out.push('', T('ns.low_h', { n: rep.low.length })); rep.low.forEach(row => out.push('- ' + [L(row.x.it.name), T('ns.c_left') + ' ' + row.x.left, T('ns.days', { d: num(row.x.cover, 1) }), nsLowState(run, row).s].join(' · '))); }
+  out.push('', T('ns.todo_h')); (rep.todo.length ? rep.todo : [T('ns.td_none')]).forEach(t => out.push('- ' + t));
+  return out.join('\n');
+}
+
+'use strict';
+/* Nightshift, the screens: a night desk in three columns (the brief and its plan · the tools at work · the shift log), the morning report
+   as the one sheet of paper on it, and the night ribbon along the top: every order of the night as one tick, lit as the agent reads them. */
+const NS = { pane: 'brief', run: null, open: {}, t0: performance.now(), instant: false, q: '', rib: '', ribRead: false };
+const NS_TOOL = { read: 'read_orders', track: 'track_parcels', late: 'find_late', draft: 'draft_messages', send: 'send_messages', stock: 'plan_restock', po: 'place_order', report: 'write_report' };
+const NS_ICON = { read: 'receipt', track: 'truck', late: 'hourglass', draft: 'chat', send: 'send', stock: 'box', po: 'cart', report: 'doc' };
+const nsNow = () => NS_START + Math.floor((performance.now() - NS.t0) / 1000 * (AG.fast ? 10 : 1));
+const nsClock = () => Math.max(nsNow(), NS.run && NS.run.clock || 0);
+const nsPhone = () => matchMedia('(max-width:759px)').matches;
+const nsHasReport = () => !!(NS.run && NS.run.reportAt != null);
+const nsMMDD = d => pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const nsSep = () => AG.lang === 'zh' ? '、' : ', ';
+const nsV = v => { const o = {}; Object.entries(v || {}).forEach(([k, x]) => { o[k] = Array.isArray(x) ? T(x[0], x[1]) : typeof x === 'function' ? x() : x; }); return o; };
+const nsCjk = lang => /^(zh|ja)/.test(lang) ? ' data-cjk-ok' : '';
+
+function render() {
+  $('#app').innerHTML = `
+  <header class="ns-top" id="nsTop"></header>
+  <div class="ns-rib" id="nsRib" aria-hidden="true"></div>
+  <nav class="ns-tabs" id="nsTabs"></nav>
+  <div class="ns-body">
+    <section class="ns-col ns-brief"><div class="ns-col-h"><h2>${esc(T('ns.brief_h'))}</h2></div><div class="ns-scroll" id="nsBrief"></div></section>
+    <section class="ns-col ns-work"><div class="ns-col-h"><div class="ns-seg" id="nsSeg" role="group" aria-label="${esc(T('ns.work_h'))}"></div></div><div class="ns-scroll" id="nsWork"></div></section>
+    <aside class="ns-col ns-log"><div class="ns-col-h"><h2>${esc(T('ns.log_h'))}</h2></div><div class="ns-scroll" id="nsLog"></div></aside>
+    <section class="ns-col ns-rep"><div class="ns-scroll ns-desk" id="nsRep"></div></section>
+  </div>`;
+  NS.rib = ''; paint();
+}
+const nsKeep = (sel, f) => { const el = $(sel); if (!el) return; const st = el.scrollTop; f(el); el.scrollTop = st; };
+function paint() {
+  const app = $('#app'); if (!$('#nsTop')) return;
+  app.dataset.pane = NS.pane; app.dataset.view = NS.pane === 'report' && nsHasReport() ? 'report' : 'work';
+  paintTop(); paintRib(); paintTabs();
+  nsKeep('#nsBrief', paintBrief); nsKeep('#nsWork', paintWork); nsKeep('#nsLog', paintLog); nsKeep('#nsRep', paintRep);
+}
+
+/* ---------- the top: name, shop, the shop's clock ---------- */
+function paintTop() {
+  const c = nsClock();
+  $('#nsTop').innerHTML = `<div class="ns-brand">${I('moon')}<b>${esc(T('ns.brand'))}</b>${AG.lang === 'zh' ? '<span>Nightshift</span>' : ''}</div>
+    <p class="ns-shop">${esc(T('ns.shop'))}</p>
+    <div class="ns-clock"><span>${esc(T('ns.clock'))}</span><p><b class="ag-num" id="nsClk">${nsHM(c)}</b><small class="ag-num" id="nsSec">:${pad2(c % 60)}</small></p></div>`;
+}
+/* ---------- the night ribbon: 18:00 yesterday to 08:00, one tick per order (height by its total), the hour the day shift comes ---------- */
+function paintRib() {
+  const key = AG.lang + (NS.ribRead ? 1 : 0);
+  if (NS.rib !== key) {
+    const max = Math.max(...NSD.orders.map(o => o.total));
+    const ticks = NSD.orders.map(o => { const h = 5 + 19 * Math.sqrt(o.total / max), x = o.t + .5;
+      return `<line class="t${o.st === 'paid' ? '' : ' cx'}${NS.ribRead ? ' rd' : ''}" x1="${x}" x2="${x}" y1="${(28 - h).toFixed(1)}" y2="28"/>`; }).join('');
+    const hours = [...Array(15)].map((_, i) => `<line class="hr" x1="${i * 60}" x2="${i * 60}" y1="${i % 3 ? 22 : 14}" y2="28"/>`).join('');
+    const lab = [0, 3, 6, 9].map(i => `<span class="ns-rl ns-rl${i}" style="left:${(i * 60 / 840 * 100).toFixed(3)}%">${pad2((18 + i) % 24)}:00</span>`).join('');
+    $('#nsRib').innerHTML = `<span class="ns-rib-n"><b class="ag-num">${NSD.orders.length}</b><span>${esc(T('ns.night_l'))}</span></span>
+      <div class="ns-rib-tr"><svg viewBox="0 0 840 28" preserveAspectRatio="none"><rect class="dawn" x="720" y="0" width="120" height="28"/>${hours}${ticks}</svg>
+      ${lab}<span class="ns-rl ns-rl-end"><b>08:00</b><i>${esc(T('ns.dayshift'))}</i></span><span class="ns-now" id="nsNow"><b class="ag-num" id="nsNowL"></b></span></div>`;
+    NS.rib = key;
+  }
+  nsTickNow(nsClock());
+}
+function nsTickNow(c) {
+  const el = $('#nsNow'); if (!el) return;
+  const f = clamp((c + 6 * 3600) / (14 * 3600), 0, 1); el.style.left = (f * 100).toFixed(3) + '%'; el.classList.toggle('l', f > .93); $('#nsNowL').textContent = nsHM(c);
+}
+/* the agent reads the sheet: the ticks light up from 18:00 to 06:00 */
+function nsReadTicks() {
+  NS.ribRead = true; NS.rib = AG.lang + 1;
+  const ls = $$('#nsRib line.t'); if (NS.instant || AG.quick) { ls.forEach(l => l.classList.add('rd')); return; }
+  ls.forEach((l, i) => { l.style.transitionDelay = (i * 9) + 'ms'; }); AG.raf(() => ls.forEach(l => l.classList.add('rd')));
+}
+
+function paintTabs() {
+  const r = NS.run, rep = nsHasReport();
+  const tab = (p, extra) => `<button type="button" class="ns-tab ns-tab-${p}" id="nsTab-${p}" data-a="pane:${p}" aria-pressed="${NS.pane === p}"${p === 'report' && !rep ? ' aria-disabled="true"' : ''}>${esc(T('ns.tab_' + p))}${extra || ''}</button>`;
+  $('#nsTabs').innerHTML = tab('brief') + tab('work', r && r.gate ? '<i class="ns-dot" aria-hidden="true"></i>' : '') + tab('log') + tab('report');
+  $('#nsSeg').innerHTML = `<button type="button" id="nsSeg-work" data-a="pane:work" aria-pressed="${NS.pane !== 'report'}">${esc(T('ns.tab_work'))}</button><button type="button" id="nsSeg-report" data-a="pane:report" aria-pressed="${NS.pane === 'report'}"${rep ? '' : ' aria-disabled="true"'}>${esc(T('ns.tab_report'))}</button>`;
+}
+
+/* ---------- left: the brief, what was heard, the plan ---------- */
+const nsGates = r => r.steps.filter(s => s.gate && !s.skip).length;
+function nsSay(r) {
+  if (r.unknown) return T('ns.say_unknown');
+  const k = nsGates(r); return k === 0 ? T('ns.say_plan0', { n: r.steps.length }) : k === 1 ? T('ns.say_plan1', { n: r.steps.length }) : T('ns.say_plan', { n: r.steps.length, k });
+}
+function nsPlanState(s) {
+  if (s.st === 'done') return I('check', 's') + `<span class="ag-num">${nsHM(s.t)}</span>`;
+  if (s.st === 'ok') return I('check', 's') + esc(T('ns.st_ok'));
+  if (s.st === 'run') return '<i class="ns-live" aria-hidden="true"></i>' + esc(T('ns.st_run'));
+  if (s.st === 'wait') return I('hand', 's');
+  return s.st === 'queue' ? '' : esc(T('ns.st_' + s.st));
+}
+function paintBrief(el) {
+  const r = NS.run; let h = '';
+  const form = () => `<form class="ns-ask" id="nsAsk"><textarea id="nsQ" rows="3" aria-label="${esc(T('ns.brief_ph'))}" placeholder="${esc(T('ns.brief_ph'))}">${esc(NS.q)}</textarea><div class="ns-ask-b"><button type="submit" class="ns-b1" id="nsGo">${I('send', 's')}<span>${esc(T('ns.go'))}</span></button></div></form>`;
+  if (!r) h += form();
+  if (r) {
+    h += `<div class="ns-thread"><div class="ns-me"><small>${esc(T('ns.who_me'))} · <span class="ag-num">${nsHM(r.t0)}</span></small><p>${nsMarkBrief(r.q)}</p></div>
+      <div class="ns-say"><small>${esc(T('ns.brand'))}</small><p>${esc(nsSay(r))}</p>${r.plan ? `<p class="ns-heard"><span>${esc(T('ns.heard'))}</span>${r.plan.heard.map(k => `<em>${esc(T('ns.i_' + k))}</em>`).join('')}</p>` : ''}</div></div>`;
+    if (r.plan && r.log.length > 1) h += `<div class="ns-plan"><h3>${esc(T('ns.plan_h', { n: r.steps.length }))}</h3><ol>${r.steps.map((s, i) => `<li data-st="${s.st}"><button type="button" data-a="goto:${s.id}"><span class="ns-no ag-num">${pad2(i + 1)}</span><span class="ns-pl"><span>${esc(T('ns.step_' + s.id))}</span>${s.skip ? `<em>${esc(T('ns.skip_' + s.skip))}</em>` : s.gate ? `<em>${esc(T(s.st === 'wait' ? 'ns.st_wait' : 'ns.gate'))}</em>` : ''}</span><span class="ns-ps">${nsPlanState(s)}</span></button></li>`).join('')}</ol></div>`;
+    if (r.unknown) h += form();
+    if (r.done) h += `<div class="ns-say ns-end"><small>${esc(T('ns.brand'))} · <span class="ag-num">${nsHM(r.reportAt)}</span></small><p>${esc(T('ns.say_done', { k: nsReport(r).todo.length }))}</p></div>`;
+  }
+  if (!r || r.unknown) h += `<div class="ns-chips"><p>${esc(T('ns.or'))}</p>${['all', 'late', 'stock', 'report'].map(k => `<button type="button" data-a="ask:${k}">${esc(T('ns.ask_' + k))}</button>`).join('')}</div>`;
+  if (r && !r.unknown) h += `<button type="button" class="ns-b2 ns-restart" data-a="restart">${I('refresh', 's')}<span>${esc(T('ns.restart'))}</span></button>`;
+  el.innerHTML = h + `<p class="ns-demo">${esc(T('ns.demo'))}</p>`;
+  const f = $('#nsAsk'); if (!f) return;
+  const q = $('#nsQ');
+  f.addEventListener('submit', e => { e.preventDefault(); nsGo(q.value); });
+  q.addEventListener('input', () => { NS.q = q.value; });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); nsGo(q.value); } });
+}
+
+/* ---------- middle: each tool call with its input and output ---------- */
+function paintWork(el) {
+  const r = NS.run;
+  if (!r || !r.plan) { el.innerHTML = `<p class="ns-empty">${esc(T('ns.work_empty'))}</p><h3 class="ns-h3">${esc(T('ns.tools_h'))}</h3><ul class="ns-tools">${Object.keys(NS_TOOL).map(id => `<li>${I(NS_ICON[id], 's')}<code>${NS_TOOL[id]}</code><span>${esc(T('ns.step_' + id))}</span></li>`).join('')}</ul>`; return; }
+  el.innerHTML = r.log.length > 1 ? r.steps.map(nsStepHTML).join('') : '';
+}
+const NS_ARGS = {
+  read: () => `read_orders(from="${nsMMDD(nsDay(-1))} 18:00", to="${nsMMDD(nsDay(0))} 06:00")`,
+  track: () => `track_parcels(open=${NSD.parcels.length}, carriers="${TOOL.track().carriers.join(', ')}")`,
+  late: () => 'find_late(rules="promised < today | no scan >= 72 h | customs")',
+  draft: r => `draft_messages(parcels=${r.res.late.list.length}, language="customer", window="09:00-21:00 local")`,
+  send: r => `send_messages(count=${r.msgs.length})`,
+  stock: () => `plan_restock(items=${NSD.items.length}, rule="min / max, whole cases")`,
+  po: r => `place_order(po="${DATA.po}", lines=${r.po.lines.length}, total="${nsCents(nsPoTotal(r.po.lines))}")`,
+  report: () => 'write_report(sections=4)',
+};
+const NS_IN = {
+  read: () => T('ns.in_read'), track: () => T('ns.in_track', { n: NSD.parcels.length, k: TOOL.track().carriers.length }), late: () => T('ns.in_late'),
+  draft: r => T('ns.in_draft', { n: r.res.late.list.length, k: nsLangs(r.msgs.length ? r.msgs : r.res.late.list.map(l => ({ lang: l.p.c.lang }))) }),
+  send: r => T('ns.in_send', { n: r.msgs.length }), stock: () => T('ns.in_stock', { n: NSD.items.length }),
+  po: r => T('ns.in_po', { n: r.po.lines.length, cost: nsCents(nsPoTotal(r.po.lines)) }), report: () => T('ns.in_report'),
+};
+/* the one-line result of a step (it streams in when the step finishes) */
+function nsSum(r, id) {
+  const R = r.res;
+  if (id === 'read') { const d = R.read; return T('ns.o_read', { rows: d.rows, paid: d.paid, cx: d.cx, rev: nsCents(d.rev), cn: d.cn, peak: nsHourLabel(d.peakI), pk: d.pk }); }
+  if (id === 'track') { const c = R.track.cnt; return T('ns.o_track', { n: R.track.n, d: c.delivered, o: c.out, m: c.moving, c: c.customs }); }
+  if (id === 'late') { const c = R.late.c; return R.late.list.length ? T('ns.o_late', { n: R.late.list.length, a: c.late, b: c.stuck, c: c.customs }) : T('ns.o_late0'); }
+  if (id === 'draft') { const now = r.msgs.filter(m => m.at <= r.res.draftAt).length; return T('ns.o_draft', { n: r.msgs.length, k: nsLangs(r.msgs), a: now, b: r.msgs.length - now }); }
+  if (id === 'stock') return R.stock.order.length ? T('ns.o_stock', { n: R.stock.order.length, cost: nsCents(R.stock.total) }) : T('ns.o_stock0');
+  if (id === 'report') return T('ns.o_report', { k: nsReport(r).todo.length });
+  return '';
+}
+function nsStepHTML(s) {
+  const r = NS.run, i = r.steps.indexOf(s) + 1;
+  const head = `<header><span class="ns-no ag-num">${pad2(i)}</span>${I(NS_ICON[s.id], 's')}<div class="ns-sh"><b>${esc(T('ns.step_' + s.id))}</b><code>${NS_TOOL[s.id]}</code></div><span class="ns-when ag-num">${s.t != null ? nsHMS(s.t) : s.st === 'queue' ? esc(T('ns.st_queue')) : ''}</span></header>`;
+  let body = '';
+  if (s.st === 'queue') body = '';
+  else if (s.st === 'skip') body = `<p class="ns-skip">${esc(T('ns.st_skip'))} · ${esc(T('ns.skip_' + s.skip))}</p>`;
+  else {
+    body = `<div class="ns-io"><span class="ns-k">${esc(T('ns.in'))}</span><div><code class="ns-args">${esc(NS_ARGS[s.id](r))}</code><p class="ns-desc">${esc(NS_IN[s.id](r))}</p></div></div>`;
+    if (s.st === 'run') body += `<div class="ns-prog"><i style="animation-duration:${NS_WAIT[s.id]}ms"></i></div>`;
+    else body += `<div class="ns-io"><span class="ns-k">${esc(T('ns.out'))}</span><div>${nsOut(r, s)}</div></div>`;
+  }
+  return `<article class="ns-step" data-st="${s.st}" id="nsS-${s.id}">${head}${body}</article>`;
+}
+const nsMeta = s => s.ms != null ? `<p class="ns-meta ag-num">${esc(T('ns.ms', { ms: num(Math.max(s.ms, .01), s.ms < 10 ? 2 : 1) }))}</p>` : '';
+function nsOut(r, s) {
+  const id = s.id, sum = nsSum(r, id), R = r.res;
+  const top = sum ? `<p class="ns-sum">${esc(sum)}</p>` : '';
+  if (id === 'read') return top + nsRows('read', [T('ns.c_order'), T('ns.c_cust'), T('ns.c_items'), T('ns.c_total')], R.read.list, o => {
+    const n = o.it.reduce((a, l) => a + l.q, 0);
+    return [`<b class="ag-num">${o.id}</b><small class="ag-num">${nsOrderHM(o.t)}</small>`, `<b>${esc(o.c.name)}</b><small>${esc(nsCity(o.c))}</small>`,
+      `<b>${esc(n === 1 ? T('ns.n_item1') : T('ns.n_items', { n }))}</b><small>${esc(o.it.map(l => L(l.item.name) + (l.q > 1 ? ' ×' + l.q : '')).join(nsSep()))}</small>`,
+      `<b class="ag-num">${nsCents(o.total)}</b>${o.st === 'paid' ? '' : `<small>${esc(T('ns.cancelled'))}</small>`}`, o.st === 'paid' ? '' : 'cx']; }, 'tb-o') + nsMeta(s);
+  if (id === 'track') return top + nsRows('track', [T('ns.c_order'), T('ns.c_cust'), T('ns.c_status'), T('ns.c_promised')], R.track.rows, p => [
+      `<b class="ag-num">${p.id}</b><small>${esc(p.carrier)}</small>`, `<b>${esc(p.c.name)}</b><small>${esc(nsCity(p.c))}</small>`,
+      `<b data-ps="${p.st}">${esc(T('ns.ps_' + p.st))}</b><small>${esc(T('ns.scan', { h: p.scan }))}</small>`, `<b class="ag-num">${esc(nsDate(p.promised))}</b>`, ''], 'tb-p') + nsMeta(s);
+  if (id === 'late') return top + nsRows('late', [T('ns.c_order'), T('ns.c_cust'), T('ns.c_reason'), T('ns.c_eta')], R.late.list, l => [
+      `<b class="ag-num">${l.p.id}</b><small>${esc(l.p.carrier)}</small>`, `<b>${esc(l.p.c.name)}</b><small>${esc(nsCity(l.p.c))}</small>`,
+      `<b data-r="${l.reason}">${esc(T('ns.r_' + l.reason))}</b><small>${esc(nsReasonText(l))}</small>`, `<b class="ag-num">${l.reason === 'stuck' ? '—' : esc(nsDate(l.eta))}</b>`, ''], 'tb-l') + nsMeta(s);
+  if (id === 'draft') {
+    const lim = 3, all = NS.open.draft || r.msgs.length <= lim, show = all ? r.msgs : r.msgs.slice(0, lim);
+    return top + `<div class="ns-msgs">${show.map(m => nsMsgHTML(r, m)).join('')}</div>` + (r.msgs.length > lim ? `<button type="button" class="ns-more" data-a="more:draft">${esc(all ? T('ns.less_rows') : T('ns.all_msgs', { n: r.msgs.length }))}</button>` : '') + nsMeta(s);
+  }
+  if (id === 'send') return s.st === 'wait' ? nsSendGate(r) : nsSendDone(r);
+  if (id === 'stock') {
+    const rows = R.stock.lines.slice().sort((a, b) => (b.low - a.low) || (a.cover - b.cover));
+    return top + nsRows('stock', [T('ns.c_item'), T('ns.c_left'), T('ns.c_cover'), T('ns.c_qty')], rows, x => [
+      `<b>${esc(L(x.it.name))}</b><small class="ag-num">${x.it.sku}</small>`, `<b class="ag-num">${x.left}</b><small>${esc(T('ns.c_sold'))} ${x.sold}</small>`,
+      `<b class="ag-num">${esc(T('ns.days', { d: num(x.cover, 1) }))}</b><small>${esc(T('ns.c_min'))} ${x.it.min} · ${esc(T('ns.c_max'))} ${x.it.max}</small>`,
+      x.low ? `<b class="ag-num">${x.qty}</b><small class="ag-num">${nsCents(x.cost)}</small>` : `<b>—</b>${x.it.coming ? `<small>${esc(T('ns.enough', { n: x.it.coming }))}</small>` : ''}`, x.low ? 'lo' : ''], 'tb-s', 7) + nsMeta(s);
+  }
+  if (id === 'po') return s.st === 'wait' ? nsPoGate(r) : nsPoDone(r);
+  if (id === 'report') return top + `<button type="button" class="ns-b2 ns-open" data-a="pane:report" id="nsOpenRep">${I('doc', 's')}<span>${esc(T('ns.open_report'))}</span></button>` + nsMeta(s);
+  return top;
+}
+/* a table that shows its first rows and opens to all of them */
+function nsRows(key, head, list, mk, cls, lim = 6) {
+  const open = NS.open[key], show = open ? list : list.slice(0, lim);
+  const row = (cells, x) => `<div class="ns-tr${x ? ' ' + x : ''}">${cells.map((c, i) => `<span class="c${i + 1}">${c}</span>`).join('')}</div>`;
+  return `<div class="ns-tb ${cls}${open ? ' open' : ''}">${row(head.map(hh => esc(hh)), 'th')}${show.map(o => { const c = mk(o); return row(c.slice(0, 4), c[4]); }).join('')}</div>`
+    + (list.length > lim ? `<button type="button" class="ns-more" data-a="more:${key}">${esc(open ? T('ns.less_rows') : T('ns.more_rows', { n: list.length }))}</button>` : '');
+}
+const nsGist = m => T('ns.g_' + m.l.reason, { d: m.l.days, eta: nsDate(m.l.eta) });
+const nsBadge = (r, m) => m.st === 'draft' ? (m.at <= r.res.draftAt ? T('ns.send_now') : T('ns.send_at', { t: nsHM(m.at) })) : nsMsgState(m);
+function nsMsgHTML(r, m) {
+  return `<div class="ns-msg" data-st="${m.st}"><div class="ns-msg-h"><span class="ns-lg">${esc(nsLang(m.lang))}</span><b>${esc(m.c.name)}</b><small>${esc(nsCity(m.c))} · <span class="ag-num">${m.l.p.id}</span></small><span class="ns-mst" data-k="${m.st}">${esc(nsBadge(r, m))}</span></div>
+    <p class="ns-msg-t" lang="${m.lang}"${nsCjk(m.lang)}>${esc(m.text)}</p><p class="ns-gist">${esc(nsGist(m))} · ${esc(T('ns.local', { t: nsHM(nsLocal(m.c, r.res.draftAt)) }))}${m.text !== m.orig ? ' · ' + esc(T('ns.edited')) : ''}</p></div>`;
+}
+const nsGateTag = () => `<p class="ns-gtag">${I('hand', 's')}<span>${esc(T('ns.gate'))}</span></p>`;
+function nsSendGate(r) {
+  const now = nsClock(), on = r.msgs.filter(m => m.on), a = on.filter(m => nsSendAt(m.c, now) <= now).length;
+  const edit = r.edit === 'send' ? `<p class="ns-hint">${esc(T('ns.gs_edit'))}</p><div class="ns-msgs ns-edit">${r.msgs.map(m => `<div class="ns-msg ns-msg-e"${nsCjk(m.lang)}><label class="ns-msg-h"><input type="checkbox" data-mon="${m.id}"${m.on ? ' checked' : ''} aria-label="${esc(T('ns.include'))}"><span class="ns-lg">${esc(nsLang(m.lang))}</span><b>${esc(m.c.name)}</b><small>${esc(nsCity(m.c))} · <span class="ag-num">${m.l.p.id}</span></small></label><textarea data-mtx="${m.id}" lang="${m.lang}" rows="4"${m.on ? '' : ' disabled'}>${esc(m.text)}</textarea></div>`).join('')}</div>` : '';
+  return `<div class="ns-gatebox" id="nsGate">${nsGateTag()}<h4>${esc(T1('ns.gs_h', on.length, { n: on.length }))}</h4><p>${esc(T('ns.gs_d', { a, b: on.length - a }))}</p>${edit}
+    <div class="ns-acts"><button type="button" class="ns-b1" data-a="gate:ok"${on.length ? '' : ' disabled'}>${esc(T('ns.approve_n', { n: on.length }))}</button>${r.edit ? '' : `<button type="button" class="ns-b2" data-a="gate:edit">${I('edit', 's')}<span>${esc(T('k.edit'))}</span></button>`}<button type="button" class="ns-b3" data-a="gate:no">${esc(T('k.reject'))}</button></div></div>`;
+}
+function nsSendDone(r) {
+  const n = st => r.msgs.filter(m => m.st === st).length, no = r.msgs.length && r.msgs.every(m => m.st === 'no');
+  const back = n('withdrawn'), left = n('left');
+  return no ? `<p class="ns-dec no">${I('x', 's')}<span>${esc(T('ns.no_send'))}</span></p>`
+    : `<p class="ns-dec ok">${I('check', 's')}<span>${esc(T('ns.ok_send', { a: n('sent') + n('sending'), b: n('queued') + back }))}${back ? ' · ' + esc(T('ns.m_withdrawn')) + ' ' + back : ''}${left ? ' · ' + esc(T('ns.m_left')) + ' ' + left : ''}</span></p>`;
+}
+function nsPoLines(r, edit) {
+  return `<div class="ns-po">${r.po.lines.map(x => `<div class="ns-pol${x.qty !== x.base ? ' ch' : ''}"><span class="c1"><b>${esc(L(x.it.name))}</b><small class="ag-num">${x.it.sku} · ${esc(T('ns.case', { n: x.it.cs }))}</small></span>
+    <span class="ns-q">${edit ? `<button type="button" class="ns-st" data-a="qty:${x.it.sku}:-1" aria-label="${esc(T('ns.fewer'))}"${x.qty <= 0 ? ' disabled' : ''}>${I('minus', 's')}</button>` : ''}<b class="ag-num">${x.qty !== x.base ? `<s>${x.base}</s> ` : ''}${x.qty}</b>${edit ? `<button type="button" class="ns-st" data-a="qty:${x.it.sku}:1" aria-label="${esc(T('ns.more'))}">${I('plus', 's')}</button>` : ''}</span>
+    <span class="c4 ag-num">${nsCents(x.qty * x.it.cost)}</span></div>`).join('')}<div class="ns-pol ns-pot"><span class="c1">${esc(T('ns.c_cost'))}</span><span class="ns-q"></span><span class="c4 ag-num"><b>${nsCents(nsPoTotal(r.po.lines))}</b></span></div></div>`;
+}
+function nsPoGate(r) {
+  const t = nsPoTotal(r.po.lines), live = r.po.lines.filter(x => x.qty);
+  return `<div class="ns-gatebox" id="nsGate">${nsGateTag()}<h4>${esc(T('ns.gp_h', { cost: nsCents(t) }))}</h4><p>${esc(T('ns.gp_d', { n: live.length, d: live.length ? Math.min(...live.map(x => x.it.lead)) : 0 }))}</p>
+    ${nsPoLines(r, r.edit === 'po')}${r.edit === 'po' ? `<p class="ns-hint">${esc(T('ns.gp_edit'))}</p>` : ''}
+    <div class="ns-acts"><button type="button" class="ns-b1" data-a="gate:ok"${t ? '' : ' disabled'}>${esc(T('ns.approve_cost', { cost: nsCents(t) }))}</button>${r.edit ? '' : `<button type="button" class="ns-b2" data-a="gate:edit">${I('edit', 's')}<span>${esc(T('k.edit'))}</span></button>`}<button type="button" class="ns-b3" data-a="gate:no">${esc(T('k.reject'))}</button></div></div>`;
+}
+function nsPoDone(r) {
+  const p = r.po;
+  if (p.st === 'no') return `<p class="ns-dec no">${I('x', 's')}<span>${esc(T('ns.no_po'))}</span></p>`;
+  if (p.st === 'withdrawn') return `<p class="ns-dec no">${I('undo', 's')}<span>${esc(T('ns.po_back', { po: p.no }))}</span></p>` + nsPoLines(r, false);
+  return `<p class="ns-dec ok">${I('check', 's')}<span>${esc(T('ns.ok_po', { po: p.no, cost: nsCents(nsPoTotal(p.lines)) }))}</span></p>` + nsPoLines(r, false);
+}
+
+/* ---------- right: the shift log, with undo where it still works ---------- */
+function paintLog(el) {
+  const r = NS.run;
+  if (!r || r.unknown || !r.log.length) { el.innerHTML = `<p class="ns-empty">${esc(T('ns.log_empty'))}</p>`; return; }
+  el.innerHTML = `<ol class="ns-logl">${r.log.map(e => `<li data-who="${e.who}"><time class="ag-num">${nsHMS(e.t)}</time><div><b>${esc(e.who === 'me' ? T('ns.who_me') : T('ns.brand'))}</b><p>${esc(T(e.k, nsV(e.v)))}</p></div>${nsLogExtra(r, e)}</li>`).join('')}</ol>`;
+}
+function nsLogExtra(r, e) {
+  if (e.x === 'queue' && e.ids && e.ids.length) return `<div class="ns-qb ns-lx"><p>${esc(T('ns.queued_h'))}</p>${e.ids.map(id => { const m = r.msgs.find(x => x.id === id);
+    return `<div class="ns-qr" data-st="${m.st}"><span><b>${esc(m.c.name)}</b><small>${esc(nsCity(m.c))} · ${esc(nsLang(m.lang))} · <span class="ag-num">${nsHM(m.at)}</span></small></span>${m.st === 'queued' ? `<button type="button" class="ns-b2 ns-sm" data-a="undoMsg:${m.id}">${I('undo', 's')}<span>${esc(T('ns.undo'))}</span></button>` : `<em>${esc(m.st === 'withdrawn' ? T('ns.undone') : T('ns.gone'))}</em>`}</div>`; }).join('')}</div>`;
+  if (e.x === 'po' && r.po) return `<div class="ns-lx">${r.po.st === 'placed' ? `<button type="button" class="ns-b2 ns-sm" data-a="undoPo">${I('undo', 's')}<span>${esc(T('ns.undo_po'))}</span></button>` : `<em class="ns-gone">${esc(T('ns.undone'))}</em>`}</div>`;
+  return '';
+}
+
+/* ---------- the morning report: one sheet of paper ---------- */
+function paintRep(el) {
+  const r = NS.run; if (!nsHasReport()) { el.innerHTML = ''; return; }
+  const rep = nsReport(r), rd = rep.rd;
+  const kpi = (k, v, label, sub) => `<div class="ns-kpi"><b class="ag-num" data-k="${k}">${v}</b><span>${esc(label)}</span><small>${esc(sub)}</small></div>`;
+  el.innerHTML = `<div class="ns-rep-bar"><button type="button" class="ns-b3" data-a="pane:work" id="nsBack">${I('chev', 's')}<span>${esc(T('ns.back'))}</span></button><div class="ns-rep-acts"><button type="button" class="ns-b2" data-a="copy" id="nsCopy">${I('copy', 's')}<span>${esc(T('k.copy'))}</span></button><button type="button" class="ns-b2" data-a="csv" id="nsCsv">${I('download', 's')}<span>${esc(T('ns.csv'))}</span></button></div></div>
+  <article class="ns-paper" id="nsPaper">
+    <header class="ns-ph"><h2>${esc(T('ns.r_h'))} · ${esc(dstr(nsDay(0), { weekday: 'short', day: 'numeric', month: 'long' }))}</h2><p>${esc(T('ns.shop'))} · ${esc(T('ns.r_sub', { t: nsHM(rep.at) }))}</p></header>
+    <div class="ns-kpis">${kpi('paid', String(rd.paid), T('ns.k_orders'), T('ns.k_orders_d', { n: rd.cx, p: rd.vsUsual }))}${kpi('rev', nsCents(rd.rev), T('ns.k_rev'), T('ns.k_rev_d'))}${kpi('aov', nsCents(rd.aov), T('ns.k_aov'), T('ns.k_aov_d'))}${kpi('cn', String(rd.cn), T('ns.k_cn'), T('ns.k_cn_d'))}</div>
+    ${nsChart(rd)}
+    <div class="ns-two"><section class="ns-sec">${nsLateList(rep)}</section><div class="ns-side"><section class="ns-sec">${nsLowList(r, rep)}</section>
+    <section class="ns-sec ns-todo"><h3>${esc(T('ns.todo_h'))}</h3><ul>${(rep.todo.length ? rep.todo : [T('ns.td_none')]).map(t => `<li>${esc(t)}</li>`).join('')}</ul></section></div></div>
+    <p class="ns-demo">${esc(T('ns.demo'))}</p>
+  </article>`;
+}
+/* orders by hour, drawn here: twelve bars, the busiest one in the accent, a dashed line at a usual night's hourly rate */
+function nsChart(rd) {
+  const usual = DATA.usual / 12, top = Math.ceil(Math.max(...rd.byHour, usual) / 5) * 5, y = n => 150 - n / top * 150;
+  const bars = rd.byHour.map((n, i) => `<rect x="${i * 100 + 20}" y="${y(n).toFixed(2)}" width="60" height="${(n / top * 150).toFixed(2)}" rx="0" class="${i === rd.peakI ? 'pk' : ''}" data-n="${n}"/>`).join('');
+  const grid = [0, .5, 1].map(f => `<line class="gl" x1="0" x2="1200" y1="${y(top * f).toFixed(2)}" y2="${y(top * f).toFixed(2)}"/>`).join('');
+  const vals = rd.byHour.map((n, i) => `<span class="ns-bv ag-num${i === rd.peakI ? ' pk' : ''}" style="left:${((i + .5) / 12 * 100).toFixed(3)}%;bottom:${(n / top * 100).toFixed(2)}%">${n}</span>`).join('');
+  const hrs = rd.byHour.map((_, i) => `<span class="ns-hl ag-num${i % 2 ? ' odd' : ''}" style="left:${((i + .5) / 12 * 100).toFixed(3)}%"><b>${pad2((18 + i) % 24)}</b><i>:00</i></span>`).join('');
+  return `<figure class="ns-chart"><figcaption><h3>${esc(T('ns.chart_h'))}</h3><span>${esc(T('ns.chart_peak', { h: nsHourLabel(rd.peakI), n: rd.pk }))} · ${esc(T('ns.usual', { n: num(usual, 0) }))}</span></figcaption>
+    <div class="ns-plot"><svg viewBox="0 0 1200 150" preserveAspectRatio="none" role="img" aria-label="${esc(T('ns.chart_h'))}">${grid}<line class="us" x1="0" x2="1200" y1="${y(usual).toFixed(2)}" y2="${y(usual).toFixed(2)}"/>${bars}</svg>${vals}</div>
+    <div class="ns-hours">${hrs}</div></figure>`;
+}
+function nsLateList(rep) {
+  if (!rep.late) return `<h3>${esc(T('ns.late_h0'))}</h3><p class="ns-pnote">${esc(T('ns.r_none_late'))}</p>`;
+  return `<h3>${esc(T('ns.late_h', { n: rep.late.length }))}</h3><div class="ns-rl-t">${rep.late.map(({ l, m }) => `<div class="ns-rr" data-late-row><span class="ag-num">${l.p.id}</span><span><b>${esc(l.p.c.name)}</b><small>${esc(nsCity(l.p.c))} · ${esc(nsLang(l.p.c.lang))}</small></span><span data-r="${l.reason}"><b>${esc(T('ns.r_' + l.reason))}</b><small>${esc(nsReasonText(l))}</small></span><span class="ns-mk" data-k="${m ? m.st : 'none'}">${m && m.st === 'queued' ? `<b>${esc(T('ns.m_q1'))}</b><small class="ag-num">${esc(T('ns.m_q2', { t: nsHM(m.at) }))}</small>` : esc(nsMsgState(m))}</span></div>`).join('')}</div>`;
+}
+function nsLowList(r, rep) {
+  if (!rep.low) return `<h3>${esc(T('ns.low_h0'))}</h3><p class="ns-pnote">${esc(T('ns.r_none_low'))}</p>`;
+  const p = r.po;
+  return `<h3>${esc(T('ns.low_h', { n: rep.low.length }))}</h3><div class="ns-rl-t">${rep.low.map(row => { const s = nsLowState(r, row);
+    return `<div class="ns-rr ns-rr2" data-low-row="${row.x.it.sku}"><span><b>${esc(L(row.x.it.name))}</b><small>${esc(T('ns.c_left'))} <span class="ag-num">${row.x.left}</span> · ${esc(T('ns.c_cover'))} ${esc(T('ns.days', { d: num(row.x.cover, 1) }))}</small></span><span class="ns-mk" data-k="${s.k}">${esc(s.s)}</span></div>`; }).join('')}</div>`
+    + (p && p.st === 'placed' ? `<p class="ns-pnote ag-num">${esc(p.no)} · ${nsCents(nsPoTotal(p.lines))}</p>` : '');
+}
+
+'use strict';
+/* Nightshift, the run: a brief becomes a plan, the plan runs one tool at a time, the two steps that spend money or message customers wait
+   for a person, every step goes into the shift log, queued messages and the restock order can be withdrawn. Then its own checks and the tour. */
+const NS_WAIT = { read: 2200, track: 2300, late: 1700, draft: 2400, send: 900, stock: 2000, po: 800, report: 1700 };   /* how long each tool is seen working, ms */
+const NS_SIM = { read: 2, track: 7, late: 1, draft: 4, send: 2, stock: 2, po: 1, report: 3 };                       /* shop-clock seconds each tool takes */
+const nsWait = ms => NS.instant ? Promise.resolve() : AG.sleep(ms);
+const nsStream = (el, text) => { if (!el) return Promise.resolve(); if (NS.instant) { el.textContent = text; return Promise.resolve(); } return AG.stream(el, text, { cps: 90 }); };
+
+/* ---------- the run, as data: the screens and the checks share every one of these ---------- */
+function nsNewRun(q, now) {
+  const plan = nsPlan(q);
+  return { q, plan, unknown: !plan, steps: plan ? plan.steps : [], res: {}, log: [], msgs: [], po: null, gate: null, edit: null, decide: null, t0: now, clock: now, reportAt: null, done: false };
+}
+const nsLog = (r, who, k, v, x) => { const e = { t: r.clock, who, k, v: v || {}, x }; r.log.push(e); return e; };
+const NS_DO = {
+  read(r) { r.res.read = TOOL.read(); nsLog(r, 'ag', 'ns.l_read', { n: r.res.read.rows }); },
+  track(r) { r.res.track = TOOL.track(); nsLog(r, 'ag', 'ns.l_track', { n: r.res.track.n }); },
+  late(r) { r.res.late = TOOL.late(r.res.track); nsLog(r, 'ag', 'ns.l_late', { n: r.res.late.list.length }); },
+  draft(r) { r.res.draftAt = r.clock; r.msgs = TOOL.draft(r.res.late, r.clock); nsLog(r, 'ag', 'ns.l_draft', { n: r.msgs.length, k: nsLangs(r.msgs) }); },
+  send(r) { r.msgs.forEach(m => { m.st = 'wait'; }); nsLog(r, 'ag', 'ns.l_wait', { w: ['ns.gs_h', { n: r.msgs.length }] }); },
+  stock(r) {
+    const s = r.res.stock = TOOL.stock(r.res.read);
+    if (r.steps.some(x => x.id === 'po')) r.po = { no: DATA.po, st: 'draft', lines: s.order.map(x => ({ it: x.it, qty: x.qty, base: x.qty })) };
+    nsLog(r, 'ag', 'ns.l_stock', { n: s.order.length, cost: nsCents(s.total) });
+  },
+  po(r) { r.po.st = 'wait'; nsLog(r, 'ag', 'ns.l_wait', { w: ['ns.gp_h', { cost: nsCents(nsPoTotal(r.po.lines)) }] }); },
+  report(r) { r.reportAt = r.clock; nsLog(r, 'ag', 'ns.l_report'); },
+};
+function nsSkip(r, st) {
+  st.st = 'skip';
+  if (st.id === 'send') r.msgs.forEach(m => { m.st = 'held'; });
+  if (st.id === 'po' && r.po) r.po.st = 'held';
+  nsLog(r, 'ag', 'ns.l_skip', { w: ['ns.step_' + st.id], why: ['ns.skip_' + st.skip] });
+}
+/* approving the messages: the ticked ones go now where it is 09:00-21:00, the rest wait for 09:00 there */
+function nsSendOk(r) {
+  const now = r.clock, on = r.msgs.filter(m => m.on), cut = r.msgs.filter(m => !m.on), reworded = on.filter(m => m.text !== m.orig);
+  if (cut.length || reworded.length) nsLog(r, 'me', 'ns.l_edit_msg', { a: cut.length, b: reworded.length });
+  nsLog(r, 'me', 'ns.l_ok_send', { n: on.length });
+  cut.forEach(m => { m.st = 'left'; });
+  on.forEach(m => { m.at = nsSendAt(m.c, now); m.st = m.at <= now ? 'sending' : 'queued'; });
+  const q = on.filter(m => m.st === 'queued').sort((a, b) => a.at - b.at);
+  nsLog(r, 'ag', 'ns.l_sent', { a: on.length - q.length, b: q.length }, 'queue').ids = q.map(m => m.id);
+}
+const nsSent = (r, m) => { m.st = 'sent'; m.sentAt = r.clock; };
+function nsSendNo(r) { r.msgs.forEach(m => { m.st = 'no'; }); nsLog(r, 'me', 'ns.l_no', { w: ['ns.gs_h', { n: r.msgs.length }] }); }
+function nsPoOk(r) {
+  const ch = r.po.lines.filter(x => x.qty !== x.base);
+  if (ch.length) nsLog(r, 'me', 'ns.l_edit', { w: () => ch.map(x => L(x.it.name) + ' ' + x.base + ' → ' + x.qty).join(nsSep()) });
+  r.po.st = 'placed'; nsLog(r, 'me', 'ns.l_ok_po', { po: r.po.no, cost: nsCents(nsPoTotal(r.po.lines)) }, 'po');
+}
+function nsPoNo(r) { r.po.st = 'no'; nsLog(r, 'me', 'ns.l_no', { w: ['ns.gp_h', { cost: nsCents(nsPoTotal(r.po.lines)) }] }); }
+function nsUndoMsg(r, id) { const m = r.msgs.find(x => x.id === id); if (!m || m.st !== 'queued') return false; m.st = 'withdrawn'; nsLog(r, 'me', 'ns.l_undo_msg', { name: m.c.name }); return true; }
+function nsUndoPo(r) { if (!r.po || r.po.st !== 'placed') return false; r.po.st = 'withdrawn'; nsLog(r, 'me', 'ns.l_undo_po', { po: r.po.no }); return true; }
+
+/* ---------- the run on screen ---------- */
+const nsReveal = sel => { const el = $(sel); if (el) el.scrollIntoView({ block: 'nearest' }); };
+async function nsGo(q) {
+  q = String(q || '').trim(); if (!q) return;
+  const r = nsNewRun(q, nsClock()); NS.run = r; NS.open = {}; NS.q = ''; NS.ribRead = false; NS.rib = '';
+  if (r.unknown) { NS.q = q; paint(); return; }
+  nsLog(r, 'me', 'ns.l_brief', { q }); paint();
+  await nsWait(900); if (r !== NS.run) return;
+  r.clock += 1; nsLog(r, 'ag', 'ns.l_plan', { n: r.steps.length }); paint();
+  await nsWait(1500); if (r !== NS.run) return;
+  if (nsPhone()) { NS.pane = 'work'; paint(); }
+  for (const st of r.steps) {
+    if (r !== NS.run) return;
+    r.clock = Math.max(nsNow(), r.clock + 1);
+    if (st.skip) { nsSkip(r, st); paint(); nsReveal('#nsS-' + st.id); await nsWait(800); continue; }
+    st.st = 'run'; paint(); nsReveal('#nsS-' + st.id);
+    if (st.id === 'read') nsReadTicks();
+    await nsWait(NS_WAIT[st.id]); if (r !== NS.run) return;
+    r.clock = Math.max(nsNow(), r.clock + NS_SIM[st.id]); st.t = r.clock;
+    const t = performance.now(); NS_DO[st.id](r); st.ms = performance.now() - t;
+    if (st.gate) {
+      st.st = 'wait'; r.gate = st.id; paint(); nsReveal('#nsGate');
+      const d = await new Promise(res => { r.decide = res; });
+      if (r !== NS.run) return;
+      st.st = d === 'ok' ? 'ok' : 'no'; r.gate = null; r.edit = null; r.decide = null; paint();
+      for (const m of r.msgs.filter(x => x.st === 'sending')) { await nsWait(260); if (r !== NS.run) return; nsSent(r, m); paint(); }
+      await nsWait(700); continue;
+    }
+    st.st = 'done'; paint();
+    await nsStream($(`#nsS-${st.id} .ns-sum`), nsSum(r, st.id));
+    await nsWait(500);
+  }
+  if (r !== NS.run) return;
+  r.done = true; paint();
+}
+AG.on('gate', (b, a) => {
+  const r = NS.run; if (!r || !r.gate || !r.decide) return;
+  r.clock = Math.max(nsNow(), r.clock + 2);
+  if (a === 'edit') { r.edit = r.gate; paint(); nsReveal('#nsGate'); return; }
+  if (r.gate === 'send') { if (a === 'ok') nsSendOk(r); else nsSendNo(r); }
+  else if (a === 'ok') nsPoOk(r); else nsPoNo(r);
+  r.decide(a);
+});
+AG.on('qty', (b, arg) => {
+  const r = NS.run, i = arg.lastIndexOf(':'), sku = arg.slice(0, i), d = +arg.slice(i + 1); if (!r || r.edit !== 'po') return;
+  const x = r.po.lines.find(y => y.it.sku === sku); if (!x) return;
+  x.qty = clamp(x.qty + d * x.it.cs, 0, x.base + 4 * x.it.cs); paint();
+});
+AG.on('undoMsg', (b, id) => { const r = NS.run; if (!r) return; r.clock = Math.max(nsNow(), r.clock + 1); if (nsUndoMsg(r, id)) { paint(); AG.toast(T('ns.l_undo_msg', { name: r.msgs.find(m => m.id === id).c.name })); } });
+AG.on('undoPo', () => { const r = NS.run; if (!r) return; r.clock = Math.max(nsNow(), r.clock + 1); if (nsUndoPo(r)) { paint(); AG.toast(T('ns.po_back', { po: r.po.no })); } });
+AG.on('pane', (b, p) => { if (p === 'report' && !nsHasReport()) return; NS.pane = p; paint(); if (p === 'report') { const s = $('#nsRep'); if (s) s.scrollTop = 0; } });
+AG.on('ask', (b, k) => { nsGo(T('ns.ask_' + k)); });
+AG.on('restart', () => { NS.run = null; NS.open = {}; NS.pane = 'brief'; NS.ribRead = false; NS.rib = ''; paint(); });
+AG.on('more', (b, k) => { NS.open[k] = !NS.open[k]; paint(); });
+AG.on('goto', (b, id) => { if (matchMedia('(max-width:1099px)').matches || NS.pane === 'report') { NS.pane = 'work'; paint(); } nsReveal('#nsS-' + id); });
+AG.on('copy', async () => {
+  const text = nsText(NS.run); let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
+  if (!ok) { try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e) { ok = false; } }
+  AG.toast(T(ok ? 'ns.t_copied' : 'ns.t_nocopy'));
+});
+AG.on('csv', () => {
+  const csv = nsCsv(NS.run), url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a'), d = nsDay(0);
+  a.href = url; a.download = `nightshift-${d.getFullYear()}-${nsMMDD(d)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000); AG.toast(T('ns.t_csv', { n: nsCsvRead(csv).length - 1 }));
+});
+/* the message editor: ticks and words go straight into the run */
+document.addEventListener('change', e => { const t = e.target.closest && e.target.closest('[data-mon]'); const r = NS.run; if (!t || !r) return; const m = r.msgs.find(x => x.id === t.dataset.mon); if (m) { m.on = t.checked; paint(); } });
+document.addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-mtx]'); const r = NS.run; if (!t || !r) return; const m = r.msgs.find(x => x.id === t.dataset.mtx); if (m) m.text = t.value; });
+/* the shop clock; a queued message goes out when 09:00 comes where its customer is */
+function nsTick() {
+  if (document.hidden) return;
+  const c = nsClock(), k = $('#nsClk'); if (k) { k.textContent = nsHM(c); $('#nsSec').textContent = ':' + pad2(c % 60); }
+  nsTickNow(c);
+  const r = NS.run; if (!r) return;
+  const due = r.msgs.filter(m => m.st === 'queued' && m.at <= c);
+  if (due.length) { due.forEach(m => { m.st = 'sent'; m.sentAt = m.at; }); paint(); }
+}
+AG.onLang(() => render());
+
+/* ---------- its own checks: the numbers on screen against DATA, counted again here another way ---------- */
+function nsSim(q, o = {}) {           /* the same steps and the same decisions as the screens, without the waiting */
+  const r = nsNewRun(q, NS_START); if (r.unknown) return r;
+  for (const st of r.steps) {
+    r.clock += 1;
+    if (st.skip) { nsSkip(r, st); continue; }
+    r.clock += NS_SIM[st.id]; NS_DO[st.id](r); st.t = r.clock;
+    if (st.id === 'send') { r.clock += 20; if (o.send === 'no') { nsSendNo(r); st.st = 'no'; } else { nsSendOk(r); r.msgs.filter(m => m.st === 'sending').forEach(m => nsSent(r, m)); st.st = 'ok'; } }
+    else if (st.id === 'po') { r.clock += 20; if (o.cut) { const x = r.po.lines.find(y => y.it.sku === 'CND-FIG'); x.qty = Math.max(0, x.qty - x.it.cs); } if (o.po === 'no') { nsPoNo(r); st.st = 'no'; } else { nsPoOk(r); st.st = 'ok'; } }
+    else st.st = 'done';
+  }
+  r.done = true;
+  if (o.undoMsg) { const m = r.msgs.find(x => x.st === 'queued'); if (m) nsUndoMsg(r, m.id); }
+  if (o.undoPo) nsUndoPo(r);
+  return r;
+}
+const nsTplRx = t => new RegExp('^' + t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(name|order|days|eta)\}/g, '(.+?)') + '$');
+AG.selfcheck = () => {
+  const out = [], live = NS.run && NS.run.done ? NS.run : null;
+  const ok = nsSim(T('ns.ask_all'), { cut: true }), no = nsSim(T('ns.ask_all'), { send: 'no', po: 'no' }), back = nsSim(T('ns.ask_all'), { undoMsg: true, undoPo: true });
+  const main = live || ok, rep = nsReport(main), repL = rep.late ? rep : nsReport(ok), paper = $('#nsPaper');
+  /* 1 */
+  const paid = DATA.orders.filter(o => o[6] === 'paid'), sum = paid.reduce((a, o) => a + o[5], 0);
+  const dn = $('#nsPaper [data-k="paid"]'), dr = $('#nsPaper [data-k="rev"]');
+  out.push(['the report’s paid orders and takings equal a straight sum over DATA', rep.rd.paid === paid.length && rep.rd.rev === sum && paid.length > 100
+    && (!dn || dn.textContent === String(paid.length)) && (!dr || dr.textContent === nsCents(sum)), [rep.rd.paid, paid.length, rep.rd.rev, sum, dn && dn.textContent, dr && dr.textContent]]);
+  /* 2 */
+  const badT = DATA.orders.filter(o => o[3].reduce((a, [s, q]) => a + DATA.items[s][4] * q, 0) + o[4] !== o[5]).map(o => o[0]);
+  out.push(['every order’s total is its items at list price plus shipping', badT.length === 0 && DATA.orders.length >= 100, [DATA.orders.length, badT]]);
+  /* 3 */
+  const lateN = DATA.parcels.filter(p => p[6] !== 'delivered' && (p[6] === 'customs' || p[5] >= 72 || p[4] < 0)).length, rows = $$('#nsPaper [data-late-row]').length;
+  out.push(['the late list has as many parcels as the tracking states give', repL.late.length === lateN && lateN > 0 && (!paper || !rep.late || rows === lateN), [repL.late.length, lateN, rows]]);
+  /* 4 */
+  const gone = no.msgs.filter(m => ['sent', 'sending', 'queued'].includes(m.st)).length;
+  out.push(['declined: not one message is counted as sent, nothing is ordered', no.msgs.length === lateN && gone === 0 && no.msgs.every(m => m.st === 'no') && !no.log.some(e => e.k === 'ns.l_sent')
+    && no.po.st === 'no' && nsReport(no).low.every(row => nsLowState(no, row).k === 'no') && !nsCsvRead(nsCsv(no)).some(c => c[0] === T('ns.sec_low') && c[6] !== ''), [no.msgs.length, gone, no.po.st]]);
+  /* 5 */
+  const rb = nsReport(back), lowB = nsCsvRead(nsCsv(back)).filter(c => c[0] === T('ns.sec_low'));
+  out.push(['a withdrawn restock order is not in the report as ordered', back.po.st === 'withdrawn' && rb.low.length > 0 && rb.low.every(row => nsLowState(back, row).k === 'back')
+    && lowB.length === rb.low.length && lowB.every(c => c[6] === '') && rb.todo.some(t => t.includes(back.po.no)) && back.msgs.filter(m => m.st === 'withdrawn').length === 1, [back.po.st, lowB.map(c => c[6])]]);
+  /* 6 */
+  const cost = x => DATA.items.find(it => it[0] === x.it.sku)[5], tot = p => p.lines.reduce((a, x) => a + x.qty * cost(x), 0);
+  const logged = r => r.log.filter(e => e.k === 'ns.l_ok_po').map(e => e.v.cost), lp = live && live.po && live.po.st === 'placed' ? live : null;
+  out.push(['the restock order’s total is quantity times unit cost, after the edit', nsPoTotal(ok.po.lines) === tot(ok.po) && ok.po.lines.some(x => x.qty !== x.base) && logged(ok).join() === nsCents(tot(ok.po))
+    && ok.po.lines.every(x => x.qty % x.it.cs === 0) && (!lp || (nsPoTotal(lp.po.lines) === tot(lp.po) && logged(lp).join() === nsCents(tot(lp.po)))), [nsCents(tot(ok.po)), logged(ok), lp && logged(lp)]]);
+  /* 7 */
+  const hours = Array(12).fill(0); paid.forEach(o => { hours[Math.floor(o[1] / 60)]++; });
+  const bars = $$('#nsPaper .ns-plot rect[data-n]').map(b => +b.dataset.n), peak = hours.indexOf(Math.max(...hours));
+  out.push(['orders by hour add up to the paid orders and the tallest bar is the busiest hour', hours.reduce((a, b) => a + b, 0) === paid.length && hours.join() === rep.rd.byHour.join() && rep.rd.peakI === peak
+    && (!bars.length || (bars.join() === hours.join() && $$('#nsPaper .ns-plot rect[data-n]')[peak].classList.contains('pk'))), [hours.join(' '), bars.join(' '), peak]]);
+  /* 8 */
+  const wrong = ok.msgs.filter(m => { const own = DATA.msg[m.c.lang][NS_REASONS.indexOf(m.l.reason)];
+    const others = Object.keys(DATA.msg).filter(k => k !== m.c.lang).some(k => nsTplRx(DATA.msg[k][NS_REASONS.indexOf(m.l.reason)]).test(m.text));
+    return !nsTplRx(own).test(m.text) || others || !m.text.includes(m.l.p.id) || (m.l.reason !== 'stuck' && !m.text.includes(nsCustDate(m.c.lang, m.l.eta))) || (m.l.reason !== 'customs' && !m.text.includes(String(m.l.days))); });
+  out.push(['each apology is in its customer’s own language, with the right order number, days and date', wrong.length === 0 && ok.msgs.length === lateN && nsLangs(ok.msgs) >= 5, [nsLangs(ok.msgs), wrong.map(m => m.l.p.id)]]);
+  /* 9 */
+  const inWin = (m, s) => { const h = nsLocal(m.c, s) / 3600; return h >= 9 && h < 21; };
+  const offWin = [ok, main].flatMap(r => r.msgs.filter(m => (m.st === 'sent' && !inWin(m, m.sentAt)) || ((m.st === 'queued' || m.st === 'withdrawn') && nsLocal(m.c, m.at) !== 9 * 3600)));
+  out.push(['messages go only between 09:00 and 21:00 where the customer is; the rest wait for 09:00', offWin.length === 0 && ok.msgs.some(m => m.st === 'sent') && ok.msgs.some(m => m.st === 'queued'), offWin.map(m => m.l.p.id)]);
+  /* 10 */
+  const csv = nsCsvRead(nsCsv(main)), sumRow = csv.find(c => c[0] === T('ns.sec_sum')), lowR = csv.filter(c => c[0] === T('ns.sec_low'));
+  const amt = lowR.reduce((a, c) => a + Math.round(parseFloat(c[6] || '0') * 100), 0), placed = main.po && main.po.st === 'placed' ? nsPoTotal(main.po.lines) : 0;
+  out.push(['the CSV reads back with the same rows and amounts', csv.length > 2 && csv.every(c => c.length === 7) && csv.filter(c => c[0] === T('ns.sec_late')).length === (rep.late ? rep.late.length : 0)
+    && lowR.length === (rep.low ? rep.low.length : 0) && !!sumRow && Math.round(parseFloat(sumRow[6]) * 100) === sum && amt === placed, [csv.length, amt, placed, sumRow && sumRow[6]]]);
+  /* 11 */
+  const gates = pl => pl ? pl.steps.filter(s => s.gate && !s.skip).map(s => s.id).join() : 'none';
+  const plans = LANGS.map(lg => ['ns.ask_report', 'ns.ask_stock', 'ns.ask_late', 'ns.ask_all'].map(k => nsPlan(AG.W[lg][k])));
+  out.push(['a brief that says not to spend or send has no step waiting for approval, in all three languages', plans.every(([a, b, c, d]) => gates(a) === '' && a.steps.filter(s => s.skip).length === 2
+    && gates(b) === 'po' && gates(c) === 'send' && gates(d) === 'send,po') && nsPlan('hello there') === null, plans.map(ps => ps.map(gates).join('/'))]);
+  return out;
+};
+
+/* ---------- start, the states to open on, the tour ---------- */
+const nsUntil = (f, what) => A.until(f, 15000, what);
+async function nsFast(q, f) { NS.instant = true; try { nsGo(q); await f(); } finally { NS.instant = false; } }
+const nsFull = async (o = {}) => {
+  await nsUntil(() => NS.run && NS.run.gate === 'send', 'the message approval'); AG.acts.gate(null, o.send || 'ok');
+  await nsUntil(() => NS.run.gate === 'po', 'the order approval');
+  if (o.cut) { AG.acts.gate(null, 'edit'); AG.acts.qty(null, 'CND-FIG:-1'); }
+  AG.acts.gate(null, o.po || 'ok');
+  await nsUntil(() => NS.run.done, 'the report');
+  if (o.undo) { NS.run.clock += 40; nsUndoMsg(NS.run, NS.run.log.find(e => e.x === 'queue').ids[0]); paint(); }
+};
+const nsVisible = sel => $$(sel).find(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+async function nsTapVisible(sel, o) { const e = await nsUntil(() => nsVisible(sel), sel); return A.tap(e, o); }
+
+AG.boot({ id: 'agent-nightshift', init: async () => { render(); AG.every(1000, nsTick); },
+  jumps: {
+    plan: async () => { nsGo(T('ns.ask_all')); await nsUntil(() => NS.run && NS.run.log.length >= 2, 'the plan'); },
+    messages: async () => nsFast(T('ns.ask_all'), () => nsUntil(() => NS.run && NS.run.gate === 'send', 'the message approval')),
+    edit: async () => nsFast(T('ns.ask_all'), async () => {
+      await nsUntil(() => NS.run && NS.run.gate === 'send', 'the message approval'); AG.acts.gate(null, 'ok');
+      await nsUntil(() => NS.run.gate === 'po', 'the order approval'); AG.acts.gate(null, 'edit'); AG.acts.qty(null, 'CND-FIG:-1'); }),
+    log: async () => { await nsFast(T('ns.ask_all'), () => nsFull({ cut: true, undo: true })); NS.pane = 'log'; paint(); nsReveal('#nsLog .ns-qb'); },
+    report: async () => { await nsFast(T('ns.ask_all'), () => nsFull({ cut: true, undo: true })); NS.pane = 'report'; paint(); },
+    declined: async () => { await nsFast(T('ns.ask_all'), () => nsFull({ send: 'no', po: 'no' })); NS.pane = 'report'; paint(); },
+    nospend: async () => { await nsFast(T('ns.ask_report'), () => nsUntil(() => NS.run && NS.run.done, 'the report')); NS.pane = 'report'; paint(); },
+  },
+  tour: async () => {
+    await A.type('#nsQ', T('ns.ask_all'), { cps: 14 });
+    await A.wait(500);
+    await A.tap('#nsGo', { after: 400 });
+    await A.until(() => NS.run && NS.run.gate === 'send', 60000, 'the message approval');
+    await A.wait(2200);
+    await A.tap('#nsGate [data-a="gate:ok"]', { after: 900 });
+    await A.until(() => NS.run.gate === 'po', 60000, 'the order approval');
+    await A.wait(1600);
+    await A.tap('#nsGate [data-a="gate:edit"]', { after: 1000 });
+    await A.tap('#nsGate [data-a="qty:CND-FIG:-1"]', { after: 1300 });
+    await A.tap('#nsGate [data-a="gate:ok"]', { after: 900 });
+    await A.until(() => NS.run.done, 60000, 'the report');
+    await A.wait(1200);
+    if (nsVisible('#nsTab-log')) await nsTapVisible('#nsTab-log', { after: 900 });
+    await nsTapVisible('#nsLog [data-a^="undoMsg:"]', { after: 1600 });
+    await nsTapVisible('#nsTab-report, #nsSeg-report', { after: 1800 });
+    await A.scroll('#nsPaper .ns-chart', { after: 2000 });
+    await A.scroll('#nsPaper .ns-two', { after: 2400 });
+    await A.scroll('#nsPaper .ns-todo', { after: 2200 });
+  },
+  end: () => !!(NS.run && NS.run.done && NS.pane === 'report' && NS.run.po && NS.run.po.st === 'placed' && NS.run.po.lines.some(x => x.qty !== x.base)
+    && NS.run.msgs.some(m => m.st === 'withdrawn') && NS.run.msgs.some(m => m.st === 'sent')) });
+
+</script>
+</body>
+</html>

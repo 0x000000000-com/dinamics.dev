@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F1EA">
+<title>一眼 Glance · 生意好不好，打开就知道</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23231B15'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23FFFDF9' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23E2A33E'/%3E%3C/svg%3E">
+<style>
+/* the dashboard kit: type, the parts every chart shares (grid, axes, lines, bars, heat, waterfall, bubbles, table twin), the tooltip, the drawer,
+   the language buttons, the sample note, the tour's finger and a toast. Each sample sets its colours on :root and draws everything else. */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus,var(--acc));outline-offset:2px}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.i.s{width:15px;height:15px;vertical-align:-3px}
+.n,.tn{font-variant-numeric:tabular-nums}
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column}
+#app{flex:1 1 0;min-height:0;position:relative}
+
+/* cards and their headers; a card can show its chart or its table twin */
+.dk-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.dk-ch{display:flex;align-items:center;gap:8px;min-height:24px}
+.dk-ch h3{margin:0;font-size:13px;font-weight:650;color:var(--ink);line-height:1.3}
+.dk-ch .dk-sub{color:var(--mut);font-size:12px;margin-left:2px}
+.dk-ch .sp{flex:1}
+.dk-tg{border:1px solid var(--line);background:none;border-radius:7px;font-size:11.5px;padding:2px 8px;color:var(--ink2);white-space:nowrap}
+.dk-tg[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
+.fig{position:relative;min-height:120px;flex:1 1 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* chart marks: hairline solid grid, quiet axes, 2 px lines, end dots, a band for "usual" */
+.dk-grid{stroke:var(--grid);stroke-width:1;shape-rendering:crispEdges}
+.dk-ax{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.dk-ln{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dk-dot{fill:var(--c1);stroke:var(--panel);stroke-width:2}
+.dk-lab{fill:var(--ink2);font-size:11.5px;font-weight:600}
+.dk-band{fill:var(--band);stroke:none}
+.dk-now{stroke:var(--ink2);stroke-width:1;opacity:.6}
+.dk-span{fill:var(--warnbg);stroke:none}
+.dk-mark{fill:var(--panel);stroke:var(--warn);stroke-width:2.5}
+.dk-cross line{stroke:var(--ink2);stroke-width:1}
+.dk-hit{fill:transparent;cursor:crosshair;outline:none}
+.dk-hit:focus-visible{stroke:var(--acc);stroke-width:2}
+.dk-qd{stroke:var(--grid);stroke-width:1.5}
+.dk-ql{fill:var(--mut);font-size:11.5px;font-weight:600}
+.dk-bub{fill:var(--c1);fill-opacity:.82;stroke:var(--panel);stroke-width:2;transition:stroke .12s}
+.dk-bub.hov,.dk-bub.on{stroke:var(--ink);stroke-width:2.5;fill-opacity:1}
+.dk-wf{stroke:none;outline:none}
+.dk-wf:focus-visible{stroke:var(--ink);stroke-width:2}
+.wf-tot{fill:var(--ink2)}.wf-pos{fill:var(--pos)}.wf-neg{fill:var(--neg)}.wf-loss{fill:var(--neg)}
+.dk-wfl{stroke:var(--mut);stroke-width:1}
+.dk-wv{fill:var(--ink);font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.dk-wn{font-size:11px}
+.dk-spark{display:block;overflow:visible}
+.dk-spark path{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-linejoin:round}
+.dk-spark circle{fill:var(--ink2)}
+.dk-dial{display:block;width:100%;height:auto}
+.dl-bg{fill:none;stroke:var(--grid);stroke-width:9;stroke-linecap:round}
+.dl-v{fill:none;stroke:var(--acc);stroke-width:9;stroke-linecap:round}
+.dl-t{stroke:var(--panel);stroke-width:2}
+
+/* ranked bars */
+.dk-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.dk-bars li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:4px 4px;border-radius:7px;outline:none}
+.dk-bars li:hover,.dk-bars li:focus-visible{background:var(--panel2)}
+.dk-bars li[data-a]{cursor:pointer}
+.dk-bn{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-bt{height:10px;position:relative}
+.dk-bb{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--c1);transition:width .45s cubic-bezier(.3,.7,.2,1)}
+.dk-bb.neg{background:var(--neg)}
+.dk-bv{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;min-width:4.2em}
+.dk-bd{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;min-width:4.6em;white-space:nowrap}
+.dk-sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0;background:var(--c1)}
+
+/* heat grid: one hue, light to dark */
+.dk-heat{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(0,1fr));gap:2px;align-items:center}
+.dk-hc{font-size:11px;font-weight:500;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-hr{font-size:11px;font-weight:500;color:var(--ink2);padding-right:6px;white-space:nowrap}
+.dk-hx{display:block;height:16px;border-radius:3px;background:color-mix(in oklab,var(--seq) calc(var(--k) * 100%),var(--seq0));outline:none}
+.dk-scale{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);margin-top:6px}
+.dk-scale i{flex:0 1 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--seq0),var(--seq))}
+
+/* changes: the arrow carries the state's colour, the number stays in text colour; never colour alone */
+.dk-d{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.dk-d::before{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
+.dk-d.up::before{border-bottom:6px solid var(--good)}
+.dk-d.dn::before{border-top:6px solid var(--bad)}
+.dk-d.flat::before{width:7px;height:2px;border:0;background:var(--mut)}
+.dk-d.dn.ok::before{border-top-color:var(--good)}.dk-d.up.ko::before{border-bottom-color:var(--bad)}
+
+/* table twin */
+.dk-tw{overflow-x:auto;max-height:100%}
+.dk-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.dk-tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+.dk-tbl td{padding:5px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+.dk-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* the tooltip */
+.dk-tip{position:fixed;left:0;top:0;z-index:90;pointer-events:none;opacity:0;max-width:260px;padding:8px 10px;border-radius:9px;background:var(--tipbg,#16181d);color:var(--tipink,#fff);
+  font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .12s}
+.dk-tip.on{opacity:1}
+.dk-tip b{font-weight:650}
+.dk-tip .r{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.dk-tip .m{opacity:.72}
+
+/* the drawer */
+.dk-back{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.28);opacity:0;pointer-events:none;transition:opacity .2s}
+.dk-back.on{opacity:1;pointer-events:auto}
+/* the drawer opens as a wipe from the right edge (clip-path), so nothing in it ever sits past the edge of the screen while it moves */
+.dk-dr{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(440px,94vw);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);
+  box-shadow:-12px 0 32px rgba(0,0,0,.14);clip-path:inset(0 0 0 100%);visibility:hidden;
+  transition:clip-path .26s cubic-bezier(.3,.7,.2,1),visibility 0s .26s;display:flex;flex-direction:column}
+.dk-dr.wide{width:min(660px,96vw)}
+.dk-dr.on{clip-path:inset(0 0 0 -40px);visibility:visible;transition:clip-path .26s cubic-bezier(.3,.7,.2,1)}
+.dk-dr:focus{outline:none}
+.dk-dr header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dk-dr header b{flex:1;font-size:15px}
+.dk-x{border:0;background:none;padding:6px;border-radius:8px;color:var(--ink2);min-width:36px;min-height:36px}
+.dk-x:hover{background:var(--panel2)}
+.dk-drb{flex:1;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.dk-eq{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7}
+.dk-eq .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}
+.dk-eq .r>b,.dk-eq .r>span:last-child:not(:first-child){flex:none;white-space:nowrap}
+.dk-eq .r.t{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:650}
+.dk-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dk-src li{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dk-src li span{flex:1}
+.dk-src li small{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-h4{margin:4px 0 0;font-size:12px;font-weight:650;color:var(--mut)}
+
+/* controls */
+.dk-seg{display:inline-flex;background:var(--panel2);border-radius:9px;padding:2px;gap:2px}
+.dk-seg button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink2);white-space:nowrap;min-height:30px}
+.dk-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dk-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:550;min-height:34px;white-space:nowrap}
+.dk-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink,#fff)}
+.dk-btn:hover{border-color:var(--ink2)}
+.dk-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--ink2);white-space:nowrap}
+.dk-say{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the sample note and the language buttons, under the sample */
+.ag-strip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#15171c;color:rgba(255,255,255,.8);font-size:12px;line-height:1.35}
+.ag-out{margin:0;min-width:0}
+.ag-out a{color:#fff}
+.ag-lang{display:flex;gap:2px;flex:none}
+.ag-lang button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}
+.ag-lang button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+.ag-finger{position:fixed;left:0;top:0;z-index:95;width:28px;height:28px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(255,255,255,.55);border:2px solid rgba(18,20,26,.55);box-shadow:0 2px 10px rgba(0,0,0,.22);
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(-40px,-40px)}
+.ag-finger.on{opacity:1}
+.ag-finger.down{background:rgba(255,255,255,.85);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.22)}
+.ag-toast{position:fixed;left:50%;bottom:58px;z-index:70;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(92vw,520px);
+  padding:9px 14px;border-radius:10px;background:#16181d;color:#fff;font-size:13px;transition:opacity .2s,transform .2s}
+.ag-toast.on{opacity:1;transform:translate(-50%,0)}
+.ag-quick *,.ag-quick *::before,.ag-quick *::after{transition:none!important;animation-duration:0s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Glance: warm paper and ink, the three shops each keep one colour wherever they appear, and the one bright thing on a screen is an alert.
+   Direction: product — a café owner with three shops knows in five seconds how today is going; character — calm, exact, warm;
+   world — till receipts, kraft paper, a chalkboard menu; highlight — today's line over the band of the usual, and the sentence above it;
+   signature — the daily report arrives as a till receipt with a torn edge. */
+:root{--bg:#F5F1EA;--panel:#FFFDF9;--panel2:#F2EDE5;--ink:#231B15;--ink2:#584D43;--mut:#6F6358;--line:#E4DBCE;--grid:#EDE7DD;
+  --acc:#231B15;--accink:#FFFDF9;--focus:#231B15;--c1:#2E6DB4;--c2:#D9642B;--c3:#0E9F86;--band:#E9E2D6;
+  --warn:#946000;--warnbg:#FBF0D6;--warnln:#EACB86;--pos:#2F7D4F;--neg:#B5452F;--good:#2F7D4F;--bad:#B5452F;
+  --seq:#5A3A1F;--seq0:#F3EDE4;--tipbg:#231B15;--tipink:#FFFDF9;--bar:#8E6E52;--lw:#9E9081}
+.s1{--sc:var(--c1)}.s2{--sc:var(--c2)}.s3{--sc:var(--c3)}.all{--sc:var(--ink)}
+.i.flip{transform:scaleY(-1)}
+.gl{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.gl-mk{width:24px;height:24px;flex:none;display:block}
+.gl-mk rect{fill:var(--ink)}.gl-mk circle{fill:none;stroke:var(--panel);stroke-width:2.2}.gl-mk circle+circle{fill:#E2A33E;stroke:none}
+
+/* the header: who, which shop, when, the report and the settings */
+.gl-top{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.gl-id{display:flex;align-items:center;gap:8px}
+.gl-id b{font-size:15px;font-weight:700}
+.gl-shop{font-size:13px;color:var(--ink2);white-space:nowrap}
+.gl-stores button{display:inline-flex;align-items:center}
+.gl-sw{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--sc);margin-right:6px;flex:none}
+.gl-top>.sp{flex:1}
+.gl-clock{margin:0;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gl-acts{display:flex;gap:8px}
+.gl-ib{width:36px;padding:0;justify-content:center}
+
+/* the page: everything above the fold fills the window; the note about the sample sits under it */
+.gl-body{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.gl-grid{min-height:100%;display:grid;grid-template-rows:auto auto minmax(220px,1fr) auto;gap:12px;padding:12px 16px}
+.gl-note{margin:0;padding:0 16px 16px;max-width:920px;font-size:12px;line-height:1.5;color:var(--mut)}
+
+/* the sentence, the alert that matters most, the three sources */
+.gl-lead{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-height:34px}
+.gl-say{margin:0;font-size:16.5px;font-weight:620;line-height:1.4;letter-spacing:-.005em;text-wrap:pretty}
+.gl-cw{display:contents}
+.gl-chip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.3;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-align:left}
+.gl-chip.warn{background:var(--warnbg);border-color:var(--warnln)}.gl-chip.warn .i{color:var(--warn)}
+.gl-chip.info .i{color:var(--ink2)}
+.gl-chip.ok{color:var(--ink2)}.gl-chip.ok .i{color:var(--good)}
+.gl-srcs{display:inline-flex;align-items:center;gap:12px;min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.gl-sy{display:inline-flex;align-items:center;gap:4px;padding-right:12px;border-right:1px solid var(--line);color:var(--ink2)}
+.gl-sy .tn{color:var(--ink);font-weight:600}
+.gl-srcs:hover,.gl-chip[data-a]:hover{border-color:var(--ink2)}
+.gl-sc{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.gl-sc .tn{color:var(--ink);font-weight:650}
+.gl-sc.off{color:var(--mut)}.gl-sc.off .i{color:var(--warn)}.gl-sc.off .tn{color:var(--mut)}
+
+/* four numbers */
+.gl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gl-kpi{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l s" "v s" "d d" "p p";align-items:center;gap:1px 10px;padding:9px 14px;text-align:left;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.gl-kpi:hover{border-color:var(--ink2)}
+.gl-kl{grid-area:l;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-size:12.5px;font-weight:550;color:var(--ink2)}
+.gl-kl small{font-size:11.5px;font-weight:500;color:var(--ink2)}
+.gl-kv{grid-area:v;font-size:26px;font-weight:680;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.gl-ks{grid-area:s;align-self:end;padding-bottom:4px}
+.gl-ks .dk-spark path{stroke:var(--lw)}.gl-ks .dk-spark circle{fill:var(--ink2)}
+.gl-kd{grid-area:d;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.gl-kd .dk-d{color:var(--ink);font-weight:650}
+.gl-kp{grid-area:p;display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--warn)}
+
+/* today so far, and the alerts beside it */
+.gl-mid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:12px;min-height:0}
+.gl-pace .fig{min-height:150px}
+.gl-pace .fig.tbl{flex:1 1 0;min-height:0;overflow:auto}
+.gl-pace .fig.tbl>.dk-tw{max-height:none;overflow:visible}
+.gl-proj{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:12px;font-weight:600;white-space:nowrap}
+.gl-proj:hover{border-color:var(--ink2)}
+.gl-leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:-4px;font-size:11.5px;color:var(--ink2)}
+.gl-lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gl-lg i{display:inline-block;width:18px;height:0;border-top:2.5px solid var(--sc,var(--ink))}
+.gl-lg.lw i{border-top:1.5px dashed var(--lw)}
+.gl-lg.bd i{height:10px;border:0;border-radius:2px;background:var(--band)}
+.gl-lg.pj i{border-top:2px dotted var(--ink2)}
+.dk-ln.gl-td{stroke:var(--sc);stroke-width:2.5}
+.dk-dot.gl-td{fill:var(--sc)}
+.dk-ln.gl-lw{stroke:var(--lw);stroke-width:1.5}
+.dk-ln.gl-pj{stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:1.5 4.5}
+.dk-dot.gl-pj{fill:var(--panel);stroke:var(--ink2);stroke-width:1.5}
+.dk-span.gl-gap{fill:var(--warnbg)}
+.gl-alc{min-height:0}
+.gl-al{list-style:none;margin:0;padding:0 0 8px;display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow:auto}
+.gl-al.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.gl-a{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 8px;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid transparent}
+.gl-a.warn{background:var(--warnbg);border-color:var(--warnln)}
+.gl-a.done{background:var(--panel);border-color:var(--line)}
+.gl-at{font-size:12px;color:var(--ink2);padding-top:1px}
+.gl-ai{color:var(--ink2)}.gl-a.warn .gl-ai{color:var(--warn)}.gl-a.good .gl-ai{color:var(--good)}
+.gl-ab b{display:block;font-size:13px;font-weight:650;line-height:1.35}
+.gl-a.done .gl-ab b{font-weight:600;color:var(--ink2)}
+.gl-ab p{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.gl-aa{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gl-aa .dk-btn{min-height:32px;padding:4px 14px;font-size:12.5px}
+.gl-seen{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;color:var(--ink2)}
+.gl-none{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;color:var(--ink2)}.gl-none .i{color:var(--good)}
+
+/* products, the three shops, the busy hours */
+.gl-low{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1.1fr);gap:12px}
+.gl-sub{margin:-6px 0 0;font-size:11.5px;color:var(--mut)}
+.gl .dk-ch{flex-wrap:wrap;row-gap:6px}
+.gl-fx{min-height:0;overflow:hidden}
+.gl-fx .dk-tw{max-height:220px}
+.gl .dk-bars li{grid-template-columns:minmax(0,8.4em) minmax(0,1fr) auto auto;gap:8px;padding:1px 4px;min-height:20px}
+.gl .dk-bn{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;font-size:12.5px}
+.gl .dk-bt{height:9px}
+.dk-bb.gl-bar{background:var(--bar)}
+.gl .dk-bv{min-width:3.6em;font-size:12.5px}
+.gl .dk-bd{min-width:4.4em;font-size:11.5px}
+.gl-pm button{padding:3px 10px;min-height:28px}
+.gl-empty{margin:8px 0 0;font-size:12.5px;color:var(--ink2)}
+.gl-sl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.gl-st{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:6px 10px;padding:7px 8px 9px;border-radius:9px;cursor:pointer;outline:none}
+.gl-st:hover,.gl-st:focus-visible{background:var(--panel2)}
+.gl-st.on{background:var(--panel2);box-shadow:inset 3px 0 0 var(--sc)}
+.gl-stn{display:flex;align-items:center;font-size:13px;font-weight:600;min-width:0}
+.gl-stv{font-size:13.5px;font-weight:680}
+.gl-st .dk-d{font-size:12px}
+.gl-stp{font-size:12px;color:var(--ink2);min-width:3.2em;text-align:right}
+.gl-bul{grid-column:1/-1;position:relative;height:10px;border-radius:5px;background:var(--panel2)}
+.gl-st.on .gl-bul,.gl-st:hover .gl-bul{background:var(--bg)}
+.gl-bul i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.gl-bul .pj{background:color-mix(in oklab,var(--sc) 26%,transparent)}
+.gl-bul .now{background:var(--sc)}
+.gl-bul .tg{top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink);transform:translateX(-1px)}
+.gl .dk-hx{height:14px}
+.gl .dk-hx.now{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ink)}
+.gl .dk-hr.now{color:var(--ink);font-weight:700}
+
+/* drawers */
+.gl-hv{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px}
+.gl-hv span:first-child{font-size:13px;color:var(--ink2)}
+.gl-hv b{font-size:28px;font-weight:680}
+.gl-hn{margin:0;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.gl-hn.gl-big{font-size:13.5px;color:var(--ink)}
+.gl-notes{margin:0;padding:0 0 0 18px;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.dk-eq .r b{font-weight:600}
+.dk-eq .r.t b{font-weight:700}
+.gl-eq1 .r{font-weight:650}.gl-eq1 .r b{font-weight:700}
+.gl-src li{align-items:flex-start}
+.gl-src li .i{color:var(--ink2);margin-top:2px}
+.gl-src li span b{display:block;font-weight:600;color:var(--ink)}
+.gl-src li span small{display:block;white-space:normal;line-height:1.45}
+.gl-src li.off span b{color:var(--ink2)}
+.gl-ok,.gl-off{flex:none;font-style:normal;font-size:11.5px;font-weight:650;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.gl-ok{background:#E3F0E6;color:#22593A}
+.gl-off{background:var(--warnbg);color:#6E4700}
+.gl-set{display:flex;flex-direction:column;gap:8px}
+.gl-tgi{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.gl-tgi>span:first-child{display:flex;align-items:center}
+.gl-in{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 0 0 10px}
+.gl-in:focus-within{border-color:var(--ink)}
+.gl-in b{font-weight:500;color:var(--mut)}
+.gl-in input{width:96px;min-height:36px;border:0;background:none;padding:6px 10px 6px 4px;text-align:right;font-variant-numeric:tabular-nums;outline:none}
+.gl-chk{display:flex;align-items:center;gap:10px;min-height:36px;font-size:13px}
+.gl-chk input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+
+/* the daily report: a till receipt in a phone */
+.gl-ph{width:300px;margin:2px auto 0;padding:10px 10px 18px;border:9px solid #1F1813;border-radius:38px;background:#ECE5DB;box-shadow:0 14px 34px rgba(35,27,21,.2)}
+.gl-phb{display:flex;justify-content:space-between;margin:0 8px 10px;font-size:11.5px;font-weight:650}
+.gl-phb span{width:40px;height:10px;border-radius:5px;background:#1F1813}
+.gl-from{display:flex;align-items:center;gap:6px;margin:0 2px 8px;font-size:12px}
+.gl-from .gl-mk{width:20px;height:20px}
+.gl-from span{margin-left:auto;font-size:11px;color:var(--mut)}
+.gl-rc{position:relative;margin-bottom:10px;padding:12px 14px 14px;background:var(--panel);font-size:12.5px;line-height:1.5;color:var(--ink);border-radius:4px 4px 0 0}
+.gl-rc::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;
+  background:linear-gradient(135deg,var(--panel) 25%,transparent 25%) 0 0/12px 8px repeat-x,linear-gradient(225deg,var(--panel) 25%,transparent 25%) 0 0/12px 8px repeat-x}
+.gl-rch{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 8px;font-size:13px;text-align:center}
+.gl-rch .gl-mk{width:18px;height:18px}
+.gl-rc ol{list-style:none;margin:0;padding:0}
+.gl-rc li{padding:6px 0;border-top:1px dashed #D3C8B9}
+.gl-rcf{margin:6px 0 0;padding-top:8px;border-top:1px dashed #D3C8B9;font-size:11.5px;color:var(--mut);text-align:center}
+.gl-rpa{display:flex;justify-content:center;margin-top:16px}
+
+/* the line that says what the tour is doing, and an alert arriving like a phone notification */
+.gl-cap{position:fixed;left:50%;bottom:14px;z-index:80;width:max-content;max-width:min(640px,calc(100vw - 32px));padding:8px 14px;border-radius:10px;
+  background:rgba(35,27,21,.92);color:#FFFDF9;font-size:13.5px;line-height:1.45;text-align:center;pointer-events:none;
+  opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .25s,transform .25s,visibility 0s .25s}
+.gl-cap.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s,transform .25s}
+.gl-push{position:fixed;top:12px;right:12px;z-index:85;width:min(340px,calc(100vw - 24px));display:flex;gap:10px;padding:10px 12px;border-radius:14px;
+  background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px rgba(35,27,21,.18);
+  visibility:hidden;transform:translateY(calc(-100% - 24px));transition:transform .35s cubic-bezier(.3,.7,.2,1),visibility 0s .35s}
+.gl-push.on{visibility:visible;transform:none;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+.gl-push .gl-mk{width:30px;height:30px}
+.gl-push>div{flex:1}
+.gl-pt{display:flex;justify-content:space-between;margin:0;font-size:11.5px;color:var(--mut)}
+.gl-pt b{color:var(--ink);font-weight:650}
+.gl-pht{margin:2px 0 0;font-size:13px;font-weight:650;line-height:1.35;color:var(--ink)}
+.gl-pb{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink2)}
+
+/* the source that stopped answering */
+.gl.stale .gl-kpi{border-style:dashed}
+
+/* a phone: one column, four numbers two by two */
+@media (max-width:760px){
+  .gl-top{gap:8px 10px;padding:10px 12px}
+  .gl-id{flex:1 1 auto;min-width:0}
+  .gl-shop{overflow:visible}
+  .gl-acts .dk-btn span{display:none}
+  .gl-acts .dk-btn{width:40px;min-height:40px;padding:0;justify-content:center}
+  .gl-stores{order:3;width:100%;display:flex}
+  .gl-stores button{flex:1 1 auto;justify-content:center;padding:4px 6px;min-height:36px}
+  .gl-top>.sp,.gl-clock{display:none}
+  .gl-srcs{order:4}
+  .gl-pace .dk-ch{flex-wrap:wrap}
+  .gl-proj{order:5;flex-basis:100%;justify-content:flex-start;white-space:normal;text-align:left}
+  .gl-grid{display:flex;flex-direction:column;gap:12px;padding:12px}
+  .gl-say{font-size:16px}
+  .gl-kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .gl-kpi{padding:10px 12px;grid-template-areas:"l l" "v v" "d d" "s s" "p p"}
+  .gl-kv{font-size:22px}
+  .gl-ks{align-self:start;padding:2px 0 0}
+  .gl-mid,.gl-low{display:flex;flex-direction:column;gap:12px}
+  .gl-pace .fig{flex:none;height:230px}
+  .gl-al{flex:none;overflow:visible}
+  .gl-fx{overflow:visible}
+  .gl-fx .dk-tw{max-height:none}
+  .gl-note{padding:0 12px 16px}
+  .gl-ph{width:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+  .gl-phb,.gl-from{display:none}
+  .gl-rc{border:1px solid var(--line)}
+  .gl-push{left:12px;right:12px;width:auto}
+  .gl-cap{bottom:12px}
+}
+@media print{
+  .gl,.ag-strip,.dk-back,.gl-rpa,.dk-dr header{display:none!important}
+  .dk-dr{position:static!important;transform:none!important;clip-path:none!important;visibility:visible!important;box-shadow:none!important;border:0!important;width:auto!important}
+  .gl-ph{border:0;box-shadow:none;background:none;width:auto;padding:0}.gl-phb,.gl-from{display:none}
+  html,body{overflow:visible;height:auto}
+}
+/* "Look" brings the chart into view and outlines it once, so the eye lands where the change is */
+@keyframes glFlash{0%{box-shadow:0 0 0 0 transparent}25%{box-shadow:0 0 0 3px var(--warnln)}100%{box-shadow:0 0 0 0 transparent}}
+.gl-flash{animation:glFlash 1.4s ease-out}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* one set of line icons for the AI agent samples: 24 px box, drawn with the stroke each sample sets (the mini app set plus the agent parts at the end) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/>',
+  docs: '<path d="M8.5 3.5h7l3.5 3.5v11h-10.5z"/><path d="M15.5 3.5V7H19M5.5 7v13.5h10"/>',
+  upload: '<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v4.5h15V15"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  layers: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
+  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>',
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3-9.6 6.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  chart: '<path d="M4 20.5h16M7 17V11M11.5 17V6.5M16 17v-4"/>',
+  trend: '<path d="M3.5 17.5 9 12l3.5 3.5 8-8"/><path d="M15 7.5h5.5V13"/>',
+  filter: '<path d="M4 5h16l-6.200 7.500v6L10.200 20v-7.500z"/>',
+  quote: '<path d="M5 17.500c2.500-.5 4-2.500 4-5.500V7.500H5v4.500h3M14 17.500c2.500-.5 4-2.500 4-5.500V7.500h-4v4.500h3"/>',
+  book: '<path d="M4.500 5.500c2.500-1 5-1 7.500.5v14c-2.500-1.500-5-1.500-7.500-.5zM19.500 5.500c-2.500-1-5-1-7.500.5v14c2.500-1.500 5-1.500 7.500-.5z"/>',
+  hash: '<path d="M9.500 4 8 20M16 4l-1.500 16M4.500 9h15M4 15h15"/>',
+  hourglass: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 9 5 9 8.500s-9 3.500-9 8.500M16.500 3.500c0 5-9 5-9 8.500s9 3.500 9 8.500"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.500a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  handoff: '<circle cx="8" cy="7.500" r="3"/><path d="M3 19.500c.5-3.500 2.500-5.500 5-5.500 1.500 0 2.800.6 3.700 1.700M14 15.500h7M18 12.500l3 3-3 3"/>',
+  eyeoff: '<path d="M4 4l16 16M10.500 6.200A9.600 9.600 0 0 1 12 6c5 0 8.500 6 8.500 6a15 15 0 0 1-2.800 3.300M6.300 7.800C4.500 9.300 3.500 12 3.500 12s3.500 6 8.500 6c1.300 0 2.500-.3 3.500-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  split: '<path d="M12 20.500V13M12 13 6 7M12 13l6-6M6 7V3.500M18 7V3.500M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500"/>',
+  thumb: '<path d="M7.500 10.500v9h-3v-9zM7.500 10.500 11 3.500c1.500 0 2.500 1 2.500 2.500v3h5c1 0 1.800.9 1.600 1.900l-1.400 7c-.2.9-1 1.600-1.900 1.600H7.500"/>',
+};
+
+'use strict';
+/* The kit under every dashboard sample: words in four languages, the address settings, a tour that plays by itself with a visible finger,
+   number and date formats, and the charts the samples draw (line with a band, ranked bars, heat grid, waterfall, bubbles, sparkline, dial),
+   each with a hover layer, keyboard focus and a table twin. Nothing here asks the network for anything.
+   ?lang=zh|en|ms|th  ?auto=1 (the tour)  ?s=<state> (open on one state)  ?fast=1 (for checks)  ?emb=1 (inside another page: no outer bits) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms', 'th'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms', th: 'th' };
+const LOC = { zh: 'zh-CN', en: 'en-US', ms: 'ms', th: 'th-u-ca-gregory' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = { id: '', lang: 'en', W: {}, acts: {}, langFns: [], timers: [], jumps: {}, done: false, started: false, step: '',
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, auto: Q.get('auto') === '1', emb: Q.get('emb') === '1' };
+AG.quick = AG.fast || AG.calm;
+const T = (k, v) => { let s = (AG.W[AG.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[AG.lang] != null ? o[AG.lang] : o.en));
+const quad = (zh, en, ms, th) => ({ zh, en, ms, th });
+const pad2 = n => String(n).padStart(2, '0');
+const MINUS = '−';
+const num = (n, d = 0) => { const f = Math.abs(n).toFixed(d).split('.'); return (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f[1] ? '.' + f[1] : ''); };
+const money = (n, d = 0) => (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + '$' + num(Math.abs(n), d);
+const cnum = n => new Intl.NumberFormat(LOC[AG.lang], { notation: 'compact', maximumSignificantDigits: 3 }).format(n);
+const cmoney = n => (n < 0 ? MINUS : '') + '$' + cnum(Math.abs(n));
+const pct = (x, d = 1) => num(x * 100, d) + '%';
+const sgn = (x, d = 1) => (x > 0 && +(x * 100).toFixed(d) !== 0 ? '+' : '') + pct(x, d);
+const ppt = (x, d = 1) => (x > 0 ? '+' : '') + num(x * 100, d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : 0;
+const dfmt = (d, o) => new Intl.DateTimeFormat(LOC[AG.lang], o).format(d);
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const day0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+/* a seeded random: the same sample plays the same way every time */
+const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const pois = (r, lam) => { if (lam <= 0) return 0; if (lam > 40) return Math.max(0, Math.round(lam + Math.sqrt(lam) * gauss(r))); let k = 0, p = 1; const L0 = Math.exp(-lam); do { k++; p *= r(); } while (p > L0); return k - 1; };
+/* the quantile of a sorted copy */
+const qtl = (a, q) => { const s = [...a].sort((x, y) => x - y); if (!s.length) return 0; const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+
+AG.on = (n, f) => { AG.acts[n] = f; };
+AG.onLang = f => { AG.langFns.push(f); };
+AG.after = (ms, f) => { const id = setTimeout(f, AG.fast ? ms / 10 : (AG.calm ? Math.min(ms, 60) : ms)); AG.timers.push(id); return id; };
+AG.every = (ms, f) => { const id = setInterval(f, AG.fast ? Math.max(16, ms / 10) : ms); AG.timers.push(id); return id; };
+AG.sleep = ms => new Promise(r => AG.after(ms, r));
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+  const [n, ...rest] = t.dataset.a.split(':'), f = AG.acts[n]; if (!f) return;
+  e.preventDefault(); f(t, rest.join(':'), e);
+});
+AG.setLang = l => {
+  if (!LANGS.includes(l)) return; AG.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  $$('.ag-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const out = $('.ag-out'); if (out) out.innerHTML = T('k.out');
+  AG.langFns.forEach(f => f(l));
+};
+AG.toast = (text, ms = 2400) => {
+  let t = $('.ag-toast'); if (!t) { t = document.createElement('div'); t.className = 'ag-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = fmt(text); t.classList.add('on'); clearTimeout(t._h); t._h = AG.after(ms, () => t.classList.remove('on'));
+};
+
+/* ---------- the tour: a visible finger that really taps ---------- */
+const A = (() => {
+  let f = null;
+  const finger = () => { if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const el = s => typeof s === 'string' ? $(s) : s;
+  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 22)]; };
+  const move = async (e, ms = 520) => {
+    const fi = finger(); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const [x, y] = center(e); fi.classList.add('on');
+    fi.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; fi.style.transform = `translate(${x - 14}px,${y - 14}px)`;
+    await AG.sleep(AG.quick ? 0 : ms + 60);
+  };
+  const press = async () => { const fi = finger(); fi.classList.add('down'); await AG.sleep(140); fi.classList.remove('down'); };
+  return {
+    async tap(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await press(); e.focus && e.focus({ preventScroll: true }); e.click(); await AG.sleep(o.after != null ? o.after : 260); return e; },
+    async point(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await AG.sleep(o.after != null ? o.after : 300); return e; },
+    async hover(s, o = {}) { const e = await A.until(() => el(s), 6000, s); await move(e, o.ms);
+      const r = e.getBoundingClientRect(), x = o.x != null ? r.left + r.width * o.x : r.left + r.width / 2, y = r.top + r.height / 2;
+      e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: y })); await AG.sleep(o.after || 400); return e; },
+    async type(s, text, o = {}) {
+      const e = await A.tap(s, { after: 120 }); e.value = '';
+      const cs = [...text], d = AG.quick ? 0 : 1000 / (o.cps || 16);
+      for (const c of cs) { e.value += c; e.dispatchEvent(new Event('input', { bubbles: true })); if (d) await new Promise(r => setTimeout(r, d * (0.6 + Math.random() * 0.8))); }
+      if (o.enter) e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await AG.sleep(o.after != null ? o.after : 300); return e;
+    },
+    async scroll(s, o = {}) { const e = await A.until(() => el(s), 6000, s); e.scrollIntoView({ behavior: AG.quick ? 'auto' : 'smooth', block: o.block || 'center' }); await AG.sleep(o.after || 500); return e; },
+    wait: ms => AG.sleep(ms),
+    until(fn, ms = 8000, what = '') {
+      return new Promise((res, rej) => { const t0 = performance.now(); const go = () => { let v; try { v = fn(); } catch (x) { v = null; }
+        if (v) { res(v); return; } if (performance.now() - t0 > (AG.fast ? ms * 3 : ms)) { rej(new Error('waited too long for ' + what)); return; }
+        setTimeout(go, 40); }; go(); });
+    },
+    rest() { if (f) f.classList.remove('on'); },
+  };
+})();
+
+/* ---------- the tooltip: one for the page; marks carry data-tip, focus shows the same as hover ---------- */
+const TT = (() => {
+  let t = null;
+  const box = () => { if (!t) { t = document.createElement('div'); t.className = 'dk-tip'; t.setAttribute('role', 'tooltip'); document.body.appendChild(t); } return t; };
+  const show = (html, x, y) => { const b = box(); b.innerHTML = html; b.classList.add('on');
+    const w = b.offsetWidth, h = b.offsetHeight, W = innerWidth, H = innerHeight;
+    let left = x + 14, top = y - h - 12; if (left + w > W - 8) left = x - w - 14; if (left < 8) left = 8; if (top < 8) top = y + 16; if (top + h > H - 8) top = H - h - 8;
+    b.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`; };
+  const hide = () => { if (t) t.classList.remove('on'); };
+  const near = e => e.target.closest && e.target.closest('[data-tip]');
+  document.addEventListener('pointerover', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, e.clientX || r.right, e.clientY || r.top); } });
+  document.addEventListener('pointermove', e => { const m = near(e); if (m) show(m.dataset.tip, e.clientX, e.clientY); });
+  document.addEventListener('pointerout', e => { if (near(e)) hide(); });
+  document.addEventListener('focusin', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, r.left + r.width / 2, r.top); } });
+  document.addEventListener('focusout', e => { if (near(e)) hide(); });
+  addEventListener('scroll', hide, true);
+  return { show, hide };
+})();
+
+/* ---------- charts: SVG drawn at the box's real size, redrawn when the box changes size ---------- */
+const CH = (() => {
+  const live = new Map();       // host -> draw function
+  const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { const f = live.get(e.target); if (f) f(); })) : null;
+  const mount = (host, draw) => { if (!host) return; live.set(host, draw); if (ro) ro.observe(host); draw(); };
+  const unmount = host => { if (!host) return; live.delete(host); if (ro) ro.unobserve(host); };     // the box shows something else now (its table): stop redrawing the chart into it
+  const nice = (lo, hi, n = 4) => {     // round ticks
+    if (hi === lo) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, t = [];
+    for (let v = a; v <= b + step / 2; v += step) t.push(+v.toFixed(10));
+    return t;
+  };
+  const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  /* a line chart: series (2 px), an optional band, a "now" mark, end labels, a crosshair with a tooltip; arrow keys move it */
+  function line(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sp.padL != null ? sp.padL : (sm ? 40 : 52), padR = sp.padR != null ? sp.padR : (sm ? 12 : 64), padT = 10, padB = 24;
+      const xs = sp.x, ys = sp.y, all = [].concat(...sp.series.map(s => s.pts.map(p => p[1])), sp.band ? sp.band.hi.map(p => p[1]).concat(sp.band.lo.map(p => p[1])) : []);
+      const ylo = ys.min != null ? ys.min : Math.min(0, ...all), yhi = ys.max != null ? ys.max : Math.max(...all, ylo + 1);
+      const yt = nice(ylo, yhi, sm ? 3 : 4), y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - xs.min) / (xs.max - xs.min) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(ys.fmt(v))}</text>`; });
+      (xs.ticks || []).forEach((v, i) => { if (sm && i % 2) return; s += `<text class="dk-ax" x="${X(v)}" y="${H - 6}" text-anchor="middle">${esc(xs.fmt(v))}</text>`; });
+      if (sp.band) { const lo = sp.band.lo.map(p => [X(p[0]), Y(p[1])]), hi = sp.band.hi.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-band ${sp.band.cls || ''}" d="${path(hi)}L${lo.slice().reverse().map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z"/>`; }
+      if (sp.now != null) s += `<line class="dk-now" x1="${X(sp.now)}" x2="${X(sp.now)}" y1="${padT}" y2="${H - padB}"/>`;
+      (sp.spans || []).forEach(z => { s += `<rect class="dk-span ${z.cls || ''}" x="${X(z.a)}" y="${padT}" width="${Math.max(1, X(z.b) - X(z.a))}" height="${H - padT - padB}"/>`; });
+      sp.series.forEach(se => { if (!se.pts.length) return; const P = se.pts.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-ln ${se.cls || ''}" d="${path(P)}"${se.dash ? ' stroke-dasharray="4 4"' : ''}/>`;
+        if (se.end !== false) { const e = P[P.length - 1]; s += `<circle class="dk-dot ${se.cls || ''}" cx="${e[0]}" cy="${e[1]}" r="3.5"/>`;
+          if (se.label && !sm) s += `<text class="dk-lab" x="${Math.min(e[0] + 7, W - 4)}" y="${e[1] + 4}"${e[0] + 7 > W - padR + 50 ? ' text-anchor="end"' : ''}>${esc(se.label)}</text>`; } });
+      (sp.marks || []).forEach(m => { s += `<circle class="dk-mark ${m.cls || ''}" cx="${X(m.x)}" cy="${Y(m.y)}" r="5"/>`; });
+      s += `<g class="dk-cross" style="display:none"><line y1="${padT}" y2="${H - padB}"/></g><rect class="dk-hit" x="${padL}" y="${padT}" width="${Math.max(1, W - padL - padR)}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      if (!sp.hover) return;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'), cross = svg.querySelector('.dk-cross'), ln = cross.firstChild;
+      const xsAll = [...new Set([].concat(...sp.series.map(se => se.pts.map(p => p[0]))))].sort((a, b) => a - b);
+      let cur = -1;
+      const at = i => { if (i < 0 || i >= xsAll.length) return; cur = i; const x = xsAll[i], px = X(x); cross.style.display = ''; ln.setAttribute('x1', px); ln.setAttribute('x2', px);
+        const r = svg.getBoundingClientRect(); TT.show(sp.hover(x), r.left + px, r.top + padT + 10); };
+      const near = cx => { const r = svg.getBoundingClientRect(), x = xs.min + (cx - r.left - padL) / (W - padL - padR) * (xs.max - xs.min); let b = 0, d = Infinity; xsAll.forEach((v, i) => { const dd = Math.abs(v - x); if (dd < d) { d = dd; b = i; } }); return b; };
+      hit.addEventListener('pointermove', e => at(near(e.clientX)));
+      hit.addEventListener('pointerleave', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('focus', () => at(cur < 0 ? xsAll.length - 1 : cur));
+      hit.addEventListener('blur', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); at(clamp((cur < 0 ? xsAll.length - 1 : cur) + n, 0, xsAll.length - 1)); } });
+    });
+  }
+  /* ranked bars as HTML rows: name, bar (share of the largest), value, change; a 2 px gap between rows */
+  function bars(host, rows, o = {}) {
+    const max = o.max || Math.max(...rows.map(r => Math.abs(r.v)), 1);
+    host.innerHTML = `<ol class="dk-bars${o.cls ? ' ' + o.cls : ''}">` + rows.map((r, i) => `<li${r.id ? ` data-id="${esc(r.id)}"` : ''}${r.a ? ` data-a="${esc(r.a)}"` : ''} tabindex="0" data-tip="${esc(r.tip || '')}">`
+      + `<span class="dk-bn">${r.sw ? `<i class="dk-sw ${r.sw}"></i>` : ''}${esc(r.name)}</span>`
+      + `<span class="dk-bt"><i class="dk-bb ${r.cls || ''}${r.v < 0 ? ' neg' : ''}" style="width:${(Math.abs(r.v) / max * 100).toFixed(2)}%"></i></span>`
+      + `<b class="dk-bv">${esc(o.fmt ? o.fmt(r.v) : num(r.v))}</b>${r.d != null ? `<span class="dk-bd">${r.d}</span>` : ''}</li>`).join('') + '</ol>';
+  }
+  /* a heat grid as HTML: one hue, light to dark (sequential), a scale under it */
+  function heat(host, sp) {
+    const vals = []; sp.rows.forEach((_, r) => sp.cols.forEach((_, c) => vals.push(sp.v(r, c))));
+    const max = sp.max || Math.max(...vals, 1);
+    host.innerHTML = `<div class="dk-heat" style="--cols:${sp.cols.length}"><span></span>${sp.cols.map((c, i) => `<b class="dk-hc">${i % (sp.every || 1) ? '' : esc(c)}</b>`).join('')}`
+      + sp.rows.map((rn, r) => `<b class="dk-hr">${esc(rn)}</b>` + sp.cols.map((cn, c) => { const v = sp.v(r, c), k = clamp(v / max, 0, 1);
+        return `<i class="dk-hx" tabindex="-1" style="--k:${k.toFixed(3)}" data-tip="${esc(sp.tip(r, c, v))}"></i>`; }).join('')).join('')
+      + `</div><div class="dk-scale"><span>${esc(sp.lo || '0')}</span><i></i><span>${esc(sp.hi || num(max))}</span></div>`;
+  }
+  /* a waterfall: start, the steps that take away or add, the end; each bar from the running total */
+  function waterfall(host, steps, o = {}) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 8 : 12, padR = 8, padT = 22, padB = sm ? 40 : 34, n = steps.length, gap = 2;
+      let run = 0; const segs = steps.map(st => { let a, b; if (st.kind === 'start' || st.kind === 'total') { a = 0; b = st.v; run = st.v; } else { a = run; b = run + st.v; run = b; } return Object.assign({}, st, { a, b }); });
+      const lo = Math.min(0, ...segs.map(s => Math.min(s.a, s.b))), hi = Math.max(...segs.map(s => Math.max(s.a, s.b)));
+      const Y = v => padT + (1 - (v - lo) / (hi - lo || 1)) * (H - padT - padB), bw = (W - padL - padR) / n;
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}"><line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+      segs.forEach((g, i) => { const x = padL + i * bw + gap, w = Math.max(2, bw - gap * 2), y = Math.min(Y(g.a), Y(g.b)), h = Math.max(1.5, Math.abs(Y(g.a) - Y(g.b)));
+        const cls = g.cls || (g.kind === 'start' || g.kind === 'total' ? (g.v < 0 ? 'wf-loss' : 'wf-tot') : g.v < 0 ? 'wf-neg' : 'wf-pos');
+        s += `<rect class="dk-wf ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" tabindex="0" data-tip="${esc(g.tip || (g.name + ' · ' + (o.fmt ? o.fmt(g.v) : num(g.v))))}"/>`;
+        if (i < n - 1 && g.kind !== 'total') s += `<line class="dk-wfl" x1="${x + w}" x2="${x + bw + gap * 2}" y1="${Y(g.b)}" y2="${Y(g.b)}"/>`;
+        s += `<text class="dk-wv" x="${x + w / 2}" y="${y - 6}" text-anchor="middle">${esc(o.short ? o.short(g.v) : (o.fmt ? o.fmt(g.v) : num(g.v)))}</text>`;
+        const nm = sm && g.sname ? g.sname : g.name;
+        s += `<text class="dk-ax dk-wn" x="${x + w / 2}" y="${H - padB + 16}" text-anchor="middle">${esc(nm)}</text>`; });
+      host.innerHTML = s + '</svg>';
+    });
+  }
+  /* bubbles on two axes with quadrant lines; the nearest bubble answers the pointer (no pinpoint targets) */
+  function scatter(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 40 : 52, padR = 14, padT = 12, padB = 30;
+      const xt = nice(sp.x.min, sp.x.max, sm ? 3 : 5), yt = nice(sp.y.min, sp.y.max, 4), x0 = xt[0], x1 = xt[xt.length - 1], y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - x0) / (x1 - x0) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      const rmax = Math.max(...sp.pts.map(p => p.r), 1), R = r => 4 + Math.sqrt(r / rmax) * (sm ? 12 : 18);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(sp.y.fmt(v))}</text>`; });
+      xt.forEach(v => { s += `<text class="dk-ax" x="${X(v)}" y="${H - 10}" text-anchor="middle">${esc(sp.x.fmt(v))}</text>`; });
+      if (sp.q) { s += `<line class="dk-qd" x1="${X(sp.q.x)}" x2="${X(sp.q.x)}" y1="${padT}" y2="${H - padB}"/><line class="dk-qd" x1="${padL}" x2="${W - padR}" y1="${Y(sp.q.y)}" y2="${Y(sp.q.y)}"/>`;
+        const ql = sp.q.labels; s += `<text class="dk-ql" x="${padL + 8}" y="${padT + 14}">${esc(ql[0])}</text><text class="dk-ql" x="${W - padR - 8}" y="${padT + 14}" text-anchor="end">${esc(ql[1])}</text>`
+          + `<text class="dk-ql" x="${padL + 8}" y="${H - padB - 8}">${esc(ql[2])}</text><text class="dk-ql" x="${W - padR - 8}" y="${H - padB - 8}" text-anchor="end">${esc(ql[3])}</text>`; }
+      const P = sp.pts.map(p => ({ p, x: X(p.x), y: Y(p.y), r: R(p.r) })).sort((a, b) => b.r - a.r);
+      P.forEach(q => { s += `<circle class="dk-bub ${q.p.cls || ''}${q.p.on ? ' on' : ''}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" data-id="${esc(q.p.id)}"/>`; });
+      /* labels where they fit: right, left, above or below a bubble, never over another bubble, label or a corner's words; a label that fits nowhere is left to the tooltip */
+      const cx = scatter.cx || (scatter.cx = document.createElement('canvas').getContext('2d')); cx.font = '600 11.5px ' + getComputedStyle(host).fontFamily;
+      const boxes = P.map(q => ({ x0: q.x - q.r, y0: q.y - q.r, x1: q.x + q.r, y1: q.y + q.r }));
+      if (sp.q) sp.q.labels.forEach((t, i) => { const w = cx.measureText(t).width, x0 = i % 2 ? W - padR - 8 - w : padL + 8, y = i < 2 ? padT + 14 : H - padB - 8; boxes.push({ x0, y0: y - 11, x1: x0 + w, y1: y + 3 }); });
+      const clash = a => boxes.some(b => !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1));
+      P.slice().sort((a, b) => (b.p.on ? 1 : 0) - (a.p.on ? 1 : 0) || b.r - a.r).forEach(q => { if (!q.p.lab) return; const w = cx.measureText(q.p.lab).width;
+        for (const [x, y, an] of [[q.x + q.r + 4, q.y + 4, 'start'], [q.x - q.r - 4, q.y + 4, 'end'], [q.x, q.y - q.r - 5, 'middle'], [q.x, q.y + q.r + 13, 'middle']]) {
+          const x0 = an === 'start' ? x : an === 'end' ? x - w : x - w / 2, b = { x0, y0: y - 11, x1: x0 + w, y1: y + 3 };
+          if (b.x0 < 2 || b.x1 > W - 2 || b.y0 < 0 || b.y1 > H - padB || clash(b)) continue;
+          boxes.push(b); s += `<text class="dk-lab" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}">${esc(q.p.lab)}</text>`; break; } });
+      s += `<rect class="dk-hit" x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'); let cur = 0;
+      const show = q => { svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); const b = svg.querySelector(`.dk-bub[data-id="${CSS.escape(q.p.id)}"]`); if (b) b.classList.add('hov');
+        const r = svg.getBoundingClientRect(); TT.show(sp.tip(q.p), r.left + q.x, r.top + q.y - q.r); };
+      hit.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) show(b); else TT.hide(); });
+      hit.addEventListener('pointerleave', () => { TT.hide(); svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); });
+      hit.addEventListener('pointerdown', e => { if (!sp.pick) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) sp.pick(b.p); });
+      const order = [...P].sort((a, b) => a.x - b.x);
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); cur = clamp(cur + n, 0, order.length - 1); show(order[cur]); }
+        if (e.key === 'Enter' && sp.pick) sp.pick(order[cur].p); });
+      hit.addEventListener('focus', () => show(order[cur]));
+      hit.addEventListener('blur', () => TT.hide());
+    });
+  }
+  /* a sparkline as a string: thin line, the last value marked */
+  function spark(vals, o = {}) {
+    const w = o.w || 84, h = o.h || 22, lo = Math.min(...vals), hi = Math.max(...vals), n = vals.length;
+    const P = vals.map((v, i) => [1 + i / Math.max(1, n - 1) * (w - 4), 2 + (1 - (v - lo) / (hi - lo || 1)) * (h - 4)]), e = P[P.length - 1];
+    return `<svg class="dk-spark ${o.cls || ''}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${path(P)}"/><circle cx="${e[0]}" cy="${e[1]}" r="2.2"/></svg>`;
+  }
+  /* a dial: an arc from min to max, the value on it, ticks at the bands */
+  function dial(v, o = {}) {
+    const min = o.min || 0, max = o.max || 100, a0 = -210, a1 = 30, r = 54, cx = 64, cy = 64, A = x => (a0 + (clamp(x, min, max) - min) / (max - min) * (a1 - a0)) * Math.PI / 180;
+    const pt = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)], arc = (x0, x1, rr) => { const p = pt(A(x0), rr), q = pt(A(x1), rr), big = (A(x1) - A(x0)) > Math.PI ? 1 : 0; return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}A${rr} ${rr} 0 ${big} 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
+    const ticks = (o.ticks || [0, 50, 70, 85, 100]).map(t => { const p = pt(A(t), r + 6), q = pt(A(t), r - 6); return `<line class="dl-t" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`; }).join('');
+    return `<svg class="dk-dial" viewBox="0 0 128 100" aria-hidden="true"><path class="dl-bg" d="${arc(min, max, r)}"/><path class="dl-v" d="${arc(min, v, r)}"/>${ticks}</svg>`;
+  }
+  /* a table twin: columns {k, h, n (number), f (format)} */
+  function table(cols, rows, o = {}) {
+    return `<div class="dk-tw" data-scroll-x><table class="dk-tbl"><thead><tr>${cols.map(c => `<th${c.n ? ' class="n"' : ''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>`
+      + rows.map(r => `<tr>${cols.map(c => `<td${c.n ? ' class="n"' : ''}>${c.html ? c.html(r) : esc(c.f ? c.f(r[c.k], r) : r[c.k])}</td>`).join('')}</tr>`).join('') + `</tbody></table></div>`;
+  }
+  return { line, bars, heat, waterfall, scatter, spark, dial, table, nice, mount, unmount };
+})();
+
+/* ---------- the drawer: what a number is made of, a report, a setting ---------- */
+const DR = (() => {
+  let back = null, last = null;
+  const close = () => { const d = $('.dk-dr'); if (d) { d.classList.remove('on'); AG.after(200, () => { const x = $('.dk-dr:not(.on)'); if (x) x.remove(); }); } if (back) back.classList.remove('on'); if (last && last.focus) last.focus({ preventScroll: true }); DR.open_ = ''; };
+  const open = (id, title, html, o = {}) => {
+    $$('.dk-dr').forEach(d => d.remove()); last = document.activeElement;
+    if (!back) { back = document.createElement('div'); back.className = 'dk-back'; back.addEventListener('click', close); document.body.appendChild(back); }
+    const d = document.createElement('aside'); d.className = 'dk-dr' + (o.wide ? ' wide' : ''); d.id = 'dr-' + id; d.tabIndex = -1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+    d.innerHTML = `<header><b>${esc(title)}</b><button type="button" class="dk-x" data-a="drclose" aria-label="${esc(T('k.close'))}">${I('x')}</button></header><div class="dk-drb">${html}</div>`;
+    document.body.appendChild(d); back.classList.add('on'); DR.open_ = id;
+    requestAnimationFrame(() => { d.classList.add('on'); d.focus({ preventScroll: true }); });   // the dialog takes focus; Tab reaches its close button first
+    return d;
+  };
+  AG.on('drclose', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.dk-dr.on')) close(); });
+  return { open, close, open_: '' };
+})();
+
+/* ---------- start ---------- */
+AG.boot = async o => {
+  AG.id = o.id; AG.jumps = o.jumps || {}; AG.end = o.end || (() => AG.done); if (o.selfcheck) AG.selfcheck = o.selfcheck;
+  const pick = Q.get('lang'), nav = (navigator.language || 'en').toLowerCase();
+  AG.lang = LANGS.includes(pick) ? pick : nav.startsWith('zh') ? 'zh' : nav.startsWith('ms') ? 'ms' : nav.startsWith('th') ? 'th' : 'en';
+  document.documentElement.classList.toggle('ag-quick', AG.quick); document.documentElement.classList.toggle('ag-emb', AG.emb);
+  if (!AG.emb) {
+    const strip = document.createElement('div'); strip.className = 'ag-strip';
+    strip.innerHTML = `<p class="ag-out"></p><div class="ag-lang" role="group" aria-label="${esc(T('k.lang'))}">${LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="false">${{ zh: '中文', en: 'EN', ms: 'BM', th: 'ไทย' }[l]}</button>`).join('')}</div>`;
+    $('.ag-lang', strip).addEventListener('click', e => { const b = e.target.closest('button'); if (b) AG.setLang(b.dataset.l); });
+    document.body.appendChild(strip);
+  }
+  AG.setLang(AG.lang);
+  await o.init();
+  const s = Q.get('s');
+  if (s && AG.jumps[s]) { await AG.jumps[s](); AG.step = 's:' + s; }
+  AG.started = true;
+  if (AG.auto && o.tour) {
+    try { await AG.sleep(600); await o.tour(); } catch (err) { console.error('tour stopped: ' + err.message); }
+    A.rest(); AG.done = true;
+  }
+};
+window.AG = AG;
+
+AG.W = {"zh":{"k.out":"数据看板样板 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a> 制作","k.close":"关闭","k.table":"看成表格","k.chart":"看成图","k.how":"这个数怎么来的","k.copy":"复制","k.copied":"已复制","k.formula":"怎么算","k.sources":"从哪来","k.rows":"{n} 行","k.synced":"{t} 更新","k.lang":"语言","app.title":"一眼 Glance · 生意好不好，打开就知道","g.brand":"一眼","g.shop":"半日咖啡","g.stores":"看哪家店","g.all":"全部","g.s1":"河畔店","g.s2":"车站店","g.s3":"校园店","g.report":"日报","g.settings":"设置","g.k_rev":"营业额","g.k_ord":"单数","g.k_tkt":"客单价","g.k_gm":"毛利","g.margin":"毛利率 {p}","g.spark":"过去 14 天每天的{k}","g.lead_up":"到 {t} 卖了 {v}，比上{w}同一时间多 {p}","g.lead_dn":"到 {t} 卖了 {v}，比上{w}同一时间少 {p}","g.lead_cu":"今天收在 {v}，比上{w}多 {p}","g.lead_cd":"今天收在 {v}，比上{w}少 {p}","g.lastw":"上{w}","g.pace":"今天到现在","g.lg_band":"过去 4 个{ws}的范围","g.lg_pj":"预计","g.proj":"预计今天收在 {v} 左右","g.proj_how":"过去 4 个{ws}到 {t} 平均已经卖出全天的 {p}；照这个节奏，今天会收在 {v} 左右（{a}–{b}）。","g.pj_note":"这是照过去 4 个{ws}的节奏算的预计，不是保证。","g.pj_day":"哪一天","g.pj_by":"到 {t}","g.pj_all":"全天","g.pj_sh":"占全天","g.pj_avg":"平均","g.pj_eq":"{a} ÷ {p} = {v}","g.wk_n":"{n} 周前","g.tip_l":"上{w} {v}","g.gap":"外卖没单 {a}–{b}","g.al":"提醒","g.al_none":"现在一切正常","g.al_del":"{s}：外卖 {t} 以后没有新单","g.al_del_d":"平常这 {m} 分钟有 {n} 单。看看外卖平台上的店是不是被暂停了。","g.al_back":"{s}：外卖 {t} 恢复了，停了 {m} 分钟","g.al_back_d":"{a} 到 {b} 没有外卖单；少了多少，日报里算给你看。","g.al_out":"{s}：{p} {t} 卖完了","g.al_out_d":"比平常早 {h}。明天可以多备一些。","g.al_out_d2":"过去 4 个{ws}里有 {n} 个没卖完。明天可以多备一些。","g.al_low":"{s}：最近一小时的单比平常少 {p}","g.al_low_d":"平常这一小时 {a} 单，今天 {b} 单。","g.al_see":"看看","g.al_fix":"知道了","g.al_seen":"已看过","g.hmin":"{h} 小时 {m} 分","g.push_now":"刚刚","g.prod":"产品","g.top":"卖得最好","g.fall":"掉得最多","g.top_s":"今天到现在的营业额","g.fall_s":"比上{w}同一时间少得最多","g.fall_none":"跟上{w}同一时间比，没有哪样少了","g.p_tip":"{p} · {v} · {n} 份 · 上{w} {x}","g.shops":"三家店","g.shops_s":"今天到现在，跟每天的目标比","g.st_proj":"{s} · 预计收在 {v} · 目标 {t}","g.st_done":"{s} · 收在 {v} · 目标 {t}","g.heat":"哪个钟点忙","g.heat_s":"过去 4 周，平均每小时几单，排班用","g.heat_tip":"{d} {h}:00 · 平均 {n} 单","g.src":"数据从哪来","g.src_pos":"收银系统","g.src_del":"外卖平台","g.src_buy":"进货表","g.src_every":"每 15 分钟","g.src_daily":"每天 07:30","g.src_rows":"今天 {n} 行","g.src_items":"{n} 行单价和库存","g.src_ok":"正常","g.src_off":"没回应","g.ss_pos":"收银","g.ss_del":"外卖","g.ss_buy":"进货表","g.src_clean":"清理：重复的 {d} 张去掉，退款 {r} 笔扣回","g.stale":"{s}：{t} 以后没有新数据","g.stale_d":"别的照常更新。外卖的数先停在 {t}，接上以后自己补齐；这段时间不报「外卖没单」，免得误报。","g.partial":"外卖的数停在 {t}","g.h_pos":"收银 · {n} 单","g.h_del":"外卖 · {n} 单","g.h_ref":"退款 · {n} 笔","g.h_dup":"同一张单收到两次的有 {n} 张，只算一次","g.h_cost":"进货成本（每样东西照进货表的单价）","g.h_ord":"收银 {a} + 外卖 {b} − 退掉的 {c}","g.h_tkt":"营业额 {a} ÷ 单数 {b}","g.h_cmp":"上{w}到 {t}：{v}","g.h_window":"只算 {a} 到 {t} 这一段，两天比的是同一段时间","g.h_shop":"只看{s}","g.rep_t":"半日咖啡 · {d}日报","g.rep_l1u":"营业额 {v}，比上{w}多 {p}","g.rep_l1d":"营业额 {v}，比上{w}少 {p}","g.rep_l2":"毛利 {v}（毛利率 {p}）","g.rep_wku":"本周到今天 {v}，比上周同期多 {p}","g.rep_wkd":"本周到今天 {v}，比上周同期少 {p}","g.rep_tg":"跟目标比：{list}","g.rep_l3":"卖得最好：{p}，{n} 份","g.rep_l4":"{s}外卖 {a}–{b} 没单（{m} 分钟）：按平常这段时间算，大约少了 {n} 单、{v}","g.rep_l5":"明天（{w}）多备：{list}","g.rep_x":"{s}{p} {n} 个","g.rep_none":"明天照平常备货","g.rep_sent":"22:00 发到你的 WhatsApp 和邮箱","g.rep_wait":"22:00 才发；这是到 {t} 为止的样子","g.rep_print":"打印 / 存成 PDF","g.rep_push":"{d}日报到了：营业额 {v}","g.set_target":"每家店每天的目标","g.set_thr":"一小时的单比平常少多少就提醒","g.set_quiet":"外卖多少分钟没单就提醒","g.set_min":"{n} 分钟","g.set_note":"只在平常这段时间至少有 {n} 单的时候才报，冷清的钟点不会乱响。","g.set_who":"日报发给谁","g.set_owner":"老板 · WhatsApp","g.set_mgr":"三位店长 · 邮箱","g.set_saved":"改好了，图和提醒马上照新的算","g.t_time":"时间","g.t_today":"今天","g.t_usual":"平常","g.t_prod":"产品","g.t_qty":"份数","g.t_chg":"变化","g.t_shop":"店","g.t_target":"目标","g.t_pct":"完成","g.t_day":"星期","g.say1":"{t} · 收银、外卖、进货表的数自己接进来，每 15 分钟一次","g.say2":"实线是今天，灰带是过去 4 个{ws}：快了还是慢了，一眼就知道","g.say3":"不对劲的先来找你：{s}外卖没单了","g.say4":"每个数点开，都看得到从哪来、怎么算","g.say5":"{t} · 平台上的店恢复了，单又进来了","g.say6":"22:00 · 一页日报到你手机：今天怎样、少了多少、明天备什么","g.note":"样板：店名、产品、价钱、数字都是编的；拉数、清理、计算、提醒、日报都是真算的。真做的时候，接你的收银、外卖平台和进货表。","g.p_am":"美式","g.p_la":"拿铁","g.p_oa":"燕麦拿铁","g.p_ca":"卡布奇诺","g.p_fw":"馥芮白","g.p_cb":"冷萃","g.p_mt":"抹茶拿铁","g.p_hc":"热巧克力","g.p_cr":"可颂","g.p_ac":"杏仁可颂","g.p_cn":"肉桂卷","g.p_bb":"香蕉蛋糕","g.p_mf":"蓝莓玛芬","g.p_lt":"柠檬挞","g.p_es":"鸡蛋三明治","g.p_hs":"鸡肉芝士三明治"},"en":{"k.out":"A sample dashboard with demo content · made by <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a>","k.close":"Close","k.table":"Show as a table","k.chart":"Show as a chart","k.how":"How this number is made","k.copy":"Copy","k.copied":"Copied","k.formula":"The sum","k.sources":"Where it comes from","k.rows":"{n} rows","k.synced":"updated {t}","k.lang":"Language","app.title":"Glance · how today is going, at a glance","g.brand":"Glance","g.shop":"Halfday Coffee","g.stores":"Which shop","g.all":"All","g.s1":"Riverside","g.s2":"Station","g.s3":"Campus","g.report":"Daily report","g.settings":"Settings","g.k_rev":"Sales","g.k_ord":"Orders","g.k_tkt":"Average order","g.k_gm":"Gross profit","g.margin":"Margin {p}","g.spark":"{k} on each of the last 14 days","g.lead_up":"By {t}: {v} in sales, {p} more than last {w} at the same time","g.lead_dn":"By {t}: {v} in sales, {p} less than last {w} at the same time","g.lead_cu":"Today closed at {v}, {p} more than last {w}","g.lead_cd":"Today closed at {v}, {p} less than last {w}","g.lastw":"Last {w}","g.pace":"Today so far","g.lg_band":"Range of the last 4 {ws}","g.lg_pj":"Likely","g.proj":"Likely to close near {v}","g.proj_how":"By {t}, the last 4 {ws} had sold {p} of their day on average; at that pace today closes near {v} ({a}–{b}).","g.pj_note":"An estimate from the pace of the last 4 {ws}, not a promise.","g.pj_day":"Day","g.pj_by":"By {t}","g.pj_all":"Whole day","g.pj_sh":"Share","g.pj_avg":"Average","g.pj_eq":"{a} ÷ {p} = {v}","g.wk_n":"{n} weeks ago","g.tip_l":"Last {w} {v}","g.gap":"No delivery orders {a}–{b}","g.al":"Alerts","g.al_none":"All normal right now","g.al_del":"{s}: no delivery orders since {t}","g.al_del_d":"Usually {n} orders in these {m} minutes. Check whether the shop is paused on the delivery app.","g.al_back":"{s}: delivery back at {t} after {m} minutes","g.al_back_d":"No delivery orders from {a} to {b}; the daily report works out what it cost.","g.al_out":"{s}: {p} sold out at {t}","g.al_out_d":"{h} earlier than usual. Worth baking more tomorrow.","g.al_out_d2":"It lasted all day on {n} of the last 4 {ws}. Worth baking more tomorrow.","g.al_low":"{s}: {p} fewer orders than usual in the last hour","g.al_low_d":"Usually {a} orders in this hour; today {b}.","g.al_see":"Look","g.al_fix":"Got it","g.al_seen":"Seen","g.hmin":"{h} h {m} min","g.push_now":"now","g.prod":"Products","g.top":"Best sellers","g.fall":"Falling most","g.top_s":"sales today so far","g.fall_s":"biggest drops on last {w} at the same time","g.fall_none":"Nothing is down on last {w} at the same time","g.p_tip":"{p} · {v} · {n} sold · last {w} {x}","g.shops":"The three shops","g.shops_s":"today so far, against the daily target","g.st_proj":"{s} · likely to close near {v} · target {t}","g.st_done":"{s} · closed at {v} · target {t}","g.heat":"When it gets busy","g.heat_s":"last 4 weeks, average orders an hour, for the rota","g.heat_tip":"{d} {h}:00 · {n} orders on average","g.src":"Where the numbers come from","g.src_pos":"Till","g.src_del":"Delivery app","g.src_buy":"Purchase sheet","g.src_every":"every 15 min","g.src_daily":"daily at 07:30","g.src_rows":"{n} rows today","g.src_items":"{n} rows of costs and stock","g.src_ok":"OK","g.src_off":"Not answering","g.ss_pos":"Till","g.ss_del":"Delivery","g.ss_buy":"Purchases","g.src_clean":"Cleaning: {d} repeats removed, {r} refunds taken off","g.stale":"{s}: no new data since {t}","g.stale_d":"Everything else keeps updating. Delivery figures stop at {t} and fill in by themselves once it answers again; until then there is no \"no delivery orders\" alert, so nothing false goes out.","g.partial":"Delivery figures stop at {t}","g.h_pos":"Till · {n} orders","g.h_del":"Delivery · {n} orders","g.h_ref":"Refunds · {n}","g.h_dup":"{n} orders arrived twice and count once","g.h_cost":"Cost of goods (each item at the purchase sheet’s unit cost)","g.h_ord":"till {a} + delivery {b} − refunded {c}","g.h_tkt":"sales {a} ÷ orders {b}","g.h_cmp":"Last {w} by {t}: {v}","g.h_window":"Only {a} to {t} counts, so both days cover the same hours","g.h_shop":"Only {s}","g.rep_t":"Halfday Coffee · {d} report","g.rep_l1u":"Sales {v}, up {p} on last {w}","g.rep_l1d":"Sales {v}, down {p} on last {w}","g.rep_l2":"Gross profit {v} (margin {p})","g.rep_wku":"Week so far {v}, up {p} on the same days last week","g.rep_wkd":"Week so far {v}, down {p} on the same days last week","g.rep_tg":"Against target: {list}","g.rep_l3":"Best seller: {p}, {n} sold","g.rep_l4":"{s} delivery had no orders {a}–{b} ({m} min): about {n} orders and {v} fewer than usual for those hours","g.rep_l5":"Tomorrow ({w}), bake more: {list}","g.rep_x":"{p} at {s} +{n}","g.rep_none":"Tomorrow, bake as usual","g.rep_sent":"Sent to your WhatsApp and email at 22:00","g.rep_wait":"It goes out at 22:00; this is how it looks as of {t}","g.rep_print":"Print / save as PDF","g.rep_push":"{d} report is in: sales {v}","g.set_target":"Daily target for each shop","g.set_thr":"Alert when an hour brings fewer orders than usual by","g.set_quiet":"Alert when delivery has had no orders for","g.set_min":"{n} min","g.set_note":"Only when those minutes usually bring at least {n} orders, so quiet hours stay quiet.","g.set_who":"Who gets the report","g.set_owner":"Owner · WhatsApp","g.set_mgr":"Three shop managers · email","g.set_saved":"Saved: the charts and alerts use it now","g.t_time":"Time","g.t_today":"Today","g.t_usual":"Usual","g.t_prod":"Product","g.t_qty":"Sold","g.t_chg":"Change","g.t_shop":"Shop","g.t_target":"Target","g.t_pct":"Done","g.t_day":"Day","g.say1":"{t} · the till, the delivery app and the purchase sheet come in by themselves, every 15 minutes","g.say2":"The solid line is today, the grey band the last 4 {ws}: ahead or behind at a glance","g.say3":"What is off comes to you first: no delivery orders at {s}","g.say4":"Open any number to see where it comes from and how it is worked out","g.say5":"{t} · the shop is back on the app and orders come in again","g.say6":"22:00 · one page to your phone: how today went, what the gap cost, what to bake tomorrow","g.note":"Sample: the shops, products, prices and numbers are made up; pulling, cleaning, the sums, the alerts and the report really run. In the real one we connect your till, delivery app and purchase sheet.","g.p_am":"Americano","g.p_la":"Latte","g.p_oa":"Oat latte","g.p_ca":"Cappuccino","g.p_fw":"Flat white","g.p_cb":"Cold brew","g.p_mt":"Matcha latte","g.p_hc":"Hot chocolate","g.p_cr":"Croissant","g.p_ac":"Almond croissant","g.p_cn":"Cinnamon roll","g.p_bb":"Banana bread","g.p_mf":"Blueberry muffin","g.p_lt":"Lemon tart","g.p_es":"Egg sandwich","g.p_hs":"Chicken toastie"},"ms":{"k.out":"Contoh papan pemuka dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a>","k.close":"Tutup","k.table":"Tunjuk sebagai jadual","k.chart":"Tunjuk sebagai carta","k.how":"Bagaimana nombor ini dikira","k.copy":"Salin","k.copied":"Disalin","k.formula":"Kiraan","k.sources":"Dari mana","k.rows":"{n} baris","k.synced":"dikemas kini {t}","k.lang":"Bahasa","app.title":"Glance · prestasi hari ini, sekali imbas","g.brand":"Glance","g.shop":"Halfday Coffee","g.stores":"Kedai mana","g.all":"Semua","g.s1":"Tepi Sungai","g.s2":"Stesen","g.s3":"Kampus","g.report":"Laporan harian","g.settings":"Tetapan","g.k_rev":"Jualan","g.k_ord":"Pesanan","g.k_tkt":"Purata pesanan","g.k_gm":"Untung kasar","g.margin":"Margin {p}","g.spark":"{k} setiap hari, 14 hari lepas","g.lead_up":"Setakat {t}: jualan {v}, {p} lebih tinggi daripada {w} lepas pada masa yang sama","g.lead_dn":"Setakat {t}: jualan {v}, {p} lebih rendah daripada {w} lepas pada masa yang sama","g.lead_cu":"Hari ini ditutup pada {v}, {p} lebih tinggi daripada {w} lepas","g.lead_cd":"Hari ini ditutup pada {v}, {p} lebih rendah daripada {w} lepas","g.lastw":"{w} lepas","g.pace":"Hari ini setakat ini","g.lg_band":"Julat 4 {ws} lepas","g.lg_pj":"Dijangka","g.proj":"Dijangka tutup sekitar {v}","g.proj_how":"Menjelang {t}, 4 {ws} lepas secara purata sudah menjual {p} daripada jualan sehari; pada rentak itu hari ini ditutup sekitar {v} ({a}–{b}).","g.pj_note":"Anggaran daripada rentak 4 {ws} lepas, bukan janji.","g.pj_day":"Hari","g.pj_by":"Setakat {t}","g.pj_all":"Sehari","g.pj_sh":"Bahagian","g.pj_avg":"Purata","g.pj_eq":"{a} ÷ {p} = {v}","g.wk_n":"{n} minggu lepas","g.tip_l":"{w} lepas {v}","g.gap":"Tiada pesanan penghantaran {a}–{b}","g.al":"Amaran","g.al_none":"Semua normal sekarang","g.al_del":"{s}: tiada pesanan penghantaran sejak {t}","g.al_del_d":"Biasanya {n} pesanan dalam {m} minit ini. Semak sama ada kedai dijeda dalam aplikasi penghantaran.","g.al_back":"{s}: penghantaran pulih pada {t} selepas {m} minit","g.al_back_d":"Tiada pesanan penghantaran dari {a} hingga {b}; laporan harian mengira kerugiannya.","g.al_out":"{s}: {p} habis pada {t}","g.al_out_d":"{h} lebih awal daripada biasa. Boleh sediakan lebih esok.","g.al_out_d2":"Ia tidak habis pada {n} daripada 4 {ws} lepas. Boleh sediakan lebih esok.","g.al_low":"{s}: {p} kurang pesanan daripada biasa dalam sejam lepas","g.al_low_d":"Biasanya {a} pesanan dalam jam ini; hari ini {b}.","g.al_see":"Lihat","g.al_fix":"Faham","g.al_seen":"Dilihat","g.hmin":"{h} j {m} min","g.push_now":"kini","g.prod":"Produk","g.top":"Paling laris","g.fall":"Paling merosot","g.top_s":"jualan hari ini setakat ini","g.fall_s":"penurunan terbesar berbanding {w} lepas pada masa yang sama","g.fall_none":"Tiada yang turun berbanding {w} lepas pada masa yang sama","g.p_tip":"{p} · {v} · {n} terjual · {w} lepas {x}","g.shops":"Tiga kedai","g.shops_s":"hari ini setakat ini, berbanding sasaran harian","g.st_proj":"{s} · dijangka tutup sekitar {v} · sasaran {t}","g.st_done":"{s} · ditutup pada {v} · sasaran {t}","g.heat":"Bila sibuk","g.heat_s":"4 minggu lepas, purata pesanan sejam, untuk jadual kerja","g.heat_tip":"{d} {h}:00 · purata {n} pesanan","g.src":"Dari mana nombornya","g.src_pos":"Sistem kaunter","g.src_del":"Aplikasi penghantaran","g.src_buy":"Helaian belian","g.src_every":"setiap 15 min","g.src_daily":"setiap hari 07:30","g.src_rows":"{n} baris hari ini","g.src_items":"{n} baris kos dan stok","g.src_ok":"OK","g.src_off":"Tiada jawapan","g.ss_pos":"Kaunter","g.ss_del":"Penghantaran","g.ss_buy":"Belian","g.src_clean":"Pembersihan: {d} pendua dibuang, {r} bayaran balik ditolak","g.stale":"{s}: tiada data baharu sejak {t}","g.stale_d":"Yang lain terus dikemas kini. Angka penghantaran terhenti pada {t} dan diisi sendiri apabila ia menjawab semula; sehingga itu tiada amaran \"tiada pesanan penghantaran\", supaya tiada amaran palsu.","g.partial":"Angka penghantaran setakat {t}","g.h_pos":"Kaunter · {n} pesanan","g.h_del":"Penghantaran · {n} pesanan","g.h_ref":"Bayaran balik · {n}","g.h_dup":"{n} pesanan diterima dua kali dan dikira sekali","g.h_cost":"Kos barang (setiap item pada kos seunit helaian belian)","g.h_ord":"kaunter {a} + penghantaran {b} − dipulangkan {c}","g.h_tkt":"jualan {a} ÷ pesanan {b}","g.h_cmp":"{w} lepas setakat {t}: {v}","g.h_window":"Hanya {a} hingga {t} dikira, jadi kedua-dua hari meliputi jam yang sama","g.h_shop":"{s} sahaja","g.rep_t":"Halfday Coffee · laporan {d}","g.rep_l1u":"Jualan {v}, naik {p} berbanding {w} lepas","g.rep_l1d":"Jualan {v}, turun {p} berbanding {w} lepas","g.rep_l2":"Untung kasar {v} (margin {p})","g.rep_wku":"Minggu ini setakat ini {v}, naik {p} berbanding hari yang sama minggu lepas","g.rep_wkd":"Minggu ini setakat ini {v}, turun {p} berbanding hari yang sama minggu lepas","g.rep_tg":"Berbanding sasaran: {list}","g.rep_l3":"Paling laris: {p}, {n} terjual","g.rep_l4":"Penghantaran {s} tiada pesanan {a}–{b} ({m} min): kira-kira {n} pesanan dan {v} kurang daripada biasa","g.rep_l5":"Esok ({w}), sediakan lebih: {list}","g.rep_x":"{p} di {s} +{n}","g.rep_none":"Esok, sediakan seperti biasa","g.rep_sent":"Dihantar ke WhatsApp dan e-mel anda pada 22:00","g.rep_wait":"Ia dihantar pada 22:00; beginilah rupanya setakat {t}","g.rep_print":"Cetak / simpan sebagai PDF","g.rep_push":"Laporan {d} sudah tiba: jualan {v}","g.set_target":"Sasaran harian setiap kedai","g.set_thr":"Beri amaran apabila pesanan sejam kurang daripada biasa sebanyak","g.set_quiet":"Beri amaran apabila penghantaran tiada pesanan selama","g.set_min":"{n} min","g.set_note":"Hanya apabila minit itu biasanya membawa sekurang-kurangnya {n} pesanan, supaya waktu lengang kekal senyap.","g.set_who":"Siapa terima laporan","g.set_owner":"Pemilik · WhatsApp","g.set_mgr":"Tiga pengurus kedai · e-mel","g.set_saved":"Disimpan: carta dan amaran menggunakannya sekarang","g.t_time":"Masa","g.t_today":"Hari ini","g.t_usual":"Biasa","g.t_prod":"Produk","g.t_qty":"Terjual","g.t_chg":"Perubahan","g.t_shop":"Kedai","g.t_target":"Sasaran","g.t_pct":"Dicapai","g.t_day":"Hari","g.say1":"{t} · kaunter, aplikasi penghantaran dan helaian belian masuk sendiri, setiap 15 minit","g.say2":"Garis penuh ialah hari ini, jalur kelabu 4 {ws} lepas: di depan atau di belakang, sekali imbas","g.say3":"Yang tidak kena datang kepada anda dahulu: tiada pesanan penghantaran di {s}","g.say4":"Buka mana-mana nombor untuk lihat dari mana datangnya dan cara dikira","g.say5":"{t} · kedai kembali dalam aplikasi dan pesanan masuk semula","g.say6":"22:00 · satu halaman ke telefon anda: prestasi hari ini, kos jurang itu, apa disediakan esok","g.note":"Contoh: kedai, produk, harga dan nombor adalah rekaan; penarikan data, pembersihan, kiraan, amaran dan laporan benar-benar berjalan. Dalam versi sebenar, kami sambungkan kaunter, aplikasi penghantaran dan helaian belian anda.","g.p_am":"Americano","g.p_la":"Latte","g.p_oa":"Latte oat","g.p_ca":"Cappuccino","g.p_fw":"Flat white","g.p_cb":"Cold brew","g.p_mt":"Latte matcha","g.p_hc":"Coklat panas","g.p_cr":"Croissant","g.p_ac":"Croissant badam","g.p_cn":"Roti kayu manis","g.p_bb":"Roti pisang","g.p_mf":"Mufin beri biru","g.p_lt":"Tart lemon","g.p_es":"Sandwic telur","g.p_hs":"Sandwic ayam keju"},"th":{"k.out":"แดชบอร์ดตัวอย่าง ข้อมูลใช้สาธิต · สร้างโดย <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a>","k.close":"ปิด","k.table":"ดูเป็นตาราง","k.chart":"ดูเป็นกราฟ","k.how":"ตัวเลขนี้มาจากไหน","k.copy":"คัดลอก","k.copied":"คัดลอกแล้ว","k.formula":"วิธีคิด","k.sources":"มาจากไหน","k.rows":"{n} แถว","k.synced":"อัปเดต {t}","k.lang":"ภาษา","app.title":"Glance · วันนี้ขายเป็นอย่างไร รู้ได้ในแวบเดียว","g.brand":"Glance","g.shop":"Halfday Coffee","g.stores":"สาขาไหน","g.all":"ทั้งหมด","g.s1":"ริมน้ำ","g.s2":"สถานี","g.s3":"วิทยาเขต","g.report":"รายงานประจำวัน","g.settings":"ตั้งค่า","g.k_rev":"ยอดขาย","g.k_ord":"ออเดอร์","g.k_tkt":"ยอดต่อบิล","g.k_gm":"กำไรขั้นต้น","g.margin":"มาร์จิ้น {p}","g.spark":"{k}รายวัน 14 วันที่ผ่านมา","g.lead_up":"ถึง {t} ขายได้ {v} มากกว่า{w}ที่แล้ว ณ เวลาเดียวกัน {p}","g.lead_dn":"ถึง {t} ขายได้ {v} น้อยกว่า{w}ที่แล้ว ณ เวลาเดียวกัน {p}","g.lead_cu":"วันนี้ปิดที่ {v} มากกว่า{w}ที่แล้ว {p}","g.lead_cd":"วันนี้ปิดที่ {v} น้อยกว่า{w}ที่แล้ว {p}","g.lastw":"{w}ที่แล้ว","g.pace":"วันนี้จนถึงตอนนี้","g.lg_band":"ช่วงของ{ws} 4 ครั้งที่ผ่านมา","g.lg_pj":"คาดการณ์","g.proj":"คาดว่าปิดวันราว {v}","g.proj_how":"ถึง {t} {ws} 4 ครั้งที่ผ่านมาขายได้เฉลี่ย {p} ของทั้งวัน ถ้าเป็นจังหวะเดียวกัน วันนี้จะปิดราว {v} ({a}–{b})","g.pj_note":"เป็นค่าคาดการณ์จากจังหวะของ{ws} 4 ครั้งที่ผ่านมา ไม่ใช่คำรับรอง","g.pj_day":"วัน","g.pj_by":"ถึง {t}","g.pj_all":"ทั้งวัน","g.pj_sh":"สัดส่วน","g.pj_avg":"เฉลี่ย","g.pj_eq":"{a} ÷ {p} = {v}","g.wk_n":"{n} สัปดาห์ก่อน","g.tip_l":"{w}ที่แล้ว {v}","g.gap":"ไม่มีออเดอร์เดลิเวอรี {a}–{b}","g.al":"แจ้งเตือน","g.al_none":"ตอนนี้ทุกอย่างปกติ","g.al_del":"{s}: ไม่มีออเดอร์เดลิเวอรีตั้งแต่ {t}","g.al_del_d":"ปกติช่วง {m} นาทีนี้มี {n} ออเดอร์ ลองเช็กว่าร้านถูกพักไว้ในแอปเดลิเวอรีหรือไม่","g.al_back":"{s}: เดลิเวอรีกลับมาตอน {t} หลังหยุดไป {m} นาที","g.al_back_d":"ไม่มีออเดอร์เดลิเวอรีตั้งแต่ {a} ถึง {b} รายงานประจำวันจะคำนวณว่าเสียไปเท่าไร","g.al_out":"{s}: {p} หมดตอน {t}","g.al_out_d":"เร็วกว่าปกติ {h} พรุ่งนี้ควรเตรียมเพิ่ม","g.al_out_d2":"ใน{ws} 4 ครั้งที่ผ่านมา มี {n} ครั้งที่ขายไม่หมด พรุ่งนี้ควรเตรียมเพิ่ม","g.al_low":"{s}: ชั่วโมงล่าสุดออเดอร์น้อยกว่าปกติ {p}","g.al_low_d":"ปกติชั่วโมงนี้มี {a} ออเดอร์ วันนี้ {b}","g.al_see":"ดู","g.al_fix":"รับทราบ","g.al_seen":"ดูแล้ว","g.hmin":"{h} ชม. {m} นาที","g.push_now":"ตอนนี้","g.prod":"สินค้า","g.top":"ขายดี","g.fall":"ลดลงมากสุด","g.top_s":"ยอดขายวันนี้จนถึงตอนนี้","g.fall_s":"ลดลงมากสุดเมื่อเทียบ{w}ที่แล้ว ณ เวลาเดียวกัน","g.fall_none":"ไม่มีรายการไหนลดลงเมื่อเทียบ{w}ที่แล้ว","g.p_tip":"{p} · {v} · {n} ชิ้น · {w}ที่แล้ว {x}","g.shops":"สามสาขา","g.shops_s":"วันนี้จนถึงตอนนี้ เทียบเป้ารายวัน","g.st_proj":"{s} · คาดว่าปิดราว {v} · เป้า {t}","g.st_done":"{s} · ปิดที่ {v} · เป้า {t}","g.heat":"ช่วงไหนคนเยอะ","g.heat_s":"4 สัปดาห์ที่ผ่านมา ออเดอร์เฉลี่ยต่อชั่วโมง ใช้จัดกะ","g.heat_tip":"{d} {h}:00 · เฉลี่ย {n} ออเดอร์","g.src":"ข้อมูลมาจากไหน","g.src_pos":"ระบบแคชเชียร์","g.src_del":"แอปเดลิเวอรี","g.src_buy":"ตารางซื้อของ","g.src_every":"ทุก 15 นาที","g.src_daily":"ทุกวัน 07:30","g.src_rows":"วันนี้ {n} แถว","g.src_items":"{n} แถวราคาทุนและสต็อก","g.src_ok":"ปกติ","g.src_off":"ไม่ตอบ","g.ss_pos":"แคชเชียร์","g.ss_del":"เดลิเวอรี","g.ss_buy":"ซื้อของ","g.src_clean":"ทำความสะอาด: ตัดรายการซ้ำ {d} รายการ หักคืนเงิน {r} รายการ","g.stale":"{s}: ไม่มีข้อมูลใหม่ตั้งแต่ {t}","g.stale_d":"ส่วนอื่นยังอัปเดตตามปกติ ตัวเลขเดลิเวอรีหยุดที่ {t} และจะเติมเองเมื่อกลับมาตอบ ระหว่างนี้จะไม่แจ้ง \"ไม่มีออเดอร์เดลิเวอรี\" เพื่อไม่ให้แจ้งผิด","g.partial":"ตัวเลขเดลิเวอรีถึง {t}","g.h_pos":"แคชเชียร์ · {n} ออเดอร์","g.h_del":"เดลิเวอรี · {n} ออเดอร์","g.h_ref":"คืนเงิน · {n} รายการ","g.h_dup":"มี {n} ออเดอร์ที่ส่งมาซ้ำ นับครั้งเดียว","g.h_cost":"ต้นทุนสินค้า (แต่ละรายการตามราคาต่อหน่วยในตารางซื้อของ)","g.h_ord":"แคชเชียร์ {a} + เดลิเวอรี {b} − คืนเงิน {c}","g.h_tkt":"ยอดขาย {a} ÷ ออเดอร์ {b}","g.h_cmp":"{w}ที่แล้ว ถึง {t}: {v}","g.h_window":"นับเฉพาะ {a} ถึง {t} ทั้งสองวันจึงเทียบช่วงเวลาเดียวกัน","g.h_shop":"เฉพาะ{s}","g.rep_t":"Halfday Coffee · รายงาน{d}","g.rep_l1u":"ยอดขาย {v} เพิ่มขึ้น {p} เทียบ{w}ที่แล้ว","g.rep_l1d":"ยอดขาย {v} ลดลง {p} เทียบ{w}ที่แล้ว","g.rep_l2":"กำไรขั้นต้น {v} (มาร์จิ้น {p})","g.rep_wku":"สัปดาห์นี้ถึงวันนี้ {v} เพิ่มขึ้น {p} เทียบช่วงเดียวกันสัปดาห์ที่แล้ว","g.rep_wkd":"สัปดาห์นี้ถึงวันนี้ {v} ลดลง {p} เทียบช่วงเดียวกันสัปดาห์ที่แล้ว","g.rep_tg":"เทียบเป้า: {list}","g.rep_l3":"ขายดีสุด: {p} {n} ชิ้น","g.rep_l4":"เดลิเวอรี{s}ไม่มีออเดอร์ {a}–{b} ({m} นาที): น้อยกว่าปกติช่วงนั้นราว {n} ออเดอร์ {v}","g.rep_l5":"พรุ่งนี้ ({w}) เตรียมเพิ่ม: {list}","g.rep_x":"{p} ที่{s} +{n}","g.rep_none":"พรุ่งนี้เตรียมตามปกติ","g.rep_sent":"ส่งเข้า WhatsApp และอีเมลของคุณตอน 22:00","g.rep_wait":"จะส่งตอน 22:00 นี่คือหน้าตาถึง {t}","g.rep_print":"พิมพ์ / บันทึกเป็น PDF","g.rep_push":"รายงาน{d}มาแล้ว: ยอดขาย {v}","g.set_target":"เป้ารายวันของแต่ละสาขา","g.set_thr":"แจ้งเมื่อออเดอร์ในหนึ่งชั่วโมงน้อยกว่าปกติเกิน","g.set_quiet":"แจ้งเมื่อเดลิเวอรีไม่มีออเดอร์นาน","g.set_min":"{n} นาที","g.set_note":"แจ้งเฉพาะช่วงที่ปกติมีอย่างน้อย {n} ออเดอร์ ช่วงที่เงียบจะไม่แจ้งโดยไม่จำเป็น","g.set_who":"ส่งรายงานให้ใคร","g.set_owner":"เจ้าของ · WhatsApp","g.set_mgr":"ผู้จัดการสาขาสามคน · อีเมล","g.set_saved":"บันทึกแล้ว กราฟและการแจ้งเตือนใช้ค่าใหม่ทันที","g.t_time":"เวลา","g.t_today":"วันนี้","g.t_usual":"ปกติ","g.t_prod":"สินค้า","g.t_qty":"จำนวน","g.t_chg":"เปลี่ยนแปลง","g.t_shop":"สาขา","g.t_target":"เป้า","g.t_pct":"ทำได้","g.t_day":"วัน","g.say1":"{t} · ข้อมูลแคชเชียร์ แอปเดลิเวอรี และตารางซื้อของเข้ามาเอง ทุก 15 นาที","g.say2":"เส้นทึบคือวันนี้ แถบเทาคือ{ws} 4 ครั้งที่ผ่านมา เร็วหรือช้ากว่ากัน รู้ได้ในแวบเดียว","g.say3":"สิ่งที่ผิดปกติมาหาคุณก่อน: สาขา{s}ไม่มีออเดอร์เดลิเวอรี","g.say4":"กดตัวเลขไหนก็ได้ เห็นว่ามาจากไหนและคิดอย่างไร","g.say5":"{t} · ร้านกลับมาในแอปแล้ว ออเดอร์เข้ามาอีกครั้ง","g.say6":"22:00 · สรุปหนึ่งหน้าเข้ามือถือ: วันนี้เป็นอย่างไร เสียไปเท่าไร พรุ่งนี้เตรียมอะไร","g.note":"ตัวอย่าง: ชื่อร้าน สินค้า ราคา และตัวเลขเป็นของสมมติ ส่วนการดึงข้อมูล การทำความสะอาด การคำนวณ การแจ้งเตือน และรายงานทำงานจริง ตอนทำจริงเราเชื่อมกับระบบแคชเชียร์ แอปเดลิเวอรี และตารางซื้อของของคุณ","g.p_am":"อเมริกาโน่","g.p_la":"ลาเต้","g.p_oa":"ลาเต้นมโอ๊ต","g.p_ca":"คาปูชิโน่","g.p_fw":"แฟลตไวท์","g.p_cb":"โคลด์บรูว์","g.p_mt":"มัทฉะลาเต้","g.p_hc":"ช็อกโกแลตร้อน","g.p_cr":"ครัวซองต์","g.p_ac":"ครัวซองต์อัลมอนด์","g.p_cn":"ซินนามอนโรล","g.p_bb":"บานาน่าเบรด","g.p_mf":"มัฟฟินบลูเบอร์รี่","g.p_lt":"ทาร์ตเลมอน","g.p_es":"แซนด์วิชไข่","g.p_hs":"แซนด์วิชไก่ชีส"}};
+'use strict';
+/* Glance's data and sums. Three shops, sixteen products, 29 days of orders from one seed: the till and the delivery app send the orders (a few
+   arrive twice, a few are refunded), the purchase sheet gives each item's unit cost and the pastries baked each morning. Every number on the screen
+   is summed here from those rows, up to the last sync: sales, orders, average order and gross profit, the same for the same weekday last week up to
+   the same time, the band of the last four same weekdays, the projection, the alerts and the day's report. The calendar is fixed (today is a
+   Thursday) so the sample tells the same story on any day it is opened. */
+const G = {
+  stores: ['s1', 's2', 's3'], open: 7 * 60, close: 21 * 60, slot: 15, back: 28,
+  today: new Date(2026, 10, 26), now: 15 * 60 + 22,
+  targets: { s1: 2100, s2: 2500, s3: 1800 }, thr: 0.3, quiet: 20, minExp: 6, minHour: 25,
+  stale: null,                                     // {src: 'del', since: minute}: a source that stopped answering
+  seed: 4,                                         // picked so the day tells one story: one delivery gap, the almond croissants gone early
+};
+const PR = [   // price, unit cost (purchase sheet), how much people want it in the morning, at lunch, in the afternoon, in the evening
+  { k: 'am', p: 3.8, c: .78, w: [10, 6, 7, 3] }, { k: 'la', p: 4.6, c: 1.12, w: [12, 8, 8, 4] },
+  { k: 'oa', p: 5.1, c: 1.42, w: [7, 5, 6, 2] }, { k: 'ca', p: 4.5, c: 1.08, w: [8, 4, 4, 2] },
+  { k: 'fw', p: 4.8, c: 1.14, w: [7, 4, 4, 2] }, { k: 'cb', p: 4.9, c: 1.02, w: [2, 5, 9, 3] },
+  { k: 'mt', p: 5.2, c: 1.52, w: [2, 4, 7, 3] }, { k: 'hc', p: 4.3, c: 1.18, w: [1, 1, 3, 6] },
+  { k: 'cr', p: 3.4, c: 1.02, w: [11, 3, 3, 1] }, { k: 'ac', p: 4.2, c: 1.34, w: [6, 2, 3, 1] },
+  { k: 'cn', p: 3.9, c: 1.1, w: [4, 2, 5, 2] }, { k: 'bb', p: 3.6, c: .96, w: [3, 2, 5, 2] },
+  { k: 'mf', p: 3.5, c: .98, w: [5, 2, 4, 1] }, { k: 'lt', p: 4.4, c: 1.48, w: [1, 2, 6, 3] },
+  { k: 'es', p: 6.8, c: 2.38, w: [5, 9, 2, 2] }, { k: 'hs', p: 7.4, c: 2.72, w: [2, 10, 3, 3] },
+];
+const PI = Object.fromEntries(PR.map((p, i) => [p.k, i]));
+const STOCK = { s1: { cr: 40, ac: 22, cn: 26 }, s2: { cr: 44, ac: 24, cn: 32 }, s3: { cr: 32, ac: 14, cn: 20 } };   // baked each morning (purchase sheet)
+const bump = (m, c, w) => Math.exp(-(((m - c) / w) ** 2));          // a busy spell centred on minute c
+/* how busy each shop is through the day (orders per quarter hour before the weekday and the day's own wobble), on each weekday (Sun..Sat),
+   and the share of orders that come through the delivery app in the morning, at lunch, in the afternoon and in the evening */
+const SHAPE = {
+  s1: { base: 6.4, dow: [1.38, .92, .9, .94, .96, 1.08, 1.42], del: [.06, .2, .18, .14],
+        f: m => .35 + .9 * bump(m, 600, 110) + .8 * bump(m, 900, 120) + .25 * bump(m, 1140, 90) },
+  s2: { base: 6.6, dow: [.72, 1.06, 1.04, 1.05, 1.06, 1.08, .78], del: [.08, .34, .44, .16],
+        f: m => .25 + 1.6 * bump(m, 495, 55) + .55 * bump(m, 760, 80) + .75 * bump(m, 905, 70) + 1.1 * bump(m, 1080, 60) },
+  s3: { base: 6.2, dow: [.42, 1.02, 1.06, 1.04, 1.02, .96, .48], del: [.04, .14, .12, .08],
+        f: m => .2 + .7 * bump(m, 630, 90) + 1.1 * bump(m, 840, 100) + .6 * bump(m, 960, 70) },
+};
+const part = m => m < 660 ? 0 : m < 840 ? 1 : m < 1080 ? 2 : 3;
+const pick = (r, w) => { let t = r() * sum(w); for (let i = 0; i < w.length; i++) { t -= w[i]; if (t <= 0) return i; } return w.length - 1; };
+/* what is different about today: the delivery app paused the Station shop in the afternoon; a class next door wanted almond croissants */
+const TODAY = { pause: { s: 's2', from: 14 * 60 + 46, to: 15 * 60 + 38 }, want: { s3: { ac: 1.9 } } };
+
+/* the raw feeds of one day: orders {id, s, ch ('pos' | 'del'), t (minute), it [[product, qty]], ref (refunded)}; a few delivery orders arrive twice */
+function genDay(off) {
+  const d = addD(G.today, off), wd = d.getDay(), r = rng(G.seed + (off + 400) * 7919), raw = [];
+  const dayK = 1 + .05 * gauss(r), trend = 1 + off * .0012;
+  let id = 0;
+  for (const s of G.stores) {
+    const S = SHAPE[s], sk = dayK * (1 + .04 * gauss(r)) * trend, sold = {}, want = off === 0 ? TODAY.want[s] || {} : {};
+    for (let m = G.open; m < G.close; m += G.slot) {
+      const lam = S.base * S.f(m + 7) * S.dow[wd] * sk, dl = S.del[part(m)];
+      for (const ch of ['pos', 'del']) {
+        const n = pois(r, lam * (ch === 'del' ? dl : 1 - dl));
+        for (let j = 0; j < n; j++) {
+          const t = m + Math.floor(r() * G.slot), P = TODAY.pause;
+          if (ch === 'del' && off === 0 && s === P.s && t >= P.from && t < P.to) continue;   // the app took no orders while the shop was paused
+          const nIt = 1 + (r() < .46) + (r() < .13), it = [];
+          for (let q = 0; q < nIt; q++) {
+            let pi = pick(r, PR.map(p => p.w[part(t)] * (want[p.k] || 1)));
+            const k = PR[pi].k, st = STOCK[s][k];
+            if (st != null) { sold[k] = (sold[k] || 0) + 1; if (sold[k] > st) pi = PI.la; }      // sold out: they have a latte instead
+            const have = it.find(x => x[0] === pi); if (have) have[1]++; else it.push([pi, 1]);
+          }
+          const o = { id: `${off}.${s}.${id++}`, s, ch, t, it, ref: r() < .006 };
+          raw.push(o);
+          if (ch === 'del' && r() < .015) raw.push(Object.assign({}, o, { t: Math.min(G.close - 1, t + 1 + Math.floor(r() * 3)) }));   // sent again a minute or two later
+        }
+      }
+    }
+  }
+  raw.sort((a, b) => a.t - b.t);
+  return { off, d, wd, raw };
+}
+/* cleaning: one order per id (the second copy goes), the amount and the cost of each order from the price list and the purchase sheet */
+function clean(day) {
+  const seen = new Set(), rows = [];
+  for (const o of day.raw) { if (seen.has(o.id)) continue; seen.add(o.id); rows.push(Object.assign({}, o, { amt: 0, cost: 0 })); }
+  rows.forEach(o => { o.amt = sum(o.it.map(([pi, q]) => PR[pi].p * q)); o.cost = sum(o.it.map(([pi, q]) => PR[pi].c * q)); });
+  return Object.assign(day, { rows, dups: day.raw.length - rows.length });
+}
+G.days = {};
+for (let off = -G.back; off <= 0; off++) G.days[off] = clean(genDay(off));
+G.wd = G.today.getDay();
+G.delT = {};                                     // each day's delivery order times per shop, sorted, to count a window fast
+for (const off in G.days) G.delT[off] = Object.fromEntries(G.stores.map(s => [s, G.days[off].rows.filter(o => o.s === s && o.ch === 'del').map(o => o.t)]));
+
+/* what has arrived by a minute: every source syncs on the quarter hour */
+const syncAt = m => Math.max(G.open, Math.floor(m / G.slot) * G.slot);
+/* a source that stopped answering cuts what is known up to now, on today and on any day compared with it like for like; a whole past day (up to a
+   time later than now) is known in full */
+const cutOf = (ch, upto) => G.stale && G.stale.src === ch && upto <= G.now ? Math.min(upto, G.stale.since) : upto;
+const inStore = (o, s) => s === 'all' || o.s === s;
+const seenBy = (o, upto) => o.t <= cutOf(o.ch, upto);
+const SAME = [-7, -14, -21, -28];
+/* the sums up to a minute, for one shop or all; the same cut applies to any day it is compared with */
+function sums(off, upto, s) {
+  const x = { rev: 0, cost: 0, ord: 0, pos: 0, del: 0, posAmt: 0, delAmt: 0, posAll: 0, delAll: 0, posN: 0, delN: 0, ref: 0, refAmt: 0 };
+  for (const o of G.days[off].rows) {
+    if (o.t > upto) break; if (!inStore(o, s) || !seenBy(o, upto)) continue;
+    if (o.ch === 'pos') { x.posN++; x.posAll += o.amt; } else { x.delN++; x.delAll += o.amt; }
+    if (o.ref) { x.ref++; x.refAmt += o.amt; continue; }
+    x.rev += o.amt; x.cost += o.cost; x.ord++;
+    if (o.ch === 'pos') { x.pos++; x.posAmt += o.amt; } else { x.del++; x.delAmt += o.amt; }
+  }
+  x.gm = x.rev - x.cost; x.tkt = x.ord ? x.rev / x.ord : 0; x.margin = x.rev ? x.gm / x.rev : 0;
+  return x;
+}
+/* rows as they came in (before cleaning), for the sources */
+function rawCount(off, upto, ch, s = 'all') { return G.days[off].raw.filter(o => o.ch === ch && o.t <= upto && inStore(o, s) && seenBy(o, upto)).length; }
+/* the cumulative sales of a day, one point a quarter hour (orders up to and at that minute, as the sums count them), up to a minute */
+function curve(off, upto, s) {
+  const pts = []; let acc = 0, i = 0; const rows = G.days[off].rows;
+  for (let m = G.open; m <= Math.min(upto, G.close); m += G.slot) {
+    while (i < rows.length && rows[i].t <= m) { const o = rows[i++]; if (!o.ref && inStore(o, s) && seenBy(o, upto)) acc += o.amt; }
+    pts.push([m, acc]);
+  }
+  return pts;
+}
+/* the band: at each quarter hour, the lowest and highest of the last four same weekdays */
+function band(s) {
+  const cs = SAME.map(o => curve(o, G.close, s)), lo = [], hi = [];
+  cs[0].forEach((p, j) => { const v = cs.map(c => c[j][1]); lo.push([p[0], Math.min(...v)]); hi.push([p[0], Math.max(...v)]); });
+  return { lo, hi, cs };
+}
+/* the projection: what share of the whole day the last four same weekdays had sold by now; today's sales divided by it */
+function projection(s, at = syncAt(G.now)) {
+  const days = SAME.map(o => { const a = sums(o, at, s).rev, b = sums(o, G.close, s).rev; return { off: o, a, b, sh: b ? a / b : 0 }; });
+  const today = sums(0, at, s).rev, f = mean(days.map(x => x.sh)), est = days.filter(x => x.sh).map(x => today / x.sh);
+  return { v: f ? today / f : 0, lo: Math.min(...est), hi: Math.max(...est), share: f, at, today, days };
+}
+/* products: sales and quantity up to a minute */
+function byProduct(off, upto, s) {
+  const out = PR.map(() => ({ rev: 0, q: 0 }));
+  for (const o of G.days[off].rows) { if (o.t > upto) break; if (o.ref || !inStore(o, s) || !seenBy(o, upto)) continue; o.it.forEach(([pi, q]) => { out[pi].rev += PR[pi].p * q; out[pi].q += q; }); }
+  return out;
+}
+/* orders an hour by weekday (Sun..Sat) and hour (07..20), over the last 28 days */
+function heatGrid(s) {
+  const g = Array.from({ length: 7 }, () => Array(14).fill(0)), n = Array(7).fill(0);
+  for (let off = -28; off < 0; off++) { const day = G.days[off]; n[day.wd]++;
+    for (const o of day.rows) if (!o.ref && inStore(o, s)) { const h = Math.floor(o.t / 60) - 7; if (h >= 0 && h < 14) g[day.wd][h]++; } }
+  return { g: g.map((row, wd) => row.map(v => n[wd] ? v / n[wd] : 0)), n };
+}
+/* when a pastry ran out: the order that took the last one */
+function soldOut(off, s, k, upto = G.close) {
+  const st = STOCK[s][k], pi = PI[k]; let n = 0;
+  for (const o of G.days[off].rows) { if (o.t > upto) break; if (o.s !== s) continue; for (const [p, q] of o.it) if (p === pi) { n += q; if (n >= st) return o.t; } }
+  return null;
+}
+/* delivery orders of a shop in (a, b] on a day (refunded ones count: the app was taking orders) */
+const upTo = (ts, x) => { let lo = 0, hi = ts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (ts[m] <= x) lo = m + 1; else hi = m; } return lo; };
+const delIn = (off, s, a, b) => { const ts = G.delT[off][s]; return upTo(ts, b) - upTo(ts, a); };
+/* quiet spells of a shop's delivery app that count as an alert: at some sync inside the spell it had been quiet at least G.quiet minutes
+   where the last four same weekdays usually had at least G.minExp orders */
+function quietSpells(s, at) {
+  if (G.stale && G.stale.src === 'del') return [];          // the app is not answering: its silence says nothing about orders
+  const ts = G.days[0].rows.filter(o => o.s === s && o.ch === 'del' && o.t <= at).map(o => o.t), out = [];
+  const starts = [G.open].concat(ts);
+  starts.forEach((a, i) => {
+    const b = i < ts.length ? ts[i] : null, end = b == null ? at : b;
+    for (let y = syncAt(a) + G.slot; y <= end && y <= at; y += G.slot) {
+      if (y - a < G.quiet) continue;
+      const exp = mean(SAME.map(off => delIn(off, s, a, y)));
+      if (exp >= G.minExp) { out.push({ s, a, b, y, exp }); break; }
+    }
+  });
+  return out;
+}
+/* the alerts up to a sync: delivery quiet (open, or back), a pastry sold out an hour or more before its usual time, an hour well below usual */
+function alerts(at = syncAt(G.now)) {
+  const out = [];
+  for (const s of G.stores) {
+    let open = false; const spells = quietSpells(s, at);
+    for (const q of spells) {
+      if (q.b == null) { open = true; out.push({ id: `del.${s}.${q.a}`, kind: 'del', s, t: q.y, from: q.a, m: at - q.a, n: Math.round(mean(SAME.map(off => delIn(off, s, q.a, at)))) }); }
+      else out.push({ id: `back.${s}.${q.a}`, kind: 'back', s, t: syncAt(q.b) + (q.b % G.slot ? G.slot : 0), from: q.a, to: q.b, m: q.b - q.a, at0: q.y });
+    }
+    for (const k of Object.keys(STOCK[s])) {
+      const t = soldOut(0, s, k, at); if (t == null) continue;
+      const u = qtl(SAME.map(off => { const x = soldOut(off, s, k); return x == null ? G.close : x; }), .5);
+      if (u - t >= 60) out.push({ id: `out.${s}.${k}`, kind: 'out', s, k, t: syncAt(t) + G.slot, sold: t, h: u - t, never: SAME.filter(off => soldOut(off, s, k) == null).length });
+    }
+    const gapHour = spells.some(q => q.b == null || q.b > at - 60 - G.slot);     // a delivery gap in the hour explains it already
+    if (!gapHour && at - 60 - G.slot >= G.open) {   // orders in the last hour well below the usual hour, at two syncs in a row, and below the lowest of the last four same weekdays
+      const win = (off, t) => sums(off, t, s).ord - sums(off, t - 60, s).ord;
+      const test = t => { const w4 = SAME.map(o => win(o, t)), u = mean(w4), n = win(0, t); return u >= G.minHour && n < u * (1 - G.thr) && n < Math.min(...w4) ? { u, n } : null; };
+      const x = test(at); if (x && test(at - G.slot)) out.push({ id: `low.${s}.${at}`, kind: 'low', s, t: at, p: 1 - x.n / x.u, a: Math.round(x.u), b: x.n });
+    }
+  }
+  if (G.stale) out.push({ id: `stale.${G.stale.src}`, kind: 'stale', src: G.stale.src, t: syncAt(G.stale.since) + G.slot, since: G.stale.since });
+  return out.filter(a => a.t <= at).sort((x, y) => y.t - x.t || (x.kind === 'del' ? -1 : 1));
+}
+/* what a pastry would have sold on a day it ran out early: the stock divided by the share of the day's sales done by then */
+const shareBy = (s, t, offs) => mean(offs.map(off => { const a = sums(off, t, s).rev, b = sums(off, G.close, s).rev; return b ? a / b : 1; }));
+function demand(off, s, k, end = G.close) {
+  const so = soldOut(off, s, k, end); if (so == null) return byProduct(off, end, s)[PI[k]].q;
+  const like = Object.keys(G.days).map(Number).filter(x => x !== off && (x - off) % 7 === 0);      // the other days of the same weekday
+  return STOCK[s][k] / Math.max(.25, shareBy(s, so, like));
+}
+/* the day's report, from the same sums, up to a minute (22:00 sends the whole day; before that it shows what it has so far) */
+function report(end = G.close) {
+  const a = sums(0, end, 'all'), b = sums(-7, end, 'all'), pr = byProduct(0, end, 'all');
+  const best = pr.map((x, i) => ({ i, q: x.q })).sort((x, y) => y.q - x.q)[0];
+  const wk = offs => sum(offs.map(o => sums(o, o === offs[0] ? end : G.close, 'all').rev)), dow = (G.wd + 6) % 7;     // Monday to today (today up to now), against the same days last week
+  const tw = Array.from({ length: dow + 1 }, (_, i) => -i), week = { a: wk(tw), b: wk(tw.map(x => x - 7)) };
+  const gaps = G.stores.flatMap(s => quietSpells(s, end).filter(q => q.b != null)).map(q => {
+    const n = mean(SAME.map(off => delIn(off, q.s, q.a, q.b))), tk = mean(SAME.map(off => { const r = G.days[off].rows.filter(o => o.s === q.s && o.ch === 'del' && !o.ref); return r.length ? sum(r.map(o => o.amt)) / r.length : 0; }));
+    return Object.assign({}, q, { n: Math.round(n), v: n * tk });
+  });
+  const tom = addD(G.today, 1), tomOffs = [-6, -13, -20, -27], prep = [];
+  for (const s of G.stores) for (const k of Object.keys(STOCK[s])) {
+    const need = Math.max(mean(tomOffs.map(off => demand(off, s, k))), demand(0, s, k, end)), extra = Math.ceil(need * 1.05 - STOCK[s][k]);
+    if (extra >= 5) prep.push({ s, k, n: extra });
+  }
+  const tg = G.stores.map(s => ({ s, v: sums(0, end, s).rev, t: G.targets[s] }));
+  return { end, a, b, best, week, gaps, tom, prep: prep.sort((x, y) => y.n - x.n).slice(0, 3), tg };
+}
+
+'use strict';
+/* Glance's screen: the header (shop filter, clock, report, settings), the sentence that says how today is going, four numbers against the same
+   weekday last week, today's line over the band of the usual, the alerts, best sellers or biggest drops, the three shops against their targets,
+   the busy hours; and the drawers: how a number is made, the projection, where the numbers come from, the daily report, the settings. */
+const GL = { store: 'all', pmode: 'top', view: {}, acked: new Set(), pushed: new Set(), live: false, f: 1, at: 0, dr: null, say: null, tour: {}, tourDone: false, ready: false, sp: {}, hg: {} };
+const SMALL = matchMedia('(max-width: 760px)');
+const SN = { s1: 'g.s1', s2: 'g.s2', s3: 'g.s3' }, SS = { pos: 'g.ss_pos', del: 'g.ss_del', buy: 'g.ss_buy' };
+const KP = [{ k: 'rev', w: 'g.k_rev' }, { k: 'ord', w: 'g.k_ord' }, { k: 'tkt', w: 'g.k_tkt' }, { k: 'gm', w: 'g.k_gm' }];
+const MARK = '<svg class="gl-mk" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><circle cx="16" cy="16" r="7.5"/><circle cx="16" cy="16" r="2.6"/></svg>';
+const fm = m => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+const sname = s => s === 'all' ? T('g.all') : T(SN[s]);
+const pname = k => T('g.p_' + k);
+const WD = (d = G.today) => dfmt(d, { weekday: AG.lang === 'zh' ? 'short' : 'long' });
+const WDS = (d = G.today) => AG.lang === 'en' ? WD(d) + 's' : WD(d);
+const wdShort = wd => dfmt(new Date(2026, 10, 22 + wd), { weekday: 'short' });     // 22 Nov 2026 is a Sunday
+const ax$ = v => v >= 10000 ? cmoney(v) : money(v);
+const kfmt = (k, v) => k === 'ord' ? num(v) : k === 'tkt' ? money(v, 2) : money(v);
+const dCls = d => Math.abs(d) < .0005 ? 'flat' : d > 0 ? 'up' : 'dn';
+const dSpan = d => `<span class="dk-d ${dCls(d)}">${esc(sgn(d))}</span>`;
+const hmin = m => T('g.hmin', { h: Math.floor(m / 60), m: m % 60 });
+const idOf = id => 'glA_' + id.replace(/\W/g, '_');
+const TONE = { del: 'warn', low: 'warn', stale: 'warn', out: 'info', back: 'good' }, ICO = { del: 'bell', low: 'trend', stale: 'clock', out: 'tag', back: 'check' };
+const RANK = { del: 0, stale: 1, low: 2, out: 3, back: 4 };
+
+function render() {
+  const keep = $('#glBody') ? $('#glBody').scrollTop : 0;
+  $('#app').innerHTML = `<div class="gl${G.stale ? ' stale' : ''}" id="glRoot">
+  <header class="gl-top">
+    <div class="gl-id">${MARK}<b>${esc(T('g.brand'))}</b><span class="gl-shop">${esc(T('g.shop'))}</span></div>
+    <div class="dk-seg gl-stores" role="group" aria-label="${esc(T('g.stores'))}">${['all'].concat(G.stores).map(s => `<button type="button" id="glSt_${s}" data-a="store:${s}" aria-pressed="false">${s === 'all' ? '' : `<i class="gl-sw ${s}"></i>`}${esc(sname(s))}</button>`).join('')}</div>
+    <span class="sp"></span>
+    <button type="button" class="gl-srcs" id="glSrc" data-a="sources" aria-label="${esc(T('g.src'))}" title="${esc(T('g.src'))}"></button>
+    <p class="gl-clock" id="glClock"></p>
+    <div class="gl-acts"><button type="button" class="dk-btn" id="glBRep" data-a="report" aria-label="${esc(T('g.report'))}">${I('receipt')}<span>${esc(T('g.report'))}</span></button><button type="button" class="dk-btn gl-ib" id="glBSet" data-a="settings" aria-label="${esc(T('g.settings'))}" title="${esc(T('g.settings'))}">${I('gear')}</button></div>
+  </header>
+  <div class="gl-body" id="glBody">
+    <div class="gl-grid">
+      <section class="gl-lead" id="glLead"><p class="gl-say" id="glSay"></p><span class="gl-cw" id="glChip"></span></section>
+      <section class="gl-kpis" id="glKpis"></section>
+      <section class="gl-mid">
+        <article class="dk-card gl-pace" id="glPace">
+          <div class="dk-ch"><h3 id="glPaceT">${esc(T('g.pace'))}</h3><span class="sp"></span><button type="button" class="gl-proj" id="glProj" data-a="proj"></button><button type="button" class="dk-tg" id="glV_pace" data-a="view:pace"></button></div>
+          <div class="gl-leg" id="glLeg"></div>
+          <div class="fig" id="glLine"></div>
+        </article>
+        <article class="dk-card gl-alc" id="glAlc"><div class="dk-ch"><h3>${esc(T('g.al'))}</h3><span class="dk-badge" id="glAlN"></span></div><ol class="gl-al" id="glAl"></ol></article>
+      </section>
+      <section class="gl-low">
+        <article class="dk-card gl-prod"><div class="dk-ch"><div class="dk-seg gl-pm" role="group" aria-label="${esc(T('g.prod'))}"><button type="button" id="glPm_top" data-a="pmode:top">${esc(T('g.top'))}</button><button type="button" id="glPm_fall" data-a="pmode:fall">${esc(T('g.fall'))}</button></div><span class="sp"></span><button type="button" class="dk-tg" id="glV_prod" data-a="view:prod"></button></div><p class="gl-sub" id="glProdSub"></p><div class="gl-fx" id="glBars"></div></article>
+        <article class="dk-card gl-shops"><div class="dk-ch"><h3>${esc(T('g.shops'))}</h3><span class="sp"></span><button type="button" class="dk-tg" id="glV_shops" data-a="view:shops"></button></div><p class="gl-sub">${esc(T('g.shops_s'))}</p><div class="gl-fx" id="glShops"></div></article>
+        <article class="dk-card gl-heatc"><div class="dk-ch"><h3>${esc(T('g.heat'))}</h3><span class="sp"></span><button type="button" class="dk-tg" id="glV_heat" data-a="view:heat"></button></div><p class="gl-sub">${esc(T('g.heat_s'))}</p><div class="gl-fx" id="glHeat"></div></article>
+      </section>
+    </div>
+    <p class="gl-note">${esc(T('g.note'))}</p>
+  </div>
+  <div class="gl-cap" id="glCap" aria-live="polite"></div>
+  <div class="gl-push" id="glPush" role="status" aria-live="polite"></div>
+</div>`;
+  if (GL.say) say(GL.say[0], GL.say[1]);
+  paint(); if (keep) $('#glBody').scrollTop = keep;
+}
+
+function paint() {
+  if (!GL.ready || !$('#glRoot')) return;
+  const at = syncAt(G.now); GL.at = at;
+  paintTop(at); paintLead(at); paintKpis(at); paintPace(at); paintAlerts(at); paintBars(at); paintShops(at); paintHeat(at);
+  ['pace', 'prod', 'shops', 'heat'].forEach(k => { const b = $('#glV_' + k); if (b) { const t = GL.view[k] === 'table'; b.textContent = T(t ? 'k.chart' : 'k.table'); b.setAttribute('aria-pressed', String(t)); } });
+  if (DR.open_ && GL.dr) refreshDr();
+}
+function paintTop(at) {
+  $('#glClock').textContent = WD() + ' ' + fm(G.now);
+  ['all'].concat(G.stores).forEach(s => $('#glSt_' + s).setAttribute('aria-pressed', String(GL.store === s)));
+}
+const live = at => alerts(at).sort((a, b) => RANK[a.kind] - RANK[b.kind] || b.t - a.t);
+function alertTitle(a) {
+  const s = a.s ? sname(a.s) : '';
+  return a.kind === 'del' ? T('g.al_del', { s, t: fm(a.from) }) : a.kind === 'back' ? T('g.al_back', { s, t: fm(a.to), m: a.m })
+    : a.kind === 'out' ? T('g.al_out', { s, p: pname(a.k), t: fm(a.sold) }) : a.kind === 'low' ? T('g.al_low', { s, p: pct(a.p, 0) })
+    : T('g.stale', { s: T('g.src_del'), t: fm(a.since) });
+}
+function alertBody(a) {
+  return a.kind === 'del' ? T('g.al_del_d', { n: a.n, m: a.m }) : a.kind === 'back' ? T('g.al_back_d', { a: fm(a.from), b: fm(a.to) })
+    : a.kind === 'out' ? (a.never >= 2 ? T('g.al_out_d2', { ws: WDS(), n: a.never }) : T('g.al_out_d', { h: hmin(a.h) }))
+    : a.kind === 'low' ? T('g.al_low_d', { a: a.a, b: a.b }) : T('g.stale_d', { t: fm(a.since) });
+}
+function paintLead(at) {
+  const s = GL.store, x = sums(0, at, s), y = sums(-7, at, s), d = y.rev ? x.rev / y.rev - 1 : 0;
+  const shut = at >= G.close;
+  $('#glSay').textContent = T(shut ? (d >= 0 ? 'g.lead_cu' : 'g.lead_cd') : (d >= 0 ? 'g.lead_up' : 'g.lead_dn'), { t: fm(Math.min(at, G.close)), v: money(x.rev * GL.f), w: WD(), p: pct(Math.abs(d)) });
+  const top = live(at).filter(a => !GL.acked.has(a.id) && a.kind !== 'back' && (s === 'all' || a.s === s || a.kind === 'stale'))[0];
+  $('#glChip').innerHTML = top ? `<button type="button" class="gl-chip ${TONE[top.kind]}" data-a="look:${top.id}">${I(ICO[top.kind], top.kind === 'low' ? 'flip' : '')}<span>${esc(alertTitle(top))}</span></button>`
+    : `<span class="gl-chip ok">${I('check')}<span>${esc(T('g.al_none'))}</span></span>`;
+  const st = G.stale && G.stale.src === 'del';
+  $('#glSrc').innerHTML = `<span class="gl-sy" title="${esc(T('k.synced', { t: fm(at) }))}">${I('refresh', 's')}<span class="tn">${fm(at)}</span></span>`
+    + [['pos', 'receipt', rawCount(0, at, 'pos')], ['del', 'truck', rawCount(0, at, 'del')], ['buy', 'doc', 48]].map(([k, ic, n]) =>
+    `<span class="gl-sc${k === 'del' && st ? ' off' : ''}" id="glSrc_${k}" title="${esc(T(SS[k]))}">${I(ic, 's')}<span class="tn">${num(Math.round(n * GL.f))}</span></span>`).join('');
+}
+function paintKpis(at) {
+  const s = GL.store, x = sums(0, at, s), y = sums(-7, at, s);
+  const sp = GL.sp[s] || (GL.sp[s] = Array.from({ length: 14 }, (_, i) => sums(-14 + i, G.close, s)));
+  $('#glKpis').innerHTML = KP.map(({ k, w }) => {
+    const v = x[k], p = y[k], d = p ? v / p - 1 : 0, show = k === 'tkt' ? v : v * GL.f;
+    return `<button type="button" class="gl-kpi" id="glK_${k}" data-a="how:${k}" aria-label="${esc(T(w) + ' ' + kfmt(k, v) + ' · ' + T('k.how'))}">
+      <span class="gl-kl">${esc(T(w))}${k === 'gm' ? `<small>${esc(T('g.margin', { p: pct(x.margin) }))}</small>` : ''}</span><b class="gl-kv">${esc(kfmt(k, show))}</b>
+      <span class="gl-ks" title="${esc(T('g.spark', { k: T(w) }))}">${CH.spark(sp.map(z => z[k]), { w: 64, h: 22 })}</span>
+      <span class="gl-kd">${dSpan(d)}<span>${esc(T('g.tip_l', { w: WD(), v: kfmt(k, p) }))}</span></span>
+      ${G.stale ? `<span class="gl-kp">${I('clock', 's')}${esc(T('g.partial', { t: fm(G.stale.since) }))}</span>` : ''}
+    </button>`;
+  }).join('');
+}
+function paintPace(at) {
+  const s = GL.store, host = $('#glLine'), cut = Math.min(at, G.close), td = curve(0, cut, s), lw = curve(-7, G.close, s), b = band(s);
+  const pj = at < G.close ? projection(s, at) : null, w = WD();
+  $('#glPaceT').textContent = T(pj ? 'g.pace' : 'g.t_today');
+  $('#glLeg').innerHTML = [['td ' + s, T('g.t_today')], ['lw', T('g.lastw', { w })], ['bd', T('g.lg_band', { ws: WDS() })]].concat(pj ? [['pj', T('g.lg_pj')]] : [])
+    .map(([c, t]) => `<span class="gl-lg ${c}"><i></i>${esc(t)}</span>`).join('');
+  $('#glLeg').hidden = GL.view.pace === 'table';
+  const pb = $('#glProj'); pb.hidden = !pj; if (pj) pb.innerHTML = `${I('trend', 's')}<span>${esc(T('g.proj', { v: money(pj.v) }))}</span>`;
+  if (GL.view.pace === 'table') {
+    const rows = []; for (let m = G.open + 60; m <= cut; m += 60) rows.push(m); if (rows[rows.length - 1] !== cut && cut > G.open) rows.push(cut);
+    CH.unmount(host); host.classList.add('tbl'); host.innerHTML = CH.table([{ k: 't', h: T('g.t_time') }, { k: 'a', h: T('g.t_today'), n: 1 }, { k: 'u', h: T('g.t_usual'), n: 1 }, { k: 'l', h: T('g.lastw', { w }), n: 1 }],
+      rows.map(m => { const j = (m - G.open) / G.slot; return { t: fm(m), a: money(td[j][1]), u: money(b.lo[j][1]) + '–' + money(b.hi[j][1]), l: money(lw[j][1]) }; }));
+    return;
+  }
+  host.classList.remove('tbl');
+  const spans = (s === 'all' ? G.stores : [s]).flatMap(st => quietSpells(st, at)).map(q => ({ a: q.a, b: q.b == null ? at : q.b, cls: 'gl-gap', q }));
+  const last = td[td.length - 1];
+  const series = [{ id: 'lw', pts: lw, cls: 'gl-lw', dash: true, end: false }, { id: 'td', pts: td, cls: 'gl-td ' + s }];
+  if (pj) series.push({ id: 'pj', pts: [[last[0], last[1]], [G.close, pj.v]], cls: 'gl-pj', dash: true, label: money(pj.v) });
+  CH.line(host, { x: { min: G.open, max: G.close, ticks: [420, 540, 660, 780, 900, 1020, 1140, 1260], fmt: fm }, y: { min: 0, fmt: ax$ }, series, band: { lo: b.lo, hi: b.hi },
+    now: pj ? at : null, spans, label: T('g.pace'), padR: SMALL.matches ? 14 : 70,
+    hover: m => { const j = Math.round((m - G.open) / G.slot), gap = spans.find(z => m >= z.a && m <= z.b);
+      return `<b>${fm(m)}</b>` + (m <= cut ? `<div class="r"><span>${esc(T('g.t_today'))}</span><b>${money(td[j][1])}</b></div>` : '')
+        + `<div class="r"><span>${esc(T('g.t_usual'))}</span><span>${money(b.lo[j][1])}–${money(b.hi[j][1])}</span></div><div class="r m"><span>${esc(T('g.lastw', { w }))}</span><span>${money(lw[j][1])}</span></div>`
+        + (gap ? `<div class="r"><span>${esc(T('g.gap', { a: fm(gap.a), b: gap.q.b == null ? fm(at) : fm(gap.b) }))}</span></div>` : ''); } });
+}
+function paintAlerts(at) {
+  const all = live(at);
+  all.forEach(a => { if (!GL.pushed.has(a.id)) { GL.pushed.add(a.id); if (GL.live && a.kind !== 'back') push(alertTitle(a), alertBody(a)); } });
+  const s = GL.store, al = all.filter(a => s === 'all' || a.s === s || a.kind === 'stale');
+  $('#glAlN').textContent = num(al.filter(a => !GL.acked.has(a.id) && a.kind !== 'back').length);
+  $('#glAl').innerHTML = al.length ? al.map(a => {
+    const done = GL.acked.has(a.id), acts = a.kind === 'del' || a.kind === 'low' ? ['look', 'ack'] : a.kind === 'out' ? ['ack'] : [];
+    return `<li class="gl-a ${TONE[a.kind]}${done ? ' done' : ''}" id="${idOf(a.id)}"><span class="gl-at tn">${fm(a.t)}</span><span class="gl-ai">${I(ICO[a.kind], a.kind === 'low' ? 'flip' : '')}</span>
+      <div class="gl-ab"><b>${esc(alertTitle(a))}</b><p>${esc(alertBody(a))}</p>${done ? `<span class="gl-seen">${I('check', 's')}${esc(T('g.al_seen'))}</span>`
+        : acts.length ? `<div class="gl-aa">${acts.map(c => `<button type="button" class="dk-btn${c === 'look' ? ' pri' : ''}" data-a="${c}:${a.id}">${esc(T(c === 'look' ? 'g.al_see' : 'g.al_fix'))}</button>`).join('')}</div>` : ''}</div></li>`;
+  }).join('') : `<li class="gl-none">${I('check')}<span>${esc(T('g.al_none'))}</span></li>`;
+  fadeMore();
+}
+/* the alert list fades out at the bottom while there is more of it to scroll to */
+function fadeMore() { const l = $('#glAl'); if (!l) return; const f = () => l.classList.toggle('more', l.scrollHeight - l.scrollTop - l.clientHeight > 4); f(); if (!l.dataset.f) { l.dataset.f = 1; l.addEventListener('scroll', f, { passive: true }); } }
+function push(title, body) {
+  const p = $('#glPush'); if (!p) return;
+  p.innerHTML = `${MARK}<div><p class="gl-pt"><b>${esc(T('g.brand'))}</b><span>${esc(T('g.push_now'))}</span></p><p class="gl-pht">${esc(title)}</p><p class="gl-pb">${esc(body)}</p></div>`;
+  p.classList.add('on'); clearTimeout(GL.pushT); GL.pushT = AG.after(4600, () => p.classList.remove('on'));
+}
+function paintBars(at) {
+  const s = GL.store, a = byProduct(0, at, s), b = byProduct(-7, at, s), w = WD(), host = $('#glBars'), top = GL.pmode === 'top';
+  $('#glPm_top').setAttribute('aria-pressed', String(top)); $('#glPm_fall').setAttribute('aria-pressed', String(!top));
+  $('#glProdSub').textContent = T(top ? 'g.top_s' : 'g.fall_s', { w });
+  const rows = PR.map((p, i) => ({ k: p.k, v: a[i].rev, q: a[i].q, lv: b[i].rev, d: a[i].rev - b[i].rev, dp: b[i].rev ? a[i].rev / b[i].rev - 1 : 0 }));
+  const list = top ? rows.sort((x, y) => y.v - x.v).slice(0, 8) : rows.filter(r => r.d < -.005).sort((x, y) => x.d - y.d).slice(0, 8);
+  if (!list.length) { host.innerHTML = `<p class="gl-empty">${esc(T('g.fall_none', { w }))}</p>`; return; }
+  if (GL.view.prod === 'table') { host.innerHTML = CH.table([{ k: 'p', h: T('g.t_prod') }, { k: 'v', h: T('g.k_rev'), n: 1 }, { k: 'q', h: T('g.t_qty'), n: 1 }, { k: 'l', h: T('g.lastw', { w }), n: 1 }, { k: 'd', h: T('g.t_chg'), n: 1 }],
+    list.map(r => ({ p: pname(r.k), v: money(r.v), q: num(r.q), l: money(r.lv), d: sgn(r.dp) }))); return; }
+  CH.bars(host, list.map(r => ({ id: r.k, name: pname(r.k), v: top ? r.v : r.d, d: dSpan(r.dp), cls: top ? 'gl-bar' : '',
+    tip: T('g.p_tip', { p: pname(r.k), v: money(r.v), n: num(r.q), w, x: money(r.lv) }) })), { fmt: v => money(v) });
+}
+function paintShops(at) {
+  const host = $('#glShops'), w = WD();
+  const S = G.stores.map(st => { const x = sums(0, at, st), y = sums(-7, at, st), pj = at < G.close ? projection(st, at) : null; return { st, x, y, pj, tg: G.targets[st], d: y.rev ? x.rev / y.rev - 1 : 0 }; });
+  if (GL.view.shops === 'table') { host.innerHTML = CH.table([{ k: 's', h: T('g.t_shop') }, { k: 'v', h: T('g.k_rev'), n: 1 }, { k: 't', h: T('g.t_target'), n: 1 }, { k: 'p', h: T('g.t_pct'), n: 1 }, { k: 'd', h: T('g.lastw', { w }), n: 1 }],
+    S.map(z => ({ s: sname(z.st), v: money(z.x.rev), t: money(z.tg), p: pct(z.x.rev / z.tg, 0), d: sgn(z.d) }))); return; }
+  const scale = Math.max(...S.map(z => Math.max(z.tg, z.x.rev, z.pj ? z.pj.v : 0))) * 1.04, P = v => (clamp(v / scale, 0, 1) * 100).toFixed(2) + '%';
+  host.innerHTML = `<ol class="gl-sl">${S.map(z => `<li class="gl-st ${z.st}${GL.store === z.st ? ' on' : ''}" data-a="store:${z.st}" tabindex="0" role="button" aria-pressed="${GL.store === z.st}"
+      data-tip="${esc(z.pj ? T('g.st_proj', { s: sname(z.st), v: money(z.pj.v), t: money(z.tg) }) : T('g.st_done', { s: sname(z.st), v: money(z.x.rev), t: money(z.tg) }))}">
+    <span class="gl-stn"><i class="gl-sw ${z.st}"></i>${esc(sname(z.st))}</span><b class="gl-stv tn">${esc(money(z.x.rev))}</b>${dSpan(z.d)}<span class="gl-stp tn">${esc(pct(z.x.rev / z.tg, 0))}</span>
+    <span class="gl-bul" aria-hidden="true">${z.pj ? `<i class="pj" style="width:${P(z.pj.v)}"></i>` : ''}<i class="now" style="width:${P(z.x.rev)}"></i><i class="tg" style="left:${P(z.tg)}"></i></span>
+  </li>`).join('')}</ol>`;
+}
+function paintHeat(at) {
+  const s = GL.store, host = $('#glHeat'), H = GL.hg[s] || (GL.hg[s] = heatGrid(s)), order = [1, 2, 3, 4, 5, 6, 0], max = Math.max(...H.g.flat());
+  if (GL.view.heat === 'table') { host.innerHTML = CH.table([{ k: 'd', h: T('g.t_day') }].concat(Array.from({ length: 14 }, (_, c) => ({ k: 'h' + c, h: pad2(7 + c), n: 1 }))),
+    order.map(wd => Object.assign({ d: wdShort(wd) }, ...H.g[wd].map((v, c) => ({ ['h' + c]: num(v, 0) }))))); return; }
+  CH.heat(host, { rows: order.map(wdShort), cols: Array.from({ length: 14 }, (_, c) => pad2(7 + c)), v: (r, c) => H.g[order[r]][c], max, every: SMALL.matches ? 3 : 2, lo: '0', hi: num(max, 0),
+    tip: (r, c, v) => T('g.heat_tip', { d: wdShort(order[r]), h: pad2(7 + c), n: num(v, 0) }) });
+  const r = order.indexOf(G.wd), c = Math.floor(Math.min(at, G.close - 1) / 60) - 7, cells = host.querySelectorAll('.dk-hx'), labs = host.querySelectorAll('.dk-hr');
+  if (labs[r]) labs[r].classList.add('now'); if (c >= 0 && c < 14 && cells[r * 14 + c]) cells[r * 14 + c].classList.add('now');
+}
+
+/* ---------- drawers ---------- */
+const eqRow = (l, v, t) => `<div class="r${t ? ' t' : ''}"><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
+function srcHtml(at) {
+  const st = G.stale && G.stale.src === 'del', raw = rawCount(0, at, 'pos') + rawCount(0, at, 'del'), rows = sums(0, at, 'all');
+  const kept = G.days[0].rows.filter(o => o.t <= at && seenBy(o, at)).length;
+  const L = [['pos', 'receipt', T('g.src_pos'), T('g.src_every'), T('k.synced', { t: fm(at) }), T('g.src_rows', { n: num(rawCount(0, at, 'pos')) }), false],
+    ['del', 'truck', T('g.src_del'), T('g.src_every'), T('k.synced', { t: fm(st ? G.stale.since : at) }), T('g.src_rows', { n: num(rawCount(0, at, 'del')) }), st],
+    ['buy', 'doc', T('g.src_buy'), T('g.src_daily'), T('k.synced', { t: '07:30' }), T('g.src_items', { n: 48 }), false]];
+  return `<ul class="dk-src gl-src">${L.map(([k, ic, n, ev, up, cnt, off]) => `<li class="${off ? 'off' : ''}">${I(ic)}<span><b>${esc(n)}</b><small>${esc(ev)} · ${esc(up)} · ${esc(cnt)}</small></span><em class="${off ? 'gl-off' : 'gl-ok'}">${esc(T(off ? 'g.src_off' : 'g.src_ok'))}</em></li>`).join('')}</ul>
+    <p class="gl-hn">${esc(T('g.src_clean', { d: num(raw - kept), r: num(rows.ref) }))}</p>`;
+}
+function howHtml(k) {
+  const at = GL.at, s = GL.store, x = sums(0, at, s), y = sums(-7, at, s), K = KP.find(z => z.k === k), d = y[k] ? x[k] / y[k] - 1 : 0, m2 = v => money(v, 2);
+  const eq = k === 'rev' ? eqRow(T('g.h_pos', { n: num(x.posN) }), m2(x.posAll)) + eqRow(T('g.h_del', { n: num(x.delN) }), m2(x.delAll)) + eqRow(T('g.h_ref', { n: num(x.ref) }), m2(-x.refAmt)) + eqRow(T('g.k_rev'), m2(x.rev), 1)
+    : k === 'ord' ? eqRow(T('g.h_ord', { a: num(x.posN), b: num(x.delN), c: num(x.ref) }), num(x.ord), 1)
+    : k === 'tkt' ? eqRow(T('g.h_tkt', { a: m2(x.rev), b: num(x.ord) }), m2(x.tkt), 1)
+    : eqRow(T('g.k_rev'), m2(x.rev)) + eqRow(T('g.h_cost'), m2(-x.cost)) + eqRow(T('g.k_gm'), m2(x.gm), 1) + eqRow(T('g.margin', { p: '' }).trim(), pct(x.margin));
+  const raw = G.days[0].raw.filter(o => o.t <= at && inStore(o, s) && seenBy(o, at)).length, kept = G.days[0].rows.filter(o => o.t <= at && inStore(o, s) && seenBy(o, at)).length;
+  const notes = [T('g.h_window', { a: fm(G.open), t: fm(at) })].concat(raw > kept ? [T('g.h_dup', { n: num(raw - kept) })] : [], s !== 'all' ? [T('g.h_shop', { s: sname(s) })] : []);
+  return `<div class="gl-hv"><span>${esc(T(K.w))}</span><b class="tn">${esc(kfmt(k, x[k]))}</b>${dSpan(d)}</div>
+    <p class="gl-hn">${esc(T('g.h_cmp', { w: WD(), t: fm(at), v: kfmt(k, y[k]) }))}</p>
+    <h4 class="dk-h4">${esc(T('k.formula'))}</h4><div class="dk-eq">${eq}</div>
+    <ul class="gl-notes">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+    <h4 class="dk-h4">${esc(T('k.sources'))}</h4>${srcHtml(at)}`;
+}
+function projHtml() {
+  const at = GL.at, s = GL.store, pj = projection(s, at), w = WD();
+  const lab = o => o === -7 ? T('g.lastw', { w }) : T('g.wk_n', { n: -o / 7 });
+  return `<p class="gl-hn gl-big">${esc(T('g.proj_how', { ws: WDS(), t: fm(at), p: pct(pj.share), v: money(pj.v), a: money(pj.lo), b: money(pj.hi) }))}</p>
+    ${CH.table([{ k: 'd', h: T('g.pj_day') }, { k: 'a', h: T('g.pj_by', { t: fm(at) }), n: 1 }, { k: 'b', h: T('g.pj_all'), n: 1 }, { k: 'p', h: T('g.pj_sh'), n: 1 }],
+      pj.days.map(z => ({ d: lab(z.off), a: money(z.a), b: money(z.b), p: pct(z.sh) })).concat([{ d: T('g.pj_avg'), a: '', b: '', p: pct(pj.share) }]))}
+    <div class="dk-eq gl-eq1">${eqRow(T('g.pj_eq', { a: money(pj.today), p: pct(pj.share), v: '' }).replace(/=\s*$/, '=').trim(), money(pj.v))}</div>
+    <p class="gl-hn">${esc(T('g.pj_note', { ws: WDS() }))}${s !== 'all' ? ' · ' + esc(T('g.h_shop', { s: sname(s) })) : ''}</p>`;
+}
+function reportHtml() {
+  const at = GL.at, end = Math.min(at, G.close), whole = at >= G.close, r = report(end), d = r.b.rev ? r.a.rev / r.b.rev - 1 : 0, wd = r.week.b ? r.week.a / r.week.b - 1 : 0;
+  const lines = [T(d >= 0 ? 'g.rep_l1u' : 'g.rep_l1d', { v: money(r.a.rev), w: WD(), p: pct(Math.abs(d)) }), T('g.rep_l2', { v: money(r.a.gm), p: pct(r.a.margin) }),
+    T(wd >= 0 ? 'g.rep_wku' : 'g.rep_wkd', { v: money(r.week.a), p: pct(Math.abs(wd)) }),
+    T('g.rep_tg', { list: r.tg.map(z => sname(z.s) + ' ' + pct(z.v / z.t, 0)).join(' · ') }), T('g.rep_l3', { p: pname(PR[r.best.i].k), n: num(r.best.q) })]
+    .concat(r.gaps.map(g => T('g.rep_l4', { s: sname(g.s), a: fm(g.a), b: fm(g.b), m: g.b - g.a, n: g.n, v: money(g.v) })),
+      [r.prep.length ? T('g.rep_l5', { w: WD(r.tom), list: r.prep.map(p => T('g.rep_x', { s: sname(p.s), p: pname(p.k), n: p.n })).join(AG.lang === 'zh' ? '、' : ', ') }) : T('g.rep_none')]);
+  const card = `<div class="gl-rc"><p class="gl-rch">${MARK}<b>${esc(T('g.rep_t', { d: WD() }))}</b></p><ol>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ol>
+    <p class="gl-rcf">${esc(whole ? T('g.rep_sent') : T('g.rep_wait', { t: fm(at) }))}</p></div>`;
+  const t = whole ? '22:00' : fm(G.now);
+  return `<div class="gl-ph"><p class="gl-phb"><b class="tn">${t}</b><span></span></p><div class="gl-msg"><p class="gl-from">${MARK}<b>${esc(T('g.brand'))}</b><span class="tn">${t}</span></p>${card}</div></div>
+    <div class="gl-rpa"><button type="button" class="dk-btn" data-a="print">${I('download')}<span>${esc(T('g.rep_print'))}</span></button></div>`;
+}
+function setHtml() {
+  const seg = (k, vals, f) => `<div class="dk-seg">${vals.map(v => `<button type="button" data-a="${k}:${v}" aria-pressed="${G[k] === v}">${esc(f(v))}</button>`).join('')}</div>`;
+  return `<h4 class="dk-h4">${esc(T('g.set_target'))}</h4><div class="gl-set">${G.stores.map(s => `<label class="gl-tgi" for="glTg_${s}"><span><i class="gl-sw ${s}"></i>${esc(sname(s))}</span>
+      <span class="gl-in"><b>$</b><input type="number" inputmode="numeric" min="0" step="100" id="glTg_${s}" value="${G.targets[s]}"></span></label>`).join('')}</div>
+    <h4 class="dk-h4">${esc(T('g.set_thr'))}</h4>${seg('thr', [.2, .3, .4], v => pct(v, 0))}
+    <h4 class="dk-h4">${esc(T('g.set_quiet'))}</h4>${seg('quiet', [15, 20, 30], v => T('g.set_min', { n: v }))}<p class="gl-hn">${esc(T('g.set_note', { n: G.minExp }))}</p>
+    <h4 class="dk-h4">${esc(T('g.set_who'))}</h4><label class="gl-chk"><input type="checkbox" checked>${esc(T('g.set_owner'))}</label><label class="gl-chk"><input type="checkbox" checked>${esc(T('g.set_mgr'))}</label>`;
+}
+function bindSet() {
+  G.stores.forEach(s => { const i = $('#glTg_' + s); if (i) i.addEventListener('change', () => { G.targets[s] = Math.max(0, Math.round(+i.value || 0)); i.value = G.targets[s]; saved(); }); });
+}
+const DRW = {
+  how: k => ({ t: `${T(KP.find(z => z.k === k).w)} · ${T('k.how')}`, h: howHtml(k) }),
+  proj: () => ({ t: T('g.proj', { v: money(projection(GL.store, GL.at).v) }), h: projHtml() }),
+  sources: () => ({ t: T('g.src'), h: srcHtml(GL.at) }),
+  report: () => ({ t: T('g.report'), h: reportHtml(), wide: !SMALL.matches }),
+  settings: () => ({ t: T('g.settings'), h: setHtml(), after: bindSet }),
+};
+function openDr(id, arg) { GL.dr = { id, arg }; const o = DRW[id](arg); DR.open(id, o.t, o.h, { wide: o.wide }); if (o.after) o.after(); }
+function refreshDr() {
+  const d = $('#dr-' + GL.dr.id); if (!d) return; const o = DRW[GL.dr.id](GL.dr.arg), f = document.activeElement && d.contains(document.activeElement) ? document.activeElement.id : '';
+  d.querySelector('header b').textContent = o.t; d.setAttribute('aria-label', o.t); d.querySelector('.dk-drb').innerHTML = o.h; if (o.after) o.after(); if (f && $('#' + f)) $('#' + f).focus({ preventScroll: true });
+}
+function saved() { GL.sp = {}; paint(); AG.toast(T('g.set_saved')); }
+function say(k, v) { GL.say = [k, v]; const c = $('#glCap'); if (c) { c.textContent = T(k, v); c.classList.add('on'); } }
+function unsay() { GL.say = null; const c = $('#glCap'); if (c) c.classList.remove('on'); }
+
+'use strict';
+/* Glance at work: what a tap does, the day running on by itself in the tour, the states it can open on, and its own checks of every sum. */
+AG.on('store', (b, s) => { GL.store = s; paint(); });
+AG.on('look', (b, id) => {
+  const a = alerts(GL.at).find(x => x.id === id); if (a && a.s) GL.store = a.s;
+  paint(); GL.tour.look = true;
+  const c = $('#glPace'); if (c) { c.scrollIntoView({ block: 'nearest', behavior: AG.quick ? 'auto' : 'smooth' }); c.classList.remove('gl-flash'); void c.offsetWidth; c.classList.add('gl-flash'); }
+});
+AG.on('ack', (b, id) => { GL.acked.add(id); paint(); });
+AG.on('how', (b, k) => { openDr('how', k); GL.tour.how = true; });
+AG.on('proj', () => openDr('proj'));
+AG.on('sources', () => openDr('sources'));
+AG.on('report', () => { openDr('report'); if (GL.at >= G.close) GL.tour.report = true; });
+AG.on('settings', () => openDr('settings'));
+AG.on('view', (b, k) => { GL.view[k] = GL.view[k] === 'table' ? '' : 'table'; paint(); });
+AG.on('pmode', (b, m) => { GL.pmode = m; paint(); });
+AG.on('thr', (b, v) => { G.thr = +v; saved(); });
+AG.on('quiet', (b, v) => { G.quiet = +v; saved(); });
+AG.on('print', () => window.print());
+document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.matches && t.matches('li[data-a]')) { e.preventDefault(); t.click(); } });
+AG.onLang(() => { if (GL.ready) render(); });
+SMALL.addEventListener('change', () => { if (GL.ready) render(); });
+
+/* the tour's clock: the day moves a quarter hour at a time, everything recomputed from the rows at each step */
+async function runClock(a, b, ms) { for (let m = a; m <= b; m += G.slot) { G.now = m; paint(); await AG.sleep(ms); } }
+async function countUp(ms) { const n = AG.quick ? 1 : Math.max(1, Math.round(ms / 40)); for (let i = 1; i <= n; i++) { GL.f = i / n; paintLead(GL.at); paintKpis(GL.at); await AG.sleep(ms / n); } GL.f = 1; paint(); }
+
+/* ---------- its own checks: every number recounted another way ---------- */
+AG.selfcheck = () => {
+  const keep = { quiet: G.quiet, thr: G.thr, stale: G.stale }, near = (a, b) => Math.abs(a - b) < 1e-6, at = syncAt(G.now);
+  const times = [8 * 60, 12 * 60, 15 * 60 + 15, G.close, at], who = ['all'].concat(G.stores);
+  /* the screen's sums, recounted straight from the raw feeds: each order id once, refunds out, priced from the price list */
+  const recount = (off, m, s) => { const seen = new Set(); let rev = 0, n = 0;
+    for (const o of G.days[off].raw) { if (o.t > m || seen.has(o.id)) continue; seen.add(o.id);
+      if (o.ref || (s !== 'all' && o.s !== s) || (G.stale && o.ch === G.stale.src && m <= G.now && o.t > G.stale.since)) continue;
+      rev += o.it.reduce((a, [pi, q]) => a + PR[pi].p * q, 0); n++; }
+    return { rev, n }; };
+  const rows = [];
+  let bad = [];
+  times.forEach(m => [0, -7].forEach(off => who.forEach(s => { const a = sums(off, m, s), b = recount(off, m, s); if (!near(a.rev, b.rev) || a.ord !== b.n) bad.push([off, fm(m), s, a.rev, b.rev]); })));
+  rows.push(['sales and orders recounted straight from the raw feeds (each order once, refunds out) match the screen', bad.length === 0, bad.slice(0, 3)]);
+  bad = times.filter(m => { const A = sums(0, m, 'all'), S = G.stores.map(s => sums(0, m, s)); return !(near(A.rev, sum(S.map(x => x.rev))) && A.ord === sum(S.map(x => x.ord)) && near(A.gm, sum(S.map(x => x.gm)))); });
+  rows.push(['the three shops add up to all of them: sales, orders, gross profit', bad.length === 0, bad.map(fm)]);
+  bad = []; times.forEach(m => who.forEach(s => { const p = sum(byProduct(0, m, s).map(x => x.rev)), r = sums(0, m, s).rev; if (!near(p, r)) bad.push([fm(m), s, p, r]); }));
+  rows.push(['the products add up to the sales, for all and for each shop', bad.length === 0, bad.slice(0, 3)]);
+  bad = []; times.forEach(m => who.forEach(s => { const x = sums(0, m, s); if (!near(x.posAll + x.delAll - x.refAmt, x.rev) || x.posN + x.delN - x.ref !== x.ord || !near(x.rev - x.cost, x.gm)) bad.push([fm(m), s]); }));
+  rows.push(['till + delivery − refunds = sales, and the same for orders; sales − cost of goods = gross profit (the sums in “how this number is made”)', bad.length === 0, bad.slice(0, 3)]);
+  bad = []; times.forEach(m => who.forEach(s => { const c = curve(0, Math.min(syncAt(m), G.close), s), last = c[c.length - 1][1]; if (!near(last, sums(0, Math.min(syncAt(m), G.close), s).rev)) bad.push([fm(m), s, last]); }));
+  rows.push(['the line on the chart ends at the sales figure', bad.length === 0, bad.slice(0, 3)]);
+  const pj = projection('all', 15 * 60 + 15), sh = mean(SAME.map(o => sums(o, 15 * 60 + 15, 'all').rev / sums(o, G.close, 'all').rev));
+  rows.push(['the projection is today’s sales ÷ the average share of the day the last 4 same weekdays had sold, inside its own range', near(pj.v, sums(0, 15 * 60 + 15, 'all').rev / sh) && pj.lo <= pj.v + 1e-9 && pj.v <= pj.hi + 1e-9, [pj.v, pj.lo, pj.hi]]);
+  const B = band('all'), okBand = B.lo.every((p, j) => B.cs.every(c => c[j][1] >= p[1] - 1e-9 && c[j][1] <= B.hi[j][1] + 1e-9) && B.cs.some(c => near(c[j][1], p[1])) && B.cs.some(c => near(c[j][1], B.hi[j][1])));
+  rows.push(['the band is the lowest and highest of the last 4 same weekdays at every quarter hour', okBand, B.lo.length]);
+  Object.assign(G, { quiet: 20, thr: .3, stale: null });
+  const a1 = alerts(15 * 60).filter(a => a.kind === 'del'), a2 = alerts(15 * 60 + 15).filter(a => a.kind === 'del'), a3 = alerts(15 * 60 + 45).filter(a => a.kind === 'back');
+  const allDay = G.stores.flatMap(s => quietSpells(s, G.close));
+  rows.push(['Station’s delivery gap: nothing at 15:00, the alert at the 15:15 sync, back at 15:45; the only gap of the day', a1.length === 0 && a2.length === 1 && a2[0].s === 's2' && a3.length === 1 && a3[0].to > a2[0].from && allDay.length === 1,
+    [a1.length, a2.map(a => [a.s, fm(a.from)]), a3.map(a => fm(a.to)), allDay.length]]);
+  const lows = new Set(); for (let m = 8 * 60; m <= G.close; m += G.slot) alerts(m).filter(a => a.kind === 'low').forEach(a => lows.add(a.id));
+  rows.push(['no hour of the day is flagged as slow at the usual setting (30%)', lows.size === 0, [...lows]]);
+  Object.assign(G, keep);
+  let cnt = 0, want = 0; const hg = heatGrid('all');
+  for (let off = -28; off < 0; off++) for (const o of G.days[off].rows) if (!o.ref && o.t >= 7 * 60 && o.t < 21 * 60) want++;
+  hg.g.forEach((r, wd) => r.forEach(v => { cnt += v * hg.n[wd]; }));
+  rows.push(['the busy-hours grid holds every order of the last 28 days between 07:00 and 21:00', Math.round(cnt) === want, [Math.round(cnt), want]]);
+  bad = Object.values(G.days).filter(d => new Set(d.rows.map(o => o.id)).size !== d.rows.length || d.rows.length + d.dups !== d.raw.length).map(d => d.off);
+  rows.push(['each order is counted once: the repeats the delivery app sent are gone', bad.length === 0, bad]);
+  const R = report(), X = sums(0, G.close, 'all');
+  rows.push(['the 22:00 report repeats the screen: sales, gross profit, the targets', near(R.a.rev, X.rev) && near(R.a.gm, X.gm) && R.tg.every(z => near(z.v, sums(0, G.close, z.s).rev)), [R.a.rev, X.rev]]);
+  if (GL.tourDone) rows.push(['after the tour: the alert reached the phone, Station was opened, then how the sales are made, then the 22:00 report', !!(GL.tour.alert && GL.tour.look && GL.tour.how && GL.tour.report), GL.tour]);
+  return rows;
+};
+
+AG.boot({ id: 'dash-glance',
+  init: async () => { GL.ready = true; if (AG.auto) { G.now = 8 * 60 + 2; GL.f = 0; } render(); },
+  jumps: {
+    morning: async () => { G.now = 8 * 60 + 2; paint(); },
+    alert: async () => { paint(); const a = live(GL.at)[0]; if (a) push(alertTitle(a), alertBody(a)); },
+    station: async () => { GL.store = 's2'; paint(); },
+    how: async () => { GL.store = 's2'; paint(); openDr('how', 'rev'); },
+    margin: async () => openDr('how', 'gm'),
+    proj: async () => openDr('proj'),
+    sources: async () => openDr('sources'),
+    settings: async () => openDr('settings'),
+    table: async () => { Object.assign(GL.view, { pace: 'table', prod: 'table', shops: 'table', heat: 'table' }); paint(); },
+    fall: async () => { GL.pmode = 'fall'; paint(); },
+    stale: async () => { G.stale = { src: 'del', since: 15 * 60 + 3 }; GL.sp = {}; render(); },
+    night: async () => { G.now = 22 * 60; paint(); },
+    report: async () => { G.now = 22 * 60; paint(); openDr('report'); },
+    early: async () => openDr('report'),
+  },
+  tour: async () => {
+    GL.live = true;
+    say('g.say1', { t: fm(8 * 60) });
+    await A.point('#glSrc', { after: 200 });
+    await countUp(1600);
+    await A.wait(2200);
+    say('g.say2', { ws: WDS() });
+    await A.point('#glLine', { after: 300 });
+    await runClock(8 * 60 + 17, 14 * 60 + 47, 240);
+    await A.hover('#glLine .dk-hit', { x: .46, after: 2600 });
+    TT.hide();
+    await runClock(15 * 60 + 2, 15 * 60 + 17, 900);
+    const del = alerts(GL.at).find(a => a.kind === 'del');
+    if (del) { GL.tour.alert = true; say('g.say3', { s: sname(del.s) }); }
+    await A.wait(3400);
+    await A.tap(`#glAl [data-a="look:${del ? del.id : ''}"]`, { after: 3000 });
+    say('g.say4');
+    await A.tap('#glK_rev', { after: 4800 });
+    await A.tap('.dk-dr .dk-x', { after: 600 });
+    await runClock(15 * 60 + 32, 15 * 60 + 47, 900);
+    const back = alerts(GL.at).find(a => a.kind === 'back');
+    say('g.say5', { t: back ? fm(back.to) : fm(GL.at) });
+    await A.wait(3000);
+    await A.tap('#glSt_all', { after: 700 });
+    await runClock(16 * 60 + 2, 21 * 60 + 2, 120);
+    G.now = 22 * 60; paint();
+    const r = report(); push(T('g.rep_push', { d: WD(), v: money(r.a.rev) }), T('g.rep_sent'));
+    say('g.say6');
+    await A.wait(2000);
+    await A.tap('#glBRep', { after: 6400 });
+    GL.live = false; GL.tourDone = true;
+  },
+  end: () => GL.tourDone });
+
+</script>
+</body>
+</html>

@@ -883,7 +883,7 @@ function cubeTex(size) {
 //   Each is two pictures: <name> the colour, 3 x 2 faces; <name>-g the height (3 x 2 faces, top), the clouds and the lights (3 x 2 each, half size, below).
 let PBAKE = null;
 const BAKING = typeof window.__dnBake === 'function';
-const PMV = '6b444519b0', PMC = {}, MAXT = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+const PMV = '8effe2aae0', PMC = {}, MAXT = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
 const LN = MOB || MAXT < 2304 ? 'p64' : 'p128';   // the small maps: 64 on a phone (and where a texture cannot be 2304 wide), else 128
 const PASM = prog(`attribute vec2 q; varying vec2 s; void main(){ s = q*0.5 + 0.5; gl_Position = vec4(q, 0.0, 1.0); }`, `varying vec2 s;
 uniform sampler2D tc, tg; uniform float face, outB; uniform vec4 rc, rg;

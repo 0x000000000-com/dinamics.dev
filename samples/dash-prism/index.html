@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F6F8">
+<title>棱镜 Prism · 哪个渠道真的赚钱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141B23'/%3E%3Cpath d='M14 8 22 23H6z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M17.5 15.5 27 12M18 17 27 16.5M18.5 18.5 27 21' stroke='%2337A3F0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* the dashboard kit: type, the parts every chart shares (grid, axes, lines, bars, heat, waterfall, bubbles, table twin), the tooltip, the drawer,
+   the language buttons, the sample note, the tour's finger and a toast. Each sample sets its colours on :root and draws everything else. */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus,var(--acc));outline-offset:2px}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.i.s{width:15px;height:15px;vertical-align:-3px}
+.n,.tn{font-variant-numeric:tabular-nums}
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column}
+#app{flex:1 1 0;min-height:0;position:relative}
+
+/* cards and their headers; a card can show its chart or its table twin */
+.dk-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.dk-ch{display:flex;align-items:center;gap:8px;min-height:24px}
+.dk-ch h3{margin:0;font-size:13px;font-weight:650;color:var(--ink);line-height:1.3}
+.dk-ch .dk-sub{color:var(--mut);font-size:12px;margin-left:2px}
+.dk-ch .sp{flex:1}
+.dk-tg{border:1px solid var(--line);background:none;border-radius:7px;font-size:11.5px;padding:2px 8px;color:var(--ink2);white-space:nowrap}
+.dk-tg[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
+.fig{position:relative;min-height:120px;flex:1 1 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* chart marks: hairline solid grid, quiet axes, 2 px lines, end dots, a band for "usual" */
+.dk-grid{stroke:var(--grid);stroke-width:1;shape-rendering:crispEdges}
+.dk-ax{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.dk-ln{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dk-dot{fill:var(--c1);stroke:var(--panel);stroke-width:2}
+.dk-lab{fill:var(--ink2);font-size:11.5px;font-weight:600}
+.dk-band{fill:var(--band);stroke:none}
+.dk-now{stroke:var(--ink2);stroke-width:1;opacity:.6}
+.dk-span{fill:var(--warnbg);stroke:none}
+.dk-mark{fill:var(--panel);stroke:var(--warn);stroke-width:2.5}
+.dk-cross line{stroke:var(--ink2);stroke-width:1}
+.dk-hit{fill:transparent;cursor:crosshair;outline:none}
+.dk-hit:focus-visible{stroke:var(--acc);stroke-width:2}
+.dk-qd{stroke:var(--grid);stroke-width:1.5}
+.dk-ql{fill:var(--mut);font-size:11.5px;font-weight:600}
+.dk-bub{fill:var(--c1);fill-opacity:.82;stroke:var(--panel);stroke-width:2;transition:stroke .12s}
+.dk-bub.hov,.dk-bub.on{stroke:var(--ink);stroke-width:2.5;fill-opacity:1}
+.dk-wf{stroke:none;outline:none}
+.dk-wf:focus-visible{stroke:var(--ink);stroke-width:2}
+.wf-tot{fill:var(--ink2)}.wf-pos{fill:var(--pos)}.wf-neg{fill:var(--neg)}.wf-loss{fill:var(--neg)}
+.dk-wfl{stroke:var(--mut);stroke-width:1}
+.dk-wv{fill:var(--ink);font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.dk-wn{font-size:11px}
+.dk-spark{display:block;overflow:visible}
+.dk-spark path{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-linejoin:round}
+.dk-spark circle{fill:var(--ink2)}
+.dk-dial{display:block;width:100%;height:auto}
+.dl-bg{fill:none;stroke:var(--grid);stroke-width:9;stroke-linecap:round}
+.dl-v{fill:none;stroke:var(--acc);stroke-width:9;stroke-linecap:round}
+.dl-t{stroke:var(--panel);stroke-width:2}
+
+/* ranked bars */
+.dk-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.dk-bars li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:4px 4px;border-radius:7px;outline:none}
+.dk-bars li:hover,.dk-bars li:focus-visible{background:var(--panel2)}
+.dk-bars li[data-a]{cursor:pointer}
+.dk-bn{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-bt{height:10px;position:relative}
+.dk-bb{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--c1);transition:width .45s cubic-bezier(.3,.7,.2,1)}
+.dk-bb.neg{background:var(--neg)}
+.dk-bv{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;min-width:4.2em}
+.dk-bd{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;min-width:4.6em;white-space:nowrap}
+.dk-sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0;background:var(--c1)}
+
+/* heat grid: one hue, light to dark */
+.dk-heat{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(0,1fr));gap:2px;align-items:center}
+.dk-hc{font-size:11px;font-weight:500;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-hr{font-size:11px;font-weight:500;color:var(--ink2);padding-right:6px;white-space:nowrap}
+.dk-hx{display:block;height:16px;border-radius:3px;background:color-mix(in oklab,var(--seq) calc(var(--k) * 100%),var(--seq0));outline:none}
+.dk-scale{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);margin-top:6px}
+.dk-scale i{flex:0 1 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--seq0),var(--seq))}
+
+/* changes: the arrow carries the state's colour, the number stays in text colour; never colour alone */
+.dk-d{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.dk-d::before{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
+.dk-d.up::before{border-bottom:6px solid var(--good)}
+.dk-d.dn::before{border-top:6px solid var(--bad)}
+.dk-d.flat::before{width:7px;height:2px;border:0;background:var(--mut)}
+.dk-d.dn.ok::before{border-top-color:var(--good)}.dk-d.up.ko::before{border-bottom-color:var(--bad)}
+
+/* table twin */
+.dk-tw{overflow-x:auto;max-height:100%}
+.dk-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.dk-tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+.dk-tbl td{padding:5px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+.dk-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* the tooltip */
+.dk-tip{position:fixed;left:0;top:0;z-index:90;pointer-events:none;opacity:0;max-width:260px;padding:8px 10px;border-radius:9px;background:var(--tipbg,#16181d);color:var(--tipink,#fff);
+  font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .12s}
+.dk-tip.on{opacity:1}
+.dk-tip b{font-weight:650}
+.dk-tip .r{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.dk-tip .m{opacity:.72}
+
+/* the drawer */
+.dk-back{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.28);opacity:0;pointer-events:none;transition:opacity .2s}
+.dk-back.on{opacity:1;pointer-events:auto}
+/* the drawer opens as a wipe from the right edge (clip-path), so nothing in it ever sits past the edge of the screen while it moves */
+.dk-dr{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(440px,94vw);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);
+  box-shadow:-12px 0 32px rgba(0,0,0,.14);clip-path:inset(0 0 0 100%);visibility:hidden;
+  transition:clip-path .26s cubic-bezier(.3,.7,.2,1),visibility 0s .26s;display:flex;flex-direction:column}
+.dk-dr.wide{width:min(660px,96vw)}
+.dk-dr.on{clip-path:inset(0 0 0 -40px);visibility:visible;transition:clip-path .26s cubic-bezier(.3,.7,.2,1)}
+.dk-dr:focus{outline:none}
+.dk-dr header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dk-dr header b{flex:1;font-size:15px}
+.dk-x{border:0;background:none;padding:6px;border-radius:8px;color:var(--ink2);min-width:36px;min-height:36px}
+.dk-x:hover{background:var(--panel2)}
+.dk-drb{flex:1;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.dk-eq{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7}
+.dk-eq .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}
+.dk-eq .r>b,.dk-eq .r>span:last-child:not(:first-child){flex:none;white-space:nowrap}
+.dk-eq .r.t{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:650}
+.dk-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dk-src li{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dk-src li span{flex:1}
+.dk-src li small{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-h4{margin:4px 0 0;font-size:12px;font-weight:650;color:var(--mut)}
+
+/* controls */
+.dk-seg{display:inline-flex;background:var(--panel2);border-radius:9px;padding:2px;gap:2px}
+.dk-seg button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink2);white-space:nowrap;min-height:30px}
+.dk-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dk-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:550;min-height:34px;white-space:nowrap}
+.dk-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink,#fff)}
+.dk-btn:hover{border-color:var(--ink2)}
+.dk-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--ink2);white-space:nowrap}
+.dk-say{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the sample note and the language buttons, under the sample */
+.ag-strip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#15171c;color:rgba(255,255,255,.8);font-size:12px;line-height:1.35}
+.ag-out{margin:0;min-width:0}
+.ag-out a{color:#fff}
+.ag-lang{display:flex;gap:2px;flex:none}
+.ag-lang button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}
+.ag-lang button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+.ag-finger{position:fixed;left:0;top:0;z-index:95;width:28px;height:28px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(255,255,255,.55);border:2px solid rgba(18,20,26,.55);box-shadow:0 2px 10px rgba(0,0,0,.22);
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(-40px,-40px)}
+.ag-finger.on{opacity:1}
+.ag-finger.down{background:rgba(255,255,255,.85);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.22)}
+.ag-toast{position:fixed;left:50%;bottom:58px;z-index:70;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(92vw,520px);
+  padding:9px 14px;border-radius:10px;background:#16181d;color:#fff;font-size:13px;transition:opacity .2s,transform .2s}
+.ag-toast.on{opacity:1;transform:translate(-50%,0)}
+.ag-quick *,.ag-quick *::before,.ag-quick *::after{transition:none!important;animation-duration:0s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Prism: cool paper and slate; each channel keeps one colour wherever it appears; a loss is red with its minus sign; an alert is amber.
+   Direction: product — a brand selling in four places sees what each one really keeps; character — sharp, plain, honest;
+   world — a prism splitting light, a garment studio's cutting table; highlight — the channel ranking that turns over when profit replaces revenue;
+   signature — the mark: one white line in, the channel colours out. */
+:root{--bg:#F3F5F8;--panel:#FFFFFF;--panel2:#F1F4F8;--ink:#121A24;--ink2:#465261;--mut:#5F6B7A;--line:#E0E5EB;--grid:#EBEFF3;
+  --acc:#121A24;--accink:#FFFFFF;--focus:#2457C5;--c0:#3A4553;--c1:#2A6FDB;--c2:#E9732C;--c3:#11A07D;--c4:#7A5AE0;--band:#E8EDF3;
+  --warn:#9A5800;--warnbg:#FFF4DE;--warnln:#F0CE8C;--pos:#2E7D4F;--neg:#B6C0CB;--good:#2E7D4F;--bad:#C2412D;--seq:#1E4FA8;--seq0:#EEF3FA;--tipbg:#121A24;--tipink:#FFFFFF}
+.c0{--cc:var(--c0)}.c1{--cc:var(--c1)}.c2{--cc:var(--c2)}.c3{--cc:var(--c3)}.c4{--cc:var(--c4)}
+.i.flip{transform:scaleY(-1)}
+.pz{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.pz-mk{width:24px;height:24px;flex:none;display:block}
+.pz-mk rect{fill:var(--ink)}.pz-mk .a{fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}.pz-mk .b{stroke:#37A3F0;stroke-width:1.6;stroke-linecap:round}
+
+/* header */
+.pz-top{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.pz-id{display:flex;align-items:center;gap:8px}
+.pz-id b{font-size:15px;font-weight:700}
+.pz-shop{font-size:13px;color:var(--ink2)}
+.pz-per{font-size:12.5px;color:var(--ink2);padding:4px 10px;border-radius:999px;background:var(--panel2);white-space:nowrap}
+.pz-top>.sp{flex:1}
+.pz-clock{margin:0;font-size:13px;font-weight:600;white-space:nowrap}
+.pz-roles button{min-width:56px}
+
+/* the sections down the side, the page beside them */
+.pz-main{flex:1 1 0;min-height:0;display:grid;grid-template-columns:190px minmax(0,1fr)}
+.pz-nav{display:flex;flex-direction:column;gap:2px;padding:12px 10px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+.pz-nav button{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:8px;padding:8px 10px;min-height:38px;font-size:13.5px;color:var(--ink2);text-align:left}
+.pz-nav button:hover{background:var(--panel2);color:var(--ink)}
+.pz-nav button[aria-current="page"]{background:var(--ink);color:#fff;font-weight:600}
+.pz-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px 0}
+.pz-sec{display:flex;flex-direction:column;gap:12px}
+.pz-note{margin:12px 0 0;padding-bottom:16px;max-width:900px;font-size:12px;line-height:1.5;color:var(--mut)}
+.pz-sub{margin:-6px 0 0;font-size:11.5px;line-height:1.45;color:var(--mut)}
+.pz .dk-ch{flex-wrap:wrap;row-gap:6px}
+.pz-hid{display:flex;align-items:flex-start;gap:8px;margin:0;padding:8px 12px;border-radius:9px;background:var(--panel2);font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.pz-hid .i{margin-top:1px}
+
+/* four numbers */
+.pz-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pz-kpi{display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.pz-kl{font-size:12.5px;font-weight:550;color:var(--ink2)}
+.pz-kv{font-size:25px;font-weight:680;line-height:1.2;letter-spacing:-.01em}
+.pz-kd{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.pz-kd .dk-d{color:var(--ink);font-weight:650}
+
+/* the channels, ranked; the rows slide to their places */
+.pz-r2{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:12px}
+.pz-r2.one{grid-template-columns:minmax(0,1fr)}
+.pz-rl{--rh:50px;--rg:6px;position:relative;list-style:none;margin:0;padding:0;height:calc(var(--n) * var(--rh) + (var(--n) - 1) * var(--rg))}
+.pz-r{position:absolute;left:0;right:0;top:0;height:var(--rh);display:grid;grid-template-columns:18px minmax(0,11.5em) minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;
+  padding:4px 8px;border-radius:9px;transition:transform .7s cubic-bezier(.3,.7,.2,1),background .15s;outline:none}
+.pz-r[data-a]{cursor:pointer}
+.pz-r[data-a]:hover,.pz-r:focus-visible{background:var(--panel2)}
+.pz-r.on{background:var(--panel2);box-shadow:inset 3px 0 0 var(--cc)}
+.pz-rk{grid-row:1/3;font-size:12px;font-weight:650;color:var(--mut);text-align:center}
+.pz-rn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;min-width:0}
+.pz-sw{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--cc);flex:none}
+.pz-rs{grid-column:2;font-size:11.5px;line-height:1.25;color:var(--ink2)}
+.pz-rb{grid-column:3;grid-row:1/3;position:relative;height:12px;border-radius:3px}
+.pz-rl.div .pz-rb::before{content:"";position:absolute;left:var(--z0);top:-6px;bottom:-6px;width:1px;background:var(--ink2);opacity:.5}
+.pz-bar{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--cc);transition:left .7s cubic-bezier(.3,.7,.2,1),width .7s cubic-bezier(.3,.7,.2,1)}
+.pz-rv{grid-column:4;grid-row:1/3;font-size:14px;font-weight:680;text-align:right;min-width:5.6em}
+.pz-wf .fig{min-height:230px}
+.dk-wf.wf-tot{fill:#3A4553}.dk-wf.wf-neg{fill:var(--neg)}.dk-wf.wf-good{fill:var(--good)}.dk-wf.wf-loss{fill:var(--bad)}
+
+/* the pipeline and the returns alert */
+.pz-r3{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.7fr);gap:12px}
+.pz-flow{display:grid;grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.pz-srcs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pz-srcs li{display:flex;align-items:center;gap:6px;min-height:30px;padding:4px 8px;border-radius:8px;background:var(--panel2);font-size:11.5px;color:var(--mut);transition:background .3s,color .3s}
+.pz-srcs li.on{color:var(--ink);background:#E9F1FD}
+.pz-srcs li span{flex:1;min-width:0;line-height:1.25}
+.pz-srcs li small{color:var(--ink2);font-size:11.5px}
+.pz-srcs li .i{color:var(--mut)}.pz-srcs li.on .i{color:var(--c1)}
+.pz-arr{color:var(--mut)}
+.pz-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pz-cl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left;font-size:12.5px;color:var(--ink2)}
+.pz-cl b{font-size:14px;font-weight:700;color:var(--ink);min-width:2.6em;text-align:right}
+.pz-cl:hover{border-color:var(--ink2)}
+.pz-an{background:var(--warnbg);border-color:var(--warnln)}
+.pz-an h3{flex:1}
+.pz-wi{color:var(--warn)}
+.pz-anv{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.pz-anv b{font-size:30px;font-weight:700;line-height:1.1}
+.dk-spark.pz-sp path{stroke:var(--warn)}.dk-spark.pz-sp circle{fill:var(--warn)}
+.pz-an .dk-btn{align-self:flex-start;margin-top:4px}
+.dk-drb>.dk-btn{align-self:flex-start}
+
+/* products in four boxes */
+.pz-prodg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+.pz-quad .fig{height:420px;flex:none}
+.dk-bub{fill:#7D8898}.dk-bub.q1{fill:var(--c1)}.dk-bub.q2{fill:var(--bad)}.dk-bub.q3{fill:var(--warn)}
+.pz-q{margin:0;font-size:13px;font-weight:600}
+.pz-dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pz-dl div{padding:8px 10px;border-radius:9px;background:var(--panel2)}
+.pz-dl dt{font-size:11.5px;color:var(--ink2)}
+.pz-dl dd{margin:2px 0 0;font-size:15px;font-weight:650}
+
+/* ad groups, stock: rows with a bar */
+.pz-al,.pz-sl{list-style:none;margin:0;padding:0;display:grid;row-gap:4px}
+.pz-al{grid-template-columns:minmax(0,15em) minmax(0,1fr) auto auto}
+.pz-sl{grid-template-columns:minmax(0,9em) minmax(0,1fr) auto auto auto}
+.pz-al>li,.pz-sl>li{grid-column:1/-1;display:grid!important;grid-template-columns:subgrid!important}
+.pz-al li.pz-hd{padding-top:0;padding-bottom:0}.pz-al li.pz-hd small{font-size:11px;font-weight:600;color:var(--mut);text-align:right}
+.pz-al li{align-items:center;column-gap:12px;padding:6px 8px;border-radius:8px;outline:none}
+.pz-al li:hover,.pz-al li:focus-visible,.pz-sl li:hover,.pz-sl li:focus-visible{background:var(--panel2)}
+.pz-an2{display:flex;flex-direction:column;font-size:13px;font-weight:600;line-height:1.3}
+.pz-an2 small{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:550;color:var(--bad)}
+.pz-ab{position:relative;height:12px}
+.pz-ab::before{content:"";position:absolute;left:var(--z0);top:-5px;bottom:-5px;width:1px;background:var(--ink2);opacity:.5}
+.pz-ab i{position:absolute;top:0;bottom:0;border-radius:3px;background:#4F5B6A}
+.pz-al li.neg .pz-ab i{background:var(--bad)}
+.pz-al li b{font-size:13.5px;font-weight:680;min-width:5.5em;text-align:right}
+.pz-al li>small{font-size:12px;color:var(--ink2);min-width:3.4em;text-align:right}
+.pz-sl li{align-items:center;column-gap:12px;padding:6px 8px;border-radius:8px;outline:none}
+.pz-sn{font-size:13px;font-weight:600}
+.pz-sb{position:relative;height:12px;border-radius:3px;background:var(--panel2)}
+.pz-sb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#7D8898}
+.pz-sl li.need .pz-sb i{background:var(--warn)}
+.pz-sb em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);transform:translateX(-1px)}
+.pz-sl li b{font-size:13px;font-weight:650;min-width:4.2em;text-align:right}
+.pz-sl li small{font-size:12px;color:var(--ink2);min-width:6.4em}
+.pz-need{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--warnbg);color:#6A3D00;font-size:11.5px;font-weight:650;white-space:nowrap}
+
+/* who comes back: a grid with its numbers */
+.pz-co,.pz-rg{display:grid;grid-template-columns:max-content repeat(var(--cols),minmax(52px,1fr));gap:3px;align-items:center;overflow-x:auto}
+.pz-co>b,.pz-rg>b{font-size:11.5px;font-weight:550;color:var(--mut);text-align:center}
+.pz-co>b.pz-cn,.pz-rg>b.pz-cn{display:flex;align-items:center;gap:6px;padding-right:8px;font-size:12.5px;font-weight:600;color:var(--ink);text-align:left;white-space:nowrap}
+.pz-cc{display:flex;align-items:center;justify-content:center;height:34px;border-radius:5px;font-style:normal;font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink);
+  background:color-mix(in oklab,var(--seq) calc(var(--k) * 100%),var(--seq0));outline:none}
+.pz-cc.dk{color:#fff}
+.pz-rg .pz-cc{background:color-mix(in oklab,var(--bad) calc(var(--k) * 90%),#FBF3F1)}
+.pz-cc.top{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.pz-say{margin:4px 0 0;font-size:13.5px;line-height:1.5}
+
+/* the eight sources */
+.pz-data .dk-tbl td:first-child .i{margin-right:4px;color:var(--ink2)}
+.pz-data .dk-tbl td small{display:block;font-size:11px;color:var(--warn);white-space:normal}
+.pz-ok{display:inline-block;padding:1px 8px;border-radius:999px;background:#E3F0E6;color:#22593A;font-size:11.5px;font-weight:650}
+
+/* drawers */
+.pz-big{margin:0;font-size:34px;font-weight:700;line-height:1.1}
+.gl-hn{margin:0;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.pz-ex{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.pz-top1{display:flex;align-items:flex-start;gap:8px;margin:0;padding:10px 12px;border-radius:9px;background:var(--warnbg);font-size:13px;font-weight:600;line-height:1.45}
+.pz-top1 .i{color:var(--warn);margin-top:2px}
+.pz-why{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pz-why li{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:12.5px}
+.pz-why i{height:10px;border-radius:3px;background:var(--bad)}
+.pz-guess{margin:0;font-size:13.5px;line-height:1.55}
+.pz-mail{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.pz-mh{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12.5px}
+.pz-mh .pz-mk{width:22px;height:22px}
+.pz-mh span{margin-left:auto;color:var(--mut)}
+.pz-mail h4{margin:0 0 8px;font-size:15px}
+.pz-mail ol{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5}
+.pz-mf{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut)}
+.gl-rpa{display:flex;justify-content:center;margin-top:16px}
+
+/* the tour's line and a notification */
+.pz-cap{position:fixed;left:50%;bottom:14px;z-index:80;width:max-content;max-width:min(660px,calc(100vw - 32px));padding:8px 14px;border-radius:10px;background:rgba(18,26,36,.92);color:#fff;
+  font-size:13.5px;line-height:1.45;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .25s,transform .25s,visibility 0s .25s}
+.pz-cap.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s,transform .25s}
+.pz-push{position:fixed;top:12px;right:12px;z-index:85;width:min(340px,calc(100vw - 24px));display:flex;gap:10px;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
+  box-shadow:0 12px 30px rgba(18,26,36,.18);visibility:hidden;transform:translateY(calc(-100% - 24px));transition:transform .35s cubic-bezier(.3,.7,.2,1),visibility 0s .35s}
+.pz-push.on{visibility:visible;transform:none;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+.pz-push .pz-mk{width:30px;height:30px}
+.pz-push>div{flex:1}
+.pz-pt{display:flex;justify-content:space-between;margin:0;font-size:11.5px;color:var(--mut)}.pz-pt b{color:var(--ink);font-weight:650}
+.pz-pht{margin:2px 0 0;font-size:13px;font-weight:650;line-height:1.35}
+.pz-pb{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink2)}
+
+/* a phone: the sections become tabs, one column */
+@media (max-width:760px){
+  .pz-top{gap:8px 10px;padding:10px 12px}
+  .pz-id{flex:1 1 auto}
+  .pz-top>.sp,.pz-clock{display:none}
+  .pz-per{order:4;font-size:12px}
+  .pz-roles{order:3;width:100%;display:flex}.pz-roles button{flex:1}
+  #pzBWk span{display:none}#pzBWk{width:40px;min-height:40px;padding:0;justify-content:center}
+  .pz-main{display:flex;flex-direction:column}
+  .pz-nav{flex-direction:row;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+  .pz-nav button{flex:none;white-space:nowrap;padding:6px 12px;min-height:36px}
+  .pz-body{flex:1 1 0;padding:12px 12px 0}
+  .pz-kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .pz-kpi{padding:10px 12px}.pz-kv{font-size:21px}
+  .pz-r2,.pz-r3,.pz-prodg{grid-template-columns:minmax(0,1fr)}
+  .pz-r{grid-template-columns:16px minmax(0,1fr) auto;grid-template-rows:auto auto auto;row-gap:2px}
+  .pz-rl{--rh:64px}
+  .pz-rb{grid-column:2/4;grid-row:3;height:9px}
+  .pz-rv{grid-row:1}
+  .pz-rs{grid-column:2/4}
+  .pz-flow{grid-template-columns:minmax(0,1fr)}.pz-arr{display:none}
+  .pz-quad .fig{height:320px}
+  .pz-al,.pz-sl{grid-template-columns:minmax(0,1fr)}
+  .pz-al>li,.pz-sl>li{grid-template-columns:minmax(0,1fr) auto auto!important}
+  .pz-al li.pz-hd{display:none!important}
+  .pz-ab{grid-column:1/-1;grid-row:2}
+  .pz-sb{grid-column:1/-1;grid-row:2}.pz-sl li small{grid-row:1;grid-column:2}.pz-sl li b{grid-row:1;grid-column:3}.pz-need,.pz-sl li>span:last-child{grid-column:1/-1;justify-self:start}
+  .pz-push{left:12px;right:12px;width:auto}
+}
+@media print{.pz,.ag-strip,.dk-back,.gl-rpa,.dk-dr header{display:none!important}.dk-dr{position:static!important;clip-path:none!important;visibility:visible!important;box-shadow:none!important;border:0!important;width:auto!important}html,body{overflow:visible;height:auto}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* one set of line icons for the AI agent samples: 24 px box, drawn with the stroke each sample sets (the mini app set plus the agent parts at the end) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/>',
+  docs: '<path d="M8.5 3.5h7l3.5 3.5v11h-10.5z"/><path d="M15.5 3.5V7H19M5.5 7v13.5h10"/>',
+  upload: '<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v4.5h15V15"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  layers: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
+  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>',
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3-9.6 6.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  chart: '<path d="M4 20.5h16M7 17V11M11.5 17V6.5M16 17v-4"/>',
+  trend: '<path d="M3.5 17.5 9 12l3.5 3.5 8-8"/><path d="M15 7.5h5.5V13"/>',
+  filter: '<path d="M4 5h16l-6.200 7.500v6L10.200 20v-7.500z"/>',
+  quote: '<path d="M5 17.500c2.500-.5 4-2.500 4-5.500V7.500H5v4.500h3M14 17.500c2.500-.5 4-2.500 4-5.500V7.500h-4v4.500h3"/>',
+  book: '<path d="M4.500 5.500c2.500-1 5-1 7.500.5v14c-2.500-1.500-5-1.500-7.500-.5zM19.500 5.500c-2.500-1-5-1-7.500.5v14c2.500-1.500 5-1.500 7.500-.5z"/>',
+  hash: '<path d="M9.500 4 8 20M16 4l-1.500 16M4.500 9h15M4 15h15"/>',
+  hourglass: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 9 5 9 8.500s-9 3.500-9 8.500M16.500 3.500c0 5-9 5-9 8.500s9 3.500 9 8.500"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.500a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  handoff: '<circle cx="8" cy="7.500" r="3"/><path d="M3 19.500c.5-3.500 2.500-5.500 5-5.500 1.500 0 2.800.6 3.700 1.700M14 15.500h7M18 12.500l3 3-3 3"/>',
+  eyeoff: '<path d="M4 4l16 16M10.500 6.200A9.600 9.600 0 0 1 12 6c5 0 8.500 6 8.500 6a15 15 0 0 1-2.800 3.300M6.300 7.800C4.500 9.300 3.500 12 3.500 12s3.500 6 8.500 6c1.300 0 2.500-.3 3.500-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  split: '<path d="M12 20.500V13M12 13 6 7M12 13l6-6M6 7V3.500M18 7V3.500M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500"/>',
+  thumb: '<path d="M7.500 10.500v9h-3v-9zM7.500 10.500 11 3.500c1.500 0 2.500 1 2.500 2.500v3h5c1 0 1.800.9 1.600 1.900l-1.400 7c-.2.9-1 1.600-1.900 1.600H7.500"/>',
+};
+
+'use strict';
+/* The kit under every dashboard sample: words in four languages, the address settings, a tour that plays by itself with a visible finger,
+   number and date formats, and the charts the samples draw (line with a band, ranked bars, heat grid, waterfall, bubbles, sparkline, dial),
+   each with a hover layer, keyboard focus and a table twin. Nothing here asks the network for anything.
+   ?lang=zh|en|ms|th  ?auto=1 (the tour)  ?s=<state> (open on one state)  ?fast=1 (for checks)  ?emb=1 (inside another page: no outer bits) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms', 'th'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms', th: 'th' };
+const LOC = { zh: 'zh-CN', en: 'en-US', ms: 'ms', th: 'th-u-ca-gregory' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = { id: '', lang: 'en', W: {}, acts: {}, langFns: [], timers: [], jumps: {}, done: false, started: false, step: '',
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, auto: Q.get('auto') === '1', emb: Q.get('emb') === '1' };
+AG.quick = AG.fast || AG.calm;
+const T = (k, v) => { let s = (AG.W[AG.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[AG.lang] != null ? o[AG.lang] : o.en));
+const quad = (zh, en, ms, th) => ({ zh, en, ms, th });
+const pad2 = n => String(n).padStart(2, '0');
+const MINUS = '−';
+const num = (n, d = 0) => { const f = Math.abs(n).toFixed(d).split('.'); return (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f[1] ? '.' + f[1] : ''); };
+const money = (n, d = 0) => (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + '$' + num(Math.abs(n), d);
+const cnum = n => new Intl.NumberFormat(LOC[AG.lang], { notation: 'compact', maximumSignificantDigits: 3 }).format(n);
+const cmoney = n => (n < 0 ? MINUS : '') + '$' + cnum(Math.abs(n));
+const pct = (x, d = 1) => num(x * 100, d) + '%';
+const sgn = (x, d = 1) => (x > 0 && +(x * 100).toFixed(d) !== 0 ? '+' : '') + pct(x, d);
+const ppt = (x, d = 1) => (x > 0 ? '+' : '') + num(x * 100, d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : 0;
+const dfmt = (d, o) => new Intl.DateTimeFormat(LOC[AG.lang], o).format(d);
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const day0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+/* a seeded random: the same sample plays the same way every time */
+const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const pois = (r, lam) => { if (lam <= 0) return 0; if (lam > 40) return Math.max(0, Math.round(lam + Math.sqrt(lam) * gauss(r))); let k = 0, p = 1; const L0 = Math.exp(-lam); do { k++; p *= r(); } while (p > L0); return k - 1; };
+/* the quantile of a sorted copy */
+const qtl = (a, q) => { const s = [...a].sort((x, y) => x - y); if (!s.length) return 0; const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+
+AG.on = (n, f) => { AG.acts[n] = f; };
+AG.onLang = f => { AG.langFns.push(f); };
+AG.after = (ms, f) => { const id = setTimeout(f, AG.fast ? ms / 10 : (AG.calm ? Math.min(ms, 60) : ms)); AG.timers.push(id); return id; };
+AG.every = (ms, f) => { const id = setInterval(f, AG.fast ? Math.max(16, ms / 10) : ms); AG.timers.push(id); return id; };
+AG.sleep = ms => new Promise(r => AG.after(ms, r));
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+  const [n, ...rest] = t.dataset.a.split(':'), f = AG.acts[n]; if (!f) return;
+  e.preventDefault(); f(t, rest.join(':'), e);
+});
+AG.setLang = l => {
+  if (!LANGS.includes(l)) return; AG.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  $$('.ag-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const out = $('.ag-out'); if (out) out.innerHTML = T('k.out');
+  AG.langFns.forEach(f => f(l));
+};
+AG.toast = (text, ms = 2400) => {
+  let t = $('.ag-toast'); if (!t) { t = document.createElement('div'); t.className = 'ag-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = fmt(text); t.classList.add('on'); clearTimeout(t._h); t._h = AG.after(ms, () => t.classList.remove('on'));
+};
+
+/* ---------- the tour: a visible finger that really taps ---------- */
+const A = (() => {
+  let f = null;
+  const finger = () => { if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const el = s => typeof s === 'string' ? $(s) : s;
+  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 22)]; };
+  const move = async (e, ms = 520) => {
+    const fi = finger(); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const [x, y] = center(e); fi.classList.add('on');
+    fi.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; fi.style.transform = `translate(${x - 14}px,${y - 14}px)`;
+    await AG.sleep(AG.quick ? 0 : ms + 60);
+  };
+  const press = async () => { const fi = finger(); fi.classList.add('down'); await AG.sleep(140); fi.classList.remove('down'); };
+  return {
+    async tap(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await press(); e.focus && e.focus({ preventScroll: true }); e.click(); await AG.sleep(o.after != null ? o.after : 260); return e; },
+    async point(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await AG.sleep(o.after != null ? o.after : 300); return e; },
+    async hover(s, o = {}) { const e = await A.until(() => el(s), 6000, s); await move(e, o.ms);
+      const r = e.getBoundingClientRect(), x = o.x != null ? r.left + r.width * o.x : r.left + r.width / 2, y = r.top + r.height / 2;
+      e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: y })); await AG.sleep(o.after || 400); return e; },
+    async type(s, text, o = {}) {
+      const e = await A.tap(s, { after: 120 }); e.value = '';
+      const cs = [...text], d = AG.quick ? 0 : 1000 / (o.cps || 16);
+      for (const c of cs) { e.value += c; e.dispatchEvent(new Event('input', { bubbles: true })); if (d) await new Promise(r => setTimeout(r, d * (0.6 + Math.random() * 0.8))); }
+      if (o.enter) e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await AG.sleep(o.after != null ? o.after : 300); return e;
+    },
+    async scroll(s, o = {}) { const e = await A.until(() => el(s), 6000, s); e.scrollIntoView({ behavior: AG.quick ? 'auto' : 'smooth', block: o.block || 'center' }); await AG.sleep(o.after || 500); return e; },
+    wait: ms => AG.sleep(ms),
+    until(fn, ms = 8000, what = '') {
+      return new Promise((res, rej) => { const t0 = performance.now(); const go = () => { let v; try { v = fn(); } catch (x) { v = null; }
+        if (v) { res(v); return; } if (performance.now() - t0 > (AG.fast ? ms * 3 : ms)) { rej(new Error('waited too long for ' + what)); return; }
+        setTimeout(go, 40); }; go(); });
+    },
+    rest() { if (f) f.classList.remove('on'); },
+  };
+})();
+
+/* ---------- the tooltip: one for the page; marks carry data-tip, focus shows the same as hover ---------- */
+const TT = (() => {
+  let t = null;
+  const box = () => { if (!t) { t = document.createElement('div'); t.className = 'dk-tip'; t.setAttribute('role', 'tooltip'); document.body.appendChild(t); } return t; };
+  const show = (html, x, y) => { const b = box(); b.innerHTML = html; b.classList.add('on');
+    const w = b.offsetWidth, h = b.offsetHeight, W = innerWidth, H = innerHeight;
+    let left = x + 14, top = y - h - 12; if (left + w > W - 8) left = x - w - 14; if (left < 8) left = 8; if (top < 8) top = y + 16; if (top + h > H - 8) top = H - h - 8;
+    b.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`; };
+  const hide = () => { if (t) t.classList.remove('on'); };
+  const near = e => e.target.closest && e.target.closest('[data-tip]');
+  document.addEventListener('pointerover', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, e.clientX || r.right, e.clientY || r.top); } });
+  document.addEventListener('pointermove', e => { const m = near(e); if (m) show(m.dataset.tip, e.clientX, e.clientY); });
+  document.addEventListener('pointerout', e => { if (near(e)) hide(); });
+  document.addEventListener('focusin', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, r.left + r.width / 2, r.top); } });
+  document.addEventListener('focusout', e => { if (near(e)) hide(); });
+  addEventListener('scroll', hide, true);
+  return { show, hide };
+})();
+
+/* ---------- charts: SVG drawn at the box's real size, redrawn when the box changes size ---------- */
+const CH = (() => {
+  const live = new Map();       // host -> draw function
+  const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { const f = live.get(e.target); if (f) f(); })) : null;
+  const mount = (host, draw) => { if (!host) return; live.set(host, draw); if (ro) ro.observe(host); draw(); };
+  const unmount = host => { if (!host) return; live.delete(host); if (ro) ro.unobserve(host); };     // the box shows something else now (its table): stop redrawing the chart into it
+  const nice = (lo, hi, n = 4) => {     // round ticks
+    if (hi === lo) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, t = [];
+    for (let v = a; v <= b + step / 2; v += step) t.push(+v.toFixed(10));
+    return t;
+  };
+  const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  /* a line chart: series (2 px), an optional band, a "now" mark, end labels, a crosshair with a tooltip; arrow keys move it */
+  function line(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sp.padL != null ? sp.padL : (sm ? 40 : 52), padR = sp.padR != null ? sp.padR : (sm ? 12 : 64), padT = 10, padB = 24;
+      const xs = sp.x, ys = sp.y, all = [].concat(...sp.series.map(s => s.pts.map(p => p[1])), sp.band ? sp.band.hi.map(p => p[1]).concat(sp.band.lo.map(p => p[1])) : []);
+      const ylo = ys.min != null ? ys.min : Math.min(0, ...all), yhi = ys.max != null ? ys.max : Math.max(...all, ylo + 1);
+      const yt = nice(ylo, yhi, sm ? 3 : 4), y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - xs.min) / (xs.max - xs.min) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(ys.fmt(v))}</text>`; });
+      (xs.ticks || []).forEach((v, i) => { if (sm && i % 2) return; s += `<text class="dk-ax" x="${X(v)}" y="${H - 6}" text-anchor="middle">${esc(xs.fmt(v))}</text>`; });
+      if (sp.band) { const lo = sp.band.lo.map(p => [X(p[0]), Y(p[1])]), hi = sp.band.hi.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-band ${sp.band.cls || ''}" d="${path(hi)}L${lo.slice().reverse().map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z"/>`; }
+      if (sp.now != null) s += `<line class="dk-now" x1="${X(sp.now)}" x2="${X(sp.now)}" y1="${padT}" y2="${H - padB}"/>`;
+      (sp.spans || []).forEach(z => { s += `<rect class="dk-span ${z.cls || ''}" x="${X(z.a)}" y="${padT}" width="${Math.max(1, X(z.b) - X(z.a))}" height="${H - padT - padB}"/>`; });
+      sp.series.forEach(se => { if (!se.pts.length) return; const P = se.pts.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-ln ${se.cls || ''}" d="${path(P)}"${se.dash ? ' stroke-dasharray="4 4"' : ''}/>`;
+        if (se.end !== false) { const e = P[P.length - 1]; s += `<circle class="dk-dot ${se.cls || ''}" cx="${e[0]}" cy="${e[1]}" r="3.5"/>`;
+          if (se.label && !sm) s += `<text class="dk-lab" x="${Math.min(e[0] + 7, W - 4)}" y="${e[1] + 4}"${e[0] + 7 > W - padR + 50 ? ' text-anchor="end"' : ''}>${esc(se.label)}</text>`; } });
+      (sp.marks || []).forEach(m => { s += `<circle class="dk-mark ${m.cls || ''}" cx="${X(m.x)}" cy="${Y(m.y)}" r="5"/>`; });
+      s += `<g class="dk-cross" style="display:none"><line y1="${padT}" y2="${H - padB}"/></g><rect class="dk-hit" x="${padL}" y="${padT}" width="${Math.max(1, W - padL - padR)}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      if (!sp.hover) return;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'), cross = svg.querySelector('.dk-cross'), ln = cross.firstChild;
+      const xsAll = [...new Set([].concat(...sp.series.map(se => se.pts.map(p => p[0]))))].sort((a, b) => a - b);
+      let cur = -1;
+      const at = i => { if (i < 0 || i >= xsAll.length) return; cur = i; const x = xsAll[i], px = X(x); cross.style.display = ''; ln.setAttribute('x1', px); ln.setAttribute('x2', px);
+        const r = svg.getBoundingClientRect(); TT.show(sp.hover(x), r.left + px, r.top + padT + 10); };
+      const near = cx => { const r = svg.getBoundingClientRect(), x = xs.min + (cx - r.left - padL) / (W - padL - padR) * (xs.max - xs.min); let b = 0, d = Infinity; xsAll.forEach((v, i) => { const dd = Math.abs(v - x); if (dd < d) { d = dd; b = i; } }); return b; };
+      hit.addEventListener('pointermove', e => at(near(e.clientX)));
+      hit.addEventListener('pointerleave', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('focus', () => at(cur < 0 ? xsAll.length - 1 : cur));
+      hit.addEventListener('blur', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); at(clamp((cur < 0 ? xsAll.length - 1 : cur) + n, 0, xsAll.length - 1)); } });
+    });
+  }
+  /* ranked bars as HTML rows: name, bar (share of the largest), value, change; a 2 px gap between rows */
+  function bars(host, rows, o = {}) {
+    const max = o.max || Math.max(...rows.map(r => Math.abs(r.v)), 1);
+    host.innerHTML = `<ol class="dk-bars${o.cls ? ' ' + o.cls : ''}">` + rows.map((r, i) => `<li${r.id ? ` data-id="${esc(r.id)}"` : ''}${r.a ? ` data-a="${esc(r.a)}"` : ''} tabindex="0" data-tip="${esc(r.tip || '')}">`
+      + `<span class="dk-bn">${r.sw ? `<i class="dk-sw ${r.sw}"></i>` : ''}${esc(r.name)}</span>`
+      + `<span class="dk-bt"><i class="dk-bb ${r.cls || ''}${r.v < 0 ? ' neg' : ''}" style="width:${(Math.abs(r.v) / max * 100).toFixed(2)}%"></i></span>`
+      + `<b class="dk-bv">${esc(o.fmt ? o.fmt(r.v) : num(r.v))}</b>${r.d != null ? `<span class="dk-bd">${r.d}</span>` : ''}</li>`).join('') + '</ol>';
+  }
+  /* a heat grid as HTML: one hue, light to dark (sequential), a scale under it */
+  function heat(host, sp) {
+    const vals = []; sp.rows.forEach((_, r) => sp.cols.forEach((_, c) => vals.push(sp.v(r, c))));
+    const max = sp.max || Math.max(...vals, 1);
+    host.innerHTML = `<div class="dk-heat" style="--cols:${sp.cols.length}"><span></span>${sp.cols.map((c, i) => `<b class="dk-hc">${i % (sp.every || 1) ? '' : esc(c)}</b>`).join('')}`
+      + sp.rows.map((rn, r) => `<b class="dk-hr">${esc(rn)}</b>` + sp.cols.map((cn, c) => { const v = sp.v(r, c), k = clamp(v / max, 0, 1);
+        return `<i class="dk-hx" tabindex="-1" style="--k:${k.toFixed(3)}" data-tip="${esc(sp.tip(r, c, v))}"></i>`; }).join('')).join('')
+      + `</div><div class="dk-scale"><span>${esc(sp.lo || '0')}</span><i></i><span>${esc(sp.hi || num(max))}</span></div>`;
+  }
+  /* a waterfall: start, the steps that take away or add, the end; each bar from the running total */
+  function waterfall(host, steps, o = {}) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 8 : 12, padR = 8, padT = 22, padB = sm ? 40 : 34, n = steps.length, gap = 2;
+      let run = 0; const segs = steps.map(st => { let a, b; if (st.kind === 'start' || st.kind === 'total') { a = 0; b = st.v; run = st.v; } else { a = run; b = run + st.v; run = b; } return Object.assign({}, st, { a, b }); });
+      const lo = Math.min(0, ...segs.map(s => Math.min(s.a, s.b))), hi = Math.max(...segs.map(s => Math.max(s.a, s.b)));
+      const Y = v => padT + (1 - (v - lo) / (hi - lo || 1)) * (H - padT - padB), bw = (W - padL - padR) / n;
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}"><line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+      segs.forEach((g, i) => { const x = padL + i * bw + gap, w = Math.max(2, bw - gap * 2), y = Math.min(Y(g.a), Y(g.b)), h = Math.max(1.5, Math.abs(Y(g.a) - Y(g.b)));
+        const cls = g.cls || (g.kind === 'start' || g.kind === 'total' ? (g.v < 0 ? 'wf-loss' : 'wf-tot') : g.v < 0 ? 'wf-neg' : 'wf-pos');
+        s += `<rect class="dk-wf ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" tabindex="0" data-tip="${esc(g.tip || (g.name + ' · ' + (o.fmt ? o.fmt(g.v) : num(g.v))))}"/>`;
+        if (i < n - 1 && g.kind !== 'total') s += `<line class="dk-wfl" x1="${x + w}" x2="${x + bw + gap * 2}" y1="${Y(g.b)}" y2="${Y(g.b)}"/>`;
+        s += `<text class="dk-wv" x="${x + w / 2}" y="${y - 6}" text-anchor="middle">${esc(o.short ? o.short(g.v) : (o.fmt ? o.fmt(g.v) : num(g.v)))}</text>`;
+        const nm = sm && g.sname ? g.sname : g.name;
+        s += `<text class="dk-ax dk-wn" x="${x + w / 2}" y="${H - padB + 16}" text-anchor="middle">${esc(nm)}</text>`; });
+      host.innerHTML = s + '</svg>';
+    });
+  }
+  /* bubbles on two axes with quadrant lines; the nearest bubble answers the pointer (no pinpoint targets) */
+  function scatter(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 40 : 52, padR = 14, padT = 12, padB = 30;
+      const xt = nice(sp.x.min, sp.x.max, sm ? 3 : 5), yt = nice(sp.y.min, sp.y.max, 4), x0 = xt[0], x1 = xt[xt.length - 1], y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - x0) / (x1 - x0) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      const rmax = Math.max(...sp.pts.map(p => p.r), 1), R = r => 4 + Math.sqrt(r / rmax) * (sm ? 12 : 18);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(sp.y.fmt(v))}</text>`; });
+      xt.forEach(v => { s += `<text class="dk-ax" x="${X(v)}" y="${H - 10}" text-anchor="middle">${esc(sp.x.fmt(v))}</text>`; });
+      if (sp.q) { s += `<line class="dk-qd" x1="${X(sp.q.x)}" x2="${X(sp.q.x)}" y1="${padT}" y2="${H - padB}"/><line class="dk-qd" x1="${padL}" x2="${W - padR}" y1="${Y(sp.q.y)}" y2="${Y(sp.q.y)}"/>`;
+        const ql = sp.q.labels; s += `<text class="dk-ql" x="${padL + 8}" y="${padT + 14}">${esc(ql[0])}</text><text class="dk-ql" x="${W - padR - 8}" y="${padT + 14}" text-anchor="end">${esc(ql[1])}</text>`
+          + `<text class="dk-ql" x="${padL + 8}" y="${H - padB - 8}">${esc(ql[2])}</text><text class="dk-ql" x="${W - padR - 8}" y="${H - padB - 8}" text-anchor="end">${esc(ql[3])}</text>`; }
+      const P = sp.pts.map(p => ({ p, x: X(p.x), y: Y(p.y), r: R(p.r) })).sort((a, b) => b.r - a.r);
+      P.forEach(q => { s += `<circle class="dk-bub ${q.p.cls || ''}${q.p.on ? ' on' : ''}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" data-id="${esc(q.p.id)}"/>`; });
+      /* labels where they fit: right, left, above or below a bubble, never over another bubble, label or a corner's words; a label that fits nowhere is left to the tooltip */
+      const cx = scatter.cx || (scatter.cx = document.createElement('canvas').getContext('2d')); cx.font = '600 11.5px ' + getComputedStyle(host).fontFamily;
+      const boxes = P.map(q => ({ x0: q.x - q.r, y0: q.y - q.r, x1: q.x + q.r, y1: q.y + q.r }));
+      if (sp.q) sp.q.labels.forEach((t, i) => { const w = cx.measureText(t).width, x0 = i % 2 ? W - padR - 8 - w : padL + 8, y = i < 2 ? padT + 14 : H - padB - 8; boxes.push({ x0, y0: y - 11, x1: x0 + w, y1: y + 3 }); });
+      const clash = a => boxes.some(b => !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1));
+      P.slice().sort((a, b) => (b.p.on ? 1 : 0) - (a.p.on ? 1 : 0) || b.r - a.r).forEach(q => { if (!q.p.lab) return; const w = cx.measureText(q.p.lab).width;
+        for (const [x, y, an] of [[q.x + q.r + 4, q.y + 4, 'start'], [q.x - q.r - 4, q.y + 4, 'end'], [q.x, q.y - q.r - 5, 'middle'], [q.x, q.y + q.r + 13, 'middle']]) {
+          const x0 = an === 'start' ? x : an === 'end' ? x - w : x - w / 2, b = { x0, y0: y - 11, x1: x0 + w, y1: y + 3 };
+          if (b.x0 < 2 || b.x1 > W - 2 || b.y0 < 0 || b.y1 > H - padB || clash(b)) continue;
+          boxes.push(b); s += `<text class="dk-lab" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}">${esc(q.p.lab)}</text>`; break; } });
+      s += `<rect class="dk-hit" x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'); let cur = 0;
+      const show = q => { svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); const b = svg.querySelector(`.dk-bub[data-id="${CSS.escape(q.p.id)}"]`); if (b) b.classList.add('hov');
+        const r = svg.getBoundingClientRect(); TT.show(sp.tip(q.p), r.left + q.x, r.top + q.y - q.r); };
+      hit.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) show(b); else TT.hide(); });
+      hit.addEventListener('pointerleave', () => { TT.hide(); svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); });
+      hit.addEventListener('pointerdown', e => { if (!sp.pick) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) sp.pick(b.p); });
+      const order = [...P].sort((a, b) => a.x - b.x);
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); cur = clamp(cur + n, 0, order.length - 1); show(order[cur]); }
+        if (e.key === 'Enter' && sp.pick) sp.pick(order[cur].p); });
+      hit.addEventListener('focus', () => show(order[cur]));
+      hit.addEventListener('blur', () => TT.hide());
+    });
+  }
+  /* a sparkline as a string: thin line, the last value marked */
+  function spark(vals, o = {}) {
+    const w = o.w || 84, h = o.h || 22, lo = Math.min(...vals), hi = Math.max(...vals), n = vals.length;
+    const P = vals.map((v, i) => [1 + i / Math.max(1, n - 1) * (w - 4), 2 + (1 - (v - lo) / (hi - lo || 1)) * (h - 4)]), e = P[P.length - 1];
+    return `<svg class="dk-spark ${o.cls || ''}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${path(P)}"/><circle cx="${e[0]}" cy="${e[1]}" r="2.2"/></svg>`;
+  }
+  /* a dial: an arc from min to max, the value on it, ticks at the bands */
+  function dial(v, o = {}) {
+    const min = o.min || 0, max = o.max || 100, a0 = -210, a1 = 30, r = 54, cx = 64, cy = 64, A = x => (a0 + (clamp(x, min, max) - min) / (max - min) * (a1 - a0)) * Math.PI / 180;
+    const pt = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)], arc = (x0, x1, rr) => { const p = pt(A(x0), rr), q = pt(A(x1), rr), big = (A(x1) - A(x0)) > Math.PI ? 1 : 0; return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}A${rr} ${rr} 0 ${big} 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
+    const ticks = (o.ticks || [0, 50, 70, 85, 100]).map(t => { const p = pt(A(t), r + 6), q = pt(A(t), r - 6); return `<line class="dl-t" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`; }).join('');
+    return `<svg class="dk-dial" viewBox="0 0 128 100" aria-hidden="true"><path class="dl-bg" d="${arc(min, max, r)}"/><path class="dl-v" d="${arc(min, v, r)}"/>${ticks}</svg>`;
+  }
+  /* a table twin: columns {k, h, n (number), f (format)} */
+  function table(cols, rows, o = {}) {
+    return `<div class="dk-tw" data-scroll-x><table class="dk-tbl"><thead><tr>${cols.map(c => `<th${c.n ? ' class="n"' : ''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>`
+      + rows.map(r => `<tr>${cols.map(c => `<td${c.n ? ' class="n"' : ''}>${c.html ? c.html(r) : esc(c.f ? c.f(r[c.k], r) : r[c.k])}</td>`).join('')}</tr>`).join('') + `</tbody></table></div>`;
+  }
+  return { line, bars, heat, waterfall, scatter, spark, dial, table, nice, mount, unmount };
+})();
+
+/* ---------- the drawer: what a number is made of, a report, a setting ---------- */
+const DR = (() => {
+  let back = null, last = null;
+  const close = () => { const d = $('.dk-dr'); if (d) { d.classList.remove('on'); AG.after(200, () => { const x = $('.dk-dr:not(.on)'); if (x) x.remove(); }); } if (back) back.classList.remove('on'); if (last && last.focus) last.focus({ preventScroll: true }); DR.open_ = ''; };
+  const open = (id, title, html, o = {}) => {
+    $$('.dk-dr').forEach(d => d.remove()); last = document.activeElement;
+    if (!back) { back = document.createElement('div'); back.className = 'dk-back'; back.addEventListener('click', close); document.body.appendChild(back); }
+    const d = document.createElement('aside'); d.className = 'dk-dr' + (o.wide ? ' wide' : ''); d.id = 'dr-' + id; d.tabIndex = -1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+    d.innerHTML = `<header><b>${esc(title)}</b><button type="button" class="dk-x" data-a="drclose" aria-label="${esc(T('k.close'))}">${I('x')}</button></header><div class="dk-drb">${html}</div>`;
+    document.body.appendChild(d); back.classList.add('on'); DR.open_ = id;
+    requestAnimationFrame(() => { d.classList.add('on'); d.focus({ preventScroll: true }); });   // the dialog takes focus; Tab reaches its close button first
+    return d;
+  };
+  AG.on('drclose', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.dk-dr.on')) close(); });
+  return { open, close, open_: '' };
+})();
+
+/* ---------- start ---------- */
+AG.boot = async o => {
+  AG.id = o.id; AG.jumps = o.jumps || {}; AG.end = o.end || (() => AG.done); if (o.selfcheck) AG.selfcheck = o.selfcheck;
+  const pick = Q.get('lang'), nav = (navigator.language || 'en').toLowerCase();
+  AG.lang = LANGS.includes(pick) ? pick : nav.startsWith('zh') ? 'zh' : nav.startsWith('ms') ? 'ms' : nav.startsWith('th') ? 'th' : 'en';
+  document.documentElement.classList.toggle('ag-quick', AG.quick); document.documentElement.classList.toggle('ag-emb', AG.emb);
+  if (!AG.emb) {
+    const strip = document.createElement('div'); strip.className = 'ag-strip';
+    strip.innerHTML = `<p class="ag-out"></p><div class="ag-lang" role="group" aria-label="${esc(T('k.lang'))}">${LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="false">${{ zh: '中文', en: 'EN', ms: 'BM', th: 'ไทย' }[l]}</button>`).join('')}</div>`;
+    $('.ag-lang', strip).addEventListener('click', e => { const b = e.target.closest('button'); if (b) AG.setLang(b.dataset.l); });
+    document.body.appendChild(strip);
+  }
+  AG.setLang(AG.lang);
+  await o.init();
+  const s = Q.get('s');
+  if (s && AG.jumps[s]) { await AG.jumps[s](); AG.step = 's:' + s; }
+  AG.started = true;
+  if (AG.auto && o.tour) {
+    try { await AG.sleep(600); await o.tour(); } catch (err) { console.error('tour stopped: ' + err.message); }
+    A.rest(); AG.done = true;
+  }
+};
+window.AG = AG;
+
+AG.W = {"zh":{"k.out":"数据看板样板 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a> 制作","k.close":"关闭","k.table":"看成表格","k.chart":"看成图","k.how":"这个数怎么来的","k.copy":"复制","k.copied":"已复制","k.formula":"怎么算","k.sources":"从哪来","k.rows":"{n} 行","k.synced":"{t} 更新","k.lang":"语言","app.title":"棱镜 Prism · 哪个渠道真的赚钱","p.brand":"棱镜","p.shop":"织线","p.period":"{a}–{b} · 跟之前 30 天比","p.role":"谁在看","p.r_owner":"老板","p.r_ads":"投放","p.r_wh":"仓库","p.weekly":"周报","p.nav":"看哪一块","p.n_over":"总览","p.n_prod":"产品","p.n_ads":"广告","p.n_stock":"库存","p.n_cust":"回头客","p.n_data":"数据管道","p.k_rev":"营业额","p.k_prof":"真实利润","p.k_ord":"单数","p.k_ret":"这周退货率","p.k_ads":"广告花费","p.k_units":"发出件数","p.k_low":"快卖完的款","p.k_low_v":"{n} 款","p.k_low_s":"补货期内会卖完","p.now":"刚刚","p.growth":"比之前 30 天","p.per100":"每卖 $100","p.margin":"占营业额 {p}","p.usual":"平常 {p}","p.prev":"之前 30 天 {v}","p.ch":"渠道","p.by_rev":"按营业额","p.by_prof":"按真实利润","p.by_ord":"按单数","p.share":"占 {p}","p.per_up":"每卖 $100 赚 {v}","p.per_dn":"每卖 $100 亏 {v}","p.ch_hint":"点一个渠道，看它的钱去了哪里","p.c_own":"自营网店","p.c_pa":"平台 A","p.c_pb":"平台 B","p.c_live":"直播间","p.c_all":"全部渠道","p.wf":"钱去了哪里","p.wf_s":"{c} · 过去 30 天","p.w_gross":"营业额","p.w_ret":"退货","p.w_cogs":"商品成本","p.w_fees":"平台佣金","p.w_ship":"运费和打包","p.w_ads":"广告","p.w_prof":"真实利润","p.ws_gross":"营业额","p.ws_ret":"退货","p.ws_cogs":"成本","p.ws_fees":"佣金","p.ws_ship":"运费","p.ws_ads":"广告","p.ws_prof":"利润","p.pipe":"数据管道","p.clean_t":"清理","p.clean_s":"每一步清理了多少；点开看是哪几行","p.pipe_s":"8 个来源，每 15 分钟拉一次，清理以后才算","p.s_own":"自营网店","p.s_pa":"平台 A","p.s_pb":"平台 B","p.s_live":"直播间","p.s_search":"搜索广告","p.s_social":"社媒广告","p.s_wh":"仓库库存","p.s_lg":"物流","p.cl_dup":"重复的单去掉","p.cl_ref":"退款对回原单","p.cl_cur":"外币换成美元","p.cl_ads":"广告花费归到渠道","p.cl_dup_d":"平台在订单状态变的时候会把同一张单再发一次；按单号只留第一份。","p.cl_ref_d":"这些退款来的时候没有单号，按客人和金额找回原来那张单。","p.cl_cur_d":"自营网店收欧元和英镑；每一单都按下单那天的汇率换成美元。","p.cl_ads_d":"每组广告每天的花费，算到它带来订单的那个渠道上。","p.ex":"例子（前 {n} 个，共 {m} 个）","p.ex_dup":"{id} · {a} 收到，{b} 又收到一次","p.ex_ref":"退款 {v}（{d}）→ {id}","p.ex_cur":"{id} · {x} × {r} = {v}","p.ex_ads":"{g} · {d} · {v} → {c}","p.an":"退货多了","p.an_s":"这周 {a}，平常 {b}（前 4 周）","p.an_u":"平常 {b}（前 4 周）","p.pts":"{v} 个点","p.an_why":"查原因","p.an_t":"这周的退货 · 按款和尺码","p.an_top":"{p} {s} 码：卖了 {n} 件，退回 {b} 件（{r}）","p.an_said":"客人说的原因","p.an_guess":"看起来是尺码表的问题：这一批 {s} 码做小了。别的码、别的款都正常。","p.an_tell":"告诉仓库先停发这一批","p.an_told":"已告诉仓库：{p} {s} 码这一批先停发","p.why_small":"太小","p.why_large":"太大","p.why_quality":"质量","p.why_mind":"不想要了","p.prod":"每个款：在长吗？赚钱吗？","p.prod_s":"横：比之前 30 天多卖多少 · 竖：每卖 $100 真的赚多少 · 圆大小：营业额","p.q1":"赚钱但在变慢","p.q2":"该加码","p.q3":"该停","p.q4":"在长但不赚钱","p.pt_tip":"{p} · 营业额 {v} · 多卖 {g} · 每 $100 {m}","p.pd_q":"它在「{q}」这一格","p.pd_top":"卖得最多的渠道：{c}","p.ads":"每组广告带来的真实利润","p.ads_say":"{n} 组广告扣完所有成本是亏的。回报倍数高不等于赚钱：{g} 回报 {r} 倍，真实利润 {p}。","p.ads_s":"它带来的订单，扣掉成本、佣金、运费、退货和这组广告的花费","p.ad_neg":"花了 {v}，利润是负的","p.ad_tip":"{g} · 花费 {s} · 带来营业额 {v} · 回报 {r} 倍 · 真实利润 {p}","p.t_group":"广告组","p.t_spend":"花费","p.t_roas":"回报倍数","p.t_prof":"真实利润","p.a_s1":"搜索 · 品牌词","p.a_s2":"搜索 · 亚麻衬衫","p.a_s3":"搜索 · 连衣裙","p.a_m1":"社媒 · 新品视频","p.a_m3":"社媒 · 看过没买的人","p.a_m2":"社媒 · 主播合作","p.a_a1":"平台 A · 推广商品","p.a_b1":"平台 B · 推广商品","p.a_b2":"平台 B · 秒杀加推","p.stock":"还够卖几天","p.stock_s":"按最近 14 天卖的速度 · 竖线是补货要等的天数再加两周","p.st_days":"{n} 天","p.st_out":"{d} 卖完","p.st_need":"现在补 {n} 件","p.st_tip":"{p} · 库存 {o} 件 · 一天卖 {r} 件 · 补货要 {l} 天","p.t_prod":"款","p.t_on":"库存","p.t_rate":"一天卖","p.t_days":"够几天","p.t_need":"该补","p.cust":"第一次在哪买的客人，之后还回来几成","p.cust_s":"第一单在 6 到 8 个月前的客人，之后 1 到 6 个月内再买过的比例（同一群人）","p.mo":"{n} 个月","p.cu_tip":"{c} · {m} 内回来 {p}（{b} / {n} 人）","p.cu_say":"自营网店的新客人，3 个月内有 {a} 会再买；平台 B 只有 {b}。","p.data":"8 个来源","p.t_src":"来源","p.t_every":"多久拉一次","p.t_last":"最后一次","p.t_rows":"30 天行数","p.t_state":"状态","p.ev_15":"每 15 分钟","p.ev_h":"每小时","p.ev_d":"每天 06:00","p.ok":"正常","p.ok_note":"{n} 行款号对不上，先放一边等人看","p.wk_t":"织线 · 周报 · {a}–{b}","p.wk_1":"营业额 {v}，比上周{d}；真实利润 {p}（占 {m}）","p.wk_2":"最赚钱：{a}，每卖 $100 赚 {x}","p.wk_3":"在亏钱：{b}，每卖 $100 亏 {y}","p.wk_4":"退货：{p} {s} 码退了 {r}，看起来是这一批做小了","p.wk_5":"现在补货：{list}","p.wk_6":"考虑停掉：{list}","p.wk_sent":"每周一 09:00 发给老板；投放每天 08:00 收到广告日报","p.wk_push":"周报发出去了：营业额 {v}，真实利润 {p}","p.wk_up":"多 {p}","p.wk_dn":"少 {p}","p.wk_print":"打印 / 存成 PDF","p.hid_ads":"投放看得到广告和渠道，看不到成本价；商品成本、每款利润这几块在这里没有。","p.hid_wh":"仓库看库存、发货和退货，看不到钱；营业额、利润、广告这几块在这里没有。","p.say1":"8 个来源自己接进来：网店、两个平台、直播间、两种广告、仓库、物流","p.say2":"先清理：重复的单去掉，退款对回原单，外币换成美元，广告花费归到渠道","p.say3":"按营业额排，{c}第一","p.say4":"扣掉成本、佣金、运费、退货、广告：{c}每卖 $100 亏 {v}","p.say5":"每个款放进四格：该加码、该停，一眼看出来","p.say6":"退货多了，它自己找原因：{p} {s} 码这一批做小了","p.say7":"换成仓库来看：营业额、利润那几块直接没有","p.say8":"星期一 09:00，周报自己发出去","p.note":"样板：品牌、渠道、产品、数字都是编的；拉数、清理、计算、排名、角色、周报都是真算的。真做的时候，接你的网店、平台、广告后台、仓库和物流。","p.i_ls":"亚麻衬衫","p.i_wd":"裹身裙","p.i_wt":"阔腿裤","p.i_kc":"针织开衫","p.i_dj":"牛仔外套","p.i_ps":"百褶裙","p.i_tee":"纯棉 T 恤","p.i_ct":"帆布袋","p.i_ss":"丝巾","p.i_bh":"渔夫帽"},"en":{"k.out":"A sample dashboard with demo content · made by <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a>","k.close":"Close","k.table":"Show as a table","k.chart":"Show as a chart","k.how":"How this number is made","k.copy":"Copy","k.copied":"Copied","k.formula":"The sum","k.sources":"Where it comes from","k.rows":"{n} rows","k.synced":"updated {t}","k.lang":"Language","app.title":"Prism · which channel really makes money","p.brand":"Prism","p.shop":"Loomline","p.period":"{a}–{b} · against the 30 days before","p.role":"Who is looking","p.r_owner":"Owner","p.r_ads":"Ads","p.r_wh":"Warehouse","p.weekly":"Weekly report","p.nav":"Sections","p.n_over":"Overview","p.n_prod":"Products","p.n_ads":"Ads","p.n_stock":"Stock","p.n_cust":"Repeat customers","p.n_data":"Data pipeline","p.k_rev":"Revenue","p.k_prof":"True profit","p.k_ord":"Orders","p.k_ret":"Returns this week","p.k_ads":"Ad spend","p.k_units":"Items shipped","p.k_low":"Styles running low","p.k_low_v":"{n} styles","p.k_low_s":"out before new stock lands","p.now":"now","p.growth":"On the 30 days before","p.per100":"Per $100 sold","p.margin":"{p} of revenue","p.usual":"usually {p}","p.prev":"30 days before {v}","p.ch":"Channels","p.by_rev":"By revenue","p.by_prof":"By true profit","p.by_ord":"By orders","p.share":"{p} of all","p.per_up":"keeps {v} of every $100","p.per_dn":"loses {v} on every $100","p.ch_hint":"Pick a channel to see where its money goes","p.c_own":"Own web shop","p.c_pa":"Marketplace A","p.c_pb":"Marketplace B","p.c_live":"Live stream","p.c_all":"All channels","p.wf":"Where the money goes","p.wf_s":"{c} · last 30 days","p.w_gross":"Revenue","p.w_ret":"Returns","p.w_cogs":"Cost of goods","p.w_fees":"Fees","p.w_ship":"Shipping & packing","p.w_ads":"Ads","p.w_prof":"True profit","p.ws_gross":"Revenue","p.ws_ret":"Returns","p.ws_cogs":"Goods","p.ws_fees":"Fees","p.ws_ship":"Shipping","p.ws_ads":"Ads","p.ws_prof":"Profit","p.pipe":"Data pipeline","p.clean_t":"Cleaning","p.clean_s":"What each step cleaned; open one to see the rows","p.pipe_s":"8 sources pulled every 15 minutes and cleaned before anything is counted","p.s_own":"Own web shop","p.s_pa":"Marketplace A","p.s_pb":"Marketplace B","p.s_live":"Live stream","p.s_search":"Search ads","p.s_social":"Social ads","p.s_wh":"Warehouse stock","p.s_lg":"Carrier","p.cl_dup":"Repeat orders removed","p.cl_ref":"Refunds tied to their orders","p.cl_cur":"Other currencies into US$","p.cl_ads":"Ad spend put on its channel","p.cl_dup_d":"The marketplaces send an order again when its status changes; only the first copy of each order number is kept.","p.cl_ref_d":"These refunds came without an order number; each was matched to its order by customer and amount.","p.cl_cur_d":"The web shop takes euros and pounds; each order is converted at the rate of the day it was placed.","p.cl_ads_d":"Each ad group’s spend, day by day, goes on the channel it brought orders to.","p.ex":"Examples (first {n} of {m})","p.ex_dup":"{id} · arrived {a}, again {b}","p.ex_ref":"refund {v} ({d}) → {id}","p.ex_cur":"{id} · {x} × {r} = {v}","p.ex_ads":"{g} · {d} · {v} → {c}","p.an":"Returns are up","p.an_s":"{a} this week; usually {b} (4 weeks before)","p.an_u":"usually {b} (the 4 weeks before)","p.pts":"{v} pts","p.an_why":"Find out why","p.an_t":"This week’s returns · by style and size","p.an_top":"{p} in {s}: {n} sold, {b} back ({r})","p.an_said":"What customers said","p.an_guess":"It looks like a size-chart problem: this batch of {s} runs small. The other sizes and styles are normal.","p.an_tell":"Tell the warehouse to hold this batch","p.an_told":"Warehouse told: hold the {p} {s} batch","p.why_small":"Too small","p.why_large":"Too large","p.why_quality":"Quality","p.why_mind":"Changed mind","p.prod":"Every style: growing? profitable?","p.prod_s":"Across: growth on the 30 days before · up: true profit on every $100 · size: revenue","p.q1":"Profitable, slowing","p.q2":"Do more","p.q3":"Stop","p.q4":"Growing, not profitable","p.pt_tip":"{p} · revenue {v} · growth {g} · per $100 {m}","p.pd_q":"It sits in “{q}”","p.pd_top":"Sells most on: {c}","p.ads":"True profit each ad group brings","p.ads_say":"{n} ad groups lose money once every cost is in. A high return is not a profit: {g} returns {r}× and its true profit is {p}.","p.ads_s":"the orders it brought, less goods, fees, shipping, returns and what the group cost","p.ad_neg":"Spent {v}; profit is negative","p.ad_tip":"{g} · spend {s} · revenue {v} · return {r}× · true profit {p}","p.t_group":"Ad group","p.t_spend":"Spend","p.t_roas":"Return","p.t_prof":"True profit","p.a_s1":"Search · brand name","p.a_s2":"Search · linen shirts","p.a_s3":"Search · dresses","p.a_m1":"Social · new-season video","p.a_m3":"Social · visitors who did not buy","p.a_m2":"Social · host partnership","p.a_a1":"Marketplace A · sponsored items","p.a_b1":"Marketplace B · sponsored items","p.a_b2":"Marketplace B · flash-sale boost","p.stock":"Days of stock left","p.stock_s":"at the last 14 days’ pace · the mark is the days a reorder takes, plus two weeks","p.st_days":"{n} days","p.st_out":"out on {d}","p.st_need":"reorder {n} now","p.st_tip":"{p} · {o} on hand · {r} a day · a reorder takes {l} days","p.t_prod":"Style","p.t_on":"On hand","p.t_rate":"A day","p.t_days":"Days left","p.t_need":"Reorder","p.cust":"Customers by where they first bought: how many came back","p.cust_s":"customers whose first order was 6 to 8 months ago: the share who ordered again within 1 to 6 months (the same people in every column)","p.mo":"{n} mo","p.cu_tip":"{c} · within {m}: {p} came back ({b} of {n})","p.cu_say":"Of new customers on the own web shop, {a} buy again within 3 months; on Marketplace B only {b}.","p.data":"The eight sources","p.t_src":"Source","p.t_every":"Pulled","p.t_last":"Last","p.t_rows":"Rows, 30 days","p.t_state":"State","p.ev_15":"every 15 min","p.ev_h":"hourly","p.ev_d":"daily 06:00","p.ok":"OK","p.ok_note":"{n} rows with an unknown style code set aside for a person","p.wk_t":"Loomline · weekly · {a}–{b}","p.wk_1":"Revenue {v}, {d} on the week before; true profit {p} ({m})","p.wk_2":"Most profitable: {a}, keeping {x} of every $100","p.wk_3":"Losing money: {b}, losing {y} on every $100","p.wk_4":"Returns: {p} in {s} came back at {r}; this batch looks small","p.wk_5":"Reorder now: {list}","p.wk_6":"Consider pausing: {list}","p.wk_sent":"Goes to the owner every Monday at 09:00; the ads lead gets an ads report daily at 08:00","p.wk_push":"Weekly report sent: revenue {v}, true profit {p}","p.wk_up":"up {p}","p.wk_dn":"down {p}","p.wk_print":"Print / save as PDF","p.hid_ads":"Ads sees ads and channels but no cost prices; cost of goods and profit by style are not on this screen.","p.hid_wh":"Warehouse sees stock, shipping and returns, not money; revenue, profit and ads are not on this screen.","p.say1":"Eight sources come in by themselves: the web shop, two marketplaces, the live stream, two kinds of ads, the warehouse, the carrier","p.say2":"Cleaned first: repeats removed, refunds tied to their orders, other currencies in dollars, ad spend on its channel","p.say3":"By revenue, {c} comes first","p.say4":"After goods, fees, shipping, returns and ads, {c} loses {v} on every $100","p.say5":"Every style goes in one of four boxes: do more, or stop","p.say6":"Returns went up and it finds why: this batch of {p} in {s} runs small","p.say7":"As the warehouse: the revenue and profit parts are simply not there","p.say8":"Monday 09:00: the weekly report goes out by itself","p.note":"Sample: the brand, channels, products and numbers are made up; pulling, cleaning, the sums, the rankings, the roles and the report really run. In the real one we connect your web shop, marketplaces, ad accounts, warehouse and carrier.","p.i_ls":"Linen shirt","p.i_wd":"Wrap dress","p.i_wt":"Wide trousers","p.i_kc":"Knit cardigan","p.i_dj":"Denim jacket","p.i_ps":"Pleated skirt","p.i_tee":"Cotton tee","p.i_ct":"Canvas tote","p.i_ss":"Silk scarf","p.i_bh":"Bucket hat"},"ms":{"k.out":"Contoh papan pemuka dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a>","k.close":"Tutup","k.table":"Tunjuk sebagai jadual","k.chart":"Tunjuk sebagai carta","k.how":"Bagaimana nombor ini dikira","k.copy":"Salin","k.copied":"Disalin","k.formula":"Kiraan","k.sources":"Dari mana","k.rows":"{n} baris","k.synced":"dikemas kini {t}","k.lang":"Bahasa","app.title":"Prism · saluran mana yang benar-benar untung","p.brand":"Prism","p.shop":"Loomline","p.period":"{a}–{b} · berbanding 30 hari sebelumnya","p.role":"Siapa melihat","p.r_owner":"Pemilik","p.r_ads":"Iklan","p.r_wh":"Gudang","p.weekly":"Laporan mingguan","p.nav":"Bahagian","p.n_over":"Gambaran","p.n_prod":"Produk","p.n_ads":"Iklan","p.n_stock":"Stok","p.n_cust":"Pelanggan berulang","p.n_data":"Saluran data","p.k_rev":"Hasil jualan","p.k_prof":"Untung sebenar","p.k_ord":"Pesanan","p.k_ret":"Pulangan minggu ini","p.k_ads":"Belanja iklan","p.k_units":"Item dihantar","p.k_low":"Gaya hampir habis","p.k_low_v":"{n} gaya","p.k_low_s":"habis sebelum stok baharu tiba","p.now":"kini","p.growth":"Berbanding 30 hari sebelumnya","p.per100":"Setiap $100 dijual","p.margin":"{p} daripada hasil","p.usual":"biasanya {p}","p.prev":"30 hari sebelumnya {v}","p.ch":"Saluran","p.by_rev":"Ikut hasil","p.by_prof":"Ikut untung sebenar","p.by_ord":"Ikut pesanan","p.share":"{p} daripada semua","p.per_up":"untung {v} bagi setiap $100","p.per_dn":"rugi {v} bagi setiap $100","p.ch_hint":"Pilih saluran untuk lihat ke mana wangnya pergi","p.c_own":"Kedai web sendiri","p.c_pa":"Platform A","p.c_pb":"Platform B","p.c_live":"Siaran langsung","p.c_all":"Semua saluran","p.wf":"Ke mana wang pergi","p.wf_s":"{c} · 30 hari lepas","p.w_gross":"Hasil","p.w_ret":"Pulangan","p.w_cogs":"Kos barang","p.w_fees":"Yuran","p.w_ship":"Penghantaran & bungkus","p.w_ads":"Iklan","p.w_prof":"Untung sebenar","p.ws_gross":"Hasil","p.ws_ret":"Pulang","p.ws_cogs":"Kos","p.ws_fees":"Yuran","p.ws_ship":"Hantar","p.ws_ads":"Iklan","p.ws_prof":"Untung","p.pipe":"Saluran data","p.clean_t":"Pembersihan","p.clean_s":"Apa yang dibersihkan setiap langkah; buka untuk lihat barisnya","p.pipe_s":"8 sumber ditarik setiap 15 minit dan dibersihkan sebelum dikira","p.s_own":"Kedai web","p.s_pa":"Platform A","p.s_pb":"Platform B","p.s_live":"Siaran langsung","p.s_search":"Iklan carian","p.s_social":"Iklan sosial","p.s_wh":"Stok gudang","p.s_lg":"Kurier","p.cl_dup":"Pesanan berulang dibuang","p.cl_ref":"Bayaran balik dipadankan","p.cl_cur":"Mata wang lain ke US$","p.cl_ads":"Belanja iklan ke salurannya","p.cl_dup_d":"Platform menghantar pesanan sekali lagi apabila statusnya berubah; hanya salinan pertama setiap nombor pesanan disimpan.","p.cl_ref_d":"Bayaran balik ini datang tanpa nombor pesanan; setiap satu dipadankan ikut pelanggan dan jumlah.","p.cl_cur_d":"Kedai web menerima euro dan paun; setiap pesanan ditukar pada kadar hari ia dibuat.","p.cl_ads_d":"Belanja setiap kumpulan iklan, hari demi hari, dikira pada saluran yang ia bawa pesanan.","p.ex":"Contoh ({n} pertama daripada {m})","p.ex_dup":"{id} · tiba {a}, sekali lagi {b}","p.ex_ref":"bayaran balik {v} ({d}) → {id}","p.ex_cur":"{id} · {x} × {r} = {v}","p.ex_ads":"{g} · {d} · {v} → {c}","p.an":"Pulangan meningkat","p.an_s":"{a} minggu ini; biasanya {b} (4 minggu sebelumnya)","p.an_u":"biasanya {b} (4 minggu sebelumnya)","p.pts":"{v} mata","p.an_why":"Cari sebab","p.an_t":"Pulangan minggu ini · ikut gaya dan saiz","p.an_top":"{p} saiz {s}: {n} dijual, {b} dipulangkan ({r})","p.an_said":"Kata pelanggan","p.an_guess":"Nampaknya masalah carta saiz: kelompok saiz {s} ini lebih kecil. Saiz dan gaya lain normal.","p.an_tell":"Beritahu gudang tahan kelompok ini","p.an_told":"Gudang dimaklumkan: tahan kelompok {p} {s}","p.why_small":"Terlalu kecil","p.why_large":"Terlalu besar","p.why_quality":"Kualiti","p.why_mind":"Ubah fikiran","p.prod":"Setiap gaya: berkembang? untung?","p.prod_s":"Melintang: pertumbuhan berbanding 30 hari sebelumnya · menegak: untung sebenar setiap $100 · saiz: hasil","p.q1":"Untung, semakin perlahan","p.q2":"Tambah lagi","p.q3":"Hentikan","p.q4":"Berkembang, tidak untung","p.pt_tip":"{p} · hasil {v} · pertumbuhan {g} · setiap $100 {m}","p.pd_q":"Ia dalam “{q}”","p.pd_top":"Paling banyak dijual di: {c}","p.ads":"Untung sebenar setiap kumpulan iklan","p.ads_say":"{n} kumpulan iklan rugi selepas semua kos diambil kira. Pulangan tinggi bukan untung: {g} memberi pulangan {r}× dan untung sebenarnya {p}.","p.ads_s":"pesanan yang dibawa, tolak kos barang, yuran, penghantaran, pulangan dan kos kumpulan itu","p.ad_neg":"Belanja {v}; untung negatif","p.ad_tip":"{g} · belanja {s} · hasil {v} · pulangan {r}× · untung sebenar {p}","p.t_group":"Kumpulan iklan","p.t_spend":"Belanja","p.t_roas":"Pulangan","p.t_prof":"Untung sebenar","p.a_s1":"Carian · nama jenama","p.a_s2":"Carian · kemeja linen","p.a_s3":"Carian · gaun","p.a_m1":"Sosial · video musim baharu","p.a_m3":"Sosial · pelawat yang tidak membeli","p.a_m2":"Sosial · kerjasama hos","p.a_a1":"Platform A · item ditaja","p.a_b1":"Platform B · item ditaja","p.a_b2":"Platform B · rangsangan jualan kilat","p.stock":"Hari stok yang tinggal","p.stock_s":"pada rentak 14 hari lepas · tanda ialah hari tempahan semula ambil, tambah dua minggu","p.st_days":"{n} hari","p.st_out":"habis {d}","p.st_need":"tempah {n} sekarang","p.st_tip":"{p} · {o} dalam stok · {r} sehari · tempahan semula {l} hari","p.t_prod":"Gaya","p.t_on":"Dalam stok","p.t_rate":"Sehari","p.t_days":"Hari tinggal","p.t_need":"Tempah","p.cust":"Pelanggan ikut tempat pertama membeli: berapa yang kembali","p.cust_s":"pelanggan yang pesanan pertamanya 6 hingga 8 bulan lalu: bahagian yang membeli semula dalam 1 hingga 6 bulan (orang yang sama dalam setiap lajur)","p.mo":"{n} bln","p.cu_tip":"{c} · dalam {m}: {p} kembali ({b} daripada {n})","p.cu_say":"Daripada pelanggan baharu kedai web sendiri, {a} membeli semula dalam 3 bulan; di Platform B hanya {b}.","p.data":"Lapan sumber","p.t_src":"Sumber","p.t_every":"Ditarik","p.t_last":"Terakhir","p.t_rows":"Baris, 30 hari","p.t_state":"Keadaan","p.ev_15":"setiap 15 min","p.ev_h":"setiap jam","p.ev_d":"setiap hari 06:00","p.ok":"OK","p.ok_note":"{n} baris dengan kod gaya tidak dikenali diketepikan","p.wk_t":"Loomline · mingguan · {a}–{b}","p.wk_1":"Hasil {v}, {d} berbanding minggu sebelumnya; untung sebenar {p} ({m})","p.wk_2":"Paling untung: {a}, untung {x} setiap $100","p.wk_3":"Rugi: {b}, rugi {y} setiap $100","p.wk_4":"Pulangan: {p} saiz {s} dipulangkan {r}; kelompok ini nampak kecil","p.wk_5":"Tempah sekarang: {list}","p.wk_6":"Pertimbang hentikan: {list}","p.wk_sent":"Dihantar kepada pemilik setiap Isnin 09:00; ketua iklan terima laporan iklan setiap hari 08:00","p.wk_push":"Laporan mingguan dihantar: hasil {v}, untung sebenar {p}","p.wk_up":"naik {p}","p.wk_dn":"turun {p}","p.wk_print":"Cetak / simpan sebagai PDF","p.hid_ads":"Iklan melihat iklan dan saluran tetapi tiada harga kos; kos barang dan untung ikut gaya tiada di skrin ini.","p.hid_wh":"Gudang melihat stok, penghantaran dan pulangan, bukan wang; hasil, untung dan iklan tiada di skrin ini.","p.say1":"Lapan sumber masuk sendiri: kedai web, dua platform, siaran langsung, dua jenis iklan, gudang, kurier","p.say2":"Dibersihkan dahulu: pendua dibuang, bayaran balik dipadankan, mata wang lain ke dolar, belanja iklan ke salurannya","p.say3":"Ikut hasil, {c} di tempat pertama","p.say4":"Selepas kos barang, yuran, penghantaran, pulangan dan iklan, {c} rugi {v} setiap $100","p.say5":"Setiap gaya masuk salah satu daripada empat kotak: tambah, atau hentikan","p.say6":"Pulangan naik dan ia mencari sebabnya: kelompok {p} saiz {s} ini kecil","p.say7":"Sebagai gudang: bahagian hasil dan untung memang tiada","p.say8":"Isnin 09:00: laporan mingguan dihantar sendiri","p.note":"Contoh: jenama, saluran, produk dan nombor adalah rekaan; penarikan data, pembersihan, kiraan, kedudukan, peranan dan laporan benar-benar berjalan. Dalam versi sebenar, kami sambungkan kedai web, platform, akaun iklan, gudang dan kurier anda.","p.i_ls":"Kemeja linen","p.i_wd":"Gaun balut","p.i_wt":"Seluar lebar","p.i_kc":"Kardigan kait","p.i_dj":"Jaket denim","p.i_ps":"Skirt lipat","p.i_tee":"Baju-T kapas","p.i_ct":"Beg kanvas","p.i_ss":"Skarf sutera","p.i_bh":"Topi baldi"},"th":{"k.out":"แดชบอร์ดตัวอย่าง ข้อมูลใช้สาธิต · สร้างโดย <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a>","k.close":"ปิด","k.table":"ดูเป็นตาราง","k.chart":"ดูเป็นกราฟ","k.how":"ตัวเลขนี้มาจากไหน","k.copy":"คัดลอก","k.copied":"คัดลอกแล้ว","k.formula":"วิธีคิด","k.sources":"มาจากไหน","k.rows":"{n} แถว","k.synced":"อัปเดต {t}","k.lang":"ภาษา","app.title":"Prism · ช่องทางไหนได้กำไรจริง","p.brand":"Prism","p.shop":"Loomline","p.period":"{a}–{b} · เทียบกับ 30 วันก่อนหน้า","p.role":"ใครกำลังดู","p.r_owner":"เจ้าของ","p.r_ads":"โฆษณา","p.r_wh":"คลังสินค้า","p.weekly":"รายงานประจำสัปดาห์","p.nav":"หมวด","p.n_over":"ภาพรวม","p.n_prod":"สินค้า","p.n_ads":"โฆษณา","p.n_stock":"สต็อก","p.n_cust":"ลูกค้าซื้อซ้ำ","p.n_data":"ท่อข้อมูล","p.k_rev":"ยอดขาย","p.k_prof":"กำไรจริง","p.k_ord":"ออเดอร์","p.k_ret":"อัตราคืนสินค้าสัปดาห์นี้","p.k_ads":"ค่าโฆษณา","p.k_units":"ชิ้นที่ส่งออก","p.k_low":"แบบที่ใกล้หมด","p.k_low_v":"{n} แบบ","p.k_low_s":"จะหมดก่อนของใหม่มาถึง","p.now":"ตอนนี้","p.growth":"เทียบ 30 วันก่อน","p.per100":"ต่อยอดขาย $100","p.margin":"{p} ของยอดขาย","p.usual":"ปกติ {p}","p.prev":"30 วันก่อน {v}","p.ch":"ช่องทาง","p.by_rev":"ตามยอดขาย","p.by_prof":"ตามกำไรจริง","p.by_ord":"ตามออเดอร์","p.share":"{p} ของทั้งหมด","p.per_up":"ได้กำไร {v} ทุกยอด $100","p.per_dn":"ขาดทุน {v} ทุกยอด $100","p.ch_hint":"เลือกช่องทางเพื่อดูว่าเงินไปไหน","p.c_own":"เว็บช็อปของแบรนด์","p.c_pa":"มาร์เก็ตเพลส A","p.c_pb":"มาร์เก็ตเพลส B","p.c_live":"ไลฟ์สด","p.c_all":"ทุกช่องทาง","p.wf":"เงินไปไหน","p.wf_s":"{c} · 30 วันที่ผ่านมา","p.w_gross":"ยอดขาย","p.w_ret":"คืนสินค้า","p.w_cogs":"ต้นทุนสินค้า","p.w_fees":"ค่าธรรมเนียม","p.w_ship":"ค่าส่งและแพ็ก","p.w_ads":"โฆษณา","p.w_prof":"กำไรจริง","p.ws_gross":"ยอดขาย","p.ws_ret":"คืน","p.ws_cogs":"ต้นทุน","p.ws_fees":"ค่าธรรม.","p.ws_ship":"ค่าส่ง","p.ws_ads":"โฆษณา","p.ws_prof":"กำไร","p.pipe":"ท่อข้อมูล","p.clean_t":"การทำความสะอาด","p.clean_s":"แต่ละขั้นทำความสะอาดอะไรไป กดเพื่อดูแถว","p.pipe_s":"8 แหล่ง ดึงทุก 15 นาที และทำความสะอาดก่อนนับ","p.s_own":"เว็บช็อป","p.s_pa":"มาร์เก็ตเพลส A","p.s_pb":"มาร์เก็ตเพลส B","p.s_live":"ไลฟ์สด","p.s_search":"โฆษณาค้นหา","p.s_social":"โฆษณาโซเชียล","p.s_wh":"สต็อกคลัง","p.s_lg":"ขนส่ง","p.cl_dup":"ตัดออเดอร์ซ้ำ","p.cl_ref":"ผูกการคืนเงินกับออเดอร์","p.cl_cur":"แปลงสกุลอื่นเป็น US$","p.cl_ads":"ใส่ค่าโฆษณาให้ช่องทาง","p.cl_dup_d":"มาร์เก็ตเพลสส่งออเดอร์ซ้ำเมื่อสถานะเปลี่ยน เก็บไว้เฉพาะชุดแรกของแต่ละเลขออเดอร์","p.cl_ref_d":"การคืนเงินเหล่านี้มาโดยไม่มีเลขออเดอร์ จับคู่กลับด้วยลูกค้าและยอดเงิน","p.cl_cur_d":"เว็บช็อปรับยูโรและปอนด์ แต่ละออเดอร์แปลงด้วยอัตราของวันที่สั่ง","p.cl_ads_d":"ค่าโฆษณาแต่ละกลุ่มรายวัน ใส่ให้ช่องทางที่มันพาออเดอร์มา","p.ex":"ตัวอย่าง ({n} แรกจาก {m})","p.ex_dup":"{id} · มา {a} และมาอีกครั้ง {b}","p.ex_ref":"คืนเงิน {v} ({d}) → {id}","p.ex_cur":"{id} · {x} × {r} = {v}","p.ex_ads":"{g} · {d} · {v} → {c}","p.an":"คืนสินค้าเพิ่มขึ้น","p.an_s":"สัปดาห์นี้ {a} ปกติ {b} (4 สัปดาห์ก่อน)","p.an_u":"ปกติ {b} (4 สัปดาห์ก่อน)","p.pts":"{v} จุด","p.an_why":"หาสาเหตุ","p.an_t":"คืนสินค้าสัปดาห์นี้ · ตามแบบและไซซ์","p.an_top":"{p} ไซซ์ {s}: ขาย {n} ชิ้น คืน {b} ชิ้น ({r})","p.an_said":"เหตุผลที่ลูกค้าบอก","p.an_guess":"ดูเหมือนเป็นปัญหาตารางไซซ์: ล็อตไซซ์ {s} นี้ตัดเล็กไป ไซซ์และแบบอื่นปกติ","p.an_tell":"แจ้งคลังให้พักล็อตนี้","p.an_told":"แจ้งคลังแล้ว: พักล็อต {p} ไซซ์ {s}","p.why_small":"เล็กไป","p.why_large":"ใหญ่ไป","p.why_quality":"คุณภาพ","p.why_mind":"เปลี่ยนใจ","p.prod":"ทุกแบบ: กำลังโต? ได้กำไร?","p.prod_s":"แนวนอน: โตขึ้นเทียบ 30 วันก่อน · แนวตั้ง: กำไรจริงต่อ $100 · ขนาด: ยอดขาย","p.q1":"ได้กำไร แต่ช้าลง","p.q2":"ควรเพิ่ม","p.q3":"ควรหยุด","p.q4":"โต แต่ไม่ได้กำไร","p.pt_tip":"{p} · ยอดขาย {v} · โต {g} · ต่อ $100 {m}","p.pd_q":"อยู่ในช่อง “{q}”","p.pd_top":"ขายมากที่สุดที่: {c}","p.ads":"กำไรจริงที่โฆษณาแต่ละกลุ่มนำมา","p.ads_say":"โฆษณา {n} กลุ่มขาดทุนเมื่อนับทุกต้นทุน ผลตอบแทนสูงไม่ได้แปลว่ากำไร: {g} ผลตอบแทน {r} เท่า แต่กำไรจริง {p}","p.ads_s":"ออเดอร์ที่พามา หักต้นทุน ค่าธรรมเนียม ค่าส่ง การคืน และค่าโฆษณากลุ่มนั้น","p.ad_neg":"ใช้ไป {v} กำไรติดลบ","p.ad_tip":"{g} · ค่าใช้จ่าย {s} · ยอดขาย {v} · ผลตอบแทน {r} เท่า · กำไรจริง {p}","p.t_group":"กลุ่มโฆษณา","p.t_spend":"ค่าใช้จ่าย","p.t_roas":"ผลตอบแทน","p.t_prof":"กำไรจริง","p.a_s1":"ค้นหา · ชื่อแบรนด์","p.a_s2":"ค้นหา · เชิ้ตลินิน","p.a_s3":"ค้นหา · เดรส","p.a_m1":"โซเชียล · วิดีโอคอลเลกชันใหม่","p.a_m3":"โซเชียล · คนที่ดูแต่ไม่ซื้อ","p.a_m2":"โซเชียล · ร่วมกับโฮสต์","p.a_a1":"มาร์เก็ตเพลส A · สินค้าโปรโมต","p.a_b1":"มาร์เก็ตเพลส B · สินค้าโปรโมต","p.a_b2":"มาร์เก็ตเพลส B · ดันแฟลชเซล","p.stock":"สต็อกพอขายอีกกี่วัน","p.stock_s":"ตามความเร็ว 14 วันที่ผ่านมา · ขีดคือวันที่รอของ บวกสองสัปดาห์","p.st_days":"{n} วัน","p.st_out":"หมด {d}","p.st_need":"สั่งเพิ่ม {n} ชิ้นตอนนี้","p.st_tip":"{p} · คงเหลือ {o} ชิ้น · ขายวันละ {r} ชิ้น · รอของ {l} วัน","p.t_prod":"แบบ","p.t_on":"คงเหลือ","p.t_rate":"ต่อวัน","p.t_days":"พอกี่วัน","p.t_need":"สั่งเพิ่ม","p.cust":"ลูกค้าตามช่องทางที่ซื้อครั้งแรก: กลับมาซื้ออีกกี่คน","p.cust_s":"ลูกค้าที่ซื้อครั้งแรกเมื่อ 6 ถึง 8 เดือนก่อน: สัดส่วนที่ซื้ออีกภายใน 1 ถึง 6 เดือน (กลุ่มเดียวกันทุกคอลัมน์)","p.mo":"{n} เดือน","p.cu_tip":"{c} · ภายใน {m}: กลับมา {p} ({b} จาก {n} คน)","p.cu_say":"ลูกค้าใหม่ของเว็บช็อปแบรนด์ {a} กลับมาซื้อภายใน 3 เดือน ส่วนมาร์เก็ตเพลส B มีแค่ {b}","p.data":"แหล่งข้อมูล 8 แหล่ง","p.t_src":"แหล่ง","p.t_every":"ดึงทุก","p.t_last":"ล่าสุด","p.t_rows":"แถว 30 วัน","p.t_state":"สถานะ","p.ev_15":"ทุก 15 นาที","p.ev_h":"ทุกชั่วโมง","p.ev_d":"ทุกวัน 06:00","p.ok":"ปกติ","p.ok_note":"{n} แถวที่รหัสแบบไม่ตรง แยกไว้ให้คนตรวจ","p.wk_t":"Loomline · รายสัปดาห์ · {a}–{b}","p.wk_1":"ยอดขาย {v} {d} เทียบสัปดาห์ก่อน กำไรจริง {p} ({m})","p.wk_2":"กำไรมากสุด: {a} ได้ {x} ทุก $100","p.wk_3":"ขาดทุน: {b} ขาดทุน {y} ทุก $100","p.wk_4":"คืนสินค้า: {p} ไซซ์ {s} คืน {r} ล็อตนี้ดูเล็กไป","p.wk_5":"สั่งเพิ่มตอนนี้: {list}","p.wk_6":"พิจารณาหยุด: {list}","p.wk_sent":"ส่งให้เจ้าของทุกวันจันทร์ 09:00 หัวหน้าโฆษณาได้รายงานโฆษณาทุกวัน 08:00","p.wk_push":"ส่งรายงานประจำสัปดาห์แล้ว: ยอดขาย {v} กำไรจริง {p}","p.wk_up":"เพิ่ม {p}","p.wk_dn":"ลด {p}","p.wk_print":"พิมพ์ / บันทึกเป็น PDF","p.hid_ads":"ฝ่ายโฆษณาเห็นโฆษณาและช่องทาง แต่ไม่เห็นราคาทุน ต้นทุนสินค้าและกำไรรายแบบไม่อยู่บนหน้าจอนี้","p.hid_wh":"คลังเห็นสต็อก การส่ง และการคืน ไม่เห็นตัวเงิน ยอดขาย กำไร และโฆษณาไม่อยู่บนหน้าจอนี้","p.say1":"แหล่งข้อมูล 8 แหล่งเข้ามาเอง: เว็บช็อป สองมาร์เก็ตเพลส ไลฟ์สด โฆษณาสองแบบ คลังสินค้า และขนส่ง","p.say2":"ทำความสะอาดก่อน: ตัดออเดอร์ซ้ำ ผูกการคืนเงิน แปลงสกุลเงิน ใส่ค่าโฆษณาให้ช่องทาง","p.say3":"ตามยอดขาย {c} มาเป็นอันดับหนึ่ง","p.say4":"หักต้นทุน ค่าธรรมเนียม ค่าส่ง การคืน และโฆษณาแล้ว {c} ขาดทุน {v} ทุก $100","p.say5":"ทุกแบบอยู่ในหนึ่งในสี่ช่อง: ควรเพิ่ม หรือควรหยุด","p.say6":"คืนสินค้าเพิ่มขึ้น แล้วมันหาสาเหตุเอง: ล็อต {p} ไซซ์ {s} นี้ตัดเล็กไป","p.say7":"ในมุมของคลัง: ส่วนยอดขายและกำไรไม่มีเลย","p.say8":"วันจันทร์ 09:00 รายงานประจำสัปดาห์ส่งออกไปเอง","p.note":"ตัวอย่าง: แบรนด์ ช่องทาง สินค้า และตัวเลขเป็นของสมมติ ส่วนการดึงข้อมูล การทำความสะอาด การคำนวณ การจัดอันดับ มุมมองของแต่ละฝ่าย และรายงานทำงานจริง ตอนทำจริงเราเชื่อมกับเว็บช็อป มาร์เก็ตเพลส บัญชีโฆษณา คลังสินค้า และขนส่งของคุณ","p.i_ls":"เชิ้ตลินิน","p.i_wd":"เดรสป้าย","p.i_wt":"กางเกงขากว้าง","p.i_kc":"คาร์ดิแกนถัก","p.i_dj":"แจ็กเก็ตยีนส์","p.i_ps":"กระโปรงพลีท","p.i_tee":"เสื้อยืดคอตตอน","p.i_ct":"กระเป๋าผ้า","p.i_ss":"ผ้าพันคอไหม","p.i_bh":"หมวกบักเก็ต"}};
+'use strict';
+/* Prism's data and sums. A clothing brand sells through its own web shop, two marketplaces and a live-stream shop, buys search, social and
+   marketplace ads, and ships from one warehouse. 180 days of customers and orders come from one seed; eight feeds carry them the way the real ones
+   would: the marketplaces send an order again when its status changes, some refunds arrive without an order number, the web shop takes three
+   currencies, the ad accounts report spend by group and day, the warehouse a stock count, the carrier every parcel. The cleaning step and every
+   number after it (revenue, the true profit of each channel, product and ad group, days of stock, the returns, who comes back) are worked out here
+   from those rows. The calendar is fixed: it is Monday 30 November 2026, 09:00, and the window is the 30 days to last night. */
+const P = { today: new Date(2026, 10, 30), now: 9 * 60, span: 240, win: 30, seed: 11, ret: 6.5, pack: 3 };
+const CHS = ['own', 'pa', 'pb', 'live'];
+const CHP = {   // orders a day from new customers, price paid against list, fee on what is kept, shipping a parcel, how often an item comes back, who buys again
+  own: { nw: 12, price: .92, fee: .03, ship: 6.5, ret: .024, rep: .38, back: .55 },
+  pa: { nw: 31, price: .8, fee: .15, ship: 5.5, ret: .03, rep: .22, back: .3 },
+  pb: { nw: 49, price: .72, fee: .18, ship: 9, ret: .058, rep: .1, back: .2 },
+  live: { nw: 14, price: .82, fee: .12, ship: 6.5, ret: .045, rep: .2, back: .35 },
+};
+const SKU = [   // list price, unit cost (landed), sizes, how much each channel sells of it
+  { k: 'ls', p: 68, c: 24, sz: 1, w: { own: 9, pa: 7, pb: 6, live: 6 } }, { k: 'wd', p: 89, c: 32, sz: 1, w: { own: 8, pa: 6, pb: 5, live: 10 } },
+  { k: 'wt', p: 74, c: 27, sz: 1, w: { own: 6, pa: 6, pb: 5, live: 4 } }, { k: 'kc', p: 96, c: 37, sz: 1, w: { own: 5, pa: 4, pb: 3, live: 4 } },
+  { k: 'dj', p: 118, c: 43, sz: 1, w: { own: 4, pa: 4, pb: 2, live: 2 } }, { k: 'ps', p: 64, c: 22, sz: 1, w: { own: 5, pa: 5, pb: 5, live: 5 } },
+  { k: 'tee', p: 29, c: 10.5, sz: 1, w: { own: 6, pa: 9, pb: 14, live: 6 } }, { k: 'ct', p: 38, c: 13, sz: 0, w: { own: 4, pa: 5, pb: 7, live: 3 } },
+  { k: 'ss', p: 45, c: 15, sz: 0, w: { own: 3, pa: 3, pb: 3, live: 4 } }, { k: 'bh', p: 34, c: 12, sz: 0, w: { own: 2, pa: 4, pb: 9, live: 2 } },
+];
+const SKI = Object.fromEntries(SKU.map((s, i) => [s.k, i]));
+const SIZES = ['XS', 'S', 'M', 'L', 'XL'], SZW = [.08, .26, .34, .22, .1];
+const CUR = { USD: 1, EUR: 1.09, GBP: 1.27 };                       // US$ per unit, the base rate; each day moves a little
+const ADG = [   // ad groups: where the spend goes, the channel it brings orders to, spend a day, how many of that channel's orders it brings
+  { k: 's1', src: 'search', ch: 'own', sp: 110, sh: .21 }, { k: 's2', src: 'search', ch: 'own', sp: 160, sh: .13 }, { k: 's3', src: 'search', ch: 'own', sp: 130, sh: .12 },
+  { k: 'm1', src: 'social', ch: 'own', sp: 160, sh: .04 }, { k: 'm3', src: 'social', ch: 'own', sp: 140, sh: .13 }, { k: 'm2', src: 'social', ch: 'live', sp: 300, sh: .5 },
+  { k: 'a1', src: 'paads', ch: 'pa', sp: 370, sh: .34 }, { k: 'b1', src: 'pbads', ch: 'pb', sp: 220, sh: .2 }, { k: 'b2', src: 'pbads', ch: 'pb', sp: 130, sh: .05 },
+];
+const ADSRC = ['search', 'social', 'paads', 'pbads'];
+const WHY = ['small', 'large', 'quality', 'mind'];
+const day = d => addD(P.today, d);
+const pickW = (r, ks, w) => { let t = r() * sum(ks.map(w)); for (const k of ks) { t -= w(k); if (t <= 0) return k; } return ks[ks.length - 1]; };
+
+/* 180 days: new customers each day on each channel, their later orders, every item, what came back and why, the ad that brought it */
+function generate() {
+  const r = rng(P.seed * 7919 + 17), orders = [], cust = [], sched = {};
+  const rate = {}; for (let d = -P.span; d <= 0; d++) { rate[d] = { USD: 1 }; for (const c of ['EUR', 'GBP']) rate[d][c] = +(CUR[c] * (1 + .012 * Math.sin((d + 40) / 9) + .004 * gauss(r))).toFixed(4); }
+  let oid = 0;
+  const mk = (d, ch, cu) => {
+    const C = CHP[ch], dow = [1.18, .9, .92, .95, 1, 1.12, 1.3][day(d).getDay()], promo = ch === 'pb' && day(d).getDate() % 15 === 11 ? 1.25 : 1;
+    const n = 1 + (r() < .3) + (r() < .08), items = [];
+    for (let j = 0; j < n; j++) {
+      const s = SKU[SKI[pickW(r, SKU.map(x => x.k), k => SKU[SKI[k]].w[ch] * (k === 'wd' && d >= -7 ? (ch === 'live' ? 3.2 : 1.6) : 1))]];
+      const size = s.sz ? SIZES[pickW(r, [0, 1, 2, 3, 4], i => SZW[i])] : '';
+      const p = Math.round(s.p * C.price / promo * 100) / 100;
+      const bad = s.k === 'wd' && size === 'M' && d >= -7;       // this week's wrap dresses in M came from a batch cut a size small
+      const ret = r() < (bad ? .58 : C.ret * (s.sz ? 1.15 : .6));
+      items.push({ k: s.k, size, p, c: s.c, ret, why: ret ? (bad ? (r() < .86 ? 'small' : 'mind') : WHY[Math.floor(r() * 4)]) : '' });
+    }
+    const cur = ch === 'own' ? (r() < .72 ? 'USD' : r() < .7 ? 'EUR' : 'GBP') : 'USD';
+    const o = { id: `${{ own: 'W', pa: 'A', pb: 'B', live: 'L' }[ch]}${(100000 + oid++).toString(36).toUpperCase()}`, d, t: Math.floor(r() * 1440), ch, cu, cur, items, ship: C.ship + P.pack, ad: null };
+    const g = ADG.filter(a => a.ch === ch); let u = r();
+    for (const a of g) { u -= a.sh; if (u < 0) { o.ad = a.k; break; } }
+    return o;
+  };
+  for (let d = -P.span; d < 0; d++) {
+    for (const ch of CHS) {
+      const C = CHP[ch], grow = ch === 'pb' ? 1 + (d + P.span) * .0018 : ch === 'own' ? 1 + (d + P.span) * .0011 : 1 + (d + P.span) * .0006;
+      const n = pois(r, C.nw * grow * [1.18, .9, .92, .95, 1, 1.12, 1.3][day(d).getDay()]);
+      for (let i = 0; i < n; i++) {
+        const cu = cust.length; cust.push({ id: cu, first: ch, d0: d });
+        orders.push(mk(d, ch, cu));
+        let t = d; const reps = r() < C.rep ? 1 + Math.floor(-Math.log(r()) * 1.1) : 0;
+        for (let k = 0; k < reps; k++) { t += 8 + Math.floor(-Math.log(r()) * 38); if (t < 0) (sched[t] = sched[t] || []).push([cu, r() < C.back ? 'own' : ch]); }
+      }
+    }
+    for (const [cu, ch] of sched[d] || []) orders.push(mk(d, ch, cu));
+  }
+  orders.sort((a, b) => a.d - b.d || a.t - b.t);
+  return { orders, cust, rate };
+}
+
+/* the eight feeds, as they arrive: rows with their own quirks */
+function feeds(G0) {
+  const r = rng(P.seed * 31 + 5), f = { own: [], pa: [], pb: [], live: [], search: [], social: [], paads: [], pbads: [], wh: [], lg: [] }, refunds = [];
+  for (const o of G0.orders) {
+    const amt = sum(o.items.map(i => i.p)), local = +(amt / G0.rate[o.d][o.cur]).toFixed(2);
+    f[o.ch].push({ id: o.id, d: o.d, cur: o.cur, amt: local });
+    if ((o.ch === 'pa' || o.ch === 'pb') && r() < (o.ch === 'pb' ? .062 : .045)) f[o.ch].push({ id: o.id, d: Math.min(-1, o.d + 1 + Math.floor(r() * 2)), cur: o.cur, amt: local, again: 1 });   // sent again when its status changed
+    f.lg.push({ id: o.id, d: Math.min(-1, o.d + 1), kind: 'out' });
+    o.items.forEach((it, j) => { if (it.ret) { const rd = Math.min(-1, o.d + 3 + Math.floor(r() * 6)); f.lg.push({ id: o.id, d: rd, kind: 'back' }); refunds.push({ ref: r() < .05 ? '' : o.id, cu: o.cu, d: rd, amt: it.p, o, j }); } });
+  }
+  for (let d = -P.span; d < 0; d++) {
+    for (const a of ADG) { const sp = +(a.sp * (1 + .12 * gauss(r))).toFixed(2); f[a.src].push({ g: a.k, d, spend: Math.max(0, sp) }); }
+    if (d >= -P.win) SKU.forEach(s => (s.sz ? SIZES : ['']).forEach(z => f.wh.push({ k: s.k, size: z, d })));
+  }
+  return { f, refunds };
+}
+
+/* the cleaning step: one row per order (repeats dropped), refunds tied back to their order (those with no number by customer and amount),
+   every amount in US dollars at that day's rate, ad spend put on the channel it bought orders for */
+function cleanAll(G0, F) {
+  const win = d => d >= -P.win && d < 0, seen = new Set(), dup = [], kept = {};
+  for (const ch of CHS) for (const row of F.f[ch]) { if (seen.has(row.id)) { if (win(row.d)) dup.push(row); continue; } seen.add(row.id); kept[row.id] = row; }
+  const byId = Object.fromEntries(G0.orders.map(o => [o.id, o])), tied = [];
+  for (const x of F.refunds) {
+    if (x.ref) continue;
+    const cand = G0.orders.filter(o => o.cu === x.cu && o.d <= x.d && o.items.some(it => it.ret && Math.abs(it.p - x.amt) < .005));
+    const o = cand[cand.length - 1]; if (o) { x.matched = o.id; if (win(o.d)) tied.push(x); }
+  }
+  const conv = G0.orders.filter(o => win(o.d) && o.cur !== 'USD');
+  const adRows = ADSRC.reduce((n, k) => n + F.f[k].filter(x => win(x.d)).length, 0);
+  return { dup, tied, conv, adRows, byId, kept };
+}
+
+const G0 = generate(), F = feeds(G0), CL = cleanAll(G0, F);
+
+/* the sums, for a window of days [a, b) (b = 0 is last night), for one channel or all; one item's numbers are the order's share */
+function itemsIn(a, b, ch) {
+  const out = [];
+  for (const o of G0.orders) { if (o.d < a || o.d >= b || (ch && ch !== 'all' && o.ch !== ch)) continue;
+    const g = sum(o.items.map(i => i.p)); o.items.forEach(it => out.push({ o, it, w: g ? it.p / g : 1 / o.items.length })); }
+  return out;
+}
+const spendIn = (a, b, f) => sum(ADSRC.flatMap(k => F.f[k]).filter(x => x.d >= a && x.d < b && f(ADG.find(g => g.k === x.g))).map(x => x.spend));
+function money4(a, b, ch, pick = () => true) {
+  const it = itemsIn(a, b, ch).filter(pick), orders = new Set(it.map(x => x.o));
+  const gross = sum(it.map(x => x.it.p)), returns = sum(it.filter(x => x.it.ret).map(x => x.it.p)), net = gross - returns;
+  const cogs = sum(it.filter(x => !x.it.ret).map(x => x.it.c));
+  const fees = sum(it.map(x => (x.it.ret ? 0 : x.it.p) * CHP[x.o.ch].fee));
+  const ship = sum(it.map(x => x.w * x.o.ship)) + it.filter(x => x.it.ret).length * P.ret;
+  return { gross, returns, net, cogs, fees, ship, items: it.length, units: it.filter(x => !x.it.ret).length, back: it.filter(x => x.it.ret).length, orders: orders.size };
+}
+/* a channel's true profit in a window: what is kept, less goods, fees, shipping both ways and the ads that bought its orders */
+function chanP(a, b, ch) {
+  const m = money4(a, b, ch), ads = spendIn(a, b, g => ch === 'all' || g.ch === ch);
+  const profit = m.net - m.cogs - m.fees - m.ship - ads;
+  return Object.assign(m, { ads, profit, per100: m.gross ? profit / m.gross * 100 : 0, margin: m.gross ? profit / m.gross : 0 });
+}
+/* a product's true profit: its items' share of fees, shipping and the ads of the orders they were in */
+function skuP(a, b, k) {
+  const m = money4(a, b, 'all', x => x.it.k === k);
+  const adsBy = {}; ADG.forEach(g => { adsBy[g.k] = spendIn(a, b, z => z.k === g.k); });
+  const adGross = {}; for (const x of itemsIn(a, b, 'all')) if (x.o.ad) adGross[x.o.ad] = (adGross[x.o.ad] || 0) + x.it.p;
+  const ads = sum(itemsIn(a, b, 'all').filter(x => x.it.k === k && x.o.ad).map(x => adsBy[x.o.ad] * x.it.p / adGross[x.o.ad]));
+  const profit = m.net - m.cogs - m.fees - m.ship - ads;
+  return Object.assign(m, { ads, profit, margin: m.gross ? profit / m.gross : 0 });
+}
+/* an ad group's true profit: the orders it brought, less their goods, fees, shipping, returns and what the group cost */
+function adP(a, b, k) {
+  const g = ADG.find(x => x.k === k), m = money4(a, b, g.ch, x => x.o.ad === k), spend = spendIn(a, b, z => z.k === k);
+  return Object.assign(m, { spend, profit: m.net - m.cogs - m.fees - m.ship - spend, roas: spend ? m.gross / spend : 0 });
+}
+/* stock: what is on the shelf this morning, the rate it went out over 14 days, days left, the day it runs out, what to order */
+const LEAD = { ls: 21, wd: 28, wt: 21, kc: 35, dj: 35, ps: 21, tee: 14, ct: 14, ss: 21, bh: 14 };
+const ONHAND = { ls: 132, wd: 486, wt: 1100, kc: 900, dj: 820, ps: 400, tee: 2000, ct: 1300, ss: 1100, bh: 1150 };   // this morning's count from the warehouse
+function stock(k) {
+  const u = itemsIn(-14, 0, 'all').filter(x => x.it.k === k && !x.it.ret).length, rate = u / 14, on = ONHAND[k], cover = rate ? on / rate : 999;
+  const need = Math.max(0, Math.ceil(rate * (LEAD[k] + 30) - on));
+  return { k, on, rate, cover, out: addD(P.today, Math.floor(cover)), lead: LEAD[k], need: cover < LEAD[k] + 14 ? need : 0 };
+}
+/* returns by week, and by product and size this week */
+function retWeek(a, b) { const it = itemsIn(a, b, 'all'); return it.length ? it.filter(x => x.it.ret).length / it.length : 0; }
+function retGrid(a, b) {
+  const out = {};
+  for (const x of itemsIn(a, b, 'all')) { if (!x.it.size) continue; const key = x.it.k + '.' + x.it.size, z = out[key] || (out[key] = { k: x.it.k, size: x.it.size, n: 0, back: 0, why: {} });
+    z.n++; if (x.it.ret) { z.back++; z.why[x.it.why] = (z.why[x.it.why] || 0) + 1; } }
+  return Object.values(out).map(z => Object.assign(z, { rate: z.n ? z.back / z.n : 0 }));
+}
+/* who comes back: of the customers whose first order was on a channel, the share that ordered again within 1..6 months */
+function cohorts() {
+  const first = {}, again = {};
+  for (const o of G0.orders) { const c = G0.cust[o.cu]; if (o.d === c.d0 && first[o.cu] == null) { first[o.cu] = o.d; continue; } if (o.d > c.d0) { const m = o.d - c.d0; again[o.cu] = Math.min(again[o.cu] == null ? 1e9 : again[o.cu], m); } }
+  /* one fixed group per channel (first order 6 to 8 months ago), so every month is the same people and the share can only grow */
+  return CHS.map(ch => { const can = G0.cust.filter(c => c.first === ch && -c.d0 >= 180);
+    return { ch, n: can.length, cells: [1, 2, 3, 4, 5, 6].map(mo => { const back = can.filter(c => again[c.id] != null && again[c.id] <= mo * 30).length; return { mo, n: can.length, back, rate: can.length ? back / can.length : 0 }; }) }; });
+}
+
+'use strict';
+/* Prism's screen: a header with the period, who is looking (owner, ads, warehouse) and the weekly report; a list of sections; and the sections:
+   the overview (four numbers, the channels ranked by revenue or by true profit, where one channel's money goes, the pipeline, the returns alert),
+   products in four boxes, ad groups by true profit, days of stock, who comes back, the eight sources. A role changes what is built, not what is
+   shown: what that role may not see is never put on the page. */
+const PS = { role: 'owner', sec: 'over', mode: 'rev', pick: 'all', prod: 'wd', view: {}, src: 8, clean: 1, f: 1, now: 8 * 60 + 58, dr: null, say: null, live: false, tour: {}, tourDone: false, ready: false };
+const NAV = { owner: ['over', 'prod', 'ads', 'stock', 'cust', 'data'], ads: ['over', 'ads', 'cust'], wh: ['over', 'stock', 'data'] };
+const NICO = { over: 'chart', prod: 'tag', ads: 'mega', stock: 'box', cust: 'users', data: 'db' };
+const CC = { own: 'c1', pa: 'c2', pb: 'c3', live: 'c4', all: 'c0' };
+const SRCS = [['own', 'p.s_own', 'chart', 'p.ev_15'], ['pa', 'p.s_pa', 'chart', 'p.ev_15'], ['pb', 'p.s_pb', 'chart', 'p.ev_15'], ['live', 'p.s_live', 'video', 'p.ev_15'],
+  ['search', 'p.s_search', 'search', 'p.ev_h'], ['social', 'p.s_social', 'mega', 'p.ev_h'], ['wh', 'p.s_wh', 'box', 'p.ev_d'], ['lg', 'p.s_lg', 'truck', 'p.ev_15']];
+const W30 = [-P.win, 0], WP = [-2 * P.win, -P.win];
+const SMALL = matchMedia('(max-width: 760px)');
+const MARK = '<svg class="pz-mk" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path class="a" d="M14 8 22 23H6z"/><path class="b" d="M17.5 15.5 27 12M18 17 27 16.5M18.5 18.5 27 21"/></svg>';
+const MEMO = {}, memo = (k, f) => k in MEMO ? MEMO[k] : (MEMO[k] = f());
+const cname = c => T('p.c_' + c), iname = k => T('p.i_' + k), gname = k => T('p.a_' + k);
+const dm = d => dfmt(d, { day: 'numeric', month: 'short' });
+const fm = m => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+const sm = v => (v > 0 ? '+' : '') + money(v);                       // a signed amount: +$17,605 / −$3,616
+const ck = v => (v < 0 ? MINUS : '') + '$' + new Intl.NumberFormat(LOC[AG.lang], { notation: 'compact', maximumSignificantDigits: 2 }).format(Math.abs(v));    // short: $120K
+const CHN = c => memo('ch.' + c, () => chanP(...W30, c)), CHNp = c => memo('chp.' + c, () => chanP(...WP, c));
+const SKUN = k => memo('sku.' + k, () => skuP(...W30, k)), SKUp = k => memo('skup.' + k, () => skuP(...WP, k));
+const ADN = k => memo('ad.' + k, () => adP(...W30, k));
+const RETW = () => memo('retw', () => Array.from({ length: 8 }, (_, i) => retWeek(-7 * (8 - i), -7 * (7 - i))));
+const RGRID = () => memo('rgrid', () => retGrid(-7, 0));
+const STK = () => memo('stk', () => SKU.map(s => stock(s.k)).sort((a, b) => a.cover - b.cover));
+const COH = () => memo('coh', cohorts);
+const srcRows = k => memo('rows.' + k, () => { const inw = x => x.d >= -P.win && x.d < 0;
+  return k === 'pa' ? F.f.pa.filter(inw).length + F.f.paads.filter(inw).length : k === 'pb' ? F.f.pb.filter(inw).length + F.f.pbads.filter(inw).length : F.f[k].filter(inw).length; });
+const usualRet = () => mean(RETW().slice(3, 7));
+
+function render() {
+  const keep = $('#pzBody') ? $('#pzBody').scrollTop : 0;
+  if (!NAV[PS.role].includes(PS.sec)) PS.sec = NAV[PS.role][0];
+  $('#app').innerHTML = `<div class="pz role-${PS.role}" id="pzRoot">
+  <header class="pz-top">
+    <div class="pz-id">${MARK}<b>${esc(T('p.brand'))}</b><span class="pz-shop">${esc(T('p.shop'))}</span></div>
+    <span class="pz-per">${esc(T('p.period', { a: dm(addD(P.today, -P.win)), b: dm(addD(P.today, -1)) }))}</span>
+    <span class="sp"></span>
+    <p class="pz-clock tn" id="pzClock"></p>
+    <div class="dk-seg pz-roles" role="group" aria-label="${esc(T('p.role'))}">${['owner', 'ads', 'wh'].map(r => `<button type="button" id="pzR_${r}" data-a="role:${r}" aria-pressed="${PS.role === r}">${esc(T('p.r_' + r))}</button>`).join('')}</div>
+    ${PS.role === 'owner' ? `<button type="button" class="dk-btn" id="pzBWk" data-a="weekly" aria-label="${esc(T('p.weekly'))}">${I('mail')}<span>${esc(T('p.weekly'))}</span></button>` : ''}
+  </header>
+  <div class="pz-main">
+    <nav class="pz-nav" aria-label="${esc(T('p.nav'))}" data-scroll-x>${NAV[PS.role].map(s => `<button type="button" id="pzN_${s}" data-a="sec:${s}" aria-current="${PS.sec === s ? 'page' : 'false'}">${I(NICO[s])}<span>${esc(T('p.n_' + s))}</span></button>`).join('')}</nav>
+    <div class="pz-body" id="pzBody"><div class="pz-sec" id="pzSec"></div><p class="pz-note">${esc(T('p.note'))}</p></div>
+  </div>
+  <div class="pz-cap" id="pzCap" aria-live="polite"></div>
+  <div class="pz-push" id="pzPush" role="status" aria-live="polite"></div>
+</div>`;
+  if (PS.say) say(PS.say[0], PS.say[1]);
+  paint(); if (keep) $('#pzBody').scrollTop = keep;
+}
+const SECS = { over: secOver, prod: secProd, ads: secAds, stock: secStock, cust: secCust, data: secData };
+function paint() {
+  if (!PS.ready || !$('#pzRoot')) return;
+  $('#pzClock').textContent = dfmt(P.today, { weekday: AG.lang === 'zh' ? 'short' : 'long' }) + ' ' + fm(PS.now);
+  $('#pzSec').innerHTML = SECS[PS.sec](PS.role);
+  after();
+  if (DR.open_ && PS.dr) refreshDr();
+}
+/* charts are drawn after their boxes exist */
+function after() {
+  if (PS.sec === 'over' && $('#pzWF')) drawWF();
+  if (PS.sec === 'prod' && $('#pzQ')) drawQuad();
+}
+
+/* ---------- the overview ---------- */
+function kpiTile(id, label, value, sub, d, attrs = '') {
+  return `<div class="pz-kpi" id="pzK_${id}"${attrs}><span class="pz-kl">${esc(label)}</span><b class="pz-kv tn">${esc(value)}</b><span class="pz-kd">${d != null ? `<span class="dk-d ${d.cls}">${esc(d.t)}</span>` : ''}<span>${esc(sub)}</span></span></div>`;
+}
+const dlt = (a, b, flip) => { const x = b ? a / b - 1 : 0, cls = Math.abs(x) < .0005 ? 'flat' : x > 0 ? 'up' + (flip ? ' ko' : '') : 'dn' + (flip ? ' ok' : ''); return { cls, t: sgn(x) }; };
+function kpis(role) {
+  const A = CHN('all'), B = CHNp('all'), f = PS.f, rw = RETW(), now = rw[7], us = usualRet(), low = STK().filter(s => s.need > 0).length;
+  const ret = kpiTile('ret', T('p.k_ret'), pct(now), T('p.usual', { p: pct(us) }), { cls: now > us ? 'up ko' : 'dn ok', t: T('p.pts', { v: (now - us > 0 ? '+' : '') + num((now - us) * 100, 1) }) });
+  if (role === 'wh') {
+    const units = A.units, unitsP = B.units;
+    return kpiTile('ord', T('p.k_ord'), num(A.orders * f), T('p.prev', { v: num(B.orders) }), dlt(A.orders, B.orders)) + kpiTile('units', T('p.k_units'), num(units * f), T('p.prev', { v: num(unitsP) }), dlt(units, unitsP)) + ret
+      + kpiTile('low', T('p.k_low'), T('p.k_low_v', { n: low }), T('p.k_low_s'), null);
+  }
+  const rev = kpiTile('rev', T('p.k_rev'), money(A.gross * f), T('p.prev', { v: money(B.gross) }), dlt(A.gross, B.gross), ' data-money');
+  if (role === 'ads') return rev + kpiTile('ord', T('p.k_ord'), num(A.orders * f), T('p.prev', { v: num(B.orders) }), dlt(A.orders, B.orders))
+    + kpiTile('ads', T('p.k_ads'), money(A.ads * f), T('p.prev', { v: money(B.ads) }), dlt(A.ads, B.ads, true), ' data-money') + ret;
+  return rev + kpiTile('prof', T('p.k_prof'), money(A.profit * f), T('p.margin', { p: pct(A.margin) }), dlt(A.profit, B.profit), ' data-money data-cost')
+    + kpiTile('ord', T('p.k_ord'), num(A.orders * f), T('p.prev', { v: num(B.orders) }), dlt(A.orders, B.orders)) + ret;
+}
+function secOver(role) {
+  const mode = role === 'owner' ? PS.mode : role === 'ads' ? 'rev' : 'ord';
+  const seg = role === 'owner' ? `<div class="dk-seg pz-mode" role="group" aria-label="${esc(T('p.ch'))}"><button type="button" id="pzM_rev" data-a="mode:rev" aria-pressed="${mode === 'rev'}">${esc(T('p.by_rev'))}</button><button type="button" id="pzM_prof" data-a="mode:prof" aria-pressed="${mode === 'prof'}">${esc(T('p.by_prof'))}</button></div>`
+    : `<span class="dk-badge">${esc(T(mode === 'rev' ? 'p.by_rev' : 'p.by_ord'))}</span>`;
+  const rank = `<article class="dk-card pz-rank" id="pzRank"><div class="dk-ch"><h3>${esc(T('p.ch'))}</h3><span class="sp"></span>${seg}<button type="button" class="dk-tg" id="pzV_rank" data-a="view:rank" aria-pressed="${PS.view.rank === 'table'}">${esc(T(PS.view.rank === 'table' ? 'k.chart' : 'k.table'))}</button></div>
+    ${role === 'owner' ? `<p class="pz-sub">${esc(T('p.ch_hint'))}</p>` : ''}${PS.view.rank === 'table' ? rankTable(mode) : rankList(mode, role)}</article>`;
+  const wf = role === 'owner' ? `<article class="dk-card pz-wf" data-cost><div class="dk-ch"><h3>${esc(T('p.wf'))}</h3></div><p class="pz-sub">${esc(T('p.wf_s', { c: cname(PS.pick) }))}</p><div class="fig" id="pzWF"></div></article>` : '';
+  const note = role !== 'owner' ? `<p class="pz-hid">${I('lock', 's')}<span>${esc(T(role === 'ads' ? 'p.hid_ads' : 'p.hid_wh'))}</span></p>` : '';
+  return `<div class="pz-kpis">${kpis(role)}</div>${note}<div class="pz-r2${wf ? '' : ' one'}">${rank}${wf}</div><div class="pz-r3">${pipeCard(role)}${anCard()}</div>`;
+}
+/* the ranking: rows stay in channel order in the page; each is moved to its place, so a new order slides rows past each other */
+function rankVals(mode) { return CHS.map(c => { const x = CHN(c); return { c, v: mode === 'rev' ? x.gross : mode === 'prof' ? x.profit : x.orders, x }; }); }
+function rankList(mode, role) {
+  const vals = rankVals(mode), order = vals.slice().sort((a, b) => b.v - a.v).map(z => z.c), tot = sum(vals.map(z => Math.abs(z.x.gross)));
+  const lo = Math.min(0, ...vals.map(z => z.v)), hi = Math.max(0, ...vals.map(z => z.v)), span = (hi - lo) || 1, z0 = -lo / span, f = PS.f;
+  return `<ol class="pz-rl m-${mode}${lo < 0 ? ' div' : ''}" id="pzRL" style="--n:${CHS.length};--z0:${(z0 * 100).toFixed(2)}%">${vals.map(z => {
+    const i = order.indexOf(z.c), x = z.x, w = Math.abs(z.v) / span * f;
+    const val = mode === 'rev' ? money(x.gross * f) : mode === 'prof' ? sm(x.profit * f) : num(x.orders * f);
+    const sub = mode === 'rev' ? T('p.share', { p: pct(x.gross / tot) }) : mode === 'prof' ? T(x.per100 >= 0 ? 'p.per_up' : 'p.per_dn', { v: money(Math.abs(x.per100), 2) }) : T('p.share', { p: pct(x.orders / sum(vals.map(q => q.x.orders))) });
+    return `<li class="pz-r ${CC[z.c]}${role === 'owner' && PS.pick === z.c ? ' on' : ''}" id="pzRow_${z.c}" data-rank="${i}" data-v="${z.v}" style="transform:translateY(calc(${i} * (var(--rh) + var(--rg))))"${role === 'owner' ? ` data-a="pick:${z.c}" tabindex="0" role="button" aria-pressed="${PS.pick === z.c}"` : ''}${mode !== 'ord' ? ' data-money' : ''}${mode === 'prof' ? ' data-cost' : ''}>
+      <span class="pz-rk tn">${i + 1}</span><span class="pz-rn"><i class="pz-sw"></i>${esc(cname(z.c))}</span>
+      <span class="pz-rb"><i class="pz-bar${z.v < 0 ? ' neg' : ''}" style="left:${((z.v < 0 ? z0 - w : z0) * 100).toFixed(2)}%;width:${(w * 100).toFixed(2)}%"></i></span><b class="pz-rv tn">${esc(val)}</b><small class="pz-rs">${esc(sub)}</small></li>`;
+  }).join('')}</ol>`;
+}
+function placeRanks() {
+  const ol = $('#pzRL'); if (!ol) return;
+  const lis = $$('li', ol), vs = lis.map(l => +l.dataset.v), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), span = (hi - lo) || 1, z0 = -lo / span;
+  lis.forEach(l => { const v = +l.dataset.v, b = l.querySelector('.pz-bar');
+    l.style.transform = `translateY(calc(${+l.dataset.rank} * (var(--rh) + var(--rg))))`;
+    const w = Math.abs(v) / span * PS.f; b.style.left = ((v < 0 ? z0 - w : z0) * 100).toFixed(2) + '%'; b.style.width = (w * 100).toFixed(2) + '%'; });
+  ol.style.setProperty('--z0', (z0 * 100).toFixed(2) + '%'); ol.classList.toggle('div', lo < 0);
+}
+function rankTable(mode) {
+  const vals = rankVals(mode).sort((a, b) => b.v - a.v);
+  return CH.table([{ k: 'c', h: T('p.ch') }, { k: 'g', h: T('p.k_rev'), n: 1 }, { k: 'o', h: T('p.k_ord'), n: 1 }].concat(mode === 'prof' ? [{ k: 'p', h: T('p.k_prof'), n: 1 }, { k: 'm', h: '$100', n: 1 }] : []),
+    vals.map(z => ({ c: cname(z.c), g: money(z.x.gross), o: num(z.x.orders), p: sm(z.x.profit), m: (z.x.per100 > 0 ? '+' : '') + money(z.x.per100, 2) })));
+}
+function drawWF() {
+  const m0 = CHN(PS.pick), f = PS.f, m = { gross: m0.gross * f, returns: m0.returns * f, cogs: m0.cogs * f, fees: m0.fees * f, ship: m0.ship * f, ads: m0.ads * f, profit: m0.profit * f }, s = k => T('p.ws_' + k);
+  CH.waterfall($('#pzWF'), [{ name: T('p.w_gross'), sname: s('gross'), v: m.gross, kind: 'start' }, { name: T('p.w_ret'), sname: s('ret'), v: -m.returns }, { name: T('p.w_cogs'), sname: s('cogs'), v: -m.cogs },
+    { name: T('p.w_fees'), sname: s('fees'), v: -m.fees }, { name: T('p.w_ship'), sname: s('ship'), v: -m.ship }, { name: T('p.w_ads'), sname: s('ads'), v: -m.ads },
+    { name: T('p.w_prof'), sname: s('prof'), v: m.profit, kind: 'total', cls: m.profit < 0 ? 'wf-loss' : 'wf-good' }].map(z => Object.assign(z, { tip: z.name + ' · ' + sm(z.v) })),
+    { fmt: v => money(v), short: v => ck(v), label: T('p.wf') });
+}
+function pipeCard(role, only) {
+  const step = k => { const n = k === 'dup' ? CL.dup.length : k === 'ref' ? CL.tied.length : k === 'cur' ? CL.conv.length : CL.adRows;
+    return `<li><button type="button" class="pz-cl" id="pzCl_${k}" data-a="clean:${k}"><b class="tn">${num(Math.round(n * PS.clean))}</b><span>${esc(T('p.cl_' + k))}</span>${I('right', 's')}</button></li>`; };
+  if (only) return `<article class="dk-card pz-pipe" id="pzPipe"><div class="dk-ch"><h3>${esc(T('p.clean_t'))}</h3></div><p class="pz-sub">${esc(T('p.clean_s'))}</p><ol class="pz-steps">${['dup', 'ref', 'cur', 'ads'].filter(k => role !== 'wh' || k !== 'ads').map(step).join('')}</ol></article>`;
+  return `<article class="dk-card pz-pipe" id="pzPipe"><div class="dk-ch"><h3>${esc(T('p.pipe'))}</h3></div><p class="pz-sub">${esc(T('p.pipe_s'))}</p>
+    <div class="pz-flow"><ul class="pz-srcs">${SRCS.map(([k, w, ic], i) => `<li class="${i < PS.src ? 'on' : ''}" id="pzS_${k}">${I(ic, 's')}<span>${esc(T(w))}</span><small class="tn">${num(Math.round(srcRows(k) * (i < PS.src ? 1 : 0)))}</small></li>`).join('')}</ul>
+    <span class="pz-arr" aria-hidden="true">${I('arrow')}</span><ol class="pz-steps">${['dup', 'ref', 'cur', 'ads'].filter(k => role !== 'wh' || k !== 'ads').map(step).join('')}</ol></div></article>`;
+}
+function anCard() {
+  const rw = RETW(), now = rw[7], us = usualRet();
+  return `<article class="dk-card pz-an" id="pzAn"><div class="dk-ch">${I('bell', 'pz-wi')}<h3>${esc(T('p.an'))}</h3></div>
+    <div class="pz-anv"><b class="tn">${pct(now)}</b>${CH.spark(rw, { w: 96, h: 30, cls: 'pz-sp' })}</div><p class="pz-sub">${esc(T('p.an_u', { b: pct(us) }))}</p>
+    <button type="button" class="dk-btn pri" id="pzWhy" data-a="why">${esc(T('p.an_why'))}${I('arrow', 's')}</button></article>`;
+}
+
+/* ---------- products: four boxes ---------- */
+const QL = () => [T('p.q1'), T('p.q2'), T('p.q3'), T('p.q4')];
+const quadOf = (g, m) => m >= 0 ? (g >= 0 ? 1 : 0) : (g >= 0 ? 3 : 2);
+function prodPts() { return SKU.map(s => { const a = SKUN(s.k), b = SKUp(s.k); return { id: s.k, x: (a.gross / b.gross - 1) * 100, y: a.margin * 100, r: a.gross, a }; }); }
+function secProd() {
+  const pts = prodPts(), p = pts.find(z => z.id === PS.prod) || pts[0], top = memo('top.' + p.id, () => CHS.map(c => ({ c, v: money4(...W30, c, x => x.it.k === p.id).gross })).sort((a, b) => b.v - a.v)[0]);
+  const tbl = PS.view.prod === 'table' ? CH.table([{ k: 'p', h: T('p.t_prod') }, { k: 'v', h: T('p.k_rev'), n: 1 }, { k: 'g', h: T('p.growth'), n: 1 }, { k: 'm', h: T('p.per100'), n: 1 }, { k: 'q', h: '' }],
+    pts.slice().sort((a, b) => b.r - a.r).map(z => ({ p: iname(z.id), v: money(z.r), g: sgn(z.x / 100), m: (z.y > 0 ? '+' : '') + money(z.y, 2), q: QL()[quadOf(z.x, z.y)] }))) : '';
+  return `<div class="pz-prodg"><article class="dk-card pz-quad"><div class="dk-ch"><h3>${esc(T('p.prod'))}</h3><span class="sp"></span><button type="button" class="dk-tg" id="pzV_prod" data-a="view:prod" aria-pressed="${PS.view.prod === 'table'}">${esc(T(PS.view.prod === 'table' ? 'k.chart' : 'k.table'))}</button></div><p class="pz-sub">${esc(T('p.prod_s'))}</p>${tbl || '<div class="fig" id="pzQ"></div>'}</article>
+    <article class="dk-card pz-pd" id="pzPD" data-money data-cost><div class="dk-ch"><h3>${esc(iname(p.id))}</h3></div><p class="pz-q q${quadOf(p.x, p.y)}">${esc(T('p.pd_q', { q: QL()[quadOf(p.x, p.y)] }))}</p>
+      <dl class="pz-dl"><div><dt>${esc(T('p.k_rev'))}</dt><dd class="tn">${money(p.a.gross)}</dd></div><div><dt>${esc(T('p.k_prof'))}</dt><dd class="tn">${sm(p.a.profit)}</dd></div>
+      <div><dt>${esc(T('p.per100'))}</dt><dd class="tn">${esc((p.y > 0 ? '+' : '') + money(p.y, 2))}</dd></div><div><dt>${esc(T('p.growth'))}</dt><dd class="tn">${esc(sgn(p.x / 100))}</dd></div></dl>
+      <p class="pz-sub">${esc(T('p.pd_top', { c: cname(top.c) }))}</p></article></div>`;
+}
+function drawQuad() {
+  const pts = prodPts(), xs = pts.map(p => p.x), ys = pts.map(p => p.y), padx = 4, pady = 6;
+  CH.scatter($('#pzQ'), { pts: pts.map(p => ({ id: p.id, x: p.x, y: p.y, r: p.r, cls: 'q' + quadOf(p.x, p.y), lab: iname(p.id), on: p.id === PS.prod })),
+    x: { min: Math.min(-padx, ...xs) - 1, max: Math.max(padx, ...xs) + 1, fmt: v => (v > 0 ? '+' : '') + num(v, 0) + '%' }, y: { min: Math.min(-pady, ...ys) - 2, max: Math.max(pady, ...ys) + 2, fmt: v => (v < 0 ? MINUS : '') + '$' + num(Math.abs(v), 0) },
+    q: { x: 0, y: 0, labels: QL() }, label: T('p.prod'), tip: p => { const z = pts.find(q => q.id === p.id); return esc(T('p.pt_tip', { p: iname(p.id), v: money(z.r), g: sgn(z.x / 100), m: sm(z.y).replace(/\.\d+$/, '') })); },
+    pick: p => { PS.prod = p.id; paint(); } });
+}
+
+/* ---------- ad groups by true profit ---------- */
+function secAds(role) {
+  const rows = ADG.map(g => Object.assign({ k: g.k }, ADN(g.k))).sort((a, b) => b.profit - a.profit), lo = Math.min(0, ...rows.map(r => r.profit)), hi = Math.max(0, ...rows.map(r => r.profit)), span = hi - lo || 1, z0 = -lo / span;
+  const list = PS.view.ads === 'table' ? CH.table([{ k: 'g', h: T('p.t_group') }, { k: 's', h: T('p.t_spend'), n: 1 }, { k: 'v', h: T('p.k_rev'), n: 1 }, { k: 'r', h: T('p.t_roas'), n: 1 }, { k: 'p', h: T('p.t_prof'), n: 1 }],
+      rows.map(r => ({ g: gname(r.k), s: money(r.spend), v: money(r.gross), r: num(r.roas, 2) + '×', p: sm(r.profit) })))
+    : `<ol class="pz-al" style="--z0:${(z0 * 100).toFixed(2)}%"><li class="pz-hd" aria-hidden="true"><span></span><span></span><small>${esc(T('p.t_prof'))}</small><small>${esc(T('p.t_roas'))}</small></li>${rows.map(r => { const w = Math.abs(r.profit) / span;
+      return `<li class="${r.profit < 0 ? 'neg' : ''}" tabindex="0" data-tip="${esc(T('p.ad_tip', { g: gname(r.k), s: money(r.spend), v: money(r.gross), r: num(r.roas, 2), p: sm(r.profit) }))}">
+        <span class="pz-an2">${esc(gname(r.k))}${r.profit < 0 ? `<small>${I('trend', 's flip')}${esc(T('p.ad_neg', { v: money(r.spend) }))}</small>` : ''}</span>
+        <span class="pz-ab"><i style="left:${((r.profit < 0 ? z0 - w : z0) * 100).toFixed(2)}%;width:${(w * 100).toFixed(2)}%"></i></span><b class="tn">${sm(r.profit)}</b><small class="tn">${num(r.roas, 2)}×</small></li>`; }).join('')}</ol>`;
+  const neg = rows.filter(r => r.profit < 0), fool = neg.slice().sort((a, b) => b.roas - a.roas)[0];
+  const line = neg.length && fool ? `<p class="pz-say">${esc(T('p.ads_say', { n: neg.length, g: gname(fool.k), r: num(fool.roas, 2), p: sm(fool.profit) }))}</p>` : '';
+  return `<article class="dk-card pz-ads" data-money><div class="dk-ch"><h3>${esc(T('p.ads'))}</h3><span class="sp"></span><button type="button" class="dk-tg" id="pzV_ads" data-a="view:ads" aria-pressed="${PS.view.ads === 'table'}">${esc(T(PS.view.ads === 'table' ? 'k.chart' : 'k.table'))}</button></div><p class="pz-sub">${esc(T('p.ads_s'))}</p>${list}${line}</article>`;
+}
+
+/* ---------- stock ---------- */
+function secStock() {
+  const rows = STK(), max = 100;
+  const list = PS.view.stock === 'table' ? CH.table([{ k: 'p', h: T('p.t_prod') }, { k: 'o', h: T('p.t_on'), n: 1 }, { k: 'r', h: T('p.t_rate'), n: 1 }, { k: 'd', h: T('p.t_days'), n: 1 }, { k: 'n', h: T('p.t_need'), n: 1 }],
+      rows.map(s => ({ p: iname(s.k), o: num(s.on), r: num(s.rate, 1), d: num(s.cover, 0), n: s.need ? num(s.need) : '' })))
+    : `<ol class="pz-sl">${rows.map(s => `<li class="${s.need ? 'need' : ''}" tabindex="0" data-tip="${esc(T('p.st_tip', { p: iname(s.k), o: num(s.on), r: num(s.rate, 1), l: s.lead }))}">
+        <span class="pz-sn">${esc(iname(s.k))}</span><span class="pz-sb"><i style="width:${(clamp(s.cover / max, 0, 1) * 100).toFixed(2)}%"></i><em style="left:${(clamp((s.lead + 14) / max, 0, 1) * 100).toFixed(2)}%"></em></span>
+        <b class="tn">${esc(T('p.st_days', { n: num(s.cover, 0) }))}</b><small>${esc(T('p.st_out', { d: dm(s.out) }))}</small>${s.need ? `<span class="pz-need">${I('box', 's')}${esc(T('p.st_need', { n: num(s.need) }))}</span>` : '<span></span>'}</li>`).join('')}</ol>`;
+  return `<article class="dk-card pz-stock"><div class="dk-ch"><h3>${esc(T('p.stock'))}</h3><span class="sp"></span><button type="button" class="dk-tg" id="pzV_stock" data-a="view:stock" aria-pressed="${PS.view.stock === 'table'}">${esc(T(PS.view.stock === 'table' ? 'k.chart' : 'k.table'))}</button></div><p class="pz-sub">${esc(T('p.stock_s'))}</p>${list}</article>`;
+}
+
+/* ---------- who comes back ---------- */
+function secCust() {
+  const C = COH(), max = Math.max(...C.flatMap(r => r.cells.map(c => c.rate)));
+  const pick = (ch, mo) => C.find(r => r.ch === ch).cells.find(c => c.mo === mo).rate;
+  return `<article class="dk-card pz-cust"><div class="dk-ch"><h3>${esc(T('p.cust'))}</h3></div><p class="pz-sub">${esc(T('p.cust_s'))}</p>
+    <div class="pz-co" style="--cols:6" data-scroll-x><span></span>${[1, 2, 3, 4, 5, 6].map(m => `<b>${esc(T('p.mo', { n: m }))}</b>`).join('')}
+    ${C.map(r => `<b class="pz-cn"><i class="pz-sw ${CC[r.ch]}"></i>${esc(cname(r.ch))}</b>` + r.cells.map(c => { const k = c.rate / max;
+      return `<i class="pz-cc${k > .55 ? ' dk' : ''}" tabindex="0" style="--k:${k.toFixed(3)}" data-tip="${esc(T('p.cu_tip', { c: cname(r.ch), m: T('p.mo', { n: c.mo }), p: pct(c.rate, 0), b: num(c.back), n: num(c.n) }))}">${pct(c.rate, 0)}</i>`; }).join('')).join('')}</div>
+    <p class="pz-say">${esc(T('p.cu_say', { a: pct(pick('own', 3), 0), b: pct(pick('pb', 3), 0) }))}</p></article>`;
+}
+
+/* ---------- the eight sources ---------- */
+function secData(role) {
+  const last = k => k === 'wh' ? '06:00' : k === 'search' || k === 'social' ? '08:00' : fm(PS.now - PS.now % 15);
+  return `<article class="dk-card pz-data"><div class="dk-ch"><h3>${esc(T('p.data'))}</h3></div><p class="pz-sub">${esc(T('p.pipe_s'))}</p>
+    ${CH.table([{ k: 's', h: T('p.t_src'), html: r => `${I(r.ic, 's')} ${esc(r.s)}` }, { k: 'e', h: T('p.t_every') }, { k: 'l', h: T('p.t_last') }, { k: 'n', h: T('p.t_rows'), n: 1 }, { k: 't', h: T('p.t_state'), html: r => `<span class="pz-ok">${esc(T('p.ok'))}</span>${r.note ? `<small>${esc(r.note)}</small>` : ''}` }],
+      SRCS.map(([k, w, ic, ev]) => ({ s: T(w), ic, e: T(ev), l: last(k), n: num(srcRows(k)), note: k === 'pa' ? T('p.ok_note', { n: 2 }) : '' })))}</article>
+    ${pipeCard(role, true)}`;
+}
+
+/* ---------- drawers ---------- */
+function cleanHtml(k) {
+  const ex = k === 'dup' ? CL.dup.slice(0, 8).map(x => T('p.ex_dup', { id: x.id, a: dm(addD(P.today, G0.orders.find(o => o.id === x.id).d)), b: dm(addD(P.today, x.d)) }))
+    : k === 'ref' ? CL.tied.slice(0, 8).map(x => T('p.ex_ref', { v: money(x.amt, 2), d: dm(addD(P.today, x.d)), id: x.matched }))
+    : k === 'cur' ? CL.conv.slice(0, 8).map(o => { const usd = sum(o.items.map(i => i.p)), rt = G0.rate[o.d][o.cur]; return T('p.ex_cur', { id: o.id, x: o.cur + ' ' + num(usd / rt, 2), r: num(rt, 4), v: money(usd, 2) }); })
+    : ADSRC.flatMap(s => F.f[s]).filter(x => x.d >= -P.win && x.d < 0).slice(0, 8).map(x => T('p.ex_ads', { g: gname(x.g), d: dm(addD(P.today, x.d)), v: money(x.spend, 2), c: cname(ADG.find(g => g.k === x.g).ch) }));
+  const n = k === 'dup' ? CL.dup.length : k === 'ref' ? CL.tied.length : k === 'cur' ? CL.conv.length : CL.adRows;
+  return `<p class="pz-big tn">${num(n)}</p><p class="gl-hn">${esc(T('p.cl_' + k + '_d'))}</p><h4 class="dk-h4">${esc(T('p.ex', { n: ex.length, m: num(n) }))}</h4><ul class="pz-ex">${ex.map(e => `<li class="tn">${esc(e)}</li>`).join('')}</ul>`;
+}
+function whyHtml() {
+  const G = RGRID(), sized = SKU.filter(s => s.sz).map(s => s.k), top = G.slice().sort((a, b) => b.rate - a.rate)[0], max = top.rate;
+  const cell = (k, z) => G.find(g => g.k === k && g.size === z);
+  const reasons = WHY.map(w => ({ w, n: top.why[w] || 0 })).filter(x => x.n).sort((a, b) => b.n - a.n);
+  return `<p class="gl-hn">${esc(T('p.an_s', { a: pct(RETW()[7]), b: pct(usualRet()) }))}</p>
+    <div class="pz-rg" style="--cols:5" data-scroll-x><span></span>${SIZES.map(z => `<b>${z}</b>`).join('')}${sized.map(k => `<b class="pz-cn">${esc(iname(k))}</b>` + SIZES.map(z => { const c = cell(k, z), r = c ? c.rate : 0, kk = max ? r / max : 0;
+      return `<i class="pz-cc${kk > .55 ? ' dk' : ''}${c === top ? ' top' : ''}" style="--k:${kk.toFixed(3)}" tabindex="0" data-tip="${esc(c ? T('p.an_top', { p: iname(k), s: z, n: c.n, b: c.back, r: pct(r, 0) }) : '')}">${c && c.n ? pct(r, 0) : ''}</i>`; }).join('')).join('')}</div>
+    <p class="pz-top1">${I('bell', 's')}<span>${esc(T('p.an_top', { p: iname(top.k), s: top.size, n: top.n, b: top.back, r: pct(top.rate, 0) }))}</span></p>
+    <h4 class="dk-h4">${esc(T('p.an_said'))}</h4><ol class="pz-why">${reasons.map(x => `<li><span>${esc(T('p.why_' + x.w))}</span><i style="width:${(x.n / reasons[0].n * 100).toFixed(1)}%"></i><b class="tn">${x.n}</b></li>`).join('')}</ol>
+    <p class="pz-guess">${esc(T('p.an_guess', { s: top.size }))}</p>
+    <button type="button" class="dk-btn pri" id="pzTell" data-a="tell">${I('box', 's')}<span>${esc(T('p.an_tell'))}</span></button>`;
+}
+function weeklyHtml() {
+  const a = chanP(-7, 0, 'all'), b = chanP(-14, -7, 'all'), d = b.gross ? a.gross / b.gross - 1 : 0, chs = CHS.map(c => ({ c, x: chanP(-7, 0, c) })).sort((x, y) => y.x.per100 - x.x.per100);
+  const best = chs[0], worst = chs[chs.length - 1], top = RGRID().slice().sort((x, y) => y.rate - x.rate)[0];
+  const lines = [T('p.wk_1', { v: money(a.gross), d: T(d >= 0 ? 'p.wk_up' : 'p.wk_dn', { p: pct(Math.abs(d)) }), p: money(a.profit), m: pct(a.margin) }),
+    T('p.wk_2', { a: cname(best.c), x: money(best.x.per100, 2) })].concat(worst.x.per100 < 0 ? [T('p.wk_3', { b: cname(worst.c), y: money(-worst.x.per100, 2) })] : [],
+    [T('p.wk_4', { p: iname(top.k), s: top.size, r: pct(top.rate, 0) }), T('p.wk_5', { list: STK().filter(s => s.need).map(s => iname(s.k) + ' ' + num(s.need)).join(AG.lang === 'zh' ? '、' : ', ') }),
+     T('p.wk_6', { list: ADG.map(g => ({ g, p: ADN(g.k).profit })).sort((x, y) => x.p - y.p).slice(0, 2).map(z => gname(z.g.k)).join(AG.lang === 'zh' ? '、' : ', ') })]);
+  return `<div class="pz-mail"><p class="pz-mh">${MARK}<b>${esc(T('p.brand'))}</b><span class="tn">${esc(dfmt(P.today, { weekday: 'short' }))} 09:00</span></p>
+    <h4>${esc(T('p.wk_t', { a: dm(addD(P.today, -7)), b: dm(addD(P.today, -1)) }))}</h4><ol>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ol><p class="pz-mf">${esc(T('p.wk_sent'))}</p></div>
+    <div class="gl-rpa"><button type="button" class="dk-btn" data-a="print">${I('download')}<span>${esc(T('p.wk_print'))}</span></button></div>`;
+}
+const DRW = {
+  clean: k => ({ t: T('p.cl_' + k), h: cleanHtml(k) }),
+  why: () => ({ t: T('p.an_t'), h: whyHtml(), wide: !SMALL.matches }),
+  weekly: () => ({ t: T('p.weekly'), h: weeklyHtml(), wide: !SMALL.matches }),
+};
+function openDr(id, arg) { PS.dr = { id, arg }; const o = DRW[id](arg); DR.open(id, o.t, o.h, { wide: o.wide }); }
+function refreshDr() { const d = $('#dr-' + PS.dr.id); if (!d) return; const o = DRW[PS.dr.id](PS.dr.arg); d.querySelector('header b').textContent = o.t; d.setAttribute('aria-label', o.t); d.querySelector('.dk-drb').innerHTML = o.h; }
+function push(title, body) {
+  const p = $('#pzPush'); if (!p) return;
+  p.innerHTML = `${MARK}<div><p class="pz-pt"><b>${esc(T('p.brand'))}</b><span>${esc(T('p.now'))}</span></p><p class="pz-pht">${esc(title)}</p>${body ? `<p class="pz-pb">${esc(body)}</p>` : ''}</div>`;
+  p.classList.add('on'); clearTimeout(PS.pushT); PS.pushT = AG.after(4600, () => p.classList.remove('on'));
+}
+function say(k, v) { PS.say = [k, v]; const c = $('#pzCap'); if (c) { c.textContent = T(k, v); c.classList.add('on'); } }
+
+'use strict';
+/* Prism at work: taps, the tour (the sources come in, the ranking turns over, a channel's money, four boxes, the returns traced to one batch,
+   the warehouse's own screen, Monday's report), the states it opens on, and its own checks of every sum. */
+AG.on('role', (b, r) => { PS.role = r; render(); });
+AG.on('sec', (b, s) => { PS.sec = s; paint(); const bd = $('#pzBody'); if (bd) bd.scrollTop = 0; $$('.pz-nav button').forEach(x => x.setAttribute('aria-current', x.id === 'pzN_' + s ? 'page' : 'false')); });
+AG.on('mode', (b, m) => { PS.mode = m; const ol = $('#pzRL'); if (ol && PS.view.rank !== 'table') { const fresh = document.createElement('div'); fresh.innerHTML = rankList(m, PS.role);
+  const nl = fresh.firstElementChild; [...ol.children].forEach(li => { const n = nl.querySelector('#' + li.id); li.dataset.rank = n.dataset.rank; li.dataset.v = n.dataset.v; li.className = n.className; li.querySelector('.pz-rk').textContent = n.querySelector('.pz-rk').textContent;
+    li.querySelector('.pz-rv').textContent = n.querySelector('.pz-rv').textContent; li.querySelector('.pz-rs').textContent = n.querySelector('.pz-rs').textContent; li.querySelector('.pz-bar').className = n.querySelector('.pz-bar').className;
+    if (n.hasAttribute('data-cost')) li.setAttribute('data-cost', ''); else li.removeAttribute('data-cost'); });
+  ol.className = nl.className; placeRanks(); $$('.pz-mode button').forEach(x => x.setAttribute('aria-pressed', String(x.id === 'pzM_' + m))); } else paint(); });
+AG.on('pick', (b, c) => { PS.pick = PS.pick === c ? 'all' : c; $$('#pzRL li').forEach(li => { const on = li.id === 'pzRow_' + PS.pick; li.classList.toggle('on', on); li.setAttribute('aria-pressed', String(on)); });
+  const s = $('.pz-wf .pz-sub'); if (s) s.textContent = T('p.wf_s', { c: cname(PS.pick) }); drawWF(); });
+AG.on('view', (b, k) => { PS.view[k] = PS.view[k] === 'table' ? '' : 'table'; paint(); });
+AG.on('clean', (b, k) => openDr('clean', k));
+AG.on('why', () => { openDr('why'); PS.tour.why = true; });
+AG.on('tell', () => { const top = RGRID().slice().sort((x, y) => y.rate - x.rate)[0]; AG.toast(T('p.an_told', { p: iname(top.k), s: top.size })); });
+AG.on('weekly', () => { openDr('weekly'); if (PS.now >= 9 * 60) PS.tour.weekly = true; });
+AG.on('print', () => window.print());
+document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.matches && t.matches('li[data-a]')) { e.preventDefault(); t.click(); } });
+AG.onLang(() => { if (PS.ready) render(); });
+SMALL.addEventListener('change', () => { if (PS.ready) render(); });
+async function grow(key, ms, each) { const n = AG.quick ? 1 : Math.max(1, Math.round(ms / 40)); for (let i = 1; i <= n; i++) { PS[key] = i / n; each(); await AG.sleep(ms / n); } PS[key] = 1; }
+
+/* ---------- its own checks ---------- */
+AG.selfcheck = () => {
+  const near = (a, b, e = 1e-6) => Math.abs(a - b) < e * Math.max(1, Math.abs(a), Math.abs(b)), rows = [], A = CHN('all'), K = ['gross', 'returns', 'cogs', 'fees', 'ship', 'ads', 'profit', 'orders'];
+  let bad = K.filter(k => !near(A[k], sum(CHS.map(c => CHN(c)[k]))));
+  rows.push(['the four channels add up to all of them: revenue, returns, goods, fees, shipping, ads, true profit, orders', bad.length === 0, bad]);
+  bad = CHS.concat('all').filter(c => { const m = CHN(c); return !near(m.gross - m.returns - m.cogs - m.fees - m.ship - m.ads, m.profit); });
+  rows.push(['every waterfall adds up: revenue − returns − goods − fees − shipping − ads = true profit', bad.length === 0, bad]);
+  const byR = rankVals('rev').sort((a, b) => b.v - a.v).map(z => z.c), byP = rankVals('prof').sort((a, b) => b.v - a.v).map(z => z.c);
+  rows.push(['by revenue Marketplace B is first; by true profit it is last and the own web shop goes from third to first', byR[0] === 'pb' && byP[3] === 'pb' && byR[2] === 'own' && byP[0] === 'own' && CHN('pb').profit < 0, [byR, byP]]);
+  /* the cleaning, checked against the raw feeds */
+  const inw = d => d >= -P.win && d < 0, rowsIn = CHS.flatMap(c => F.f[c]).filter(x => inw(x.d)), firsts = rowsIn.filter(x => CL.kept[x.id] === x).length;
+  rows.push(['each order counted once: the rows in the window are the first copies plus the repeats removed, and every repeat copies an order that is kept from earlier',
+    rowsIn.length === firsts + CL.dup.length && CL.dup.length > 0 && CL.dup.every(x => CL.kept[x.id] && CL.kept[x.id] !== x && CL.kept[x.id].d <= x.d), [rowsIn.length, firsts, CL.dup.length]]);
+  bad = CL.tied.filter(x => { const o = CL.byId[x.matched]; return !o || o.cu !== x.cu || !o.items.some(it => it.ret && Math.abs(it.p - x.amt) < .005); });
+  rows.push(['every refund that came without an order number is tied to an order of the same customer with a returned item of that amount', bad.length === 0 && CL.tied.length > 0, [CL.tied.length, bad.length]]);
+  bad = CL.conv.filter(o => { const f = F.f.own.find(x => x.id === o.id); return !f || Math.abs(f.amt * G0.rate[o.d][o.cur] - sum(o.items.map(i => i.p))) > .011; });
+  rows.push(['every euro and pound order × that day’s rate = its dollar amount (to the cent)', bad.length === 0 && CL.conv.length > 0, [CL.conv.length, bad.slice(0, 2).map(o => o.id)]]);
+  const sp = SKU.map(s => SKUN(s.k));
+  rows.push(['the ten styles add up to the business: revenue, returns, goods and true profit', near(sum(sp.map(x => x.gross)), A.gross) && near(sum(sp.map(x => x.returns)), A.returns) && near(sum(sp.map(x => x.cogs)), A.cogs) && near(sum(sp.map(x => x.profit)), A.profit, 1e-4), [sum(sp.map(x => x.profit)), A.profit]]);
+  const ad = ADG.map(g => ADN(g.k));
+  const marked = (secAds('owner').match(/<li class="neg"/g) || []).length;
+  rows.push(['the ad groups’ spend adds up to the ads on the channels, and the ones marked as losing money are exactly those below zero', near(sum(ad.map(x => x.spend)), A.ads) && marked === ad.filter(x => x.profit < 0).length, [sum(ad.map(x => x.spend)), A.ads, marked]]);
+  bad = STK().filter(s => { const u = itemsIn(-14, 0, 'all').filter(x => x.it.k === s.k && !x.it.ret).length; return !near(s.cover, ONHAND[s.k] / (u / 14)) || (s.cover < s.lead + 14) !== (s.need > 0); });
+  rows.push(['days of stock = on hand ÷ the last 14 days’ daily sales; a reorder is asked for exactly when stock runs out before new stock could land', bad.length === 0, bad.map(s => s.k)]);
+  const it7 = itemsIn(-7, 0, 'all'), top = RGRID().slice().sort((a, b) => b.rate - a.rate)[0];
+  rows.push(['this week’s return rate = items sent back ÷ items sold in the last 7 days; the worst style and size is the wrap dress in M', near(RETW()[7], it7.filter(x => x.it.ret).length / it7.length) && top.k === 'wd' && top.size === 'M', [RETW()[7], top.k, top.size]]);
+  const C = COH();
+  rows.push(['who comes back: each share is customers who ordered again ÷ customers old enough to have done so, and it never falls from one month to the next', C.every(r => r.cells.every((c, i) => near(c.rate, c.n ? c.back / c.n : 0) && (i === 0 || c.rate >= r.cells[i - 1].rate - .03))), C.map(r => r.cells.map(c => +c.rate.toFixed(2)))]);
+  const wh = secOver('wh') + secStock('wh') + secData('wh'), ad2 = secOver('ads') + secAds('ads');
+  rows.push(['the warehouse screen holds no money and no profit; the ads screen holds no cost of goods; neither lists the sections it may not see', !/data-money|data-cost/.test(wh) && !/data-cost/.test(ad2) && !NAV.wh.includes('prod') && !NAV.wh.includes('ads') && !NAV.ads.includes('prod'), [/data-money/.test(wh), /data-cost/.test(ad2)]]);
+  if (PS.tourDone) rows.push(['after the tour: sources in, the ranking turned to true profit, Marketplace B’s money opened, the returns traced, the warehouse screen shown, the weekly report out', !!(PS.tour.flip && PS.tour.pb && PS.tour.why && PS.tour.wh && PS.tour.weekly), PS.tour]);
+  return rows;
+};
+
+AG.boot({ id: 'dash-prism',
+  init: async () => { PS.ready = true; if (AG.auto) { PS.src = 0; PS.clean = 0; PS.f = 0; } render(); },
+  jumps: {
+    profit: async () => { PS.mode = 'prof'; paint(); },
+    pb: async () => { PS.mode = 'prof'; PS.pick = 'pb'; paint(); },
+    products: async () => AG.acts.sec(null, 'prod'),
+    ads: async () => AG.acts.sec(null, 'ads'),
+    stock: async () => AG.acts.sec(null, 'stock'),
+    customers: async () => AG.acts.sec(null, 'cust'),
+    data: async () => AG.acts.sec(null, 'data'),
+    why: async () => openDr('why'),
+    clean: async () => openDr('clean', 'cur'),
+    adsrole: async () => AG.acts.role(null, 'ads'),
+    warehouse: async () => AG.acts.role(null, 'wh'),
+    weekly: async () => { PS.now = 9 * 60; paint(); openDr('weekly'); },
+    table: async () => { Object.assign(PS.view, { rank: 'table' }); PS.mode = 'prof'; paint(); },
+  },
+  tour: async () => {
+    PS.live = true;
+    say('p.say1');
+    await A.point('#pzPipe', { after: 200 });
+    for (let i = 1; i <= 8; i++) { PS.src = i; const k = SRCS[i - 1][0], li = $('#pzS_' + k); if (li) { li.classList.add('on'); li.querySelector('small').textContent = num(srcRows(k)); } await AG.sleep(300); }
+    await A.wait(900);
+    say('p.say2');
+    await A.point('#pzCl_dup', { after: 100 });
+    await grow('clean', 1400, () => { ['dup', 'ref', 'cur', 'ads'].forEach(k => { const e = $('#pzCl_' + k + ' b'); if (e) e.textContent = num(Math.round((k === 'dup' ? CL.dup.length : k === 'ref' ? CL.tied.length : k === 'cur' ? CL.conv.length : CL.adRows) * PS.clean)); }); });
+    await A.wait(1900);
+    await grow('f', 1200, () => { $('.pz-kpis').innerHTML = kpis(PS.role); const ol = $('#pzRL'); if (ol) ol.outerHTML = rankList(PS.mode, PS.role); drawWF(); });
+    say('p.say3', { c: cname('pb') });
+    await A.point('#pzRow_pb', { after: 3200 });
+    await A.tap('#pzM_prof', { after: 3400 }); PS.tour.flip = true;
+    say('p.say4', { c: cname('pb'), v: money(-CHN('pb').per100, 2) });
+    await A.tap('#pzRow_pb', { after: 5000 }); PS.tour.pb = PS.pick === 'pb';
+    await A.tap('#pzN_prod', { after: 900 });
+    say('p.say5');
+    const bub = await A.point('#pzQ circle[data-id="wd"]', { after: 200 }), br = bub.getBoundingClientRect();
+    $('#pzQ .dk-hit').dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: br.left + br.width / 2, clientY: br.top + br.height / 2 }));
+    await A.wait(2600); TT.hide(); PS.prod = 'wd'; paint(); await A.wait(2200);
+    await A.tap('#pzN_over', { after: 800 });
+    const top = RGRID().slice().sort((x, y) => y.rate - x.rate)[0];
+    say('p.say6', { p: iname(top.k), s: top.size });
+    await A.tap('#pzWhy', { after: 5200 });
+    await A.tap('#pzTell', { after: 2200 });
+    await A.tap('.dk-dr .dk-x', { after: 600 });
+    await A.tap('#pzR_wh', { after: 700 }); PS.tour.wh = !document.querySelector('[data-money],[data-cost]') && !$('#pzN_prod');
+    say('p.say7');
+    await A.wait(4000);
+    await A.tap('#pzR_owner', { after: 900 });
+    PS.now = 9 * 60; paint();
+    const w = chanP(-7, 0, 'all'); push(T('p.wk_push', { v: money(w.gross), p: money(w.profit) }));
+    say('p.say8');
+    await A.wait(1600);
+    await A.tap('#pzBWk', { after: 7000 });
+    PS.live = false; PS.tourDone = true;
+  },
+  end: () => PS.tourDone });
+
+</script>
+</body>
+</html>

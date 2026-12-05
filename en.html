@@ -207,6 +207,9 @@ html[lang=en] .ctitle,html[lang=ms] .ctitle{font:400 clamp(14px,1.25vw,19px)/1 "
 .cbar .pp{min-width:5.2em}
 @media (max-width:700px){.csub{bottom:78px}}
 .vid{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+/* full screen shows the film itself with its own controls (2026-12-05: it went full screen still see-through: a black screen) */
+.vid:fullscreen{opacity:1;pointer-events:auto;object-fit:contain;background:#000}
+.vid:-webkit-full-screen{opacity:1;pointer-events:auto;object-fit:contain;background:#000}
 html.no-gl .cine,html.no-cine .cine{background:#000}
 html.no-gl .vid,html.no-cine .vid{width:90%;height:70%;left:5%;top:18%;opacity:1;object-fit:contain;pointer-events:auto}
 html.no-gl .cine>*:not(.vid),html.no-cine .cine>*:not(.vid){--ta:1;--tg:1}
@@ -675,7 +678,7 @@ function onScroll() {
   const fr = $('film').getBoundingClientRect(), H = innerHeight;
   if (!filmOn && fr.top < H * 3 && fr.bottom > -H) { filmOn = true; film(true); }
   const v = $('vid');
-  if (!eng() || de.classList.contains('no-cine')) {   // without the 3D the film just plays in the hall
+  if ((!eng() || de.classList.contains('no-cine')) && fsEl() !== v) {   // without the 3D the film just plays in the hall (in full screen it is left alone)
     const playing = fr.top < H * 0.5 && fr.bottom > H * 0.5;
     if (playing && v.paused && !hold) v.play().catch(() => { }); else if (!playing && !v.paused) v.pause();
     if (!playing && hold && (fr.bottom < 0 || fr.top > H)) setHold(false);
@@ -735,7 +738,24 @@ function langPath() {
 $('sndAll').addEventListener('click', () => { sndAll = !sndAll; if (eng()) eng().sound(sndAll); sndLabels(); });
 $('replay').addEventListener('click', () => { store.set('dn-yinhe-seen', '0'); store.set('dn-yinhe-replay', '1'); location.reload(); });
 $('snd').addEventListener('click', () => { const v = $('vid'); v.muted = !v.muted; if (!v.muted) { if (sndAll && eng()) eng().sound(false); } sndLabels(); });
-$('full').addEventListener('click', () => { const v = $('vid'); setHold(false); try { (v.requestFullscreen || v.webkitEnterFullscreen || v.webkitRequestFullscreen).call(v); v.play().catch(() => { }); } catch (e) { } });
+// full screen: the film with its sound on and its own controls; the hall behind stops drawing until the film comes back (2026-12-05: a black screen
+// without sound). Leaving full screen puts the sound back as it was.
+let fsMuted = null;
+function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function fsBack() {
+  const v = $('vid'); if (fsEl() === v) return;
+  v.controls = false;
+  if (fsMuted !== null) { v.muted = fsMuted; if (fsMuted && sndAll && eng()) eng().sound(true); fsMuted = null; sndLabels(); }
+  if (eng()) eng().pause(false);
+}
+$('full').addEventListener('click', () => {
+  const v = $('vid'); setHold(false);
+  if (fsMuted === null) fsMuted = v.muted;
+  v.muted = false; v.controls = true; if (sndAll && eng()) eng().sound(false); sndLabels();
+  if (eng()) eng().pause(true);
+  try { const r = (v.requestFullscreen || v.webkitEnterFullscreen || v.webkitRequestFullscreen).call(v); if (r && r.catch) r.catch(fsBack); v.play().catch(() => { }); } catch (e) { fsBack(); }
+});
+document.addEventListener('fullscreenchange', fsBack); document.addEventListener('webkitfullscreenchange', fsBack); $('vid').addEventListener('webkitendfullscreen', fsBack);
 $('pp').addEventListener('click', () => { setHold(!hold); const v = $('vid'); if (!hold && (!eng() || de.classList.contains('no-cine')) && v.paused) v.play().catch(() => { }); });
 $('copy').addEventListener('click', () => { const b = $('copy'); (navigator.clipboard ? navigator.clipboard.writeText(D.mail) : Promise.reject()).then(() => { b.textContent = T().copied; setTimeout(() => b.textContent = T().copy, 1800); }).catch(() => { }); });
 $('rail').addEventListener('click', e => { if (e.target.closest('#railAll')) { e.stopPropagation(); pick(!$('pick').classList.contains('open')); return; } const b = e.target.closest('[data-i]'); if (b) go(document.querySelector(`[data-st="c${b.dataset.i}"]`)); });

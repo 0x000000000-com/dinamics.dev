@@ -156,8 +156,8 @@ void main(){
 const R = { w: 1, h: 1, scene: null, lv: [], scale: 1 };
 function resizeTargets(w, h) {
   if (R.scene && R.w === w && R.h === h) return;
-  free(R.scene); R.lv.forEach(free); R.lv = [];
-  R.w = w; R.h = h; R.scene = target(w, h, true);
+  free(R.scene); R.lv.forEach(free); R.lv = []; free(R.beam);
+  R.w = w; R.h = h; R.scene = target(w, h, true); R.beam = target(Math.max(1, w >> 1), Math.max(1, h >> 1), false);
   let lw = w, lh = h;
   for (let i = 0; i < (MOB ? 5 : 6); i++) { lw = Math.max(1, lw >> 1); lh = Math.max(1, lh >> 1); R.lv.push(target(lw, lh, false)); if (lw < 8 || lh < 8) break; }
 }
@@ -1319,7 +1319,8 @@ if (CI) {
     return { t, f }; })();
   CI.lt = (() => { const t = tex2d(8, 2, gl.UNSIGNED_BYTE, gl.LINEAR, new Uint8Array(64).fill(8)); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f }; })();
   const v = CI.video;
-  if (v.requestVideoFrameCallback) { const cb = () => { CI.frameNew = true; v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); }
+  CI.avg = 1 / 60; CI.sync = false; CI.drawn = 0; CI.vgap = 250; CI.vlast = 0;   // vgap: how far apart the film's frames arrive (ms, smoothed)
+  if (v.requestVideoFrameCallback) { const cb = () => { const n = performance.now(); CI.vgap += (Math.min(250, n - CI.vlast) - CI.vgap) * 0.2; CI.vlast = n; CI.frameNew = true; v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); }
 }
 // copy a picture (video frame or poster) to the screen texture, a small mip-mapped copy for the beam, and the 8×2 light
 function cineUpload(src) {
@@ -1343,15 +1344,16 @@ function cineLights(u, P) {
 }
 function drawCinema(P, t) {
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND);
-  let u = use(CG); gl.uniformMatrix4fv(u.vp, false, vp); cineLights(u, P);
-  attr(CG, 'p', CI.geo.b, 3, 11, 0); attr(CG, 'n', CI.geo.b, 3, 11, 3); attr(CG, 'c', CI.geo.b, 3, 11, 6); attr(CG, 'm', CI.geo.b, 2, 11, 9);
-  gl.drawArrays(gl.TRIANGLES, 0, CI.geo.n);
-  u = use(CS); gl.uniformMatrix4fv(u.vp, false, vp); attr(CS, 'p', CI.scr.b, 3, 5, 0); attr(CS, 'uv', CI.scr.b, 2, 5, 3);
+  // the screen and the curtains go in first, the hall after them: the hall behind them is then never lit for nothing (2026-12-05)
+  let u = use(CS); gl.uniformMatrix4fv(u.vp, false, vp); attr(CS, 'p', CI.scr.b, 3, 5, 0); attr(CS, 'uv', CI.scr.b, 2, 5, 3);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, CI.tex); gl.uniform1i(u.tx, 0);
   gl.uniform1f(u.K, K); gl.uniform1f(u.expo, P.cexpo); gl.uniform1f(u.gain, CI.gain * 1.2); gl.uniform1f(u.has, CI.has); gl.uniform1f(u.house, CI.house);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, CI.scr.n);
   u = use(CC); gl.uniformMatrix4fv(u.vp, false, vp); cineLights(u, P); gl.uniform1f(u.t, t); attr(CC, 'uv', CI.curt.b, 2);
   for (const [sd, val] of [[-1, 0], [1, 0], [0, 1]]) { gl.uniform1f(u.sd, sd || 1); gl.uniform1f(u.valance, val); gl.uniform1f(u.open, CI.curtain); gl.drawArrays(gl.TRIANGLE_STRIP, 0, CI.curt.n); }
+  u = use(CG); gl.uniformMatrix4fv(u.vp, false, vp); cineLights(u, P);
+  attr(CG, 'p', CI.geo.b, 3, 11, 0); attr(CG, 'n', CI.geo.b, 3, 11, 3); attr(CG, 'c', CI.geo.b, 3, 11, 6); attr(CG, 'm', CI.geo.b, 2, 11, 9);
+  gl.drawArrays(gl.TRIANGLES, 0, CI.geo.n);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   u = use(CH); gl.uniformMatrix4fv(u.vp, false, vp); cineLights(u, P); gl.uniform3fv(u.cr, camR); gl.uniform3fv(u.cu, camU);
   attr(CH, 'q', CI.heads.b, 2, 10, 0); attr(CH, 'c', CI.heads.b, 3, 10, 2); attr(CH, 'r', CI.heads.b, 3, 10, 5); attr(CH, 'h', CI.heads.b, 2, 10, 8);
@@ -1359,6 +1361,9 @@ function drawCinema(P, t) {
   gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE);
   if (CI.beam > 0.002) {
     gl.disable(gl.DEPTH_TEST);
+    // the beam is haze: drawn at half the width and height (a quarter of the pixels), then blurred up onto the hall (2026-12-05: at full size it took 33 ms
+    // of a 57 ms frame on a laptop's graphics chip, and the film on the screen stuttered)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, R.beam.f); gl.viewport(0, 0, R.beam.w, R.beam.h); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     u = use(CB); attr(CB, 'q', TRI, 2);
     gl.uniform3fv(u.eye, camE); gl.uniform3fv(u.cr, camR); gl.uniform3fv(u.cu, camU); gl.uniform3fv(u.cf, camF); gl.uniform3fv(u.O, CI.OPJ);
     gl.uniform2f(u.shift, P.sx, P.sy); gl.uniform1f(u.th, Math.tan(P.fov / 2)); gl.uniform1f(u.asp, S.w / S.h);
@@ -1366,6 +1371,10 @@ function drawCinema(P, t) {
     gl.uniform1f(u.SW, CI.SW); gl.uniform1f(u.YB, CI.YB); gl.uniform1f(u.YT, CI.YT); gl.uniform1f(u.ZS, CI.ZS);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, CI.pot.t); gl.uniform1i(u.pot, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, R.scene.f); gl.viewport(0, 0, R.w, R.h); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    u = use(PUP); attr(PUP, 'q', TRI, 2); gl.bindTexture(gl.TEXTURE_2D, R.beam.t); gl.uniform1i(u.tx, 0); gl.uniform2f(u.px, 0.5 / R.beam.w, 0.5 / R.beam.h); gl.uniform1f(u.k, 1.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindTexture(gl.TEXTURE_2D, CI.pot.t);   // the dust below takes its colour from the film, on unit 0
     gl.enable(gl.DEPTH_TEST);
     u = use(CD); gl.uniformMatrix4fv(u.vp, false, vp); gl.uniform3fv(u.O, CI.OPJ); gl.uniform1f(u.t, t); gl.uniform1f(u.ps, R.scale);
     gl.uniform1f(u.SW, CI.SW); gl.uniform1f(u.YB, CI.YB); gl.uniform1f(u.YT, CI.YT); gl.uniform1f(u.ZS, CI.ZS); gl.uniform1f(u.beam, CI.beam);
@@ -1793,10 +1802,14 @@ function frame(now) {
   if (!S.running || S.dead || S.paused) return;
   requestAnimationFrame(frame);
   if (BOOT < 2) { if (!bootStep()) return; cv.classList.add('on'); S.time = 0; if (S.open < 1 && performance.now() > 1600) S.late = true; if (Y.arrive != null && !RED && PL[Y.arrive]) { S.sc = scrollS(); S.sv = 0; S.arrive = { i: Y.arrive, t0: performance.now() }; } if (S.land) S.land.tr = now / 1000; if (Y.onReady) Y.onReady(); }
+  // the film on a device that cannot keep 60 frames a second: the hall is drawn once for each new film frame, so every film frame stays on
+  // screen for the same time (2026-12-05: 40-55 uneven frames a second made the film judder); while the page scrolls, every frame is drawn
+  if (CI && CI.sync && !CI.frameNew && now - CI.drawn < 60 && !SM.anim && Math.abs(SM.tg - SM.y) <= 0.4) return;
+  if (CI) CI.drawn = now;
   const t = now / 1000, raw = t - (S.time || t - 0.016), dt = Math.min(0.1, Math.max(0.001, raw)); S.time = t; S.frame++;
   if (loNext < PL.length) bakeLo(); else bakeStep();
   scrollTick(dt);
-  pace(dt);
+  pace(CI && CI.sync ? dt / 2 : dt);   // in step with the film a frame is due every second refresh, not every one
   if (!RED && !S.land) S.rot += dt * 0.004;   // on a planet's page the galaxy holds still: only the walk moves the camera
   // the opening plays only when the 3D was ready quickly and runs smoothly; otherwise the words show at once (asked for again from the menu, it waits and plays)
   if (S.open < 1 && scrollY > 10) { S.open = 1; Y.onOpening && Y.onOpening(1); }
@@ -1809,6 +1822,10 @@ function frame(now) {
   S.px += (S.tpx - S.px) * (1 - Math.exp(-dt * 3)); S.py += (S.tpy - S.py) * (1 - Math.exp(-dt * 3));
   const cin = CI ? cineUpdate(t) : { w: 0, g: 1 };
   const inHall = cin.w > 0.0005 && cin.g < 0.001;
+  if (CI) {   // in step with the film once the hall shows it cannot keep about 55 frames a second while the film runs and its frames arrive steadily
+    const run = inHall && !CI.video.paused && CI.vgap < 50 && performance.now() - CI.vlast < 120;
+    if (!run) { CI.sync = false; CI.avg = 1 / 60; } else if (!CI.sync) { CI.avg += (Math.min(raw, 1 / 30) - CI.avg) * 0.05; CI.sync = CI.avg > 1 / 55 || Y.filmSync === true; }   // YH.filmSync = true: in step on any device (for measuring)
+  }
   if (S.land) { if (RED) { S.walk.x = S.walk.t; S.walk.v = 0; } else [S.walk.x, S.walk.v] = spring(S.walk.x, S.walk.v, S.walk.t, 4.6, dt); }
   let P = inHall ? poseCinema() : S.land ? landPose() : poseAtS(S.sc);
   if (!inHall) {

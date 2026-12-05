@@ -41,6 +41,7 @@
     qr: [['/work/website', 'up_see_site'], ['/order?pkg=website-standard', 'up_order_site']],
     greeting: [['/work/brand', 'up_see_brand'], ['mailto:contact@dinamics.dev?subject=Dinamics%20brand', 'up_talk']],
     ai: [['/work/chatbot', 'up_see_bot'], ['mailto:contact@dinamics.dev?subject=Dinamics%20AI', 'up_talk']],
+    dash: [['/craft/dashboards', 'up_see_dash'], ['mailto:contact@dinamics.dev?subject=Dinamics%20dashboard', 'up_talk']],
   };
   function upsell(tool = TOOL, v = tool) {
     return h('section', { cls: 'fr-up', 'aria-labelledby': 'fr-up-h' },

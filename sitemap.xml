@@ -8,10 +8,10 @@
   <url><loc>https://dinamics.dev/craft/app</loc></url>
   <url><loc>https://dinamics.dev/craft/automation</loc></url>
   <url><loc>https://dinamics.dev/craft/chatbot</loc></url>
+  <url><loc>https://dinamics.dev/craft/dashboards</loc></url>
   <url><loc>https://dinamics.dev/craft/miniapp</loc></url>
   <url><loc>https://dinamics.dev/craft/platform</loc></url>
   <url><loc>https://dinamics.dev/craft/website</loc></url>
-  <url><loc>https://dinamics.dev/work/dashboards</loc></url>
   <url><loc>https://dinamics.dev/work/brand</loc></url>
   <url><loc>https://dinamics.dev/work/ui</loc></url>
   <url><loc>https://dinamics.dev/work/games</loc></url>
@@ -27,6 +27,7 @@
   <url><loc>https://dinamics.dev/free/card</loc></url>
   <url><loc>https://dinamics.dev/free/check</loc></url>
   <url><loc>https://dinamics.dev/free/contract</loc></url>
+  <url><loc>https://dinamics.dev/free/dash</loc></url>
   <url><loc>https://dinamics.dev/free/greeting</loc></url>
   <url><loc>https://dinamics.dev/free/invoice</loc></url>
   <url><loc>https://dinamics.dev/free/qr</loc></url>

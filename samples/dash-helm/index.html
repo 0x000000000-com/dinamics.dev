@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1418">
+<title>舰桥 Helm · 整家公司一屏看清</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1418'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%2340A4F5' stroke-width='2'/%3E%3Cpath d='M16 7.5v4M16 20.5v4M7.5 16h4M20.5 16h4' stroke='%2340A4F5' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23E8EEF2'/%3E%3C/svg%3E">
+<style>
+/* the dashboard kit: type, the parts every chart shares (grid, axes, lines, bars, heat, waterfall, bubbles, table twin), the tooltip, the drawer,
+   the language buttons, the sample note, the tour's finger and a toast. Each sample sets its colours on :root and draws everything else. */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus,var(--acc));outline-offset:2px}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.i.s{width:15px;height:15px;vertical-align:-3px}
+.n,.tn{font-variant-numeric:tabular-nums}
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column}
+#app{flex:1 1 0;min-height:0;position:relative}
+
+/* cards and their headers; a card can show its chart or its table twin */
+.dk-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.dk-ch{display:flex;align-items:center;gap:8px;min-height:24px}
+.dk-ch h3{margin:0;font-size:13px;font-weight:650;color:var(--ink);line-height:1.3}
+.dk-ch .dk-sub{color:var(--mut);font-size:12px;margin-left:2px}
+.dk-ch .sp{flex:1}
+.dk-tg{border:1px solid var(--line);background:none;border-radius:7px;font-size:11.5px;padding:2px 8px;color:var(--ink2);white-space:nowrap}
+.dk-tg[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
+.fig{position:relative;min-height:120px;flex:1 1 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* chart marks: hairline solid grid, quiet axes, 2 px lines, end dots, a band for "usual" */
+.dk-grid{stroke:var(--grid);stroke-width:1;shape-rendering:crispEdges}
+.dk-ax{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.dk-ln{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dk-dot{fill:var(--c1);stroke:var(--panel);stroke-width:2}
+.dk-lab{fill:var(--ink2);font-size:11.5px;font-weight:600}
+.dk-band{fill:var(--band);stroke:none}
+.dk-now{stroke:var(--ink2);stroke-width:1;opacity:.6}
+.dk-span{fill:var(--warnbg);stroke:none}
+.dk-mark{fill:var(--panel);stroke:var(--warn);stroke-width:2.5}
+.dk-cross line{stroke:var(--ink2);stroke-width:1}
+.dk-hit{fill:transparent;cursor:crosshair;outline:none}
+.dk-hit:focus-visible{stroke:var(--acc);stroke-width:2}
+.dk-qd{stroke:var(--grid);stroke-width:1.5}
+.dk-ql{fill:var(--mut);font-size:11.5px;font-weight:600}
+.dk-bub{fill:var(--c1);fill-opacity:.82;stroke:var(--panel);stroke-width:2;transition:stroke .12s}
+.dk-bub.hov,.dk-bub.on{stroke:var(--ink);stroke-width:2.5;fill-opacity:1}
+.dk-wf{stroke:none;outline:none}
+.dk-wf:focus-visible{stroke:var(--ink);stroke-width:2}
+.wf-tot{fill:var(--ink2)}.wf-pos{fill:var(--pos)}.wf-neg{fill:var(--neg)}.wf-loss{fill:var(--neg)}
+.dk-wfl{stroke:var(--mut);stroke-width:1}
+.dk-wv{fill:var(--ink);font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.dk-wn{font-size:11px}
+.dk-spark{display:block;overflow:visible}
+.dk-spark path{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-linejoin:round}
+.dk-spark circle{fill:var(--ink2)}
+.dk-dial{display:block;width:100%;height:auto}
+.dl-bg{fill:none;stroke:var(--grid);stroke-width:9;stroke-linecap:round}
+.dl-v{fill:none;stroke:var(--acc);stroke-width:9;stroke-linecap:round}
+.dl-t{stroke:var(--panel);stroke-width:2}
+
+/* ranked bars */
+.dk-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.dk-bars li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:4px 4px;border-radius:7px;outline:none}
+.dk-bars li:hover,.dk-bars li:focus-visible{background:var(--panel2)}
+.dk-bars li[data-a]{cursor:pointer}
+.dk-bn{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-bt{height:10px;position:relative}
+.dk-bb{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--c1);transition:width .45s cubic-bezier(.3,.7,.2,1)}
+.dk-bb.neg{background:var(--neg)}
+.dk-bv{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;min-width:4.2em}
+.dk-bd{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;min-width:4.6em;white-space:nowrap}
+.dk-sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0;background:var(--c1)}
+
+/* heat grid: one hue, light to dark */
+.dk-heat{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(0,1fr));gap:2px;align-items:center}
+.dk-hc{font-size:11px;font-weight:500;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-hr{font-size:11px;font-weight:500;color:var(--ink2);padding-right:6px;white-space:nowrap}
+.dk-hx{display:block;height:16px;border-radius:3px;background:color-mix(in oklab,var(--seq) calc(var(--k) * 100%),var(--seq0));outline:none}
+.dk-scale{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);margin-top:6px}
+.dk-scale i{flex:0 1 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--seq0),var(--seq))}
+
+/* changes: the arrow carries the state's colour, the number stays in text colour; never colour alone */
+.dk-d{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.dk-d::before{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
+.dk-d.up::before{border-bottom:6px solid var(--good)}
+.dk-d.dn::before{border-top:6px solid var(--bad)}
+.dk-d.flat::before{width:7px;height:2px;border:0;background:var(--mut)}
+.dk-d.dn.ok::before{border-top-color:var(--good)}.dk-d.up.ko::before{border-bottom-color:var(--bad)}
+
+/* table twin */
+.dk-tw{overflow-x:auto;max-height:100%}
+.dk-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.dk-tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+.dk-tbl td{padding:5px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+.dk-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* the tooltip */
+.dk-tip{position:fixed;left:0;top:0;z-index:90;pointer-events:none;opacity:0;max-width:260px;padding:8px 10px;border-radius:9px;background:var(--tipbg,#16181d);color:var(--tipink,#fff);
+  font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .12s}
+.dk-tip.on{opacity:1}
+.dk-tip b{font-weight:650}
+.dk-tip .r{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.dk-tip .m{opacity:.72}
+
+/* the drawer */
+.dk-back{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.28);opacity:0;pointer-events:none;transition:opacity .2s}
+.dk-back.on{opacity:1;pointer-events:auto}
+/* the drawer opens as a wipe from the right edge (clip-path), so nothing in it ever sits past the edge of the screen while it moves */
+.dk-dr{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(440px,94vw);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);
+  box-shadow:-12px 0 32px rgba(0,0,0,.14);clip-path:inset(0 0 0 100%);visibility:hidden;
+  transition:clip-path .26s cubic-bezier(.3,.7,.2,1),visibility 0s .26s;display:flex;flex-direction:column}
+.dk-dr.wide{width:min(660px,96vw)}
+.dk-dr.on{clip-path:inset(0 0 0 -40px);visibility:visible;transition:clip-path .26s cubic-bezier(.3,.7,.2,1)}
+.dk-dr:focus{outline:none}
+.dk-dr header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dk-dr header b{flex:1;font-size:15px}
+.dk-x{border:0;background:none;padding:6px;border-radius:8px;color:var(--ink2);min-width:36px;min-height:36px}
+.dk-x:hover{background:var(--panel2)}
+.dk-drb{flex:1;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.dk-eq{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7}
+.dk-eq .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}
+.dk-eq .r>b,.dk-eq .r>span:last-child:not(:first-child){flex:none;white-space:nowrap}
+.dk-eq .r.t{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:650}
+.dk-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dk-src li{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dk-src li span{flex:1}
+.dk-src li small{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-h4{margin:4px 0 0;font-size:12px;font-weight:650;color:var(--mut)}
+
+/* controls */
+.dk-seg{display:inline-flex;background:var(--panel2);border-radius:9px;padding:2px;gap:2px}
+.dk-seg button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink2);white-space:nowrap;min-height:30px}
+.dk-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dk-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:550;min-height:34px;white-space:nowrap}
+.dk-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink,#fff)}
+.dk-btn:hover{border-color:var(--ink2)}
+.dk-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--ink2);white-space:nowrap}
+.dk-say{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the sample note and the language buttons, under the sample */
+.ag-strip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#15171c;color:rgba(255,255,255,.8);font-size:12px;line-height:1.35}
+.ag-out{margin:0;min-width:0}
+.ag-out a{color:#fff}
+.ag-lang{display:flex;gap:2px;flex:none}
+.ag-lang button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}
+.ag-lang button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+.ag-finger{position:fixed;left:0;top:0;z-index:95;width:28px;height:28px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(255,255,255,.55);border:2px solid rgba(18,20,26,.55);box-shadow:0 2px 10px rgba(0,0,0,.22);
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(-40px,-40px)}
+.ag-finger.on{opacity:1}
+.ag-finger.down{background:rgba(255,255,255,.85);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.22)}
+.ag-toast{position:fixed;left:50%;bottom:58px;z-index:70;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(92vw,520px);
+  padding:9px 14px;border-radius:10px;background:#16181d;color:#fff;font-size:13px;transition:opacity .2s,transform .2s}
+.ag-toast.on{opacity:1;transform:translate(-50%,0)}
+.ag-quick *,.ag-quick *::before,.ag-quick *::after{transition:none!important;animation-duration:0s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Helm: a dark bridge; blue is the forecast and the accent, orange and teal carry below and above plan, red is only a broken thing.
+   Direction: product — a company's leaders see the whole business on one screen before the morning meeting; character — calm, exact, in command;
+   world — a ship's bridge at night, instruments, a chart table; highlight — the index dial and the line that explains why it moved;
+   signature — the map of hexagons: one cell per shop, each region its own cluster. */
+:root{--bg:#0B1115;--panel:#121A20;--panel2:#18232A;--ink:#E6EDF2;--ink2:#A9B6BF;--mut:#8593A0;--line:#24323C;--grid:#1E2B34;
+  --acc:#40A4F5;--accink:#05111B;--focus:#40A4F5;--c0:#6C7C88;--c1:#3D8FE6;--c2:#E2702F;--c3:#1AA58A;--mid:#33424D;--band:rgba(64,164,245,.16);
+  --warn:#E5A93E;--warnbg:rgba(229,169,62,.12);--warnln:rgba(229,169,62,.4);--pos:#2FB37F;--neg:#5B6C78;--good:#2FB37F;--bad:#FF5A6E;--seq:#40A4F5;--seq0:#172631;--tipbg:#E6EDF2;--tipink:#0B1115}
+.k0{--cc:#E06AA6}.k1{--cc:var(--c2)}.k2{--cc:#9384F2}
+body{background:var(--bg)}
+.i.flip{transform:scaleY(-1)}
+.hm{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
+.hm-mk{width:24px;height:24px;flex:none;display:block}
+.hm-mk rect{fill:#05090C}.hm-mk circle{fill:none;stroke:var(--acc);stroke-width:2}.hm-mk path{stroke:var(--acc);stroke-width:2;stroke-linecap:round}.hm-mk .c{fill:var(--ink);stroke:none}
+.dk-card{background:var(--panel);border-color:var(--line)}
+.dk-btn{background:var(--panel2);border-color:var(--line);color:var(--ink)}
+.dk-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.dk-seg{background:#0E161B}
+.dk-seg button[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
+.dk-tbl th{background:var(--panel)}
+
+/* header */
+.hm-top{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 16px;background:#0E161B;border-bottom:1px solid var(--line)}
+.hm-id{display:flex;align-items:center;gap:8px}
+.hm-id b{font-size:15px;font-weight:700}
+.hm-co{font-size:13px;color:var(--ink2)}
+.hm-clock{margin:0;padding:4px 10px;border-radius:999px;background:var(--panel2);font-size:12.5px;font-weight:600}
+.hm-top>.sp{flex:1}
+
+/* sections down the side */
+.hm-main{flex:1 1 0;min-height:0;display:grid;grid-template-columns:176px minmax(0,1fr)}
+.hm-nav{display:flex;flex-direction:column;gap:2px;padding:12px 10px;background:#0E161B;border-right:1px solid var(--line);overflow:auto}
+.hm-nav button{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:8px;padding:8px 10px;min-height:38px;font-size:13.5px;color:var(--ink2);text-align:left}
+.hm-nav button:hover{background:var(--panel2);color:var(--ink)}
+.hm-nav button[aria-current="page"]{background:var(--acc);color:var(--accink);font-weight:650}
+.hm-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px 0}
+.hm-sec{display:flex;flex-direction:column;gap:12px}
+.hm-note{margin:12px 0 0;padding-bottom:16px;max-width:900px;font-size:12px;line-height:1.5;color:var(--mut)}
+.hm-sub{margin:-6px 0 0;font-size:11.5px;line-height:1.45;color:var(--mut)}
+.hm .dk-ch{flex-wrap:wrap;row-gap:6px}
+.hm-scope{display:flex;align-items:flex-start;gap:8px;margin:0;padding:8px 12px;border-radius:9px;background:var(--panel2);font-size:12.5px;color:var(--ink2)}
+.hm-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;border:1px dashed var(--acc);color:var(--acc);font-size:11.5px;font-weight:650}
+
+/* the bridge */
+.hm-r1{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr);gap:12px}
+.hm-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.hm-r1.inv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hm-r2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px}
+.hm-r2.one{grid-template-columns:minmax(0,1fr)}
+.hm-dial{position:relative;max-width:220px;margin:0 auto;width:100%}
+.hm .dl-bg{stroke:var(--grid)}.hm .dl-v{stroke:var(--acc)}.hm .dl-t{stroke:var(--panel)}
+.hm-dv{position:absolute;left:0;right:0;top:38%;display:flex;flex-direction:column;align-items:center;gap:0}
+.hm-dv b{font-size:40px;font-weight:700;line-height:1}
+.hm-dv small{font-size:12px;color:var(--ink2)}
+.hm-dv .dk-d{font-size:12.5px;font-weight:650;color:var(--ink)}
+.hm-sc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.hm-sc button,.hm-scr{width:100%;display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.2em;grid-template-rows:auto auto;column-gap:8px;align-items:center;border:0;background:none;padding:3px 6px;border-radius:6px;text-align:left;color:var(--ink)}
+.hm-sc button:hover{background:var(--panel2)}
+.hm-sn{font-size:12px;color:var(--ink2);line-height:1.25}
+.hm-sb{height:6px;border-radius:3px;background:var(--grid);position:relative}
+.hm-sb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--acc);transition:width .4s}
+.hm-sc b{font-size:12.5px;font-weight:650;text-align:right}
+.hm-sc small{grid-column:1/-1;font-size:11px;color:var(--mut);line-height:1.3;display:none}
+.hm-sc button.paused .hm-sb i{background:var(--mut)}
+.hm-sc button.paused small{display:block;color:var(--warn)}
+.hm-rgs{display:flex;justify-content:space-between;gap:6px}
+.hm-rgs.one{justify-content:center}
+.hm-rg{flex:1 1 0;min-width:0;max-width:124px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.hm-rgs.one .hm-rg{max-width:230px}
+.hm-rg svg{display:block;width:100%;height:auto;overflow:visible}
+.hm-rg b{margin-top:4px;font-size:12.5px;font-weight:600;color:var(--ink2);line-height:1.3}
+.hm-rg span{font-size:18px;font-weight:700;line-height:1.2}
+.hm-hx{stroke:var(--panel);stroke-width:1.6;cursor:pointer;outline:none}
+.hm-hx:hover,.hm-hx:focus-visible{stroke:var(--ink);stroke-width:2}
+.hm-leg{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11.5px;color:var(--mut)}
+.hm-leg i{position:relative;width:150px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c2),var(--mid),var(--c3))}
+.hm-leg i::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink2)}
+.hm-t3{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hm-t3 li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:12.5px;line-height:1.45}
+.hm-t3 li.warn{background:var(--warnbg);box-shadow:inset 0 0 0 1px var(--warnln)}
+.hm-t3 li .i{color:var(--ink2);margin-top:1px}.hm-t3 li.warn .i{color:var(--warn)}
+.hm-t3 p{margin:0}
+.hm-tn{font-weight:700;color:var(--mut)}
+.hm-why2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.hm-dl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hm-dl li{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:12.5px}
+.hm-db{position:relative;height:10px}
+.hm-db::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--ink2);opacity:.5}
+.hm-db i{position:absolute;top:0;bottom:0;border-radius:3px}
+.hm-db i.n{background:var(--c2)}.hm-db i.p{background:var(--c3)}
+.hm-dl b{text-align:right;font-weight:650}
+.hm-gt{margin:0 0 8px;font-size:13.5px;font-weight:650;line-height:1.4}
+.hm-gs{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden}
+.hm-gs i{background:var(--cc);outline:none}
+.hm-gl{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.hm-gl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:12.5px}
+.hm-gl b{font-weight:700}
+.hm-gl small{font-size:11.5px;color:var(--ink2);min-width:5em;text-align:right}
+.hm-sw{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--cc)}
+.hm-xs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.hm-xs li{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:7px;background:var(--panel2);font-size:11.5px;color:var(--mut);min-height:26px}
+.hm-xs li.on{color:var(--ink)}.hm-xs li.on .i{color:var(--good)}
+.hm-xs li.bad{color:var(--ink);box-shadow:inset 0 0 0 1px var(--bad)}.hm-xs li.bad .i{color:var(--bad)}
+.hm-bad{display:flex;align-items:flex-start;gap:8px;margin:6px 0 0;padding:8px 10px;border-radius:8px;background:rgba(234,106,80,.1);font-size:12px;line-height:1.45;color:var(--ink)}
+.hm-bad .i{color:var(--bad);margin-top:1px}
+.hm-invk{display:flex;flex-direction:column;gap:14px}
+.hm-k{display:flex;flex-direction:column;gap:2px}.hm-k span{font-size:12.5px;color:var(--ink2)}.hm-k b{font-size:30px;font-weight:700}.hm-k small{font-size:12px;color:var(--ink2)}
+
+/* the forecast */
+.hm-big{margin:0;font-size:17px;font-weight:650;line-height:1.35}
+.hm-fc .fig{height:240px;flex:none}
+.dk-ln.hm-act{stroke:var(--ink);stroke-width:1.6}
+.dk-ln.hm-fl{stroke:var(--acc);stroke-width:2}
+.dk-band.hm-band{fill:var(--band)}
+.hm-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--ink2)}
+.hm-legend span{display:inline-flex;align-items:center;gap:6px}
+.hm-legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink)}
+.hm-legend .f i{border-top:2px dashed var(--acc)}.hm-legend .b i{height:10px;border:0;border-radius:2px;background:var(--band)}
+.hm-brc .fig{height:230px;flex:none}
+.dk-wf.wf-tot{fill:#7C8D99}.dk-wf.wf-pos{fill:var(--c3)}.dk-wf.wf-neg{fill:var(--c2)}.dk-wf.wf-fc{fill:var(--acc)}
+.hm .dk-wv{fill:var(--ink)}
+.hm-ac{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hm-ac li{display:grid;grid-template-columns:5em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:12.5px;outline:none;border-radius:6px;padding:2px 4px}
+.hm-ac li:hover,.hm-ac li:focus-visible{background:var(--panel2)}
+.hm-ab{position:relative;height:10px}
+.hm-ab::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--ink2);opacity:.5}
+.hm-ab i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--acc)}
+.hm-ac b{text-align:right;font-weight:650}
+
+/* what if */
+.hm-sim{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+.hm-slr{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.6em;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;padding:8px 0;border-bottom:1px solid var(--grid)}
+.hm-sll{font-size:13px;font-weight:600}
+.hm-slr input{width:100%;accent-color:var(--acc);min-height:28px}
+.hm-slr b{font-size:13.5px;font-weight:700;text-align:right}
+.hm-slr small{grid-column:1/-1;font-size:11.5px;line-height:1.45;color:var(--mut)}
+.hm-sl .dk-btn{align-self:flex-start}
+.hm-os{display:flex;flex-direction:column;gap:12px}
+.hm-o{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:10px;background:var(--panel2)}
+.hm-o span{font-size:12.5px;color:var(--ink2)}.hm-o b{font-size:26px;font-weight:700}.hm-o small{font-size:12px;color:var(--ink2)}
+.hm-o .dk-d{color:var(--ink);font-weight:650}
+
+/* ask */
+.hm-q{display:flex;gap:8px}
+.hm-q input{flex:1;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0E161B;color:var(--ink);font-size:14px;outline:none}
+.hm-q input:focus{border-color:var(--acc)}
+.hm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.hm-chip{border:1px solid var(--line);background:var(--panel2);color:var(--ink2);border-radius:999px;padding:5px 12px;font-size:12.5px;min-height:32px;text-align:left}
+.hm-chip:hover{color:var(--ink);border-color:var(--ink2)}
+.hm-a{display:flex;flex-direction:column;gap:10px}
+.hm-ans{margin:4px 0 0;font-size:15px;font-weight:600;line-height:1.5}
+.hm-ab2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.hm-ab2 li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12.5px}
+.hm-abb{height:10px;border-radius:3px;background:var(--grid);position:relative}
+.hm-abb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--acc)}
+.hm-abb i.n{background:var(--c2)}
+.hm-ab2 b{font-weight:650;min-width:4em;text-align:right}
+
+/* data */
+.hm-ok{color:var(--good);font-weight:650}.hm-no{color:var(--bad);font-weight:700}
+.hm-log,.hm-perm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.45}
+.hm-log li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px}
+.hm-log li span:first-child{color:var(--mut)}
+.hm-perm li{padding:8px 10px;border-radius:8px;background:var(--panel2)}
+
+/* drawers */
+.dk-dr{background:var(--panel);border-color:var(--line)}
+.dk-eq{background:var(--panel2)}
+.hm-hn{margin:0;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.hm-rs{margin-top:2px}
+.hm-warnt{color:var(--warn)}
+.hm-lv{display:flex;align-items:baseline;gap:10px}.hm-lv b{font-size:34px;font-weight:700}.hm-lv span{font-size:13px;color:var(--ink2)}
+.hm-pk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hm-pk li{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);min-height:128px}
+.hm-pn{font-size:11px;color:var(--mut)}
+.hm-pk b{font-size:13px}
+.hm-pk strong{font-size:22px;font-weight:700;color:var(--acc)}
+.hm-pk p{margin:0;font-size:12px;line-height:1.45;color:var(--ink2)}
+.hm-rpa{display:flex;justify-content:center;margin-top:16px}
+
+/* the room screen */
+.hm-tv{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;padding:18px 24px;gap:14px}
+.hm-tv header{display:flex;align-items:center;gap:16px}
+.hm-tv header b{display:flex;align-items:center;gap:10px;font-size:20px}
+.hm-tv header span{flex:1;font-size:14px;color:var(--ink2)}
+.hm-tvb{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center}
+.hm-tvb>.dk-card{flex:1;max-width:1100px;font-size:16px;overflow:auto}
+.hm-tvb .dk-ch h3{font-size:20px}
+.hm-tvb .hm-dial{max-width:300px}
+.hm-tvb .hm-dv b{font-size:64px}
+.hm-tvb .hm-sc button{grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em}
+.hm-tvb .hm-sn,.hm-tvb .hm-sc b{font-size:16px}
+.hm-tvb .hm-t3 li{font-size:18px}
+.hm-tvb .hm-gt{font-size:20px}
+.hm-tvb .hm-big{font-size:24px}
+.hm-tvb .fig{height:360px}
+.hm-tvb .hm-rg{max-width:210px}.hm-tvb .hm-rg b{font-size:18px}.hm-tvb .hm-rg span{font-size:28px}
+.hm-tvb .hm-sub{font-size:14px}
+
+/* the tour's line */
+.hm-cap{position:fixed;left:50%;bottom:14px;z-index:80;width:max-content;max-width:min(660px,calc(100vw - 32px));padding:8px 14px;border-radius:10px;background:rgba(230,237,242,.95);color:#0B1115;
+  font-size:13.5px;line-height:1.45;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .25s,transform .25s,visibility 0s .25s}
+.hm-cap.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s,transform .25s}
+
+/* a phone */
+@media (max-width:760px){
+  .hm-top{gap:8px 10px;padding:10px 12px}
+  .hm-id{flex:1 1 auto}
+  .hm-top>.sp,.hm-clock{display:none}
+  .hm-roles{order:3;width:100%;display:flex}.hm-roles button{flex:1 1 auto;white-space:normal;line-height:1.25;padding:5px 8px}
+  .hm-tv header .dk-btn span{display:none}.hm-tv header .dk-btn{width:40px;min-height:40px;padding:0;justify-content:center}.hm-tv header span{font-size:12.5px}
+  #hmBPack span,#hmBTv span{display:none}#hmBPack,#hmBTv{width:40px;min-height:40px;padding:0;justify-content:center}
+  .hm-main{display:flex;flex-direction:column}
+  .hm-nav{flex-direction:row;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+  .hm-nav button{flex:none;white-space:nowrap;padding:6px 12px;min-height:36px}
+  .hm-body{flex:1 1 0;padding:12px 12px 0}
+  .hm-r1,.hm-r1.inv,.hm-r2,.hm-sim,.hm-why2{grid-template-columns:minmax(0,1fr)}
+  .hm-pk{grid-template-columns:minmax(0,1fr)}
+  .hm-fc .fig{height:220px}
+  .hm-tv{padding:12px}
+  .hm-tvb .hm-sc button{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.4em}.hm-tvb .hm-sn,.hm-tvb .hm-sc b{font-size:14px}.hm-tvb .hm-dv b{font-size:52px}
+  .hm-tvb .fig{height:240px}
+}
+@media (min-width:761px) and (max-width:1060px){
+  .hm-main{grid-template-columns:150px minmax(0,1fr)}
+  .hm-r1,.hm-r2,.hm-sim,.hm-why2{grid-template-columns:minmax(0,1fr)}
+}
+@media print{.hm,.ag-strip,.dk-back,.hm-rpa,.dk-dr header{display:none!important}.dk-dr{position:static!important;clip-path:none!important;visibility:visible!important;box-shadow:none!important;border:0!important;width:auto!important;background:#fff;color:#000}html,body{overflow:visible;height:auto;background:#fff}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* one set of line icons for the AI agent samples: 24 px box, drawn with the stroke each sample sets (the mini app set plus the agent parts at the end) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/>',
+  docs: '<path d="M8.5 3.5h7l3.5 3.5v11h-10.5z"/><path d="M15.5 3.5V7H19M5.5 7v13.5h10"/>',
+  upload: '<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v4.5h15V15"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  layers: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
+  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>',
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3-9.6 6.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  chart: '<path d="M4 20.5h16M7 17V11M11.5 17V6.5M16 17v-4"/>',
+  trend: '<path d="M3.5 17.5 9 12l3.5 3.5 8-8"/><path d="M15 7.5h5.5V13"/>',
+  filter: '<path d="M4 5h16l-6.200 7.500v6L10.200 20v-7.500z"/>',
+  quote: '<path d="M5 17.500c2.500-.5 4-2.500 4-5.500V7.500H5v4.500h3M14 17.500c2.500-.5 4-2.500 4-5.500V7.500h-4v4.500h3"/>',
+  book: '<path d="M4.500 5.500c2.500-1 5-1 7.500.5v14c-2.500-1.500-5-1.500-7.500-.5zM19.500 5.500c-2.500-1-5-1-7.500.5v14c2.500-1.500 5-1.500 7.500-.5z"/>',
+  hash: '<path d="M9.500 4 8 20M16 4l-1.500 16M4.500 9h15M4 15h15"/>',
+  hourglass: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 9 5 9 8.500s-9 3.500-9 8.500M16.500 3.500c0 5-9 5-9 8.500s9 3.500 9 8.500"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.500a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  handoff: '<circle cx="8" cy="7.500" r="3"/><path d="M3 19.500c.5-3.500 2.500-5.500 5-5.500 1.500 0 2.800.6 3.700 1.700M14 15.500h7M18 12.500l3 3-3 3"/>',
+  eyeoff: '<path d="M4 4l16 16M10.500 6.200A9.600 9.600 0 0 1 12 6c5 0 8.500 6 8.500 6a15 15 0 0 1-2.800 3.300M6.300 7.800C4.500 9.300 3.500 12 3.500 12s3.500 6 8.500 6c1.300 0 2.500-.3 3.500-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  split: '<path d="M12 20.500V13M12 13 6 7M12 13l6-6M6 7V3.500M18 7V3.500M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500"/>',
+  thumb: '<path d="M7.500 10.500v9h-3v-9zM7.500 10.500 11 3.500c1.500 0 2.500 1 2.500 2.500v3h5c1 0 1.800.9 1.600 1.900l-1.400 7c-.2.9-1 1.600-1.900 1.600H7.500"/>',
+};
+
+'use strict';
+/* The kit under every dashboard sample: words in four languages, the address settings, a tour that plays by itself with a visible finger,
+   number and date formats, and the charts the samples draw (line with a band, ranked bars, heat grid, waterfall, bubbles, sparkline, dial),
+   each with a hover layer, keyboard focus and a table twin. Nothing here asks the network for anything.
+   ?lang=zh|en|ms|th  ?auto=1 (the tour)  ?s=<state> (open on one state)  ?fast=1 (for checks)  ?emb=1 (inside another page: no outer bits) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms', 'th'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms', th: 'th' };
+const LOC = { zh: 'zh-CN', en: 'en-US', ms: 'ms', th: 'th-u-ca-gregory' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = { id: '', lang: 'en', W: {}, acts: {}, langFns: [], timers: [], jumps: {}, done: false, started: false, step: '',
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, auto: Q.get('auto') === '1', emb: Q.get('emb') === '1' };
+AG.quick = AG.fast || AG.calm;
+const T = (k, v) => { let s = (AG.W[AG.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[AG.lang] != null ? o[AG.lang] : o.en));
+const quad = (zh, en, ms, th) => ({ zh, en, ms, th });
+const pad2 = n => String(n).padStart(2, '0');
+const MINUS = '−';
+const num = (n, d = 0) => { const f = Math.abs(n).toFixed(d).split('.'); return (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f[1] ? '.' + f[1] : ''); };
+const money = (n, d = 0) => (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + '$' + num(Math.abs(n), d);
+const cnum = n => new Intl.NumberFormat(LOC[AG.lang], { notation: 'compact', maximumSignificantDigits: 3 }).format(n);
+const cmoney = n => (n < 0 ? MINUS : '') + '$' + cnum(Math.abs(n));
+const pct = (x, d = 1) => num(x * 100, d) + '%';
+const sgn = (x, d = 1) => (x > 0 && +(x * 100).toFixed(d) !== 0 ? '+' : '') + pct(x, d);
+const ppt = (x, d = 1) => (x > 0 ? '+' : '') + num(x * 100, d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : 0;
+const dfmt = (d, o) => new Intl.DateTimeFormat(LOC[AG.lang], o).format(d);
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const day0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+/* a seeded random: the same sample plays the same way every time */
+const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const pois = (r, lam) => { if (lam <= 0) return 0; if (lam > 40) return Math.max(0, Math.round(lam + Math.sqrt(lam) * gauss(r))); let k = 0, p = 1; const L0 = Math.exp(-lam); do { k++; p *= r(); } while (p > L0); return k - 1; };
+/* the quantile of a sorted copy */
+const qtl = (a, q) => { const s = [...a].sort((x, y) => x - y); if (!s.length) return 0; const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+
+AG.on = (n, f) => { AG.acts[n] = f; };
+AG.onLang = f => { AG.langFns.push(f); };
+AG.after = (ms, f) => { const id = setTimeout(f, AG.fast ? ms / 10 : (AG.calm ? Math.min(ms, 60) : ms)); AG.timers.push(id); return id; };
+AG.every = (ms, f) => { const id = setInterval(f, AG.fast ? Math.max(16, ms / 10) : ms); AG.timers.push(id); return id; };
+AG.sleep = ms => new Promise(r => AG.after(ms, r));
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+  const [n, ...rest] = t.dataset.a.split(':'), f = AG.acts[n]; if (!f) return;
+  e.preventDefault(); f(t, rest.join(':'), e);
+});
+AG.setLang = l => {
+  if (!LANGS.includes(l)) return; AG.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  $$('.ag-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const out = $('.ag-out'); if (out) out.innerHTML = T('k.out');
+  AG.langFns.forEach(f => f(l));
+};
+AG.toast = (text, ms = 2400) => {
+  let t = $('.ag-toast'); if (!t) { t = document.createElement('div'); t.className = 'ag-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = fmt(text); t.classList.add('on'); clearTimeout(t._h); t._h = AG.after(ms, () => t.classList.remove('on'));
+};
+
+/* ---------- the tour: a visible finger that really taps ---------- */
+const A = (() => {
+  let f = null;
+  const finger = () => { if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const el = s => typeof s === 'string' ? $(s) : s;
+  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 22)]; };
+  const move = async (e, ms = 520) => {
+    const fi = finger(); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const [x, y] = center(e); fi.classList.add('on');
+    fi.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; fi.style.transform = `translate(${x - 14}px,${y - 14}px)`;
+    await AG.sleep(AG.quick ? 0 : ms + 60);
+  };
+  const press = async () => { const fi = finger(); fi.classList.add('down'); await AG.sleep(140); fi.classList.remove('down'); };
+  return {
+    async tap(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await press(); e.focus && e.focus({ preventScroll: true }); e.click(); await AG.sleep(o.after != null ? o.after : 260); return e; },
+    async point(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await AG.sleep(o.after != null ? o.after : 300); return e; },
+    async hover(s, o = {}) { const e = await A.until(() => el(s), 6000, s); await move(e, o.ms);
+      const r = e.getBoundingClientRect(), x = o.x != null ? r.left + r.width * o.x : r.left + r.width / 2, y = r.top + r.height / 2;
+      e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: y })); await AG.sleep(o.after || 400); return e; },
+    async type(s, text, o = {}) {
+      const e = await A.tap(s, { after: 120 }); e.value = '';
+      const cs = [...text], d = AG.quick ? 0 : 1000 / (o.cps || 16);
+      for (const c of cs) { e.value += c; e.dispatchEvent(new Event('input', { bubbles: true })); if (d) await new Promise(r => setTimeout(r, d * (0.6 + Math.random() * 0.8))); }
+      if (o.enter) e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await AG.sleep(o.after != null ? o.after : 300); return e;
+    },
+    async scroll(s, o = {}) { const e = await A.until(() => el(s), 6000, s); e.scrollIntoView({ behavior: AG.quick ? 'auto' : 'smooth', block: o.block || 'center' }); await AG.sleep(o.after || 500); return e; },
+    wait: ms => AG.sleep(ms),
+    until(fn, ms = 8000, what = '') {
+      return new Promise((res, rej) => { const t0 = performance.now(); const go = () => { let v; try { v = fn(); } catch (x) { v = null; }
+        if (v) { res(v); return; } if (performance.now() - t0 > (AG.fast ? ms * 3 : ms)) { rej(new Error('waited too long for ' + what)); return; }
+        setTimeout(go, 40); }; go(); });
+    },
+    rest() { if (f) f.classList.remove('on'); },
+  };
+})();
+
+/* ---------- the tooltip: one for the page; marks carry data-tip, focus shows the same as hover ---------- */
+const TT = (() => {
+  let t = null;
+  const box = () => { if (!t) { t = document.createElement('div'); t.className = 'dk-tip'; t.setAttribute('role', 'tooltip'); document.body.appendChild(t); } return t; };
+  const show = (html, x, y) => { const b = box(); b.innerHTML = html; b.classList.add('on');
+    const w = b.offsetWidth, h = b.offsetHeight, W = innerWidth, H = innerHeight;
+    let left = x + 14, top = y - h - 12; if (left + w > W - 8) left = x - w - 14; if (left < 8) left = 8; if (top < 8) top = y + 16; if (top + h > H - 8) top = H - h - 8;
+    b.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`; };
+  const hide = () => { if (t) t.classList.remove('on'); };
+  const near = e => e.target.closest && e.target.closest('[data-tip]');
+  document.addEventListener('pointerover', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, e.clientX || r.right, e.clientY || r.top); } });
+  document.addEventListener('pointermove', e => { const m = near(e); if (m) show(m.dataset.tip, e.clientX, e.clientY); });
+  document.addEventListener('pointerout', e => { if (near(e)) hide(); });
+  document.addEventListener('focusin', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, r.left + r.width / 2, r.top); } });
+  document.addEventListener('focusout', e => { if (near(e)) hide(); });
+  addEventListener('scroll', hide, true);
+  return { show, hide };
+})();
+
+/* ---------- charts: SVG drawn at the box's real size, redrawn when the box changes size ---------- */
+const CH = (() => {
+  const live = new Map();       // host -> draw function
+  const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { const f = live.get(e.target); if (f) f(); })) : null;
+  const mount = (host, draw) => { if (!host) return; live.set(host, draw); if (ro) ro.observe(host); draw(); };
+  const unmount = host => { if (!host) return; live.delete(host); if (ro) ro.unobserve(host); };     // the box shows something else now (its table): stop redrawing the chart into it
+  const nice = (lo, hi, n = 4) => {     // round ticks
+    if (hi === lo) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, t = [];
+    for (let v = a; v <= b + step / 2; v += step) t.push(+v.toFixed(10));
+    return t;
+  };
+  const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  /* a line chart: series (2 px), an optional band, a "now" mark, end labels, a crosshair with a tooltip; arrow keys move it */
+  function line(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sp.padL != null ? sp.padL : (sm ? 40 : 52), padR = sp.padR != null ? sp.padR : (sm ? 12 : 64), padT = 10, padB = 24;
+      const xs = sp.x, ys = sp.y, all = [].concat(...sp.series.map(s => s.pts.map(p => p[1])), sp.band ? sp.band.hi.map(p => p[1]).concat(sp.band.lo.map(p => p[1])) : []);
+      const ylo = ys.min != null ? ys.min : Math.min(0, ...all), yhi = ys.max != null ? ys.max : Math.max(...all, ylo + 1);
+      const yt = nice(ylo, yhi, sm ? 3 : 4), y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - xs.min) / (xs.max - xs.min) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(ys.fmt(v))}</text>`; });
+      (xs.ticks || []).forEach((v, i) => { if (sm && i % 2) return; s += `<text class="dk-ax" x="${X(v)}" y="${H - 6}" text-anchor="middle">${esc(xs.fmt(v))}</text>`; });
+      if (sp.band) { const lo = sp.band.lo.map(p => [X(p[0]), Y(p[1])]), hi = sp.band.hi.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-band ${sp.band.cls || ''}" d="${path(hi)}L${lo.slice().reverse().map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z"/>`; }
+      if (sp.now != null) s += `<line class="dk-now" x1="${X(sp.now)}" x2="${X(sp.now)}" y1="${padT}" y2="${H - padB}"/>`;
+      (sp.spans || []).forEach(z => { s += `<rect class="dk-span ${z.cls || ''}" x="${X(z.a)}" y="${padT}" width="${Math.max(1, X(z.b) - X(z.a))}" height="${H - padT - padB}"/>`; });
+      sp.series.forEach(se => { if (!se.pts.length) return; const P = se.pts.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-ln ${se.cls || ''}" d="${path(P)}"${se.dash ? ' stroke-dasharray="4 4"' : ''}/>`;
+        if (se.end !== false) { const e = P[P.length - 1]; s += `<circle class="dk-dot ${se.cls || ''}" cx="${e[0]}" cy="${e[1]}" r="3.5"/>`;
+          if (se.label && !sm) s += `<text class="dk-lab" x="${Math.min(e[0] + 7, W - 4)}" y="${e[1] + 4}"${e[0] + 7 > W - padR + 50 ? ' text-anchor="end"' : ''}>${esc(se.label)}</text>`; } });
+      (sp.marks || []).forEach(m => { s += `<circle class="dk-mark ${m.cls || ''}" cx="${X(m.x)}" cy="${Y(m.y)}" r="5"/>`; });
+      s += `<g class="dk-cross" style="display:none"><line y1="${padT}" y2="${H - padB}"/></g><rect class="dk-hit" x="${padL}" y="${padT}" width="${Math.max(1, W - padL - padR)}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      if (!sp.hover) return;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'), cross = svg.querySelector('.dk-cross'), ln = cross.firstChild;
+      const xsAll = [...new Set([].concat(...sp.series.map(se => se.pts.map(p => p[0]))))].sort((a, b) => a - b);
+      let cur = -1;
+      const at = i => { if (i < 0 || i >= xsAll.length) return; cur = i; const x = xsAll[i], px = X(x); cross.style.display = ''; ln.setAttribute('x1', px); ln.setAttribute('x2', px);
+        const r = svg.getBoundingClientRect(); TT.show(sp.hover(x), r.left + px, r.top + padT + 10); };
+      const near = cx => { const r = svg.getBoundingClientRect(), x = xs.min + (cx - r.left - padL) / (W - padL - padR) * (xs.max - xs.min); let b = 0, d = Infinity; xsAll.forEach((v, i) => { const dd = Math.abs(v - x); if (dd < d) { d = dd; b = i; } }); return b; };
+      hit.addEventListener('pointermove', e => at(near(e.clientX)));
+      hit.addEventListener('pointerleave', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('focus', () => at(cur < 0 ? xsAll.length - 1 : cur));
+      hit.addEventListener('blur', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); at(clamp((cur < 0 ? xsAll.length - 1 : cur) + n, 0, xsAll.length - 1)); } });
+    });
+  }
+  /* ranked bars as HTML rows: name, bar (share of the largest), value, change; a 2 px gap between rows */
+  function bars(host, rows, o = {}) {
+    const max = o.max || Math.max(...rows.map(r => Math.abs(r.v)), 1);
+    host.innerHTML = `<ol class="dk-bars${o.cls ? ' ' + o.cls : ''}">` + rows.map((r, i) => `<li${r.id ? ` data-id="${esc(r.id)}"` : ''}${r.a ? ` data-a="${esc(r.a)}"` : ''} tabindex="0" data-tip="${esc(r.tip || '')}">`
+      + `<span class="dk-bn">${r.sw ? `<i class="dk-sw ${r.sw}"></i>` : ''}${esc(r.name)}</span>`
+      + `<span class="dk-bt"><i class="dk-bb ${r.cls || ''}${r.v < 0 ? ' neg' : ''}" style="width:${(Math.abs(r.v) / max * 100).toFixed(2)}%"></i></span>`
+      + `<b class="dk-bv">${esc(o.fmt ? o.fmt(r.v) : num(r.v))}</b>${r.d != null ? `<span class="dk-bd">${r.d}</span>` : ''}</li>`).join('') + '</ol>';
+  }
+  /* a heat grid as HTML: one hue, light to dark (sequential), a scale under it */
+  function heat(host, sp) {
+    const vals = []; sp.rows.forEach((_, r) => sp.cols.forEach((_, c) => vals.push(sp.v(r, c))));
+    const max = sp.max || Math.max(...vals, 1);
+    host.innerHTML = `<div class="dk-heat" style="--cols:${sp.cols.length}"><span></span>${sp.cols.map((c, i) => `<b class="dk-hc">${i % (sp.every || 1) ? '' : esc(c)}</b>`).join('')}`
+      + sp.rows.map((rn, r) => `<b class="dk-hr">${esc(rn)}</b>` + sp.cols.map((cn, c) => { const v = sp.v(r, c), k = clamp(v / max, 0, 1);
+        return `<i class="dk-hx" tabindex="-1" style="--k:${k.toFixed(3)}" data-tip="${esc(sp.tip(r, c, v))}"></i>`; }).join('')).join('')
+      + `</div><div class="dk-scale"><span>${esc(sp.lo || '0')}</span><i></i><span>${esc(sp.hi || num(max))}</span></div>`;
+  }
+  /* a waterfall: start, the steps that take away or add, the end; each bar from the running total */
+  function waterfall(host, steps, o = {}) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 8 : 12, padR = 8, padT = 22, padB = sm ? 40 : 34, n = steps.length, gap = 2;
+      let run = 0; const segs = steps.map(st => { let a, b; if (st.kind === 'start' || st.kind === 'total') { a = 0; b = st.v; run = st.v; } else { a = run; b = run + st.v; run = b; } return Object.assign({}, st, { a, b }); });
+      const lo = Math.min(0, ...segs.map(s => Math.min(s.a, s.b))), hi = Math.max(...segs.map(s => Math.max(s.a, s.b)));
+      const Y = v => padT + (1 - (v - lo) / (hi - lo || 1)) * (H - padT - padB), bw = (W - padL - padR) / n;
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}"><line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+      segs.forEach((g, i) => { const x = padL + i * bw + gap, w = Math.max(2, bw - gap * 2), y = Math.min(Y(g.a), Y(g.b)), h = Math.max(1.5, Math.abs(Y(g.a) - Y(g.b)));
+        const cls = g.cls || (g.kind === 'start' || g.kind === 'total' ? (g.v < 0 ? 'wf-loss' : 'wf-tot') : g.v < 0 ? 'wf-neg' : 'wf-pos');
+        s += `<rect class="dk-wf ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" tabindex="0" data-tip="${esc(g.tip || (g.name + ' · ' + (o.fmt ? o.fmt(g.v) : num(g.v))))}"/>`;
+        if (i < n - 1 && g.kind !== 'total') s += `<line class="dk-wfl" x1="${x + w}" x2="${x + bw + gap * 2}" y1="${Y(g.b)}" y2="${Y(g.b)}"/>`;
+        s += `<text class="dk-wv" x="${x + w / 2}" y="${y - 6}" text-anchor="middle">${esc(o.short ? o.short(g.v) : (o.fmt ? o.fmt(g.v) : num(g.v)))}</text>`;
+        const nm = sm && g.sname ? g.sname : g.name;
+        s += `<text class="dk-ax dk-wn" x="${x + w / 2}" y="${H - padB + 16}" text-anchor="middle">${esc(nm)}</text>`; });
+      host.innerHTML = s + '</svg>';
+    });
+  }
+  /* bubbles on two axes with quadrant lines; the nearest bubble answers the pointer (no pinpoint targets) */
+  function scatter(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 40 : 52, padR = 14, padT = 12, padB = 30;
+      const xt = nice(sp.x.min, sp.x.max, sm ? 3 : 5), yt = nice(sp.y.min, sp.y.max, 4), x0 = xt[0], x1 = xt[xt.length - 1], y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - x0) / (x1 - x0) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      const rmax = Math.max(...sp.pts.map(p => p.r), 1), R = r => 4 + Math.sqrt(r / rmax) * (sm ? 12 : 18);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(sp.y.fmt(v))}</text>`; });
+      xt.forEach(v => { s += `<text class="dk-ax" x="${X(v)}" y="${H - 10}" text-anchor="middle">${esc(sp.x.fmt(v))}</text>`; });
+      if (sp.q) { s += `<line class="dk-qd" x1="${X(sp.q.x)}" x2="${X(sp.q.x)}" y1="${padT}" y2="${H - padB}"/><line class="dk-qd" x1="${padL}" x2="${W - padR}" y1="${Y(sp.q.y)}" y2="${Y(sp.q.y)}"/>`;
+        const ql = sp.q.labels; s += `<text class="dk-ql" x="${padL + 8}" y="${padT + 14}">${esc(ql[0])}</text><text class="dk-ql" x="${W - padR - 8}" y="${padT + 14}" text-anchor="end">${esc(ql[1])}</text>`
+          + `<text class="dk-ql" x="${padL + 8}" y="${H - padB - 8}">${esc(ql[2])}</text><text class="dk-ql" x="${W - padR - 8}" y="${H - padB - 8}" text-anchor="end">${esc(ql[3])}</text>`; }
+      const P = sp.pts.map(p => ({ p, x: X(p.x), y: Y(p.y), r: R(p.r) })).sort((a, b) => b.r - a.r);
+      P.forEach(q => { s += `<circle class="dk-bub ${q.p.cls || ''}${q.p.on ? ' on' : ''}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" data-id="${esc(q.p.id)}"/>`; });
+      /* labels where they fit: right, left, above or below a bubble, never over another bubble, label or a corner's words; a label that fits nowhere is left to the tooltip */
+      const cx = scatter.cx || (scatter.cx = document.createElement('canvas').getContext('2d')); cx.font = '600 11.5px ' + getComputedStyle(host).fontFamily;
+      const boxes = P.map(q => ({ x0: q.x - q.r, y0: q.y - q.r, x1: q.x + q.r, y1: q.y + q.r }));
+      if (sp.q) sp.q.labels.forEach((t, i) => { const w = cx.measureText(t).width, x0 = i % 2 ? W - padR - 8 - w : padL + 8, y = i < 2 ? padT + 14 : H - padB - 8; boxes.push({ x0, y0: y - 11, x1: x0 + w, y1: y + 3 }); });
+      const clash = a => boxes.some(b => !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1));
+      P.slice().sort((a, b) => (b.p.on ? 1 : 0) - (a.p.on ? 1 : 0) || b.r - a.r).forEach(q => { if (!q.p.lab) return; const w = cx.measureText(q.p.lab).width;
+        for (const [x, y, an] of [[q.x + q.r + 4, q.y + 4, 'start'], [q.x - q.r - 4, q.y + 4, 'end'], [q.x, q.y - q.r - 5, 'middle'], [q.x, q.y + q.r + 13, 'middle']]) {
+          const x0 = an === 'start' ? x : an === 'end' ? x - w : x - w / 2, b = { x0, y0: y - 11, x1: x0 + w, y1: y + 3 };
+          if (b.x0 < 2 || b.x1 > W - 2 || b.y0 < 0 || b.y1 > H - padB || clash(b)) continue;
+          boxes.push(b); s += `<text class="dk-lab" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}">${esc(q.p.lab)}</text>`; break; } });
+      s += `<rect class="dk-hit" x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'); let cur = 0;
+      const show = q => { svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); const b = svg.querySelector(`.dk-bub[data-id="${CSS.escape(q.p.id)}"]`); if (b) b.classList.add('hov');
+        const r = svg.getBoundingClientRect(); TT.show(sp.tip(q.p), r.left + q.x, r.top + q.y - q.r); };
+      hit.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) show(b); else TT.hide(); });
+      hit.addEventListener('pointerleave', () => { TT.hide(); svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); });
+      hit.addEventListener('pointerdown', e => { if (!sp.pick) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) sp.pick(b.p); });
+      const order = [...P].sort((a, b) => a.x - b.x);
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); cur = clamp(cur + n, 0, order.length - 1); show(order[cur]); }
+        if (e.key === 'Enter' && sp.pick) sp.pick(order[cur].p); });
+      hit.addEventListener('focus', () => show(order[cur]));
+      hit.addEventListener('blur', () => TT.hide());
+    });
+  }
+  /* a sparkline as a string: thin line, the last value marked */
+  function spark(vals, o = {}) {
+    const w = o.w || 84, h = o.h || 22, lo = Math.min(...vals), hi = Math.max(...vals), n = vals.length;
+    const P = vals.map((v, i) => [1 + i / Math.max(1, n - 1) * (w - 4), 2 + (1 - (v - lo) / (hi - lo || 1)) * (h - 4)]), e = P[P.length - 1];
+    return `<svg class="dk-spark ${o.cls || ''}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${path(P)}"/><circle cx="${e[0]}" cy="${e[1]}" r="2.2"/></svg>`;
+  }
+  /* a dial: an arc from min to max, the value on it, ticks at the bands */
+  function dial(v, o = {}) {
+    const min = o.min || 0, max = o.max || 100, a0 = -210, a1 = 30, r = 54, cx = 64, cy = 64, A = x => (a0 + (clamp(x, min, max) - min) / (max - min) * (a1 - a0)) * Math.PI / 180;
+    const pt = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)], arc = (x0, x1, rr) => { const p = pt(A(x0), rr), q = pt(A(x1), rr), big = (A(x1) - A(x0)) > Math.PI ? 1 : 0; return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}A${rr} ${rr} 0 ${big} 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
+    const ticks = (o.ticks || [0, 50, 70, 85, 100]).map(t => { const p = pt(A(t), r + 6), q = pt(A(t), r - 6); return `<line class="dl-t" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`; }).join('');
+    return `<svg class="dk-dial" viewBox="0 0 128 100" aria-hidden="true"><path class="dl-bg" d="${arc(min, max, r)}"/><path class="dl-v" d="${arc(min, v, r)}"/>${ticks}</svg>`;
+  }
+  /* a table twin: columns {k, h, n (number), f (format)} */
+  function table(cols, rows, o = {}) {
+    return `<div class="dk-tw" data-scroll-x><table class="dk-tbl"><thead><tr>${cols.map(c => `<th${c.n ? ' class="n"' : ''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>`
+      + rows.map(r => `<tr>${cols.map(c => `<td${c.n ? ' class="n"' : ''}>${c.html ? c.html(r) : esc(c.f ? c.f(r[c.k], r) : r[c.k])}</td>`).join('')}</tr>`).join('') + `</tbody></table></div>`;
+  }
+  return { line, bars, heat, waterfall, scatter, spark, dial, table, nice, mount, unmount };
+})();
+
+/* ---------- the drawer: what a number is made of, a report, a setting ---------- */
+const DR = (() => {
+  let back = null, last = null;
+  const close = () => { const d = $('.dk-dr'); if (d) { d.classList.remove('on'); AG.after(200, () => { const x = $('.dk-dr:not(.on)'); if (x) x.remove(); }); } if (back) back.classList.remove('on'); if (last && last.focus) last.focus({ preventScroll: true }); DR.open_ = ''; };
+  const open = (id, title, html, o = {}) => {
+    $$('.dk-dr').forEach(d => d.remove()); last = document.activeElement;
+    if (!back) { back = document.createElement('div'); back.className = 'dk-back'; back.addEventListener('click', close); document.body.appendChild(back); }
+    const d = document.createElement('aside'); d.className = 'dk-dr' + (o.wide ? ' wide' : ''); d.id = 'dr-' + id; d.tabIndex = -1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+    d.innerHTML = `<header><b>${esc(title)}</b><button type="button" class="dk-x" data-a="drclose" aria-label="${esc(T('k.close'))}">${I('x')}</button></header><div class="dk-drb">${html}</div>`;
+    document.body.appendChild(d); back.classList.add('on'); DR.open_ = id;
+    requestAnimationFrame(() => { d.classList.add('on'); d.focus({ preventScroll: true }); });   // the dialog takes focus; Tab reaches its close button first
+    return d;
+  };
+  AG.on('drclose', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.dk-dr.on')) close(); });
+  return { open, close, open_: '' };
+})();
+
+/* ---------- start ---------- */
+AG.boot = async o => {
+  AG.id = o.id; AG.jumps = o.jumps || {}; AG.end = o.end || (() => AG.done); if (o.selfcheck) AG.selfcheck = o.selfcheck;
+  const pick = Q.get('lang'), nav = (navigator.language || 'en').toLowerCase();
+  AG.lang = LANGS.includes(pick) ? pick : nav.startsWith('zh') ? 'zh' : nav.startsWith('ms') ? 'ms' : nav.startsWith('th') ? 'th' : 'en';
+  document.documentElement.classList.toggle('ag-quick', AG.quick); document.documentElement.classList.toggle('ag-emb', AG.emb);
+  if (!AG.emb) {
+    const strip = document.createElement('div'); strip.className = 'ag-strip';
+    strip.innerHTML = `<p class="ag-out"></p><div class="ag-lang" role="group" aria-label="${esc(T('k.lang'))}">${LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="false">${{ zh: '中文', en: 'EN', ms: 'BM', th: 'ไทย' }[l]}</button>`).join('')}</div>`;
+    $('.ag-lang', strip).addEventListener('click', e => { const b = e.target.closest('button'); if (b) AG.setLang(b.dataset.l); });
+    document.body.appendChild(strip);
+  }
+  AG.setLang(AG.lang);
+  await o.init();
+  const s = Q.get('s');
+  if (s && AG.jumps[s]) { await AG.jumps[s](); AG.step = 's:' + s; }
+  AG.started = true;
+  if (AG.auto && o.tour) {
+    try { await AG.sleep(600); await o.tour(); } catch (err) { console.error('tour stopped: ' + err.message); }
+    A.rest(); AG.done = true;
+  }
+};
+window.AG = AG;
+
+AG.W = {"zh":{"k.out":"数据看板样板 · 内容是演示用的 · <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a> 制作","k.close":"关闭","k.table":"看成表格","k.chart":"看成图","k.how":"这个数怎么来的","k.copy":"复制","k.copied":"已复制","k.formula":"怎么算","k.sources":"从哪来","k.rows":"{n} 行","k.synced":"{t} 更新","k.lang":"语言","app.title":"舰桥 Helm · 整家公司一屏看清","h.brand":"舰桥","h.co":"维拉零售","h.role":"谁在看","h.r_fin":"财务","h.r_east":"东区经理","h.r_inv":"投资人","h.pack":"董事会月报","h.tv":"大屏","h.nav":"看哪一块","h.n_bridge":"指挥台","h.n_fc":"预测","h.n_sim":"模拟","h.n_ask":"问一句","h.n_data":"数据","h.idx":"经营健康指数","h.idx_s":"8 个分数合成，0 到 100 · 截至昨晚","h.yday":"昨天 {v}","h.s_rev":"营收达成","h.s_gm":"毛利率","h.s_cash":"现金","h.s_inv":"库存周转","h.s_ontime":"准时送达","h.s_cpl":"客诉","h.s_cac":"获客成本","h.s_prod":"人效","h.v_rev":"近 7 天 {v}","h.v_cash":"够 {v} 天","h.v_inv":"{v} 天","h.v_cpl":"每千单 {v}","h.paused":"暂停：用星期一的数","h.map":"五个区","h.map_s":"每格一家店 · 颜色是近 7 天营收比计划高还是低 · 区名下面是健康分 · 点一个区看明细","h.g_e":"东区","h.g_w":"西区","h.g_s":"南区","h.g_n":"北区","h.g_c":"中区","h.g_web":"网店","h.shop":"{g} {k} 号店","h.cell":"{s} · 近 7 天达成 {p}","h.lo":"低于计划","h.hi":"高于计划","h.top3":"今天最该看的 3 件事","h.t_rain":"东区昨天少了 {p}：连下 3 天雨（公开天气数据），预报明天开始停","h.t_web":"网店转化率星期一起少了 {p}：结账页变慢（95% 的人要等 {s} 秒）","h.t_cash":"现金那一项暂停：今早的银行文件少了一列，先用星期一的数","h.why":"指数为什么动了","h.why_s":"昨天 {a} → 今天 {b}：每个分数带来多少","h.gap":"昨天的营业额比正常少了 {p}（{v}）","h.gap_s":"「正常」= 同一天不下雨、结账页照常时，模型算出来该卖多少","h.gp_e":"东区客流（下雨）","h.gp_web":"网店转化（结账慢）","h.gp_rest":"其余","h.gp_tip":"{k} · {v} · 占少掉的 {p}","h.pipe":"昨晚 03:00 的数据","h.pipe_s":"{n} 个来源 · {ok} 个正常 · {bad} 个格式不对，只停用到它的那一项","h.own":"公司自己的系统","h.pub":"公开数据","h.x_pos":"收银","h.x_web":"网店","h.x_erp":"库存和成本","h.x_bank":"银行","h.x_crm":"客人和客诉","h.x_wms":"仓储发货","h.x_hr":"排班工时","h.x_ads":"广告","h.x_lg":"物流","h.x_wx":"天气","h.x_hol":"公众假期","h.x_fx":"汇率","h.x_trend":"搜索热度","h.x_comp":"竞品公开价格","h.bank_bad":"银行文件少了「余额」这一列：现金那一项暂停，用星期一的数；其余照常","h.fc":"12 月营业额预测","h.fc_v":"预测 {v}，八成把握在 {a}–{b} 之间","h.fc_s":"实线是过去 60 天的实际 · 虚线和阴影是预测和八成的范围","h.lg_act":"实际","h.lg_fc":"预测","h.lg_band":"八成范围","h.br":"跟去年 12 月比，多出来的从哪来","h.b_last":"去年 12 月","h.b_trend":"一年的增长","h.b_cal":"日历","h.b_rain":"天气","h.b_other":"其余","h.b_this":"今年 12 月（预测）","h.bs_last":"去年","h.bs_trend":"增长","h.bs_cal":"日历","h.bs_rain":"天气","h.bs_other":"其余","h.bs_this":"今年","h.br_s":"日历 = 星期几、假期、会员日；其余 = 模型解释不了的部分（去年 12 月偏弱）","h.acc":"准不准：过去 8 周，预测对实际","h.acc_s":"每一周都只用那周之前的数来预测 · 平均差 {p}","h.acc_tip":"{a}–{b} · 预测 {f} · 实际 {x} · 差 {e}","h.sim":"模拟：如果这样做，12 月会怎样","h.sim_s":"拉一下就重算 · 写明每个拉杆用的是哪个关系 · 这是模拟，不是保证","h.sl_ads":"西区广告","h.sl_price":"全线价格","h.sl_shops":"开新店","h.sl_fx":"进口货变贵","h.rel_ads":"过去两年：西区广告每多 1 美元，营业额多 {v}，越往上越少（弹性 {b}）","h.rel_price":"价格每高 1%，件数少 {v}（从过去的会员日折扣算出来）","h.rel_shops":"新店第一个月大约卖 {v}（照西区 8 号店开张那几个月）；每家开店投入 $180,000","h.rel_fx":"商品成本里有 {v} 是进口货","h.o_rev":"12 月营业额","h.o_gp":"12 月毛利","h.o_cash":"90 天现金","h.o_base":"不动的话 {v}","h.sim_tag":"模拟","h.reset":"回到不动","h.ask":"用一句话问","h.ask_s":"样板认得十类问题，每类几种说法；答案都是现场从数据算出来的（样板不接模型，正式项目可以接）","h.ask_ph":"例如：下周哪家店最可能缺货？","h.ask_go":"问","h.ask_how":"怎么算的","h.ask_no":"这一句样板还不认得。试试下面这些：","h.ask_scope":"只算你能看的那些行","h.q_stock":"下周哪家店最可能缺货？","h.q_margin":"上个月哪个区毛利掉得最多，为什么？","h.q_yday":"昨天卖了多少？","h.q_month":"下个月会卖多少？","h.q_region":"哪个区现在最差？","h.q_cash":"现金还够几天？","h.q_rain":"下雨影响了多少？","h.q_web":"网店为什么少了？","h.q_best":"哪家店最赚钱？","h.q_cpl":"哪家店客诉最多？","h.a_stock":"{s}：冬季被子还够 {d} 天，大约 {date} 卖完；下一个是 {s2}（{d2} 天）。","h.a_margin":"{g}：10 月毛利率比 9 月低 {p} 个点。原因：10 月 1–15 日清仓打折，那半个月的毛利率低了 {q} 个点。","h.a_yday":"昨天（{d}）卖了 {v}，是计划的 {p}；比正常少 {g}，大部分是东区下雨。","h.a_month":"12 月预测 {v}，八成把握在 {a}–{b}；过去 8 周这个模型平均差 {e}。","h.a_region":"{g} 最差：健康分 {v}，近 7 天营收达成 {p}；主要是连下 3 天雨。","h.a_cash":"够 {v} 天，但这是星期一的数：今早银行文件少了一列，现金那一项先暂停。","h.a_rain":"这 3 天下雨，东区少卖了大约 {v}（跟不下雨的同样 3 天比）；预报明天开始停。","h.a_web":"网店转化率从 {a} 掉到 {b}：结账页 95% 的人要等 {s} 秒（平常 {n} 秒）；访客没少。","h.a_best":"{s} 最赚钱：近 30 天毛利 {v}；第二是 {s2}（{v2}）。","h.a_cpl":"{s}：近 7 天每千单 {v} 条客诉，全公司平均 {a}；最近三周它一直偏高。","h.st_stock":"每家店的冬季被子库存（库存系统）÷ 近 14 天每天卖多少（收银）","h.st_margin":"每个区 9 月、10 月的（营业额 − 商品成本）÷ 营业额，再看 10 月哪些天拉低了","h.st_yday":"昨天各店收银 + 网店；计划来自年初的预算；「正常」来自模型","h.st_month":"两年每天的营业额，按星期几、假期、会员日、下雨、季节和增长拟合；接下来 7 天用天气预报，之后用往年的平均雨量","h.st_region":"每个区的 8 个分数照同一套算法合成","h.st_cash":"银行余额 ÷ 近 30 天平均每天的支出；今天的银行文件格式不对，用星期一的","h.st_rain":"东区这 3 天的实际，对照模型在同样日子不下雨时算的数（雨量来自公开天气数据）","h.st_web":"网店的访客、下单和结账页的加载时间（网店后台），按天对照","h.st_best":"每家店近 30 天的营业额 − 商品成本","h.st_cpl":"客诉系统里每家店的客诉 ÷ 收银的单数 × 1,000","h.data":"每个数从哪来","h.data_s":"点上面任何一个分数，都看得到来源、步骤、公式、几点更新","h.t_src":"来源","h.t_rows":"昨晚行数","h.t_fresh":"准时","h.t_full":"完整","h.t_dup":"重复","h.t_fmt":"格式","h.ok":"对","h.bad":"不对","h.dupn":"去掉 {n}","h.log":"谁看过、导出过什么","h.l1":"财务 · 看了 健康指数","h.l2":"东区经理 · 看了 东区门店明细","h.l3":"投资人 · 看了 月度汇总","h.l4":"财务 · 导出 10 月董事会月报 PDF","h.l5":"系统 · 夜间数据跑完：14 个来源，1 个格式不对","h.l6":"东区经理 · 想看 西区门店明细 · 没有权限","h.perm":"谁能看什么","h.p_fin":"财务：全部","h.p_east":"区经理：只看自己区的店，别的区的行不会出现在页面上","h.p_inv":"投资人：只有公司汇总和预测，没有店、没有区","h.scope_e":"东区经理的画面：只有东区的 9 家店；指数是东区自己的","h.scope_i":"投资人的画面：公司汇总和预测；店和区的明细不在这里","h.lin_t":"{k} · 这个数怎么来的","h.lin_v":"分数 {s}（{v}）","h.lin_f":"0 分 = {bad}，100 分 = {good}，中间按直线算；占指数 {w}","h.lin_src":"来源：{list}","h.lin_step":"步骤：去掉重复 → 对时间 → 按店和天汇总 → 跟计划或目标比","h.lin_up":"更新：今天 03:00；检查：准时、完整、没重复、格式对","h.lin_bad":"更新：星期一 03:00（今天的银行文件格式不对，这一项暂停）","h.pk":"董事会月报 · 11 月","h.pk_s":"8 页，每页一段按数据写的说明 · 存成 PDF 就能发","h.pg1":"健康指数 {v}，比上个月初 {d}；最强的是{a}，最弱的是{b}。","h.pg2":"本月到昨天卖了 {v}，是计划的 {p}。","h.pg3":"{a} 走在最前（{x}），{b} 最落后（{y}）。","h.pg4":"指数这周掉的分，主要来自准时送达和客诉；营业额少的部分 {p} 来自东区下雨。","h.pg5":"12 月预测 {v}（八成在 {a}–{b}）。","h.pg6":"模拟：西区广告多 20%，12 月营业额多 {v}，毛利 {g}。","h.pg7":"数据：14 个来源，本月 {n} 次夜间运行；这一次银行文件少了一列，只停了现金。","h.pg8":"下个月盯三件事：东区客流、网店结账速度、{s} 的客诉。","h.pt1":"健康指数","h.pt2":"营收对计划","h.pt3":"五个区","h.pt4":"指数为什么动了","h.pt5":"12 月预测","h.pt6":"模拟","h.pt7":"数据和检查","h.pt8":"下个月盯什么","h.print":"打印 / 存成 PDF","h.tv_close":"退出大屏","h.tv_page":"第 {a} / {b} 页 · 每 8 秒换一页","h.say1":"03:00 · 14 个来源跑完；银行文件少了一列，只停现金那一项","h.say2":"08:30 早会 · 健康指数 {v}，昨天 {y}","h.say3":"掉了，它自己拆开：营业额少的 {p} 来自东区下雨，{q} 来自网店结账变慢","h.say4":"12 月预测 {v}，写明八成范围，也写明过去 8 周准不准","h.say5":"拉杆：西区广告多 20%，营业额、毛利、现金跟着重算","h.say6":"用一句话问，答案和怎么算的一起给","h.say7":"月底的董事会月报，8 页一键出","h.say8":"开会放大屏：自己轮播，字放大","h.a_margin2":"{g}：10 月毛利率比 9 月变了 {p} 个点（{a} 对 {b}），10 月里没有哪半个月特别拉低。","h.a_regshop":"你能看的店里，{s} 最弱：近 7 天营收是计划的 {p}。","h.a_noscope":"这一项不在你能看的范围里：你只看得到东区的店。","h.st_regshop":"每家店近 7 天的营业额 ÷ 它的计划","h.st_noscope":"东区经理的权限：只有东区 9 家店的行","h.reg_t":"{g} · 健康分 {v}","h.reg_sh":"每家店：近 7 天营收比计划高还是低","h.sayr":"东区经理登录：同一个问题，只算东区的 9 家店","h.note":"样板：公司、店、数字、天气都是编的；拉数、检查、指数、拆原因、预测、模拟、问答、权限、月报都是真算的。真做的时候，接你的系统和真的公开数据。"},"en":{"k.out":"A sample dashboard with demo content · made by <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a>","k.close":"Close","k.table":"Show as a table","k.chart":"Show as a chart","k.how":"How this number is made","k.copy":"Copy","k.copied":"Copied","k.formula":"The sum","k.sources":"Where it comes from","k.rows":"{n} rows","k.synced":"updated {t}","k.lang":"Language","app.title":"Helm · the whole company on one screen","h.brand":"Helm","h.co":"Vela Retail","h.role":"Who is looking","h.r_fin":"Finance","h.r_east":"East manager","h.r_inv":"Investor","h.pack":"Board pack","h.tv":"Room screen","h.nav":"Sections","h.n_bridge":"Bridge","h.n_fc":"Forecast","h.n_sim":"What if","h.n_ask":"Ask","h.n_data":"Data","h.idx":"Health index","h.idx_s":"8 scores in one, 0 to 100 · to last night","h.yday":"yesterday {v}","h.s_rev":"Sales vs plan","h.s_gm":"Gross margin","h.s_cash":"Cash","h.s_inv":"Stock turnover","h.s_ontime":"On-time delivery","h.s_cpl":"Complaints","h.s_cac":"Cost per new customer","h.s_prod":"Sales per staff hour","h.v_rev":"last 7 days {v}","h.v_cash":"{v} days","h.v_inv":"{v} days","h.v_cpl":"{v} per 1,000 orders","h.paused":"Paused: Monday’s figure","h.map":"The five regions","h.map_s":"one cell per shop · colour: sales over 7 days above or below plan · under each name, its health score · pick a region for detail","h.g_e":"East","h.g_w":"West","h.g_s":"South","h.g_n":"North","h.g_c":"Central","h.g_web":"Web shop","h.shop":"{g} {k}","h.cell":"{s} · {p} of plan, 7 days","h.lo":"below plan","h.hi":"above plan","h.top3":"Three things to look at today","h.t_rain":"East sold {p} less yesterday: three days of rain (public weather data); it eases from tomorrow","h.t_web":"The web shop converts {p} less since Monday: checkout got slow ({s} s for 95% of people)","h.t_cash":"Cash is paused: this morning’s bank file is missing a column, so Monday’s figure stands","h.why":"Why the index moved","h.why_s":"yesterday {a} → today {b}: what each score did","h.gap":"Yesterday’s sales came in {p} ({v}) under a normal day","h.gap_s":"“normal” = what the model says that day would have sold without rain and with the usual checkout","h.gp_e":"East footfall (rain)","h.gp_web":"Web conversion (slow checkout)","h.gp_rest":"Everything else","h.gp_tip":"{k} · {v} · {p} of the gap","h.pipe":"Last night’s 03:00 run","h.pipe_s":"{n} sources · {ok} fine · {bad} changed format, only what needs it waits","h.own":"Own systems","h.pub":"Public data","h.x_pos":"Tills","h.x_web":"Web shop","h.x_erp":"Stock & costs","h.x_bank":"Bank","h.x_crm":"Customers & complaints","h.x_wms":"Warehouse","h.x_hr":"Staff hours","h.x_ads":"Ads","h.x_lg":"Carrier","h.x_wx":"Weather","h.x_hol":"Public holidays","h.x_fx":"Exchange rates","h.x_trend":"Search interest","h.x_comp":"Competitors’ prices","h.bank_bad":"The bank file has no “balance” column: cash waits on Monday’s figure; everything else carries on","h.fc":"December sales forecast","h.fc_v":"forecast {v}; 8 in 10 it lands between {a} and {b}","h.fc_s":"solid: the last 60 days · dashed and shaded: the forecast and its 8-in-10 range","h.lg_act":"Actual","h.lg_fc":"Forecast","h.lg_band":"8-in-10 range","h.br":"Against last December: where the difference comes from","h.b_last":"Last December","h.b_trend":"A year’s growth","h.b_cal":"Calendar","h.b_rain":"Weather","h.b_other":"The rest","h.b_this":"This December (forecast)","h.bs_last":"Last yr","h.bs_trend":"Growth","h.bs_cal":"Calendar","h.bs_rain":"Weather","h.bs_other":"Rest","h.bs_this":"This yr","h.br_s":"calendar = weekdays, holidays, member days; the rest = what the model cannot explain (last December ran weak)","h.acc":"How close: the last 8 weeks, forecast against actual","h.acc_s":"each week forecast only from the days before it · off by {p} on average","h.acc_tip":"{a}–{b} · forecast {f} · actual {x} · off {e}","h.sim":"What if: how December would change","h.sim_s":"move a slider and it works it out again · each one says which relationship it uses · a simulation, not a promise","h.sl_ads":"West ads","h.sl_price":"All prices","h.sl_shops":"New shops","h.sl_fx":"Imports dearer by","h.rel_ads":"The last two years: each extra $1 of West ads brought {v} of sales, less as spend rises (elasticity {b})","h.rel_price":"Each 1% on price loses {v} of units (worked out from past member-day discounts)","h.rel_shops":"A new shop sells about {v} in its first month (as West 8 did when it opened); each costs $180,000 to open","h.rel_fx":"{v} of the cost of goods is imported","h.o_rev":"December sales","h.o_gp":"December gross profit","h.o_cash":"Cash over 90 days","h.o_base":"as things stand {v}","h.sim_tag":"Simulation","h.reset":"Back to as is","h.ask":"Ask in a sentence","h.ask_s":"The sample knows ten kinds of question, each in a few wordings; every answer is worked out from the data on the spot (the sample has no model behind it; a real project can)","h.ask_ph":"For example: which shop is most likely to run out next week?","h.ask_go":"Ask","h.ask_how":"How it was worked out","h.ask_no":"The sample does not know that one yet. Try one of these:","h.ask_scope":"Only the rows you may see are counted","h.q_stock":"Which shop is most likely to run out next week?","h.q_margin":"Which region’s margin fell most last month, and why?","h.q_yday":"How much did we sell yesterday?","h.q_month":"How much will we sell next month?","h.q_region":"Which region is weakest right now?","h.q_cash":"How many days of cash do we have?","h.q_rain":"How much did the rain cost us?","h.q_web":"Why is the web shop down?","h.q_best":"Which shop makes the most?","h.q_cpl":"Which shop has the most complaints?","h.a_stock":"{s}: winter duvets last {d} more days and run out around {date}; next is {s2} ({d2} days).","h.a_margin":"{g}: October’s margin was {p} points under September’s. Why: a clearance sale on 1–15 October cut those two weeks’ margin by {q} points.","h.a_yday":"Yesterday ({d}) sold {v}, {p} of plan; {g} under a normal day, mostly the rain in the East.","h.a_month":"December forecast {v}, 8 in 10 between {a} and {b}; over the last 8 weeks this model was off by {e} on average.","h.a_region":"{g} is weakest: health {v}, {p} of plan over 7 days; mostly three days of rain.","h.a_cash":"{v} days, but that is Monday’s figure: this morning’s bank file lost a column, so cash is paused.","h.a_rain":"Three days of rain cost the East about {v} (against the same three days without rain); it eases from tomorrow.","h.a_web":"Web conversion fell from {a} to {b}: checkout takes {s} s for 95% of people (usually {n} s); visitors did not fall.","h.a_best":"{s} makes the most: {v} gross profit over 30 days; second is {s2} ({v2}).","h.a_cpl":"{s}: {v} complaints per 1,000 orders over 7 days against {a} for the company; it has run high for three weeks.","h.st_stock":"each shop’s winter-duvet stock (stock system) ÷ what it sold a day over 14 days (tills)","h.st_margin":"each region’s (sales − cost of goods) ÷ sales for September and October, then which October days pulled it down","h.st_yday":"yesterday’s tills + web shop; the plan from the year’s budget; “normal” from the model","h.st_month":"two years of daily sales fitted on weekday, holidays, member days, rain, season and growth; the next 7 days use the weather forecast, the days after it the usual rain","h.st_region":"each region’s eight scores combined the same way","h.st_cash":"bank balance ÷ average daily spend over 30 days; today’s bank file is malformed, so Monday’s is used","h.st_rain":"the East’s actual three days against what the model gives for the same days without rain (rain from public weather data)","h.st_web":"the web shop’s visitors, orders and checkout load time (web shop admin), day by day","h.st_best":"each shop’s sales − cost of goods over 30 days","h.st_cpl":"each shop’s complaints (customer system) ÷ its orders (tills) × 1,000","h.data":"Where every number comes from","h.data_s":"open any score above to see its sources, steps, formula and when it was updated","h.t_src":"Source","h.t_rows":"Rows last night","h.t_fresh":"On time","h.t_full":"Complete","h.t_dup":"Repeats","h.t_fmt":"Format","h.ok":"OK","h.bad":"Wrong","h.dupn":"{n} removed","h.log":"Who looked at or exported what","h.l1":"Finance · viewed the health index","h.l2":"East manager · viewed East shop detail","h.l3":"Investor · viewed the monthly summary","h.l4":"Finance · exported the October board pack PDF","h.l5":"System · night run done: 14 sources, 1 malformed","h.l6":"East manager · asked for West shop detail · not allowed","h.perm":"Who sees what","h.p_fin":"Finance: everything","h.p_east":"Region manager: only their own region’s shops; other regions’ rows never reach the page","h.p_inv":"Investor: company totals and the forecast only; no shops, no regions","h.scope_e":"The East manager’s screen: only the East’s 9 shops; the index is the East’s own","h.scope_i":"The investor’s screen: company totals and the forecast; shop and region detail are not here","h.lin_t":"{k} · how this number is made","h.lin_v":"score {s} ({v})","h.lin_f":"0 = {bad}, 100 = {good}, a straight line between; {w} of the index","h.lin_src":"Sources: {list}","h.lin_step":"Steps: repeats out → times aligned → summed by shop and day → set against plan or target","h.lin_up":"Updated: today 03:00; checks: on time, complete, no repeats, right format","h.lin_bad":"Updated: Monday 03:00 (today’s bank file is malformed; this score waits)","h.pk":"Board pack · November","h.pk_s":"8 pages, each with a note written from the data · save as PDF to send","h.pg1":"Health index {v}, {d} on the start of the month; strongest {a}, weakest {b}.","h.pg2":"Month to yesterday: {v} sold, {p} of plan.","h.pg3":"{a} leads ({x}); {b} trails ({y}).","h.pg4":"This week’s index loss came mostly from on-time delivery and complaints; {p} of the lost sales came from rain in the East.","h.pg5":"December forecast {v} (8 in 10 within {a}–{b}).","h.pg6":"Simulation: 20% more West ads adds {v} to December sales and {g} to gross profit.","h.pg7":"Data: 14 sources, {n} night runs this month; this time the bank file lost a column and only cash waited.","h.pg8":"Next month, watch three things: East footfall, web checkout speed, complaints at {s}.","h.pt1":"Health index","h.pt2":"Sales against plan","h.pt3":"The five regions","h.pt4":"Why the index moved","h.pt5":"December forecast","h.pt6":"Simulation","h.pt7":"Data and checks","h.pt8":"What to watch next month","h.print":"Print / save as PDF","h.tv_close":"Leave the room screen","h.tv_page":"page {a} of {b} · turns every 8 seconds","h.say1":"03:00 · 14 sources in; the bank file lost a column, so only cash waits","h.say2":"08:30 morning meeting · health index {v}, yesterday {y}","h.say3":"It fell and it explains itself: {p} of the lost sales is rain in the East, {q} a slow web checkout","h.say4":"December forecast {v}, with its 8-in-10 range and how close it came over the last 8 weeks","h.say5":"A slider: 20% more West ads, and sales, profit and cash are worked out again","h.say6":"Ask in a sentence: the answer comes with how it was worked out","h.say7":"The month’s board pack: 8 pages in one go","h.say8":"On the meeting-room screen: it turns pages by itself, in large type","h.a_margin2":"{g}: October’s margin moved {p} points on September’s ({a} against {b}); no half of October pulled it down.","h.a_regshop":"Of the shops you may see, {s} is weakest: {p} of plan over 7 days.","h.a_noscope":"That is outside what you may see: you see only the East’s shops.","h.st_regshop":"each shop’s sales over 7 days ÷ its plan","h.st_noscope":"the East manager’s rights: only the rows of the East’s 9 shops","h.reg_t":"{g} · health {v}","h.reg_sh":"Each shop: sales over 7 days above or below plan","h.sayr":"The East manager signs in: the same question, counted on the East’s 9 shops only","h.note":"Sample: the company, shops, numbers and weather are made up; pulling, checks, the index, the causes, the forecast, the simulation, the answers, the permissions and the pack really run. In the real one we connect your systems and real public data."},"ms":{"k.out":"Contoh papan pemuka dengan kandungan demo · dibina oleh <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a>","k.close":"Tutup","k.table":"Tunjuk sebagai jadual","k.chart":"Tunjuk sebagai carta","k.how":"Bagaimana nombor ini dikira","k.copy":"Salin","k.copied":"Disalin","k.formula":"Kiraan","k.sources":"Dari mana","k.rows":"{n} baris","k.synced":"dikemas kini {t}","k.lang":"Bahasa","app.title":"Helm · seluruh syarikat dalam satu skrin","h.brand":"Helm","h.co":"Vela Retail","h.role":"Siapa melihat","h.r_fin":"Kewangan","h.r_east":"Pengurus Timur","h.r_inv":"Pelabur","h.pack":"Pek lembaga","h.tv":"Skrin bilik","h.nav":"Bahagian","h.n_bridge":"Anjungan","h.n_fc":"Ramalan","h.n_sim":"Jika","h.n_ask":"Tanya","h.n_data":"Data","h.idx":"Indeks kesihatan","h.idx_s":"8 skor dalam satu, 0 hingga 100 · hingga malam tadi","h.yday":"semalam {v}","h.s_rev":"Jualan vs pelan","h.s_gm":"Margin kasar","h.s_cash":"Tunai","h.s_inv":"Pusingan stok","h.s_ontime":"Penghantaran tepat masa","h.s_cpl":"Aduan","h.s_cac":"Kos setiap pelanggan baharu","h.s_prod":"Jualan setiap jam kerja","h.v_rev":"7 hari lepas {v}","h.v_cash":"{v} hari","h.v_inv":"{v} hari","h.v_cpl":"{v} setiap 1,000 pesanan","h.paused":"Dijeda: angka Isnin","h.map":"Lima wilayah","h.map_s":"satu sel satu kedai · warna: jualan 7 hari atas atau bawah pelan · di bawah nama, skor kesihatannya · pilih wilayah untuk butiran","h.g_e":"Timur","h.g_w":"Barat","h.g_s":"Selatan","h.g_n":"Utara","h.g_c":"Tengah","h.g_web":"Kedai web","h.shop":"{g} {k}","h.cell":"{s} · {p} daripada pelan, 7 hari","h.lo":"bawah pelan","h.hi":"atas pelan","h.top3":"Tiga perkara untuk dilihat hari ini","h.t_rain":"Timur kurang {p} semalam: tiga hari hujan (data cuaca awam); reda mulai esok","h.t_web":"Kedai web menukar {p} kurang sejak Isnin: pembayaran menjadi perlahan ({s} s bagi 95% orang)","h.t_cash":"Tunai dijeda: fail bank pagi ini kurang satu lajur, jadi angka Isnin dipakai","h.why":"Mengapa indeks berubah","h.why_s":"semalam {a} → hari ini {b}: sumbangan setiap skor","h.gap":"Jualan semalam {p} ({v}) di bawah hari biasa","h.gap_s":"“biasa” = jualan menurut model untuk hari itu tanpa hujan dan pembayaran seperti biasa","h.gp_e":"Pengunjung Timur (hujan)","h.gp_web":"Penukaran web (pembayaran perlahan)","h.gp_rest":"Selebihnya","h.gp_tip":"{k} · {v} · {p} daripada jurang","h.pipe":"Larian 03:00 malam tadi","h.pipe_s":"{n} sumber · {ok} baik · {bad} tukar format, hanya yang memerlukannya menunggu","h.own":"Sistem sendiri","h.pub":"Data awam","h.x_pos":"Kaunter","h.x_web":"Kedai web","h.x_erp":"Stok & kos","h.x_bank":"Bank","h.x_crm":"Pelanggan & aduan","h.x_wms":"Gudang","h.x_hr":"Jam kerja","h.x_ads":"Iklan","h.x_lg":"Kurier","h.x_wx":"Cuaca","h.x_hol":"Cuti umum","h.x_fx":"Kadar tukaran","h.x_trend":"Minat carian","h.x_comp":"Harga pesaing","h.bank_bad":"Fail bank tiada lajur “baki”: tunai menunggu dengan angka Isnin; yang lain diteruskan","h.fc":"Ramalan jualan Disember","h.fc_v":"ramalan {v}; 8 daripada 10 ia antara {a} dan {b}","h.fc_s":"garis penuh: 60 hari lepas · putus-putus dan berlorek: ramalan dan julat 8-dalam-10","h.lg_act":"Sebenar","h.lg_fc":"Ramalan","h.lg_band":"Julat 8-dalam-10","h.br":"Berbanding Disember lepas: dari mana bezanya","h.b_last":"Disember lepas","h.b_trend":"Pertumbuhan setahun","h.b_cal":"Kalendar","h.b_rain":"Cuaca","h.b_other":"Selebihnya","h.b_this":"Disember ini (ramalan)","h.bs_last":"Thn lepas","h.bs_trend":"Tumbuh","h.bs_cal":"Kalendar","h.bs_rain":"Cuaca","h.bs_other":"Lain","h.bs_this":"Thn ini","h.br_s":"kalendar = hari, cuti, hari ahli; selebihnya = apa yang model tidak dapat terangkan (Disember lepas lemah)","h.acc":"Sejauh mana tepat: 8 minggu lepas, ramalan lawan sebenar","h.acc_s":"setiap minggu diramal hanya daripada hari sebelumnya · purata beza {p}","h.acc_tip":"{a}–{b} · ramalan {f} · sebenar {x} · beza {e}","h.sim":"Jika: bagaimana Disember berubah","h.sim_s":"gerakkan peluncur dan ia dikira semula · setiap satu menyatakan hubungan yang digunakan · simulasi, bukan janji","h.sl_ads":"Iklan Barat","h.sl_price":"Semua harga","h.sl_shops":"Kedai baharu","h.sl_fx":"Import lebih mahal","h.rel_ads":"Dua tahun lepas: setiap $1 tambahan iklan Barat membawa {v} jualan, berkurang apabila belanja naik (keanjalan {b})","h.rel_price":"Setiap 1% harga mengurangkan {v} unit (dikira daripada diskaun hari ahli lepas)","h.rel_shops":"Kedai baharu menjual kira-kira {v} pada bulan pertama (seperti Barat 8 semasa dibuka); setiap satu kos $180,000","h.rel_fx":"{v} daripada kos barang diimport","h.o_rev":"Jualan Disember","h.o_gp":"Untung kasar Disember","h.o_cash":"Tunai 90 hari","h.o_base":"jika tiada perubahan {v}","h.sim_tag":"Simulasi","h.reset":"Kembali asal","h.ask":"Tanya dalam satu ayat","h.ask_s":"Sampel mengenali sepuluh jenis soalan, setiap satu dalam beberapa ayat; setiap jawapan dikira daripada data serta-merta (sampel tiada model; projek sebenar boleh)","h.ask_ph":"Contoh: kedai mana paling mungkin kehabisan stok minggu depan?","h.ask_go":"Tanya","h.ask_how":"Cara dikira","h.ask_no":"Sampel belum kenal soalan itu. Cuba salah satu ini:","h.ask_scope":"Hanya baris yang anda boleh lihat dikira","h.q_stock":"Kedai mana paling mungkin kehabisan stok minggu depan?","h.q_margin":"Margin wilayah mana paling jatuh bulan lepas, dan mengapa?","h.q_yday":"Berapa jualan semalam?","h.q_month":"Berapa jualan bulan depan?","h.q_region":"Wilayah mana paling lemah sekarang?","h.q_cash":"Berapa hari tunai yang kita ada?","h.q_rain":"Berapa kos hujan kepada kita?","h.q_web":"Mengapa kedai web turun?","h.q_best":"Kedai mana paling untung?","h.q_cpl":"Kedai mana paling banyak aduan?","h.a_stock":"{s}: selimut musim sejuk cukup {d} hari lagi dan habis sekitar {date}; seterusnya {s2} ({d2} hari).","h.a_margin":"{g}: margin Oktober {p} mata di bawah September. Sebab: jualan penghabisan stok 1–15 Oktober mengurangkan margin dua minggu itu sebanyak {q} mata.","h.a_yday":"Semalam ({d}) jualan {v}, {p} daripada pelan; {g} di bawah hari biasa, kebanyakannya hujan di Timur.","h.a_month":"Ramalan Disember {v}, 8 daripada 10 antara {a} dan {b}; 8 minggu lepas model ini purata beza {e}.","h.a_region":"{g} paling lemah: kesihatan {v}, {p} daripada pelan 7 hari; kebanyakannya tiga hari hujan.","h.a_cash":"{v} hari, tetapi itu angka Isnin: fail bank pagi ini kurang satu lajur, jadi tunai dijeda.","h.a_rain":"Tiga hari hujan menyebabkan Timur rugi kira-kira {v} (berbanding tiga hari sama tanpa hujan); reda mulai esok.","h.a_web":"Penukaran web jatuh dari {a} ke {b}: pembayaran ambil {s} s bagi 95% orang (biasanya {n} s); pelawat tidak berkurang.","h.a_best":"{s} paling untung: untung kasar {v} dalam 30 hari; kedua {s2} ({v2}).","h.a_cpl":"{s}: {v} aduan setiap 1,000 pesanan dalam 7 hari berbanding {a} untuk syarikat; tinggi sejak tiga minggu.","h.st_stock":"stok selimut setiap kedai (sistem stok) ÷ jualan sehari dalam 14 hari (kaunter)","h.st_margin":"(jualan − kos barang) ÷ jualan setiap wilayah untuk September dan Oktober, kemudian hari Oktober mana yang menurunkannya","h.st_yday":"kaunter + kedai web semalam; pelan daripada bajet tahunan; “biasa” daripada model","h.st_month":"jualan harian dua tahun dipadankan pada hari, cuti, hari ahli, hujan, musim dan pertumbuhan; 7 hari akan datang guna ramalan cuaca, selepas itu hujan biasa","h.st_region":"lapan skor setiap wilayah digabung dengan cara yang sama","h.st_cash":"baki bank ÷ purata belanja harian 30 hari; fail bank hari ini rosak, jadi fail Isnin dipakai","h.st_rain":"tiga hari sebenar Timur berbanding apa yang model beri untuk hari sama tanpa hujan (hujan daripada data cuaca awam)","h.st_web":"pelawat, pesanan dan masa muat pembayaran kedai web (pentadbir kedai web), hari demi hari","h.st_best":"jualan − kos barang setiap kedai dalam 30 hari","h.st_cpl":"aduan setiap kedai (sistem pelanggan) ÷ pesanannya (kaunter) × 1,000","h.data":"Dari mana setiap nombor","h.data_s":"buka mana-mana skor di atas untuk lihat sumber, langkah, formula dan masa dikemas kini","h.t_src":"Sumber","h.t_rows":"Baris malam tadi","h.t_fresh":"Tepat masa","h.t_full":"Lengkap","h.t_dup":"Pendua","h.t_fmt":"Format","h.ok":"OK","h.bad":"Salah","h.dupn":"{n} dibuang","h.log":"Siapa melihat atau mengeksport apa","h.l1":"Kewangan · melihat indeks kesihatan","h.l2":"Pengurus Timur · melihat butiran kedai Timur","h.l3":"Pelabur · melihat ringkasan bulanan","h.l4":"Kewangan · mengeksport PDF pek lembaga Oktober","h.l5":"Sistem · larian malam selesai: 14 sumber, 1 rosak","h.l6":"Pengurus Timur · minta butiran kedai Barat · tidak dibenarkan","h.perm":"Siapa melihat apa","h.p_fin":"Kewangan: semua","h.p_east":"Pengurus wilayah: hanya kedai wilayahnya; baris wilayah lain tidak sampai ke halaman","h.p_inv":"Pelabur: jumlah syarikat dan ramalan sahaja; tiada kedai, tiada wilayah","h.scope_e":"Skrin Pengurus Timur: hanya 9 kedai Timur; indeks ialah indeks Timur sendiri","h.scope_i":"Skrin pelabur: jumlah syarikat dan ramalan; butiran kedai dan wilayah tiada di sini","h.lin_t":"{k} · bagaimana nombor ini dibuat","h.lin_v":"skor {s} ({v})","h.lin_f":"0 = {bad}, 100 = {good}, garis lurus di antaranya; {w} daripada indeks","h.lin_src":"Sumber: {list}","h.lin_step":"Langkah: pendua dibuang → masa diselaraskan → dijumlahkan ikut kedai dan hari → dibanding pelan atau sasaran","h.lin_up":"Dikemas kini: hari ini 03:00; semakan: tepat masa, lengkap, tiada pendua, format betul","h.lin_bad":"Dikemas kini: Isnin 03:00 (fail bank hari ini rosak; skor ini menunggu)","h.pk":"Pek lembaga · November","h.pk_s":"8 halaman, setiap satu dengan nota daripada data · simpan sebagai PDF untuk dihantar","h.pg1":"Indeks kesihatan {v}, {d} berbanding awal bulan; terkuat {a}, terlemah {b}.","h.pg2":"Bulan ini hingga semalam: {v} terjual, {p} daripada pelan.","h.pg3":"{a} mendahului ({x}); {b} ketinggalan ({y}).","h.pg4":"Kejatuhan indeks minggu ini kebanyakannya daripada penghantaran tepat masa dan aduan; {p} jualan yang hilang daripada hujan di Timur.","h.pg5":"Ramalan Disember {v} (8 daripada 10 dalam {a}–{b}).","h.pg6":"Simulasi: 20% lagi iklan Barat menambah {v} jualan Disember dan {g} untung kasar.","h.pg7":"Data: 14 sumber, {n} larian malam bulan ini; kali ini fail bank kurang satu lajur dan hanya tunai menunggu.","h.pg8":"Bulan depan, perhatikan tiga perkara: pengunjung Timur, kelajuan pembayaran web, aduan di {s}.","h.pt1":"Indeks kesihatan","h.pt2":"Jualan berbanding pelan","h.pt3":"Lima wilayah","h.pt4":"Mengapa indeks berubah","h.pt5":"Ramalan Disember","h.pt6":"Simulasi","h.pt7":"Data dan semakan","h.pt8":"Apa diperhati bulan depan","h.print":"Cetak / simpan sebagai PDF","h.tv_close":"Keluar skrin bilik","h.tv_page":"halaman {a} daripada {b} · bertukar setiap 8 saat","h.say1":"03:00 · 14 sumber masuk; fail bank kurang satu lajur, hanya tunai menunggu","h.say2":"08:30 mesyuarat pagi · indeks kesihatan {v}, semalam {y}","h.say3":"Ia jatuh dan menerangkan sendiri: {p} jualan hilang kerana hujan di Timur, {q} pembayaran web perlahan","h.say4":"Ramalan Disember {v}, dengan julat 8-dalam-10 dan ketepatan 8 minggu lepas","h.say5":"Peluncur: 20% lagi iklan Barat, jualan, untung dan tunai dikira semula","h.say6":"Tanya dalam satu ayat: jawapan datang dengan cara ia dikira","h.say7":"Pek lembaga bulan ini: 8 halaman sekali gus","h.say8":"Di skrin bilik mesyuarat: ia bertukar halaman sendiri, huruf besar","h.a_margin2":"{g}: margin Oktober berubah {p} mata berbanding September ({a} lawan {b}); tiada separuh bulan Oktober yang menariknya turun.","h.a_regshop":"Antara kedai yang anda boleh lihat, {s} paling lemah: {p} daripada pelan dalam 7 hari.","h.a_noscope":"Itu di luar apa yang anda boleh lihat: anda hanya melihat kedai Timur.","h.st_regshop":"jualan setiap kedai dalam 7 hari ÷ pelannya","h.st_noscope":"hak Pengurus Timur: hanya baris 9 kedai Timur","h.reg_t":"{g} · kesihatan {v}","h.reg_sh":"Setiap kedai: jualan 7 hari atas atau bawah pelan","h.sayr":"Pengurus Timur log masuk: soalan sama, dikira pada 9 kedai Timur sahaja","h.note":"Contoh: syarikat, kedai, nombor dan cuaca adalah rekaan; penarikan data, semakan, indeks, punca, ramalan, simulasi, jawapan, kebenaran dan pek benar-benar berjalan. Dalam versi sebenar, kami sambungkan sistem anda dan data awam sebenar."},"th":{"k.out":"แดชบอร์ดตัวอย่าง ข้อมูลใช้สาธิต · สร้างโดย <a href=\"https://dinamics.dev/craft/dashboards\">Dinamics</a>","k.close":"ปิด","k.table":"ดูเป็นตาราง","k.chart":"ดูเป็นกราฟ","k.how":"ตัวเลขนี้มาจากไหน","k.copy":"คัดลอก","k.copied":"คัดลอกแล้ว","k.formula":"วิธีคิด","k.sources":"มาจากไหน","k.rows":"{n} แถว","k.synced":"อัปเดต {t}","k.lang":"ภาษา","app.title":"Helm · ทั้งบริษัทในหน้าจอเดียว","h.brand":"Helm","h.co":"Vela Retail","h.role":"ใครกำลังดู","h.r_fin":"การเงิน","h.r_east":"ผู้จัดการภาคตะวันออก","h.r_inv":"นักลงทุน","h.pack":"รายงานกรรมการ","h.tv":"จอห้องประชุม","h.nav":"หมวด","h.n_bridge":"ศูนย์สั่งการ","h.n_fc":"คาดการณ์","h.n_sim":"ถ้าหาก","h.n_ask":"ถาม","h.n_data":"ข้อมูล","h.idx":"ดัชนีสุขภาพธุรกิจ","h.idx_s":"8 คะแนนรวมเป็นหนึ่ง 0 ถึง 100 · ถึงเมื่อคืน","h.yday":"เมื่อวาน {v}","h.s_rev":"ยอดขายเทียบแผน","h.s_gm":"อัตรากำไรขั้นต้น","h.s_cash":"เงินสด","h.s_inv":"การหมุนเวียนสต็อก","h.s_ontime":"ส่งตรงเวลา","h.s_cpl":"ข้อร้องเรียน","h.s_cac":"ต้นทุนต่อลูกค้าใหม่","h.s_prod":"ยอดขายต่อชั่วโมงงาน","h.v_rev":"7 วันล่าสุด {v}","h.v_cash":"{v} วัน","h.v_inv":"{v} วัน","h.v_cpl":"{v} ต่อ 1,000 ออเดอร์","h.paused":"พักไว้: ใช้ตัวเลขวันจันทร์","h.map":"ห้าภาค","h.map_s":"หนึ่งช่องต่อหนึ่งร้าน · สี: ยอดขาย 7 วันสูงหรือต่ำกว่าแผน · ใต้ชื่อคือคะแนนสุขภาพ · เลือกภาคเพื่อดูรายละเอียด","h.g_e":"ตะวันออก","h.g_w":"ตะวันตก","h.g_s":"ใต้","h.g_n":"เหนือ","h.g_c":"กลาง","h.g_web":"เว็บช็อป","h.shop":"{g} {k}","h.cell":"{s} · {p} ของแผน 7 วัน","h.lo":"ต่ำกว่าแผน","h.hi":"สูงกว่าแผน","h.top3":"3 เรื่องที่ควรดูวันนี้","h.t_rain":"ภาคตะวันออกขายน้อยลง {p} เมื่อวาน: ฝนตก 3 วัน (ข้อมูลอากาศสาธารณะ) พรุ่งนี้เริ่มหยุด","h.t_web":"เว็บช็อปคอนเวอร์ชันลดลง {p} ตั้งแต่วันจันทร์: หน้าชำระเงินช้าลง (95% ของคนรอ {s} วินาที)","h.t_cash":"เงินสดพักไว้: ไฟล์ธนาคารเช้านี้ขาดหนึ่งคอลัมน์ จึงใช้ตัวเลขวันจันทร์","h.why":"ทำไมดัชนีเปลี่ยน","h.why_s":"เมื่อวาน {a} → วันนี้ {b}: แต่ละคะแนนทำให้เปลี่ยนเท่าไร","h.gap":"ยอดขายเมื่อวานต่ำกว่าวันปกติ {p} ({v})","h.gap_s":"“ปกติ” = ยอดที่โมเดลคำนวณว่าวันนั้นควรขายได้ถ้าไม่มีฝนและหน้าชำระเงินปกติ","h.gp_e":"คนเข้าร้านภาคตะวันออก (ฝน)","h.gp_web":"คอนเวอร์ชันเว็บ (ชำระเงินช้า)","h.gp_rest":"ที่เหลือ","h.gp_tip":"{k} · {v} · {p} ของส่วนที่หายไป","h.pipe":"การดึงข้อมูลเมื่อคืน 03:00","h.pipe_s":"{n} แหล่ง · ปกติ {ok} · {bad} แหล่งเปลี่ยนรูปแบบ พักเฉพาะส่วนที่ใช้มัน","h.own":"ระบบของบริษัท","h.pub":"ข้อมูลสาธารณะ","h.x_pos":"แคชเชียร์","h.x_web":"เว็บช็อป","h.x_erp":"สต็อกและต้นทุน","h.x_bank":"ธนาคาร","h.x_crm":"ลูกค้าและข้อร้องเรียน","h.x_wms":"คลังสินค้า","h.x_hr":"ชั่วโมงงาน","h.x_ads":"โฆษณา","h.x_lg":"ขนส่ง","h.x_wx":"อากาศ","h.x_hol":"วันหยุด","h.x_fx":"อัตราแลกเปลี่ยน","h.x_trend":"ความสนใจการค้นหา","h.x_comp":"ราคาคู่แข่ง","h.bank_bad":"ไฟล์ธนาคารไม่มีคอลัมน์ “ยอดคงเหลือ”: เงินสดรอโดยใช้ตัวเลขวันจันทร์ ส่วนอื่นทำต่อ","h.fc":"คาดการณ์ยอดขายเดือนธันวาคม","h.fc_v":"คาดการณ์ {v} โอกาส 8 ใน 10 อยู่ระหว่าง {a} ถึง {b}","h.fc_s":"เส้นทึบ: 60 วันที่ผ่านมา · เส้นประและแถบ: คาดการณ์และช่วงโอกาส 8 ใน 10","h.lg_act":"จริง","h.lg_fc":"คาดการณ์","h.lg_band":"ช่วง 8 ใน 10","h.br":"เทียบกับธันวาคมปีที่แล้ว: ส่วนต่างมาจากไหน","h.b_last":"ธ.ค. ปีที่แล้ว","h.b_trend":"การเติบโตหนึ่งปี","h.b_cal":"ปฏิทิน","h.b_rain":"อากาศ","h.b_other":"ที่เหลือ","h.b_this":"ธ.ค. นี้ (คาดการณ์)","h.bs_last":"ปีก่อน","h.bs_trend":"เติบโต","h.bs_cal":"ปฏิทิน","h.bs_rain":"อากาศ","h.bs_other":"อื่นๆ","h.bs_this":"ปีนี้","h.br_s":"ปฏิทิน = วันในสัปดาห์ วันหยุด วันสมาชิก; ที่เหลือ = ส่วนที่โมเดลอธิบายไม่ได้ (ธ.ค. ปีที่แล้วอ่อนตัว)","h.acc":"แม่นแค่ไหน: 8 สัปดาห์ที่ผ่านมา คาดการณ์เทียบของจริง","h.acc_s":"แต่ละสัปดาห์คาดการณ์จากข้อมูลก่อนหน้าเท่านั้น · ต่างเฉลี่ย {p}","h.acc_tip":"{a}–{b} · คาดการณ์ {f} · จริง {x} · ต่าง {e}","h.sim":"ถ้าหาก: ธันวาคมจะเปลี่ยนอย่างไร","h.sim_s":"เลื่อนแล้วคำนวณใหม่ · แต่ละตัวบอกว่าใช้ความสัมพันธ์อะไร · เป็นการจำลอง ไม่ใช่คำรับรอง","h.sl_ads":"โฆษณาภาคตะวันตก","h.sl_price":"ราคาทั้งหมด","h.sl_shops":"เปิดร้านใหม่","h.sl_fx":"สินค้านำเข้าแพงขึ้น","h.rel_ads":"สองปีที่ผ่านมา: โฆษณาภาคตะวันตกเพิ่มทุก $1 ได้ยอดขาย {v} ยิ่งเพิ่มยิ่งได้น้อยลง (ความยืดหยุ่น {b})","h.rel_price":"ราคาสูงขึ้นทุก 1% จำนวนชิ้นลดลง {v} (คำนวณจากส่วนลดวันสมาชิกที่ผ่านมา)","h.rel_shops":"ร้านใหม่ขายราว {v} ในเดือนแรก (ตามภาคตะวันตก 8 ตอนเปิด) เปิดร้านละ $180,000","h.rel_fx":"{v} ของต้นทุนสินค้าเป็นของนำเข้า","h.o_rev":"ยอดขายธันวาคม","h.o_gp":"กำไรขั้นต้นธันวาคม","h.o_cash":"เงินสด 90 วัน","h.o_base":"ถ้าไม่เปลี่ยน {v}","h.sim_tag":"การจำลอง","h.reset":"กลับเป็นปัจจุบัน","h.ask":"ถามด้วยประโยคเดียว","h.ask_s":"ตัวอย่างรู้จักคำถามสิบแบบ แต่ละแบบหลายวิธีพูด คำตอบคำนวณจากข้อมูลทันที (ตัวอย่างไม่ได้ต่อกับโมเดล โปรเจกต์จริงต่อได้)","h.ask_ph":"เช่น: ร้านไหนน่าจะของหมดสัปดาห์หน้า?","h.ask_go":"ถาม","h.ask_how":"คิดอย่างไร","h.ask_no":"ตัวอย่างยังไม่รู้จักคำถามนี้ ลองอันใดอันหนึ่งนี้:","h.ask_scope":"นับเฉพาะแถวที่คุณดูได้","h.q_stock":"ร้านไหนน่าจะของหมดสัปดาห์หน้า?","h.q_margin":"เดือนที่แล้วภาคไหนกำไรขั้นต้นลดมากสุด เพราะอะไร?","h.q_yday":"เมื่อวานขายได้เท่าไร?","h.q_month":"เดือนหน้าจะขายได้เท่าไร?","h.q_region":"ตอนนี้ภาคไหนแย่สุด?","h.q_cash":"เงินสดพออีกกี่วัน?","h.q_rain":"ฝนทำให้เสียไปเท่าไร?","h.q_web":"ทำไมเว็บช็อปลดลง?","h.q_best":"ร้านไหนได้กำไรมากสุด?","h.q_cpl":"ร้านไหนมีข้อร้องเรียนมากสุด?","h.a_stock":"{s}: ผ้านวมฤดูหนาวพออีก {d} วัน จะหมดราว {date} รองลงมาคือ {s2} ({d2} วัน)","h.a_margin":"{g}: กำไรขั้นต้นเดือนตุลาคมต่ำกว่ากันยายน {p} จุด เพราะล้างสต็อก 1–15 ต.ค. ทำให้สองสัปดาห์นั้นกำไรขั้นต้นต่ำลง {q} จุด","h.a_yday":"เมื่อวาน ({d}) ขายได้ {v} เป็น {p} ของแผน ต่ำกว่าวันปกติ {g} ส่วนใหญ่เพราะฝนภาคตะวันออก","h.a_month":"คาดการณ์ ธ.ค. {v} โอกาส 8 ใน 10 อยู่ระหว่าง {a} ถึง {b} 8 สัปดาห์ที่ผ่านมาโมเดลนี้ต่างเฉลี่ย {e}","h.a_region":"{g} แย่สุด: คะแนนสุขภาพ {v} ยอดขาย 7 วัน {p} ของแผน ส่วนใหญ่เพราะฝนตก 3 วัน","h.a_cash":"{v} วัน แต่เป็นตัวเลขวันจันทร์: ไฟล์ธนาคารเช้านี้ขาดหนึ่งคอลัมน์ เงินสดจึงพักไว้","h.a_rain":"ฝน 3 วันทำให้ภาคตะวันออกขายน้อยลงราว {v} (เทียบกับ 3 วันเดียวกันถ้าไม่มีฝน) พรุ่งนี้เริ่มหยุด","h.a_web":"คอนเวอร์ชันเว็บลดจาก {a} เป็น {b}: หน้าชำระเงินใช้ {s} วินาทีสำหรับ 95% ของคน (ปกติ {n} วินาที) คนเข้าเว็บไม่ได้ลดลง","h.a_best":"{s} ได้กำไรมากสุด: กำไรขั้นต้น 30 วัน {v} อันดับสองคือ {s2} ({v2})","h.a_cpl":"{s}: 7 วันมี {v} ข้อร้องเรียนต่อ 1,000 ออเดอร์ เทียบเฉลี่ยบริษัท {a} สูงต่อเนื่องสามสัปดาห์","h.st_stock":"สต็อกผ้านวมของแต่ละร้าน (ระบบสต็อก) ÷ ยอดขายต่อวันช่วง 14 วัน (แคชเชียร์)","h.st_margin":"(ยอดขาย − ต้นทุนสินค้า) ÷ ยอดขาย ของแต่ละภาคในเดือนก.ย. และต.ค. แล้วดูว่าวันไหนในต.ค. ฉุดลง","h.st_yday":"แคชเชียร์ + เว็บช็อปเมื่อวาน แผนจากงบต้นปี “ปกติ” จากโมเดล","h.st_month":"ยอดขายรายวันสองปี ปรับตามวันในสัปดาห์ วันหยุด วันสมาชิก ฝน ฤดูกาล และการเติบโต 7 วันข้างหน้าใช้พยากรณ์อากาศ หลังจากนั้นใช้ปริมาณฝนตามปกติ","h.st_region":"รวม 8 คะแนนของแต่ละภาคด้วยวิธีเดียวกัน","h.st_cash":"ยอดเงินในธนาคาร ÷ ค่าใช้จ่ายเฉลี่ยต่อวัน 30 วัน ไฟล์วันนี้ผิดรูปแบบ จึงใช้ของวันจันทร์","h.st_rain":"ยอดจริง 3 วันของภาคตะวันออก เทียบกับที่โมเดลคำนวณถ้าวันเดียวกันไม่มีฝน (ปริมาณฝนจากข้อมูลอากาศสาธารณะ)","h.st_web":"คนเข้าเว็บ ออเดอร์ และเวลาโหลดหน้าชำระเงิน (หลังบ้านเว็บ) รายวัน","h.st_best":"ยอดขาย − ต้นทุนสินค้าของแต่ละร้าน 30 วัน","h.st_cpl":"ข้อร้องเรียนของแต่ละร้าน (ระบบลูกค้า) ÷ ออเดอร์ (แคชเชียร์) × 1,000","h.data":"แต่ละตัวเลขมาจากไหน","h.data_s":"กดคะแนนใดก็ได้ด้านบน เห็นแหล่ง ขั้นตอน สูตร และเวลาอัปเดต","h.t_src":"แหล่ง","h.t_rows":"แถวเมื่อคืน","h.t_fresh":"ทันเวลา","h.t_full":"ครบ","h.t_dup":"ซ้ำ","h.t_fmt":"รูปแบบ","h.ok":"ผ่าน","h.bad":"ไม่ผ่าน","h.dupn":"ตัดออก {n}","h.log":"ใครดูหรือส่งออกอะไร","h.l1":"การเงิน · ดูดัชนีสุขภาพ","h.l2":"ผู้จัดการภาคตะวันออก · ดูรายละเอียดร้านภาคตะวันออก","h.l3":"นักลงทุน · ดูสรุปรายเดือน","h.l4":"การเงิน · ส่งออก PDF รายงานกรรมการเดือนต.ค.","h.l5":"ระบบ · ดึงข้อมูลกลางคืนเสร็จ: 14 แหล่ง ผิดรูปแบบ 1","h.l6":"ผู้จัดการภาคตะวันออก · ขอดูรายละเอียดร้านภาคตะวันตก · ไม่มีสิทธิ์","h.perm":"ใครเห็นอะไร","h.p_fin":"การเงิน: ทั้งหมด","h.p_east":"ผู้จัดการภาค: เห็นเฉพาะร้านในภาคของตน แถวของภาคอื่นไม่มาถึงหน้าจอ","h.p_inv":"นักลงทุน: เฉพาะยอดรวมบริษัทและคาดการณ์ ไม่มีร้าน ไม่มีภาค","h.scope_e":"หน้าจอผู้จัดการภาคตะวันออก: มีเฉพาะ 9 ร้านภาคตะวันออก ดัชนีเป็นของภาคตะวันออกเอง","h.scope_i":"หน้าจอนักลงทุน: ยอดรวมบริษัทและคาดการณ์ ไม่มีรายละเอียดร้านและภาค","h.lin_t":"{k} · ตัวเลขนี้มาจากไหน","h.lin_v":"คะแนน {s} ({v})","h.lin_f":"0 = {bad}, 100 = {good} คิดเป็นเส้นตรงระหว่างกัน คิดเป็น {w} ของดัชนี","h.lin_src":"แหล่ง: {list}","h.lin_step":"ขั้นตอน: ตัดซ้ำ → จัดเวลา → รวมตามร้านและวัน → เทียบแผนหรือเป้า","h.lin_up":"อัปเดต: วันนี้ 03:00 ตรวจ: ทันเวลา ครบ ไม่ซ้ำ รูปแบบถูก","h.lin_bad":"อัปเดต: วันจันทร์ 03:00 (ไฟล์ธนาคารวันนี้ผิดรูปแบบ คะแนนนี้พักไว้)","h.pk":"รายงานกรรมการ · พฤศจิกายน","h.pk_s":"8 หน้า แต่ละหน้ามีคำอธิบายจากข้อมูล · บันทึกเป็น PDF เพื่อส่ง","h.pg1":"ดัชนีสุขภาพ {v} {d} เทียบต้นเดือน แข็งแรงสุด {a} อ่อนสุด {b}","h.pg2":"เดือนนี้ถึงเมื่อวาน: ขายได้ {v} เป็น {p} ของแผน","h.pg3":"{a} นำ ({x}) {b} ตามหลัง ({y})","h.pg4":"ดัชนีที่ลดลงสัปดาห์นี้มาจากการส่งตรงเวลาและข้อร้องเรียนเป็นหลัก ยอดขายที่หายไป {p} มาจากฝนภาคตะวันออก","h.pg5":"คาดการณ์ ธ.ค. {v} (8 ใน 10 อยู่ใน {a}–{b})","h.pg6":"การจำลอง: โฆษณาภาคตะวันตกเพิ่ม 20% ยอดขาย ธ.ค. เพิ่ม {v} กำไรขั้นต้น {g}","h.pg7":"ข้อมูล: 14 แหล่ง รันกลางคืน {n} ครั้งเดือนนี้ ครั้งนี้ไฟล์ธนาคารขาดหนึ่งคอลัมน์ และพักเฉพาะเงินสด","h.pg8":"เดือนหน้าจับตาสามเรื่อง: คนเข้าร้านภาคตะวันออก ความเร็วหน้าชำระเงิน และข้อร้องเรียนที่ {s}","h.pt1":"ดัชนีสุขภาพ","h.pt2":"ยอดขายเทียบแผน","h.pt3":"ห้าภาค","h.pt4":"ทำไมดัชนีเปลี่ยน","h.pt5":"คาดการณ์ ธ.ค.","h.pt6":"การจำลอง","h.pt7":"ข้อมูลและการตรวจ","h.pt8":"เดือนหน้าดูอะไร","h.print":"พิมพ์ / บันทึกเป็น PDF","h.tv_close":"ออกจากจอห้องประชุม","h.tv_page":"หน้า {a} จาก {b} · เปลี่ยนทุก 8 วินาที","h.say1":"03:00 · 14 แหล่งเข้ามาครบ ไฟล์ธนาคารขาดหนึ่งคอลัมน์ พักเฉพาะเงินสด","h.say2":"08:30 ประชุมเช้า · ดัชนีสุขภาพ {v} เมื่อวาน {y}","h.say3":"ลดลงแล้วมันแยกให้เอง: ยอดขายที่หายไป {p} มาจากฝนภาคตะวันออก {q} มาจากหน้าชำระเงินช้า","h.say4":"คาดการณ์ ธ.ค. {v} พร้อมช่วง 8 ใน 10 และความแม่น 8 สัปดาห์ที่ผ่านมา","h.say5":"เลื่อน: โฆษณาภาคตะวันตกเพิ่ม 20% ยอดขาย กำไร และเงินสดคำนวณใหม่","h.say6":"ถามด้วยประโยคเดียว ได้คำตอบพร้อมวิธีคิด","h.say7":"รายงานกรรมการประจำเดือน 8 หน้าในคลิกเดียว","h.say8":"บนจอห้องประชุม: เปลี่ยนหน้าเอง ตัวอักษรใหญ่","h.a_margin2":"{g}: กำไรขั้นต้นเดือนตุลาคมเปลี่ยน {p} จุดจากกันยายน ({a} เทียบ {b}) ไม่มีครึ่งเดือนไหนในตุลาคมที่ฉุดลงเป็นพิเศษ","h.a_regshop":"ในร้านที่คุณดูได้ {s} อ่อนสุด: ยอดขาย 7 วันเป็น {p} ของแผน","h.a_noscope":"เรื่องนี้อยู่นอกสิ่งที่คุณดูได้: คุณเห็นเฉพาะร้านภาคตะวันออก","h.st_regshop":"ยอดขาย 7 วันของแต่ละร้าน ÷ แผนของร้าน","h.st_noscope":"สิทธิ์ของผู้จัดการภาคตะวันออก: เฉพาะแถวของ 9 ร้านภาคตะวันออก","h.reg_t":"{g} · คะแนนสุขภาพ {v}","h.reg_sh":"แต่ละร้าน: ยอดขาย 7 วันสูงหรือต่ำกว่าแผน","h.sayr":"ผู้จัดการภาคตะวันออกเข้าระบบ: คำถามเดิม นับเฉพาะ 9 ร้านภาคตะวันออก","h.note":"ตัวอย่าง: บริษัท ร้าน ตัวเลข และอากาศเป็นของสมมติ ส่วนการดึงข้อมูล การตรวจ ดัชนี การแยกสาเหตุ คาดการณ์ การจำลอง คำตอบ สิทธิ์ และรายงานทำงานจริง ตอนทำจริงเราเชื่อมกับระบบของคุณและข้อมูลสาธารณะจริง"}};
+'use strict';
+/* Helm's data and sums. A retail company: 40 shops in five regions and a web shop, two years of days. Nine of its own systems (tills, the web shop,
+   stock and costs, the bank, customers and complaints, deliveries, staff hours, ads, the carrier) and five public feeds (weather, public holidays,
+   exchange rates, search interest, competitors' public prices) arrive every night; one of them is broken this morning (the bank file lost a column)
+   and only the number that needs it waits. From the rows: a health index of eight scores, each region's score, why the index moved, a forecast for
+   next month with its range and how close the same model came over the last eight weeks, a what-if with the relationships it uses, answers to
+   plain questions, and who may see which rows. The calendar is fixed: Wednesday 25 November 2026, 08:30; the data runs to last night. */
+const H = { today: new Date(2026, 10, 25), now: 8 * 60 + 30, span: 730, seed: 23, adsDay: 1900 };
+const RG = ['e', 'w', 's', 'n', 'c'], RGN = { e: 9, w: 8, s: 8, n: 7, c: 8 }, RGF = { e: 1.08, w: .98, s: 1.02, n: .92, c: 1 };
+const WDF = [1.15, .88, .9, .93, .97, 1.08, 1.22];
+const hday = d => addD(H.today, d);
+const doy = dt => Math.floor((dt - new Date(dt.getFullYear(), 0, 1)) / 864e5);
+const HOLI = ['01-01', '02-14', '04-04', '05-01', '06-01', '09-10', '10-01', '10-02', '12-24', '12-25', '12-31'];
+const isHoli = dt => HOLI.includes(pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()));
+const isPromo = dt => dt.getDate() === 18;                            // member day, every month
+const season = dt => 1 + .1 * Math.cos(2 * Math.PI * (doy(dt) - 355) / 365);
+/* the public weather feed: rain in mm by region and day, and the forecast for the next days */
+function genRain(r) {
+  const out = {};
+  for (const g of RG) { out[g] = {};
+    for (let d = -H.span; d <= 37; d++) { const m = hday(d).getMonth(), wet = [.18, .18, .2, .24, .28, .3, .3, .28, .24, .22, .22, .2][m];
+      out[g][d] = r() < wet ? Math.round(Math.min(40, -Math.log(r()) * 7) * 10) / 10 : 0; } }
+  Object.assign(out.e, { [-3]: 28.4, [-2]: 31.2, [-1]: 24.6, 0: 12, 1: 2.5, 2: 0, 3: 0 });   // three days of heavy rain in the east, easing from tomorrow
+  for (const g of ['w', 's', 'n', 'c']) for (const d of [-3, -2, -1]) out[g][d] = Math.min(out[g][d], 3);
+  return out;
+}
+const rainF = mm => 1 - .011 * Math.min(mm, 30);                       // a shop's day in the rain
+/* the shops: a base, a region, an opening day (three opened within the two years and are still growing) */
+function genShops(r) {
+  const out = []; let i = 0;
+  for (const g of RG) for (let k = 1; k <= RGN[g]; k++) out.push({ id: g.toUpperCase() + k, g, k, base: clamp(3600 + 700 * gauss(r), 2300, 5200) * RGF[g], open: -H.span - 1, staff: 0, cpl: g === 'e' && k === 3 ? 2.6 : 1 });
+  out.find(s => s.id === 'W8').open = -400; out.find(s => s.id === 'S8').open = -210; out.find(s => s.id === 'C8').open = -95;
+  return out;
+}
+/* every day: each shop's sales, margin, staff hours, complaints; the web shop's sessions, conversion, checkout time; deliveries; ads; stock of duvets */
+function genDays() {
+  const r = rng(H.seed * 7919 + 3), rain = genRain(r), shops = genShops(r), days = {}, wads = {};
+  for (let d = -H.span; d <= -1; d++) wads[d] = 1900 * (1 + .28 * Math.sin((d + 41) / 23) + .1 * gauss(r));   // the west's ad spend, per day, rising and falling over weeks
+  let lvl = 0; const day = {}; for (let d = -H.span; d <= -1; d++) { lvl = .92 * lvl + .012 * gauss(r); day[d] = Math.exp(lvl + .03 * gauss(r)); }   // the whole company's good and bad days, which run in streaks
+  for (let d = -H.span; d <= -1; d++) {
+    const dt = hday(d), t = (d + H.span) / 365, wd = dt.getDay(), hol = isHoli(dt), pro = isPromo(dt), sea = season(dt), clr = dt.getMonth() === 9 && dt.getDate() <= 15;
+    const wk = Math.floor((d + H.span) / 7), wAds = mean(Array.from({ length: 7 }, (_, j) => wads[Math.max(-H.span, Math.min(-1, -H.span + wk * 7 + j))]));
+    const rows = shops.map(s => {
+      if (d < s.open) return null;
+      const age = d - s.open, ramp = s.open > -H.span ? .55 + .45 * (1 - Math.exp(-age / 70)) : 1;
+      const ads = s.g === 'w' ? Math.pow(wAds / 1900, .12) : 1;
+      const rev = s.base * ramp * (1 + .06 * t) * WDF[wd] * sea * (hol ? 1.3 : 1) * (pro ? 1.12 : 1) * rainF(rain[s.g][d]) * ads * day[d] * Math.exp(.06 * gauss(r));
+      const mg = .465 - (pro ? .04 : 0) - (clr && s.g === 'n' ? .07 : 0) + .01 * gauss(r);
+      const orders = Math.round(rev / (38 + 3 * gauss(r))), hours = Math.round((rev / 82) * (1 + .05 * gauss(r)));
+      return { s: s.id, g: s.g, rev, cost: rev * (1 - mg), orders, hours, cpl: pois(r, orders * .0024 * s.cpl * (d > -21 ? (s.id === 'E3' ? 1.9 : 1) : 1)) };
+    }).filter(Boolean);
+    const slow = d >= -2 ? (d === -2 ? 3.8 : 4.1) : 1.7 + .15 * Math.abs(gauss(r));                 // checkout page, seconds (95th percentile)
+    const conv = .031 * (slow > 3 ? .88 : 1) * (1 + .03 * gauss(r)), sess = Math.round(15800 * (1 + .12 * t) * [1.08, .96, .97, .98, 1, 1.03, 1.06][wd] * sea * (pro ? 1.35 : 1) * (1 + .0025 * mean(RG.map(g => rain[g][d]))) * day[d] * Math.exp(.05 * gauss(r)));
+    const wOrders = Math.round(sess * conv), wRev = wOrders * (36.5 + 1.5 * gauss(r));
+    const late = d === -1 ? .071 : d === -2 ? .052 : .035 + .01 * Math.abs(gauss(r)) + .002 * mean(RG.map(g => rain[g][d]));
+    days[d] = { d, dt, wd, hol, pro, rows, web: { sess, conv, orders: wOrders, rev: wRev, cost: wRev * (1 - .41 - .01 * gauss(r)), slow }, late, wads: wads[d],
+      mkt: 9200 + 900 * gauss(r), newc: Math.round(460 + 50 * gauss(r)) };
+  }
+  return { rain, shops, days, wads };
+}
+const D = genDays();
+const DAYS = d => D.days[d];
+const dayTot = (d, g = 'all') => { const x = DAYS(d); let rev = 0, cost = 0, orders = 0, hours = 0, cpl = 0;
+  for (const r of x.rows) if (g === 'all' || r.g === g) { rev += r.rev; cost += r.cost; orders += r.orders; hours += r.hours; cpl += r.cpl; }
+  if (g === 'all' || g === 'web') { rev += x.web.rev; cost += x.web.cost; orders += x.web.orders; }
+  return { rev, cost, orders, hours, cpl }; };
+/* the plan: what each shop and the web shop were budgeted to sell, from last year's shape and this year's targets (no weather in a plan) */
+const planOf = (d, g = 'all') => { const dt = hday(d); let p = 0;
+  for (const s of D.shops) { if (d < s.open || (g !== 'all' && g !== s.g)) continue; const age = d - s.open, ramp = s.open > -H.span ? .55 + .45 * (1 - Math.exp(-age / 70)) : 1;
+    p += s.base * ramp * (1 + .06 * (d + H.span) / 365) * WDF[dt.getDay()] * season(dt) * (isHoli(dt) ? 1.3 : 1) * (isPromo(dt) ? 1.12 : 1); }
+  if (g === 'all' || g === 'web') p += 15800 * (1 + .12 * (d + H.span) / 365) * season(dt) * (isPromo(dt) ? 1.35 : 1) * .031 * 36.5;
+  return p; };
+
+/* ---------- the health index: eight scores, each 0-100 between a bad and a good value ---------- */
+const SC = [
+  { k: 'rev', w: .22, bad: .82, good: 1.02 }, { k: 'gm', w: .14, bad: .38, good: .47 }, { k: 'cash', w: .14, bad: 20, good: 80 }, { k: 'inv', w: .1, bad: 75, good: 40 },
+  { k: 'ontime', w: .1, bad: .85, good: .99 }, { k: 'cpl', w: .1, bad: 5, good: 1.5 }, { k: 'cac', w: .1, bad: 30, good: 15 }, { k: 'prod', w: .1, bad: 55, good: 90 },
+];
+const BANK = { broken: true, last: -2, days: { [-2]: 63.4, [-3]: 64.1 } };      // this morning's bank file has no balance column; Monday's cash stands
+const INV = d => 52.5 + 1.2 * Math.sin(d / 9) + (d >= -6 ? .6 : 0);
+/* the raw values behind the scores, as of the end of a day */
+function metrics(d, g = 'all') {
+  const mStart = -(hday(d).getDate() - 1) + d, mtd = { a: 0, p: 0 };
+  for (let x = mStart; x <= d; x++) { mtd.a += dayTot(x, g).rev; mtd.p += planOf(x, g); }
+  const w7 = Array.from({ length: 7 }, (_, i) => dayTot(d - i, g)), rev7 = sum(w7.map(x => x.rev)), cost7 = sum(w7.map(x => x.cost));
+  const ord7 = sum(w7.map(x => x.orders)), hrs7 = sum(w7.map(x => x.hours)), cpl7 = sum(w7.map(x => x.cpl));
+  const m30 = Array.from({ length: 30 }, (_, i) => DAYS(d - i)), cac = sum(m30.map(x => x.mkt)) / sum(m30.map(x => x.newc));
+  const cash = BANK.broken && d >= -1 ? BANK.days[BANK.last] : BANK.days[d] != null ? BANK.days[d] : 63 + Math.sin(d / 11);
+  const p7 = sum(Array.from({ length: 7 }, (_, i) => planOf(d - i, g)));
+  return { rev: rev7 / p7, gm: (rev7 - cost7) / rev7, cash, inv: INV(d), ontime: 1 - DAYS(d).late, cpl: cpl7 / ord7 * 1000, cac, prod: (rev7 - (g === 'all' ? sum(w7.map((x, i) => DAYS(d - i).web.rev)) : 0)) / hrs7, mtd };
+}
+const score = (s, v) => clamp((v - s.bad) / (s.good - s.bad) * 100, 0, 100);
+function health(d, g = 'all') { const m = metrics(d, g), sc = SC.map(s => ({ k: s.k, w: s.w, v: m[s.k], s: score(s, m[s.k]) })); return { m, sc, idx: sum(sc.map(x => x.s * x.w)) }; }
+
+/* ---------- why yesterday's sales moved: what a normal day would have been (no rain, the usual checkout), and who made up the gap ---------- */
+function normalDay(d) {
+  const x = DAYS(d), out = { all: 0, web: 0 }; RG.forEach(g => { out[g] = 0; });
+  for (const r of x.rows) { const v = r.rev / rainF(D.rain[r.g][d]); out[r.g] += v; out.all += v; }
+  const w = x.web.slow > 3 ? x.web.rev / .88 : x.web.rev; out.web = w; out.all += w;
+  return out;
+}
+function gapDay(d = -1) {
+  const n = normalDay(d), a = { web: DAYS(d).web.rev }; RG.forEach(g => { a[g] = sum(DAYS(d).rows.filter(r => r.g === g).map(r => r.rev)); });
+  const parts = RG.concat('web').map(k => ({ k, a: a[k], n: n[k], gap: a[k] - n[k] })), total = sum(parts.map(p => p.gap)), act = sum(parts.map(p => p.a));
+  return { parts, total, act, norm: n.all, pct: total / n.all };
+}
+
+/* ---------- the forecast: least squares on the log of each day's sales ---------- */
+const feats = d => { const dt = hday(d), w = [0, 0, 0, 0, 0, 0]; if (dt.getDay() > 0) w[dt.getDay() - 1] = 1; const a = 2 * Math.PI * doy(dt) / 365, rn = mean(RG.map(g => D.rain[g][d] || 0));
+  return [1, (d + H.span) / 365, ...w, isHoli(dt) ? 1 : 0, isPromo(dt) ? 1 : 0, Math.min(rn, 30), Math.sin(a), Math.cos(a)]; };
+const FN = ['base', 'trend', 'wd1', 'wd2', 'wd3', 'wd4', 'wd5', 'wd6', 'hol', 'promo', 'rain', 'sin', 'cos'];
+function solve(A, b) { const n = b.length, M = A.map((r, i) => r.concat(b[i]));
+  for (let c = 0; c < n; c++) { let p = c; for (let i = c + 1; i < n; i++) if (Math.abs(M[i][c]) > Math.abs(M[p][c])) p = i; [M[c], M[p]] = [M[p], M[c]];
+    for (let i = 0; i < n; i++) if (i !== c) { const f = M[i][c] / M[c][c]; for (let j = c; j <= n; j++) M[i][j] -= f * M[c][j]; } }
+  return M.map((r, i) => r[n] / r[i]); }
+function fit(from, to) {
+  const X = [], y = []; for (let d = from; d <= to; d++) { if (d >= -3 && d <= -1) continue; X.push(feats(d)); y.push(Math.log(dayTot(d).rev)); }   // the three storm days are left out of the fit
+  const k = X[0].length, XtX = Array.from({ length: k }, () => Array(k).fill(0)), Xty = Array(k).fill(0);
+  X.forEach((r, i) => { for (let a = 0; a < k; a++) { Xty[a] += r[a] * y[i]; for (let b = 0; b < k; b++) XtX[a][b] += r[a] * r[b]; } });
+  const beta = solve(XtX, Xty), res = X.map((r, i) => y[i] - sum(r.map((v, j) => v * beta[j]))), sd = Math.sqrt(sum(res.map(e => e * e)) / (res.length - k));
+  return { beta, sd, n: res.length };
+}
+const predict = (F0, d, rainMM) => { const f = feats(d); if (rainMM != null) f[10] = rainMM; return Math.exp(sum(f.map((v, j) => v * F0.beta[j])) + F0.sd * F0.sd / 2); };
+const MODEL = fit(-H.span, -1);
+/* next month: each day's forecast (the public forecast's rain for the first days, the usual rain after), the month total and its 80% range */
+function forecastMonth() {
+  const out = [];
+  const dec1 = Math.round((new Date(2026, 11, 1) - H.today) / 864e5), dec31 = dec1 + 30, usual = mean(RG.map(g => mean(Object.keys(D.rain[g]).filter(k => +k < 0).map(k => D.rain[g][k]))));
+  for (let d = dec1; d <= dec31; d++) out.push({ d, v: predict(MODEL, d, d <= 7 ? mean(RG.map(g => D.rain[g][d] || 0)) : usual) });
+  const tot = sum(out.map(x => x.v)), sdD = MODEL.sd, z = 1.2816;
+  const sdTot = Math.sqrt(sum(out.map(x => (x.v * sdD) ** 2)) * (1 + 30 * .18));                     // days in a month move together a little: their errors are not independent
+  return { days: out, tot, lo: tot - z * sdTot, hi: tot + z * sdTot, sdTot, dec1 };
+}
+/* from last December to this one: last year's actual, one year of growth, this year's calendar (weekdays, holidays, member days), this year's
+   expected rain against last year's, and the part the model does not explain */
+function bridge(fc = forecastMonth()) {
+  const d0 = fc.dec1 - 365, last = Array.from({ length: 31 }, (_, i) => d0 + i), act = sum(last.map(d => dayTot(d).rev));
+  const m = f => Math.exp(sum(f.map((v, j) => v * MODEL.beta[j])) + MODEL.sd * MODEL.sd / 2);
+  const A = sum(last.map(d => m(feats(d)))), B = sum(last.map(d => { const f = feats(d); f[1] += 1; return m(f); }));
+  const C = sum(fc.days.map((x, i) => { const f = feats(x.d); f[10] = feats(last[i])[10]; return m(f); })), Dd = fc.tot;
+  return { act, steps: [['trend', B - A], ['cal', C - B], ['rain', Dd - C], ['other', A - act]], tot: Dd };
+}
+/* how close it came: for each of the last 8 weeks, the model fitted only on the days before that week, its forecast of the week, and the week */
+function lastWeeks() {
+  return Array.from({ length: 8 }, (_, i) => { const a = -7 * (8 - i), b = a + 6, F0 = fit(-H.span, a - 1);
+    const f = sum(Array.from({ length: 7 }, (_, j) => predict(F0, a + j))), act = sum(Array.from({ length: 7 }, (_, j) => dayTot(a + j).rev));
+    return { a, b, f, act, err: f / act - 1 }; });
+}
+
+/* ---------- what if: the relationships, measured on the two years ---------- */
+function westAdsElasticity() {
+  const W = []; for (let wk = 0; wk < Math.floor(H.span / 7) - 1; wk++) { const a = -H.span + wk * 7; let rev = 0, ads = 0, pl = 0; for (let j = 0; j < 7; j++) { const d = a + j; if (d > -1) continue; rev += dayTot(d, 'w').rev; pl += planOf(d, 'w'); ads += D.wads[d]; } W.push([Math.log(ads), Math.log(rev / pl)]); }
+  const mx = mean(W.map(w => w[0])), my = mean(W.map(w => w[1])), b = sum(W.map(w => (w[0] - mx) * (w[1] - my))) / sum(W.map(w => (w[0] - mx) ** 2));
+  return b;
+}
+function promoLift() { const L = []; for (let d = -H.span + 7; d < -7; d++) if (DAYS(d).pro && !DAYS(d).hol) { const a = dayTot(d).orders, n = (dayTot(d - 7).orders + dayTot(d + 7).orders) / 2; L.push(Math.log(a / n)); } return Math.exp(mean(L)) - 1; }
+function newShopRamp() { const s = D.shops.find(x => x.id === 'W8'), r = []; for (let m = 0; m < 6; m++) { let v = 0; for (let j = 0; j < 30; j++) { const row = DAYS(s.open + m * 30 + j).rows.find(x => x.s === s.id); v += row ? row.rev : 0; } r.push(v); } return r; }
+const REL = { ads: westAdsElasticity(), lift: promoLift(), ramp: newShopRamp(), imported: .35, elastic: -1.35 };
+/* a scenario on next month: o = { ads: west ad spend change, price: price change, shops: new shops, fx: how much dearer imports get } */
+function whatIf(o, base = forecastMonth()) {
+  const westShare = mean(Array.from({ length: 28 }, (_, i) => dayTot(-1 - i, 'w').rev / dayTot(-1 - i).rev)), rev0 = base.tot, gm0 = .455, gp0 = rev0 * gm0, cogs0 = rev0 - gp0;
+  const adsMonth = H.adsDay * 31, dAds = adsMonth * o.ads, dRevAds = rev0 * westShare * (Math.pow(1 + o.ads, REL.ads) - 1), dGpAds = dRevAds * gm0 - dAds;
+  const u = Math.pow(1 + o.price, REL.elastic) - 1, dRevPrice = rev0 * ((1 + o.price) * (1 + u) - 1), dGpPrice = dRevPrice - cogs0 * u;
+  const dRevShop = o.shops * REL.ramp[0], dGpShop = o.shops * (REL.ramp[0] * gm0 - 24000), capex = o.shops * 180000;
+  const dGpFx = -cogs0 * REL.imported * o.fx;
+  const rev = rev0 + dRevAds + dRevPrice + dRevShop, gp = gp0 + dGpAds + dGpPrice + dGpShop + dGpFx;
+  return { rev0, gp0, rev, gp, cash90: (gp - gp0) * 3 - capex, parts: { ads: [dRevAds, dGpAds], price: [dRevPrice, dGpPrice], shops: [dRevShop, dGpShop], fx: [0, dGpFx] },
+    marginal: REL.ads * rev0 * westShare / adsMonth, westShare };
+}
+
+/* ---------- questions in plain words: what each one needs, and its answer worked out from the rows ---------- */
+const STOCK = (() => { const r = rng(H.seed + 99); return D.shops.map(s => ({ s: s.id, g: s.g, on: Math.round(40 + 90 * r()), rate: 0 })); })();
+STOCK.forEach(x => { const sold = sum(Array.from({ length: 14 }, (_, i) => { const row = DAYS(-1 - i).rows.find(r => r.s === x.s); return row ? row.orders * .045 : 0; })); x.rate = sold / 14; x.cover = x.on / x.rate; });
+function regionMarginChange() {
+  const mo = (a, b, g) => { let r = 0, c = 0; for (let d = a; d <= b; d++) { const t = dayTot(d, g); r += t.rev; c += t.cost; } return (r - c) / r; };
+  const oct = [Math.round((new Date(2026, 9, 1) - H.today) / 864e5), Math.round((new Date(2026, 9, 31) - H.today) / 864e5)], sep = [Math.round((new Date(2026, 8, 1) - H.today) / 864e5), Math.round((new Date(2026, 8, 30) - H.today) / 864e5)];
+  return RG.map(g => ({ g, a: mo(...oct, g), b: mo(...sep, g), d: mo(...oct, g) - mo(...sep, g) })).sort((x, y) => x.d - y.d);
+}
+
+'use strict';
+/* Helm's screen: a header with the time, who is looking (finance, the East manager, an investor), the board pack and the room screen; five
+   sections: the bridge (the index and its eight scores, the regions, three things for today, why it moved, last night's run), the forecast,
+   what if, ask, and where the data comes from. A role decides which rows are counted and which parts are built at all. */
+const HS = { role: 'fin', sec: 'bridge', o: { ads: 0, price: 0, shops: 0, fx: 0 }, q: '', ans: null, dr: null, say: null, run: 14, f: 1, tv: false, tvPage: 0, tvT: 0, live: false, tour: {}, tourDone: false, ready: false };
+const NAV = { fin: ['bridge', 'fc', 'sim', 'ask', 'data'], east: ['bridge', 'fc', 'ask', 'data'], inv: ['bridge', 'fc'] };
+const NICO = { bridge: 'chart', fc: 'trend', sim: 'tune', ask: 'chat', data: 'db' };
+const SRC = [['pos', 1], ['web', 1], ['erp', 1], ['bank', 1], ['crm', 1], ['wms', 1], ['hr', 1], ['ads', 1], ['lg', 1], ['wx', 0], ['hol', 0], ['fx', 0], ['trend', 0], ['comp', 0]];
+const SRC_ROWS = { pos: 4312, web: 1198, erp: 48120, bank: 141, crm: 936, wms: 644, hr: 482, ads: 31, lg: 1903, wx: 40, hol: 11, fx: 12, trend: 20, comp: 386 };
+const SSRC = { rev: ['pos', 'web'], gm: ['pos', 'web', 'erp'], cash: ['bank'], inv: ['erp'], ontime: ['lg', 'wms'], cpl: ['crm', 'pos'], cac: ['ads', 'crm'], prod: ['pos', 'hr'] };
+const SMALL = matchMedia('(max-width: 760px)');
+const MARK = '<svg class="hm-mk" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><circle cx="16" cy="16" r="8.5"/><path d="M16 7.5v4M16 20.5v4M7.5 16h4M20.5 16h4"/><circle class="c" cx="16" cy="16" r="2"/></svg>';
+const MEMO = {}, memo = (k, f) => k in MEMO ? MEMO[k] : (MEMO[k] = f());
+const scopeOf = role => role === 'east' ? 'e' : 'all', scope = () => scopeOf(HS.role);
+const gname = g => T('h.g_' + g), sname = id => T('h.shop', { g: gname(id[0].toLowerCase()), k: id.slice(1) });
+const fm = m => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+const dm = d => dfmt(d, { day: 'numeric', month: 'short' });
+const sm = v => (v > 0 ? '+' : v < 0 ? MINUS : '') + money(Math.abs(v));
+const HL = g => memo('h.' + g, () => health(-1, g)), HL2 = g => memo('h2.' + g, () => health(-2, g));
+const GAP = () => memo('gap', () => gapDay(-1)), FC = () => memo('fc', forecastMonth), BR = () => memo('br', () => bridge(FC())), LW = () => memo('lw', lastWeeks);
+/* a shop's sales over the last 7 days ÷ its plan for them */
+const att7 = id => memo('att.' + id, () => { const s = D.shops.find(z => z.id === id); let a = 0, p = 0;
+  for (let i = 1; i <= 7; i++) { const r = DAYS(-i).rows.find(x => x.s === id); if (!r) continue; a += r.rev; const dt = hday(-i), ramp = s.open > -H.span ? .55 + .45 * (1 - Math.exp((s.open + i) / 70)) : 1;
+    p += s.base * ramp * (1 + .06 * (-i + H.span) / 365) * WDF[dt.getDay()] * season(dt) * (isHoli(dt) ? 1.3 : 1) * (isPromo(dt) ? 1.12 : 1); }
+  return p ? a / p : 1; });
+const sval = (k, v) => k === 'rev' ? T('h.v_rev', { v: pct(v) }) : k === 'gm' || k === 'ontime' ? pct(v) : k === 'cash' ? T('h.v_cash', { v: num(v, 0) }) : k === 'inv' ? T('h.v_inv', { v: num(v, 0) }) : k === 'cpl' ? T('h.v_cpl', { v: num(v, 1) }) : money(v, k === 'cac' ? 2 : 0);
+const fmtv = (k, v) => k === 'rev' || k === 'gm' || k === 'ontime' ? pct(v, 0) : k === 'cac' || k === 'prod' ? money(v) : sval(k, v);
+
+function render() {
+  const keep = $('#hmBody') ? $('#hmBody').scrollTop : 0;
+  if (!NAV[HS.role].includes(HS.sec)) HS.sec = NAV[HS.role][0];
+  $('#app').innerHTML = `<div class="hm role-${HS.role}" id="hmRoot">
+  <header class="hm-top">
+    <div class="hm-id">${MARK}<b>${esc(T('h.brand'))}</b><span class="hm-co">${esc(T('h.co'))}</span></div>
+    <p class="hm-clock tn" id="hmClock"></p><span class="sp"></span>
+    <div class="dk-seg hm-roles" role="group" aria-label="${esc(T('h.role'))}">${['fin', 'east', 'inv'].map(r => `<button type="button" id="hmR_${r}" data-a="role:${r}" aria-pressed="${HS.role === r}">${esc(T('h.r_' + r))}</button>`).join('')}</div>
+    ${HS.role === 'fin' ? `<button type="button" class="dk-btn" id="hmBPack" data-a="pack" aria-label="${esc(T('h.pack'))}">${I('doc')}<span>${esc(T('h.pack'))}</span></button>` : ''}
+    <button type="button" class="dk-btn" id="hmBTv" data-a="tv" aria-label="${esc(T('h.tv'))}">${I('full')}<span>${esc(T('h.tv'))}</span></button>
+  </header>
+  <div class="hm-main">
+    <nav class="hm-nav" aria-label="${esc(T('h.nav'))}" data-scroll-x>${NAV[HS.role].map(s => `<button type="button" id="hmN_${s}" data-a="sec:${s}" aria-current="${HS.sec === s ? 'page' : 'false'}">${I(NICO[s])}<span>${esc(T('h.n_' + s))}</span></button>`).join('')}</nav>
+    <div class="hm-body" id="hmBody"><div class="hm-sec" id="hmSec"></div><p class="hm-note">${esc(T('h.note'))}</p></div>
+  </div>
+  <div class="hm-cap" id="hmCap" aria-live="polite"></div>
+  <div class="hm-tv" id="hmTv" role="dialog" aria-modal="true" aria-label="${esc(T('h.tv'))}" hidden></div>
+</div>`;
+  if (HS.say) say(HS.say[0], HS.say[1]);
+  paint(); if (keep) $('#hmBody').scrollTop = keep; if (HS.tv) tvShow();
+}
+const SECS = { bridge: secBridge, fc: secFc, sim: secSim, ask: secAsk, data: secData };
+function paint() {
+  if (!HS.ready || !$('#hmRoot')) return;
+  $('#hmClock').textContent = dfmt(H.today, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + fm(HS.run < 14 ? 3 * 60 : H.now);
+  $('#hmSec').innerHTML = SECS[HS.sec](HS.role);
+  if (HS.sec === 'fc') { if ($('#hmFc')) drawFc($('#hmFc')); if ($('#hmBr')) drawBr(); }
+  if (HS.sec === 'sim') bindSim();
+  if (DR.open_ && HS.dr) refreshDr();
+}
+
+/* ---------- the bridge ---------- */
+function idxCard(role) {
+  const g = scopeOf(role), h = HL(g), y = HL2(g), v = h.idx * HS.f, d = h.idx - y.idx;
+  const rows = role === 'inv' ? '' : `<ol class="hm-sc">${h.sc.map(x => { const paused = x.k === 'cash' && BANK.broken;
+    return `<li><button type="button" id="hmS_${x.k}" data-a="lin:${x.k}" class="${paused ? 'paused' : ''}" data-tip="${esc(T('h.s_' + x.k) + ' · ' + sval(x.k, x.v))}"><span class="hm-sn">${esc(T('h.s_' + x.k))}</span><span class="hm-sb"><i style="width:${(x.s * HS.f).toFixed(1)}%"></i></span><b class="tn">${num(x.s * HS.f, 0)}</b><small>${esc(paused ? T('h.paused') : sval(x.k, x.v))}</small></button></li>`; }).join('')}</ol>`;
+  return `<article class="dk-card hm-idx" id="hmIdx"><div class="dk-ch"><h3>${esc(T('h.idx'))}</h3>${g === 'e' ? `<span class="dk-badge">${esc(gname('e'))}</span>` : ''}</div><p class="hm-sub">${esc(T('h.idx_s'))}</p>
+    <div class="hm-dial">${CH.dial(v, { min: 0, max: 100, ticks: [0, 50, 70, 85, 100] })}<div class="hm-dv"><b class="tn">${num(v, 0)}</b><span class="dk-d ${d < 0 ? 'dn' : 'up'}">${num(d, 1)}</span><small>${esc(T('h.yday', { v: num(y.idx, 0) }))}</small></div></div>${rows}</article>`;
+}
+/* the regions: one cluster of hexagons per region, one cell per shop, coloured from below plan (orange) through on plan (grey) to above it (teal) */
+const MAPO = ['w', 'n', 'c', 's', 'e'], HXR = 12.5;
+const AX = (() => { const out = [[0, 0]], dirs = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]]; for (let ring = 1; ring <= 2; ring++) { let q = -ring, r = ring; for (const [dq, dr] of dirs) for (let k = 0; k < ring; k++) { out.push([q, r]); q += dq; r += dr; } } return out; })();
+const hxy = i => [HXR * Math.sqrt(3) * (AX[i][0] + AX[i][1] / 2), HXR * 1.5 * AX[i][1]];
+const HXB = (() => { const P = AX.slice(0, 9).map((_, i) => hxy(i)), hw = HXR * Math.sqrt(3) / 2 + 2, x0 = Math.min(...P.map(p => p[0])) - hw, y0 = Math.min(...P.map(p => p[1])) - HXR - 2;
+  return [x0, y0, Math.max(...P.map(p => p[0])) + hw - x0, Math.max(...P.map(p => p[1])) + HXR + 2 - y0].map(v => v.toFixed(1)).join(' '); })();
+const divCol = a => { const t = clamp((a - 1) / .1, -1, 1); return `color-mix(in oklab,var(${t < 0 ? '--c2' : '--c3'}) ${Math.round(Math.abs(t) * 100)}%,var(--mid))`; };
+function cluster(g) {
+  return `<svg viewBox="${HXB}" role="img" aria-label="${esc(gname(g))}">` + D.shops.filter(z => z.g === g).map((z, i) => { const [x, y] = hxy(i), a = att7(z.id);
+    const pts = Array.from({ length: 6 }, (_, k) => { const an = Math.PI / 180 * (60 * k - 30); return (x + (HXR - .8) * Math.cos(an)).toFixed(1) + ',' + (y + (HXR - .8) * Math.sin(an)).toFixed(1); }).join(' ');
+    return `<polygon class="hm-hx" points="${pts}" style="fill:${divCol(a)}" tabindex="0" data-a="region:${g}" data-tip="${esc(T('h.cell', { s: sname(z.id), p: pct(a) }))}"/>`; }).join('') + '</svg>';
+}
+function mapCard(role) {
+  const show = role === 'east' ? ['e'] : MAPO;
+  return `<article class="dk-card hm-mapc" id="hmMap"><div class="dk-ch"><h3>${esc(T('h.map'))}</h3></div><p class="hm-sub">${esc(T('h.map_s'))}</p>
+    <div class="hm-rgs${show.length === 1 ? ' one' : ''}">${show.map(g => `<div class="hm-rg" id="hmRg_${g}">${cluster(g)}<b>${esc(gname(g))}</b><span class="tn">${num(HL(g).idx, 0)}</span></div>`).join('')}</div>
+    <div class="hm-leg"><span>${esc(T('h.lo'))} ${sgn(-.1, 0)}</span><i></i><span>${sgn(.1, 0)} ${esc(T('h.hi'))}</span></div></article>`;
+}
+function top3Card(role) {
+  const gp = GAP(), e = gp.parts.find(p => p.k === 'e'), w = DAYS(-1).web, base = mean(Array.from({ length: 14 }, (_, i) => DAYS(-4 - i).web.conv));
+  const items = [['bell', 'warn', T('h.t_rain', { p: pct(-e.gap / e.n, 0) })]].concat(role === 'east' ? [] : [['trend', 'warn', T('h.t_web', { p: pct(1 - w.conv / base, 0), s: num(w.slow, 1) })]], [['clock', 'info', T('h.t_cash')]]);
+  return `<article class="dk-card hm-top3"><div class="dk-ch"><h3>${esc(T('h.top3'))}</h3></div><ol class="hm-t3">${items.map(([ic, tone, t], i) => `<li class="${tone}"><span class="hm-tn tn">${i + 1}</span>${I(ic, ic === 'trend' ? 'flip' : '')}<p>${esc(t)}</p></li>`).join('')}</ol></article>`;
+}
+function whyCard(role) {
+  const g = scopeOf(role), h = HL(g), y = HL2(g);
+  const ch = h.sc.map((x, i) => ({ k: x.k, v: (x.s - y.sc[i].s) * x.w })).filter(c => Math.abs(c.v) >= .05).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 5).sort((a, b) => a.v - b.v), lim = Math.max(...ch.map(c => Math.abs(c.v)), .5);
+  const bars = `<ol class="hm-dl">${ch.map(c => `<li><span>${esc(T('h.s_' + c.k))}</span><span class="hm-db"><i class="${c.v < 0 ? 'n' : 'p'}" style="${c.v < 0 ? 'right:50%' : 'left:50%'};width:${(Math.abs(c.v) / lim * 50).toFixed(1)}%"></i></span><b class="tn">${(c.v > 0 ? '+' : '') + num(c.v, 2)}</b></li>`).join('')}</ol>`;
+  const head = `<div class="dk-ch"><h3>${esc(T('h.why'))}</h3></div><p class="hm-sub">${esc(T('h.why_s', { a: num(y.idx, 0), b: num(h.idx, 0) }))}</p>`;
+  if (role === 'inv') return `<article class="dk-card hm-why">${head}${bars}</article>`;
+  const gp = GAP(), pe = gp.parts.find(p => p.k === 'e'), parts = role === 'east' ? [['e', pe.gap]] : [['e', pe.gap], ['web', gp.parts.find(p => p.k === 'web').gap], ['rest', sum(gp.parts.filter(p => p.k !== 'e' && p.k !== 'web').map(p => p.gap))]];
+  const tot = sum(parts.map(p => p[1])), base = role === 'east' ? pe.n : gp.norm, lab = { e: 'h.gp_e', web: 'h.gp_web', rest: 'h.gp_rest' }, col = { e: 'k1', web: 'k2', rest: 'k0' }, line = T('h.gap', { p: pct(-tot / base), v: money(-tot) });
+  return `<article class="dk-card hm-why" id="hmWhy">${head}<div class="hm-why2">${bars}<div class="hm-gap"><p class="hm-gt">${esc(line)}</p>
+    <div class="hm-gs" role="img" aria-label="${esc(line)}">${parts.map(([k, v]) => `<i class="${col[k]}" style="flex:${Math.max(.001, v / tot).toFixed(4)}" tabindex="0" data-tip="${esc(T('h.gp_tip', { k: T(lab[k]), v: money(-v), p: pct(v / tot, 0) }))}"></i>`).join('')}</div>
+    <ul class="hm-gl">${parts.map(([k, v]) => `<li><i class="hm-sw ${col[k]}"></i><span>${esc(T(lab[k]))}</span><b class="tn">${pct(v / tot, 0)}</b><small class="tn">${money(-v)}</small></li>`).join('')}</ul>
+    <p class="hm-sub">${esc(T('h.gap_s'))}</p></div></div></article>`;
+}
+function runCard() {
+  const chip = ([k], i) => { const lit = i < HS.run, bad = k === 'bank' && BANK.broken;
+    return `<li class="${lit ? (bad ? 'bad' : 'on') : ''}" id="hmX_${k}">${I(bad && lit ? 'x' : lit ? 'check' : 'clock', 's')}<span>${esc(T('h.x_' + k))}</span></li>`; };
+  return `<article class="dk-card hm-run" id="hmRun"><div class="dk-ch"><h3>${esc(T('h.pipe'))}</h3></div><p class="hm-sub">${esc(T('h.pipe_s', { n: 14, ok: Math.min(HS.run, 13), bad: HS.run >= 4 ? 1 : 0 }))}</p>
+    <h4 class="dk-h4">${esc(T('h.own'))}</h4><ul class="hm-xs">${SRC.slice(0, 9).map((s, i) => chip(s, i)).join('')}</ul><h4 class="dk-h4">${esc(T('h.pub'))}</h4><ul class="hm-xs">${SRC.slice(9).map((s, i) => chip(s, i + 9)).join('')}</ul>
+    ${HS.run >= 4 ? `<p class="hm-bad">${I('x', 's')}<span>${esc(T('h.bank_bad'))}</span></p>` : ''}</article>`;
+}
+function secBridge(role) {
+  const note = role === 'east' || role === 'inv' ? `<p class="hm-scope">${I('lock', 's')}<span>${esc(T(role === 'east' ? 'h.scope_e' : 'h.scope_i'))}</span></p>` : '';
+  if (role === 'inv') { const fc = FC(), m = HL('all').m.mtd;
+    return `${note}<div class="hm-r1 inv">${idxCard(role)}<article class="dk-card hm-invk"><div class="hm-k"><span>${esc(T('h.pt2'))}</span><b class="tn">${cmoney(m.a)}</b><small>${esc(T('h.pg2', { v: cmoney(m.a), p: pct(m.a / m.p) }))}</small></div>
+      <div class="hm-k"><span>${esc(T('h.fc'))}</span><b class="tn">${cmoney(fc.tot)}</b><small>${esc(T('h.fc_v', { v: cmoney(fc.tot), a: cmoney(fc.lo), b: cmoney(fc.hi) }))}</small></div></article></div><div class="hm-r2 one">${whyCard(role)}</div>`; }
+  return `${note}<div class="hm-r1">${idxCard(role)}<div class="hm-col">${mapCard(role)}${top3Card(role)}</div></div><div class="hm-r2">${whyCard(role)}${runCard()}</div>`;
+}
+
+/* ---------- the forecast ---------- */
+function secFc(role) {
+  const fc = FC(), lw = LW(), mape = mean(lw.map(w => Math.abs(w.err)));
+  return `<article class="dk-card hm-fc"><div class="dk-ch"><h3>${esc(T('h.fc'))}</h3><span class="hm-tag">${esc(T('h.lg_fc'))}</span></div>
+      <p class="hm-big tn">${esc(T('h.fc_v', { v: cmoney(fc.tot), a: cmoney(fc.lo), b: cmoney(fc.hi) }))}</p><p class="hm-sub">${esc(T('h.fc_s'))}</p>${fcLegend()}<div class="fig" id="hmFc"></div></article>
+    <div class="hm-r2${role === 'inv' ? ' one' : ''}">${role === 'inv' ? '' : `<article class="dk-card hm-brc"><div class="dk-ch"><h3>${esc(T('h.br'))}</h3></div><p class="hm-sub">${esc(T('h.br_s'))}</p><div class="fig" id="hmBr"></div></article>`}
+    <article class="dk-card hm-acc"><div class="dk-ch"><h3>${esc(T('h.acc'))}</h3></div><p class="hm-sub">${esc(T('h.acc_s', { p: pct(mape) }))}</p>
+      <ol class="hm-ac">${lw.map(w => `<li tabindex="0" data-tip="${esc(T('h.acc_tip', { a: dm(hday(w.a)), b: dm(hday(w.b)), f: cmoney(w.f), x: cmoney(w.act), e: sgn(w.err) }))}"><span class="tn">${dm(hday(w.a))}</span><span class="hm-ab"><i style="${w.err < 0 ? 'right:50%' : 'left:50%'};width:${(Math.min(Math.abs(w.err), .1) / .1 * 50).toFixed(1)}%"></i></span><b class="tn">${sgn(w.err)}</b></li>`).join('')}</ol></article></div>`;
+}
+const fcLegend = () => `<div class="hm-legend"><span class="a"><i></i>${esc(T('h.lg_act'))}</span><span class="f"><i></i>${esc(T('h.lg_fc'))}</span><span class="b"><i></i>${esc(T('h.lg_band'))}</span></div>`;
+function drawFc(host) {
+  const fc = FC(), d0 = -60, z = 1.2816, sd = MODEL.sd, act = [];
+  for (let d = d0; d <= -1; d++) act.push([d, dayTot(d).rev]);
+  const all = Array.from({ length: fc.dec1 }, (_, d) => ({ d, v: predict(MODEL, d, mean(RG.map(g => D.rain[g][d] || 0))) })).concat(fc.days);   // the rest of November too, so the line runs on from yesterday
+  const lo = all.map(x => [x.d, x.v * Math.exp(-z * sd)]), hi = all.map(x => [x.d, x.v * Math.exp(z * sd)]);
+  CH.line(host, { x: { min: d0, max: fc.dec1 + 30, ticks: [-60, -30, fc.dec1, fc.dec1 + 15, fc.dec1 + 30], fmt: d => dm(hday(d)) }, y: { min: 0, fmt: v => cmoney(v) },
+    series: [{ pts: act, cls: 'hm-act', end: false }, { pts: [act[act.length - 1]].concat(all.map(x => [x.d, x.v])), cls: 'hm-fl', dash: true, end: false }],
+    band: { lo, hi, cls: 'hm-band' }, now: 0, label: T('h.fc'), padR: 14,
+    hover: d => { const a = act.find(p => p[0] === d), x = all.find(p => p.d === d);
+      return `<b>${esc(dfmt(hday(d), { weekday: 'short', day: 'numeric', month: 'short' }))}</b>` + (a ? `<div class="r"><span>${esc(T('h.lg_act'))}</span><b>${money(a[1])}</b></div>` : '')
+        + (x ? `<div class="r"><span>${esc(T('h.lg_fc'))}</span><b>${money(x.v)}</b></div><div class="r m"><span>${esc(T('h.lg_band'))}</span><span>${money(x.v * Math.exp(-z * sd))}–${money(x.v * Math.exp(z * sd))}</span></div>` : ''); } });
+}
+function drawBr() {
+  const b = BR();
+  CH.waterfall($('#hmBr'), [{ name: T('h.b_last'), sname: T('h.bs_last'), v: b.act, kind: 'start' }].concat(b.steps.map(([k, v]) => ({ name: T('h.b_' + k), sname: T('h.bs_' + k), v })), [{ name: T('h.b_this'), sname: T('h.bs_this'), v: b.tot, kind: 'total', cls: 'wf-fc' }])
+    .map(s => Object.assign(s, { tip: s.name + ' · ' + (s.kind ? money(s.v) : sm(s.v)) })), { fmt: v => money(v), short: v => (v < 0 ? MINUS : '') + cmoney(Math.abs(v)), label: T('h.br') });
+}
+
+/* ---------- what if ---------- */
+const SL = { ads: { min: -.3, max: .5, step: .05, f: v => sgn(v, 0) }, price: { min: -.05, max: .05, step: .01, f: v => sgn(v, 0) }, shops: { min: 0, max: 3, step: 1, f: v => '+' + num(v) }, fx: { min: -.05, max: .1, step: .01, f: v => sgn(v, 0) } };
+function simOut(w) {
+  const tile = (k, v, b) => `<div class="hm-o"><span>${esc(T(k))}</span><b class="tn">${cmoney(v)}</b><small class="dk-d ${v - b > 0 ? 'up' : v - b < 0 ? 'dn' : 'flat'}">${esc(sm(v - b))}</small><small>${esc(T('h.o_base', { v: cmoney(b) }))}</small></div>`;
+  return `<article class="dk-card hm-out" id="hmOut"><div class="hm-os">${tile('h.o_rev', w.rev, w.rev0)}${tile('h.o_gp', w.gp, w.gp0)}<div class="hm-o"><span>${esc(T('h.o_cash'))}</span><b class="tn">${esc(sm(w.cash90))}</b><small>${esc(T('h.sim_tag'))}</small></div></div></article>`;
+}
+function secSim() {
+  const w = whatIf(HS.o, FC()), rel = { ads: T('h.rel_ads', { v: money(w.marginal, 2), b: num(REL.ads, 2) }), price: T('h.rel_price', { v: pct(-REL.elastic / 100, 2) }), shops: T('h.rel_shops', { v: money(REL.ramp[0]) }), fx: T('h.rel_fx', { v: pct(REL.imported, 0) }) };
+  return `<div class="hm-sim"><article class="dk-card hm-sl"><div class="dk-ch"><h3>${esc(T('h.sim'))}</h3><span class="hm-tag">${esc(T('h.sim_tag'))}</span></div><p class="hm-sub">${esc(T('h.sim_s'))}</p>
+    ${Object.keys(SL).map(k => `<label class="hm-slr" for="hmSl_${k}"><span class="hm-sll">${esc(T('h.sl_' + k))}</span><input type="range" id="hmSl_${k}" min="${SL[k].min}" max="${SL[k].max}" step="${SL[k].step}" value="${HS.o[k]}"><b class="tn" id="hmSv_${k}">${esc(SL[k].f(HS.o[k]))}</b><small>${esc(rel[k])}</small></label>`).join('')}
+    <button type="button" class="dk-btn" data-a="reset">${I('undo', 's')}<span>${esc(T('h.reset'))}</span></button></article>${simOut(w)}</div>`;
+}
+function bindSim() { Object.keys(SL).forEach(k => { const i = $('#hmSl_' + k); if (i) i.addEventListener('input', () => { HS.o[k] = +i.value; $('#hmSv_' + k).textContent = SL[k].f(HS.o[k]); const f = document.createElement('div'); f.innerHTML = simOut(whatIf(HS.o, FC())); $('#hmOut').replaceWith(f.firstElementChild); }); }); }
+
+/* ---------- ask: the words that tell ten kinds of question apart, in the four languages; the first kind that matches answers ---------- */
+const QK = ['stock', 'margin', 'yday', 'month', 'region', 'cash', 'rain', 'web', 'best', 'cpl'];
+const KW = {
+  stock: ['缺货', '断货', '卖完', 'run out', 'out of stock', 'stock out', 'kehabisan', 'habis stok', 'ของหมด', 'ขาดสต็อก'],
+  margin: ['毛利', 'margin', 'untung kasar', 'กำไรขั้นต้น', 'มาร์จิ้น'],
+  rain: ['下雨', '雨', 'rain', 'hujan', 'ฝน'],
+  web: ['网店', '线上', '转化', 'web', 'online', 'conversion', 'dalam talian', 'penukaran', 'เว็บ', 'ออนไลน์'],
+  cash: ['现金', 'cash', 'tunai', 'เงินสด'],
+  cpl: ['客诉', '投诉', 'complain', 'aduan', 'ร้องเรียน'],
+  best: ['最赚钱', '最好的店', 'most profit', 'makes the most', 'paling untung', 'กำไรมากสุด'],
+  month: ['下个月', '下月', '12 月', '12月', 'next month', 'december', 'forecast', 'bulan depan', 'disember', 'เดือนหน้า', 'ธันวาคม'],
+  yday: ['昨天', 'yesterday', 'semalam', 'เมื่อวาน'],
+  region: ['哪个区', '最差', 'region', 'weakest', 'wilayah', 'paling lemah', 'ภาคไหน', 'แย่สุด'],
+};
+const KORDER = ['stock', 'margin', 'rain', 'web', 'cash', 'cpl', 'best', 'month', 'yday', 'region'];
+const intentOf = q => { const s = String(q).toLowerCase(); return KORDER.find(k => KW[k].some(w => s.includes(w))) || null; };
+function answer(k, role) {
+  const g = scopeOf(role), inG = id => g === 'all' || id[0].toLowerCase() === g;
+  if (k === 'web' && g !== 'all') return { t: T('h.a_noscope'), bars: [], st: 'h.st_noscope' };
+  if (k === 'stock') { const L = STOCK.filter(x => inG(x.s)).sort((a, b) => a.cover - b.cover), a = L[0], b = L[1];
+    return { t: T('h.a_stock', { s: sname(a.s), d: num(a.cover, 1), date: dm(addD(H.today, Math.floor(a.cover))), s2: sname(b.s), d2: num(b.cover, 1) }), bars: L.slice(0, 5).map(x => [sname(x.s), x.cover, num(x.cover, 1)]), st: 'h.st_stock' }; }
+  if (k === 'margin') { const L = regionMarginChange().filter(x => g === 'all' || x.g === g), a = L[0], oct = Math.round((new Date(2026, 9, 1) - H.today) / 864e5);
+    let r = 0, c = 0, r2 = 0, c2 = 0; for (let d = oct; d <= oct + 30; d++) { const t = dayTot(d, a.g); if (hday(d).getDate() <= 15) { r += t.rev; c += t.cost; } else { r2 += t.rev; c2 += t.cost; } }
+    const clr = ((r2 - c2) / r2 - (r - c) / r) * 100, bars = L.map(x => [gname(x.g), x.d * 100, (x.d > 0 ? '+' : '') + num(x.d * 100, 2)]);
+    return { t: clr > 2 && a.d < 0 ? T('h.a_margin', { g: gname(a.g), p: num(-a.d * 100, 1), q: num(clr, 1) }) : T('h.a_margin2', { g: gname(a.g), p: (a.d > 0 ? '+' : '') + num(a.d * 100, 1), a: pct(a.a), b: pct(a.b) }), bars, st: 'h.st_margin', clr }; }
+  if (k === 'yday') { const t = dayTot(-1, g), p = planOf(-1, g), gp = GAP(), gap = g === 'all' ? gp.total : gp.parts.find(x => x.k === g).gap;
+    return { t: T('h.a_yday', { d: dm(hday(-1)), v: money(t.rev), p: pct(t.rev / p), g: money(-gap) }), bars: Array.from({ length: 7 }, (_, i) => i - 7).map(d => [dfmt(hday(d), { weekday: 'short' }), dayTot(d, g).rev, cmoney(dayTot(d, g).rev)]), st: 'h.st_yday' }; }
+  if (k === 'month') { const fc = FC(), lw = LW(); return { t: T('h.a_month', { v: cmoney(fc.tot), a: cmoney(fc.lo), b: cmoney(fc.hi), e: pct(mean(lw.map(w => Math.abs(w.err)))) }), bars: lw.map(w => [dm(hday(w.a)), w.err * 100, sgn(w.err)]), st: 'h.st_month' }; }
+  if (k === 'region') { if (g !== 'all') { const L = D.shops.filter(s => inG(s.id)).map(s => ({ s: s.id, a: att7(s.id) })).sort((a, b) => a.a - b.a);
+      return { t: T('h.a_regshop', { s: sname(L[0].s), p: pct(L[0].a) }), bars: L.slice(0, 5).map(x => [sname(x.s), x.a * 100, pct(x.a)]), st: 'h.st_regshop' }; }
+    const L = RG.map(x => ({ g: x, v: HL(x).idx, a: HL(x).m.rev })).sort((a, b) => a.v - b.v);
+    return { t: T('h.a_region', { g: gname(L[0].g), v: num(L[0].v, 0), p: pct(L[0].a) }), bars: L.map(x => [gname(x.g), x.v, num(x.v, 0)]), st: 'h.st_region' }; }
+  if (k === 'cash') return { t: T('h.a_cash', { v: num(BANK.days[BANK.last], 0) }), bars: [-3, -2].map(d => [dm(hday(d)), BANK.days[d], num(BANK.days[d], 1)]), st: 'h.st_cash' };
+  if (k === 'rain') { const v = sum([-3, -2, -1].map(d => normalDay(d).e - sum(DAYS(d).rows.filter(r => r.g === 'e').map(r => r.rev))));
+    return { t: T('h.a_rain', { v: money(v) }), bars: [-3, -2, -1, 0, 1].map(d => [dm(hday(d)), D.rain.e[d], num(D.rain.e[d], 1) + ' mm']), st: 'h.st_rain', v }; }
+  if (k === 'web') { const w = DAYS(-1).web, back = Array.from({ length: 14 }, (_, i) => DAYS(-4 - i).web), base = mean(back.map(x => x.conv));
+    return { t: T('h.a_web', { a: pct(base, 2), b: pct(w.conv, 2), s: num(w.slow, 1), n: num(mean(back.map(x => x.slow)), 1) }), bars: Array.from({ length: 7 }, (_, i) => i - 7).map(d => [dfmt(hday(d), { weekday: 'short' }), DAYS(d).web.conv * 100, pct(DAYS(d).web.conv, 2)]), st: 'h.st_web' }; }
+  if (k === 'best') { const L = D.shops.filter(s => inG(s.id)).map(s => ({ s: s.id, v: sum(Array.from({ length: 30 }, (_, i) => { const r = DAYS(-1 - i).rows.find(x => x.s === s.id); return r ? r.rev - r.cost : 0; })) })).sort((a, b) => b.v - a.v);
+    return { t: T('h.a_best', { s: sname(L[0].s), v: money(L[0].v), s2: sname(L[1].s), v2: money(L[1].v) }), bars: L.slice(0, 5).map(x => [sname(x.s), x.v, cmoney(x.v)]), st: 'h.st_best' }; }
+  let c = 0, o = 0; const L = D.shops.filter(s => inG(s.id)).map(s => { let cc = 0, oo = 0; for (let i = 1; i <= 7; i++) { const r = DAYS(-i).rows.find(x => x.s === s.id); if (r) { cc += r.cpl; oo += r.orders; } } c += cc; o += oo; return { s: s.id, v: oo ? cc / oo * 1000 : 0 }; }).sort((a, b) => b.v - a.v);
+  return { t: T('h.a_cpl', { s: sname(L[0].s), v: num(L[0].v, 1), a: num(c / o * 1000, 1) }), bars: L.slice(0, 5).map(x => [sname(x.s), x.v, num(x.v, 1)]), st: 'h.st_cpl' };
+}
+function secAsk(role) {
+  const a = HS.ans, chips = QK.map(k => `<button type="button" class="hm-chip" id="hmC_${k}" data-a="ask:${k}">${esc(T('h.q_' + k))}</button>`).join('');
+  const body = !a ? '' : a.none ? `<p class="hm-ans">${esc(T('h.ask_no'))}</p>` : (() => { const max = Math.max(...a.bars.map(b => Math.abs(b[1])), 1e-9);
+    return `<p class="hm-ans">${esc(a.t)}</p>${a.bars.length ? `<ol class="hm-ab2">${a.bars.map(b => `<li><span>${esc(b[0])}</span><span class="hm-abb"><i class="${b[1] < 0 ? 'n' : ''}" style="width:${(Math.abs(b[1]) / max * 100).toFixed(1)}%"></i></span><b class="tn">${esc(b[2])}</b></li>`).join('')}</ol>` : ''}
+      <h4 class="dk-h4">${esc(T('h.ask_how'))}</h4><p class="hm-sub">${esc(T(a.st))}</p>${role === 'east' ? `<p class="hm-scope">${I('lock', 's')}<span>${esc(T('h.ask_scope'))}</span></p>` : ''}`; })();
+  return `<article class="dk-card hm-ask"><div class="dk-ch"><h3>${esc(T('h.ask'))}</h3></div><p class="hm-sub">${esc(T('h.ask_s'))}</p>
+    <form class="hm-q" id="hmQ" autocomplete="off"><input id="hmQi" type="text" value="${esc(HS.q)}" placeholder="${esc(T('h.ask_ph'))}" aria-label="${esc(T('h.ask'))}"><button type="submit" class="dk-btn pri" id="hmQb">${I('send', 's')}<span>${esc(T('h.ask_go'))}</span></button></form>
+    <div class="hm-chips">${chips}</div><div class="hm-a" id="hmA" aria-live="polite">${body}</div></article>`;
+}
+function ask(q) { HS.q = q; const k = q ? intentOf(q) : null; HS.ans = !q ? null : k ? Object.assign({ k }, answer(k, HS.role)) : { none: true }; paint(); }
+
+/* ---------- where the data comes from ---------- */
+function secData(role) {
+  const rows = SRC.map(([k]) => ({ k, s: T('h.x_' + k), n: num(SRC_ROWS[k]), f: 1, c: k !== 'bank', d: k === 'pos' ? 12 : k === 'web' ? 3 : 0, m: k !== 'bank' }));
+  const okc = v => `<span class="${v ? 'hm-ok' : 'hm-no'}">${esc(T(v ? 'h.ok' : 'h.bad'))}</span>`;
+  const log = [['08:29', 'h.l1'], ['08:27', 'h.l2'], ['08:15', 'h.l3'], ['08:02', 'h.l6'], ['07:58', 'h.l4'], ['03:12', 'h.l5']];
+  return `<article class="dk-card hm-data"><div class="dk-ch"><h3>${esc(T('h.data'))}</h3></div><p class="hm-sub">${esc(T('h.data_s'))}</p>
+    ${CH.table([{ k: 's', h: T('h.t_src') }, { k: 'n', h: T('h.t_rows'), n: 1 }, { k: 'f', h: T('h.t_fresh'), html: r => okc(r.f) }, { k: 'c', h: T('h.t_full'), html: r => okc(r.c) }, { k: 'd', h: T('h.t_dup'), html: r => r.d ? esc(T('h.dupn', { n: r.d })) : '0' }, { k: 'm', h: T('h.t_fmt'), html: r => okc(r.m) }], rows)}
+    <p class="hm-bad">${I('x', 's')}<span>${esc(T('h.bank_bad'))}</span></p></article>
+    <div class="hm-r2${role === 'fin' ? '' : ' one'}">${role === 'fin' ? `<article class="dk-card"><div class="dk-ch"><h3>${esc(T('h.log'))}</h3></div><ol class="hm-log">${log.map(([t, k]) => `<li><span class="tn">${t}</span><span>${esc(T(k))}</span></li>`).join('')}</ol></article>` : ''}
+    <article class="dk-card"><div class="dk-ch"><h3>${esc(T('h.perm'))}</h3></div><ul class="hm-perm"><li>${esc(T('h.p_fin'))}</li><li>${esc(T('h.p_east'))}</li><li>${esc(T('h.p_inv'))}</li></ul></article></div>`;
+}
+
+/* ---------- drawers: where a score comes from; a region; the board pack ---------- */
+function linHtml(k) {
+  const x = HL(scope()).sc.find(z => z.k === k), p = SC.find(z => z.k === k), paused = k === 'cash' && BANK.broken;
+  return `<div class="hm-lv"><b class="tn">${num(x.s, 0)}</b><span>${esc(T('h.lin_v', { s: num(x.s, 0), v: sval(k, x.v) }))}</span></div>
+    <div class="dk-eq"><div class="r"><span>${esc(T('h.lin_f', { bad: fmtv(k, p.bad), good: fmtv(k, p.good), w: pct(p.w, 0) }))}</span></div></div>
+    <p class="hm-hn">${esc(T('h.lin_src', { list: SSRC[k].map(s => T('h.x_' + s)).join(AG.lang === 'zh' ? '、' : ', ') }))}</p>
+    <p class="hm-hn">${esc(T('h.lin_step'))}</p><p class="hm-hn${paused ? ' hm-warnt' : ''}">${esc(T(paused ? 'h.lin_bad' : 'h.lin_up'))}</p>`;
+}
+function regHtml(g) {
+  const h = HL(g), shops = D.shops.filter(z => z.g === g).map(z => ({ s: z.id, a: att7(z.id) })).sort((a, b) => a.a - b.a);
+  return `<ol class="hm-sc">${h.sc.map(x => `<li><div class="hm-scr"><span class="hm-sn">${esc(T('h.s_' + x.k))}</span><span class="hm-sb"><i style="width:${x.s.toFixed(1)}%"></i></span><b class="tn">${num(x.s, 0)}</b></div></li>`).join('')}</ol>
+    <h4 class="dk-h4">${esc(T('h.reg_sh'))}</h4><ol class="hm-dl hm-rs">${shops.map(x => `<li><span>${esc(sname(x.s))}</span><span class="hm-db"><i class="${x.a < 1 ? 'n' : 'p'}" style="${x.a < 1 ? 'right:50%' : 'left:50%'};width:${(Math.min(Math.abs(x.a - 1), .15) / .15 * 50).toFixed(1)}%"></i></span><b class="tn">${pct(x.a)}</b></li>`).join('')}</ol>`;
+}
+function packHtml() {
+  const h = HL('all'), y = health(-H.today.getDate() + 1, 'all'), rs = RG.map(g => ({ g, v: HL(g).idx })).sort((a, b) => b.v - a.v), fc = FC(), m = h.m.mtd, w = whatIf({ ads: .2, price: 0, shops: 0, fx: 0 }, fc), gp = GAP();
+  const best = h.sc.slice().sort((a, b) => b.s - a.s)[0], worst = h.sc.slice().sort((a, b) => a.s - b.s)[0], cplTop = answer('cpl', 'fin').bars[0][0];
+  const pages = [['h.pt1', num(h.idx, 0), T('h.pg1', { v: num(h.idx, 0), d: (h.idx - y.idx > 0 ? '+' : '') + num(h.idx - y.idx, 1), a: T('h.s_' + best.k), b: T('h.s_' + worst.k) })],
+    ['h.pt2', pct(m.a / m.p, 0), T('h.pg2', { v: cmoney(m.a), p: pct(m.a / m.p) })], ['h.pt3', gname(rs[0].g), T('h.pg3', { a: gname(rs[0].g), x: num(rs[0].v, 0), b: gname(rs[4].g), y: num(rs[4].v, 0) })],
+    ['h.pt4', num(h.idx - HL2('all').idx, 1), T('h.pg4', { p: pct(gp.parts.find(p => p.k === 'e').gap / gp.total, 0) })], ['h.pt5', cmoney(fc.tot), T('h.pg5', { v: cmoney(fc.tot), a: cmoney(fc.lo), b: cmoney(fc.hi) })],
+    ['h.pt6', sm(w.rev - w.rev0), T('h.pg6', { v: sm(w.rev - w.rev0), g: sm(w.gp - w.gp0) })], ['h.pt7', '14', T('h.pg7', { n: H.today.getDate() })], ['h.pt8', '3', T('h.pg8', { s: cplTop })]];
+  return `<p class="hm-sub">${esc(T('h.pk_s'))}</p><ol class="hm-pk">${pages.map(([t, big, txt], i) => `<li><span class="hm-pn tn">${i + 1}</span><b>${esc(T(t))}</b><strong class="tn">${esc(big)}</strong><p>${esc(txt)}</p></li>`).join('')}</ol>
+    <div class="hm-rpa"><button type="button" class="dk-btn" data-a="print">${I('download')}<span>${esc(T('h.print'))}</span></button></div>`;
+}
+const DRW = { lin: k => ({ t: T('h.lin_t', { k: T('h.s_' + k) }), h: linHtml(k) }), reg: g => ({ t: T('h.reg_t', { g: gname(g), v: num(HL(g).idx, 0) }), h: regHtml(g) }), pack: () => ({ t: T('h.pk'), h: packHtml(), wide: !SMALL.matches }) };
+function openDr(id, arg) { HS.dr = { id, arg }; const o = DRW[id](arg); DR.open(id, o.t, o.h, { wide: o.wide }); }
+function refreshDr() { const d = $('#dr-' + HS.dr.id); if (!d) return; const o = DRW[HS.dr.id](HS.dr.arg); d.querySelector('header b').textContent = o.t; d.setAttribute('aria-label', o.t); d.querySelector('.dk-drb').innerHTML = o.h; }
+
+/* ---------- the room screen: the same cards, one at a time in large type, turning by themselves; nothing on it opens anything ---------- */
+const TVP = { fin: ['idx', 'map', 'why', 'fc', 'top3', 'run'], east: ['idx', 'map', 'why', 'fc', 'top3', 'run'], inv: ['idx', 'why', 'fc'] };
+function tvShow() {
+  const t = $('#hmTv'); if (!t) return; const P = TVP[HS.role], i = HS.tvPage % P.length, p = P[i], role = HS.role, fc = FC(), old = $('.hm-tvfc', t);
+  if (old) CH.unmount(old);
+  const body = { idx: () => idxCard(role), map: () => mapCard(role), why: () => whyCard(role), top3: () => top3Card(role), run: () => runCard(),
+    fc: () => `<article class="dk-card"><div class="dk-ch"><h3>${esc(T('h.fc'))}</h3><span class="hm-tag">${esc(T('h.lg_fc'))}</span></div><p class="hm-big tn">${esc(T('h.fc_v', { v: cmoney(fc.tot), a: cmoney(fc.lo), b: cmoney(fc.hi) }))}</p>${fcLegend()}<div class="fig hm-tvfc"></div></article>` }[p]();
+  t.hidden = false;
+  t.innerHTML = `<header><b>${MARK}${esc(T('h.co'))}</b><span class="tn">${esc(T('h.tv_page', { a: i + 1, b: P.length }))}</span><button type="button" class="dk-btn" data-a="tvclose" aria-label="${esc(T('h.tv_close'))}">${I('x', 's')}<span>${esc(T('h.tv_close'))}</span></button></header>`
+    + `<div class="hm-tvb">${body.replace(/ (id|data-a|data-tip|tabindex)="[^"]*"/g, '')}</div>`;
+  if (p === 'fc') drawFc($('.hm-tvfc', t));
+}
+function say(k, v) { HS.say = [k, v]; const c = $('#hmCap'); if (c) { c.textContent = T(k, v); c.classList.add('on'); } }
+
+'use strict';
+/* Helm at work: taps, the tour (last night's run with the one broken file, the index counting up, where a paused score comes from, why it moved,
+   December with its range and its record, a slider, a question in a sentence and the same question on the East manager's screen, the board
+   pack, the room screen), the states it opens on, and its own checks of every sum. */
+AG.on('role', (b, r) => { HS.role = r; if (HS.q) { const k = intentOf(HS.q); HS.ans = k ? Object.assign({ k }, answer(k, r)) : { none: true }; } if (DR.open_) DR.close(); render(); });
+AG.on('sec', (b, s) => { HS.sec = s; paint(); const bd = $('#hmBody'); if (bd) bd.scrollTop = 0; $$('.hm-nav button').forEach(x => x.setAttribute('aria-current', x.id === 'hmN_' + s ? 'page' : 'false')); });
+AG.on('lin', (b, k) => openDr('lin', k));
+AG.on('region', (b, g) => openDr('reg', g));
+AG.on('ask', (b, k) => ask(T('h.q_' + k)));
+AG.on('pack', () => openDr('pack'));
+AG.on('tv', () => tvOpen());
+AG.on('tvclose', () => tvClose());
+AG.on('reset', () => { HS.o = { ads: 0, price: 0, shops: 0, fx: 0 }; paint(); });
+AG.on('print', () => window.print());
+function tvOpen() { HS.tv = true; HS.tvPage = 0; tvShow(); clearInterval(HS.tvT); HS.tvT = AG.every(8000, () => { if (!HS.tv) return; HS.tvPage++; tvShow(); }); const c = $('#hmTv [data-a="tvclose"]'); if (c) c.focus({ preventScroll: true }); }
+function tvClose() { HS.tv = false; clearInterval(HS.tvT); const t = $('#hmTv'); if (t) { const f = $('.hm-tvfc', t); if (f) CH.unmount(f); t.hidden = true; t.innerHTML = ''; } const b = $('#hmBTv'); if (b) b.focus({ preventScroll: true }); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && HS.tv && !$('.dk-dr.on')) tvClose(); });
+document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.matches && t.matches('polygon[data-a]')) { e.preventDefault(); AG.acts.region(t, t.dataset.a.split(':')[1]); } });
+document.addEventListener('submit', e => { if (e.target && e.target.id === 'hmQ') { e.preventDefault(); const q = $('#hmQi').value.trim(); if (q) ask(q); } });
+AG.onLang(() => { if (HS.ready) render(); });
+SMALL.addEventListener('change', () => { if (HS.ready) render(); });
+async function grow(key, ms, each) { const n = AG.quick ? 1 : Math.max(1, Math.round(ms / 40)); for (let i = 1; i <= n; i++) { HS[key] = i / n; each(); await AG.sleep(ms / n); } HS[key] = 1; }
+
+/* ---------- its own checks, each against the raw rows by a second road where there is one ---------- */
+AG.selfcheck = () => {
+  const near = (a, b, e = 1e-6) => Math.abs(a - b) < e * Math.max(1, Math.abs(a), Math.abs(b)), rows = [], W = AG.W;
+  /* the index */
+  const raw7 = sum([1, 2, 3, 4, 5, 6, 7].map(i => sum(DAYS(-i).rows.map(r => r.rev)) + DAYS(-i).web.rev)), plan7 = sum([1, 2, 3, 4, 5, 6, 7].map(i => planOf(-i)));
+  let bad = ['all'].concat(RG).filter(g => { const h = HL(g), m = metrics(-1, g); return !near(h.idx, sum(SC.map(s => clamp((m[s.k] - s.bad) / (s.good - s.bad) * 100, 0, 100) * s.w))) || h.sc.some(x => x.s < 0 || x.s > 100); });
+  rows.push(['the index is the eight scores × their weights, the weights add to 1, every score sits on 0-100 between its bad and good value; the same for each region; sales vs plan recounted from the raw till and web rows',
+    bad.length === 0 && near(sum(SC.map(s => s.w)), 1) && near(HL('all').m.rev, raw7 / plan7), [bad, HL('all').m.rev, raw7 / plan7]]);
+  const h = HL('all'), y = HL2('all'), ch = sum(h.sc.map((x, i) => (x.s - y.sc[i].s) * x.w));
+  rows.push(['why it moved: the eight scores’ changes × weights add up to today − yesterday, and on-time delivery and complaints are what pulled it down', near(ch, h.idx - y.idx) && h.idx < y.idx && ['ontime', 'cpl'].every(k => { const i = h.sc.findIndex(x => x.k === k); return h.sc[i].s < y.sc[i].s; }), [h.idx, y.idx, ch]]);
+  /* yesterday's gap */
+  const gp = GAP(), sh = k => gp.parts.find(p => p.k === k).gap / gp.total, act1 = sum(DAYS(-1).rows.map(r => r.rev)) + DAYS(-1).web.rev;
+  rows.push(['yesterday’s gap: the six parts add up to the whole, actual = the raw rows of the day, actual − normal = the gap; East about 70% of it and the web shop about 23%',
+    near(sum(gp.parts.map(p => p.gap)), gp.total) && near(gp.act, act1) && near(gp.act - gp.norm, gp.total) && sh('e') > .6 && sh('e') < .8 && sh('web') > .15 && sh('web') < .3, [sh('e'), sh('web')]]);
+  const nd = normalDay(-1); bad = RG.filter(g => !near(nd[g], sum(DAYS(-1).rows.filter(r => r.g === g).map(r => r.rev)) / rainF(D.rain[g][-1])) || (g !== 'e' && Math.abs(gp.parts.find(x => x.k === g).gap / nd[g]) > .035));
+  rows.push(['a normal day gives each region back what its rain took (the region’s sales ÷ its rain factor, recounted region by region), and the dry regions’ part of the gap is under 3.5% each', bad.length === 0 && D.rain.e[-1] > 20, bad]);
+  /* the forecast */
+  const fc = FC(), b = BR(), d0 = fc.dec1 - 365, lastDec = sum(Array.from({ length: 31 }, (_, i) => dayTot(d0 + i).rev));
+  rows.push(['December: the month is the sum of its 31 days, the range holds the forecast, and the bridge from last December adds up step by step (last December recounted from its days)',
+    near(fc.tot, sum(fc.days.map(x => x.v))) && fc.days.length === 31 && fc.lo < fc.tot && fc.tot < fc.hi && hday(fc.dec1).getDate() === 1 && hday(fc.dec1).getMonth() === 11 && near(b.act, lastDec) && near(b.act + sum(b.steps.map(s => s[1])), b.tot) && hday(d0).getMonth() === 11, [fc.tot, b.act, b.tot]]);
+  const lw = LW(), mape = mean(lw.map(w => Math.abs(w.err)));
+  rows.push(['how close it came: eight weeks back to back up to yesterday, each week’s actual is the sum of its seven days, each forecast fitted only on the days before its week; off by under 5% on average',
+    lw.every((w, i) => w.b - w.a === 6 && (i === 0 || w.a === lw[i - 1].b + 1) && near(w.act, sum(Array.from({ length: 7 }, (_, j) => dayTot(w.a + j).rev)))) && lw[7].b === -1 && fit(-H.span, lw[0].a - 1).n === lw[0].a + H.span && mape < .05, [mape]]);
+  /* what if */
+  const w0 = whatIf({ ads: 0, price: 0, shops: 0, fx: 0 }, fc), w1 = whatIf({ ads: .2, price: 0, shops: 0, fx: 0 }, fc), e = .001, wE = whatIf({ ads: e, price: 0, shops: 0, fx: 0 }, fc);
+  rows.push(['what if: with every slider at zero it is the forecast, as it stands, with no cash moved; 20% more West ads brings sales but costs profit; the $ per extra $1 shown is the slope of the curve',
+    near(w0.rev, fc.tot) && near(w0.gp, w0.gp0) && near(w0.cash90, 0) && w1.rev > w1.rev0 && w1.gp < w1.gp0 && Math.abs((wE.rev - wE.rev0) / (H.adsDay * 31 * e) - w0.marginal) < .01, [w1.rev - w1.rev0, w1.gp - w1.gp0, w0.marginal]]);
+  /* ask */
+  bad = []; LANGS.forEach(l => QK.forEach(k => { const q = (W[l] || {})['h.q_' + k]; if (!q || intentOf(q) !== k) bad.push(l + ':' + k); }));
+  rows.push(['ask: each of the ten example questions, in all four languages, is read as its own kind; a sentence about nothing it knows is not answered', bad.length === 0 && intentOf(T('h.co')) === null, bad]);
+  const sMin = STOCK.slice().sort((a, b2) => a.cover - b2.cover)[0], aS = answer('stock', 'fin'), aM = answer('margin', 'fin'), aC = answer('cpl', 'fin'), aR = answer('region', 'fin');
+  rows.push(['the answers: the shop that runs out first has the fewest days of duvets (stock ÷ the last 14 days’ daily sales); the North’s margin fell most, from its October clearance; the most complaints are at East 3; the East is the weakest region',
+    aS.bars[0][0] === sname(sMin.s) && near(sMin.cover, sMin.on / (sum(Array.from({ length: 14 }, (_, i) => { const r = DAYS(-1 - i).rows.find(x => x.s === sMin.s); return r ? r.orders * .045 : 0; })) / 14)) && aM.bars[0][0] === gname('n') && aM.clr > 4 && aC.bars[0][0] === sname('E3') && aR.bars[0][0] === gname('e'), [sMin.s, aM.bars[0][0], aC.bars[0][0], aR.bars[0][0]]]);
+  /* who sees what */
+  const east = secBridge('east') + secAsk('east') + secData('east'), inv = secBridge('inv') + secFc('inv');
+  const eAns = ['stock', 'best', 'cpl', 'region'].map(k => answer(k, 'east')), polys = (east.match(/<polygon/g) || []).length;
+  rows.push(['the East manager’s screen: only the East’s 9 shops on the map, no other region to open, every answer counts East shops only and the web shop is outside it; the investor’s screen has no shops, no regions, no scores to open, only the overview and the forecast',
+    polys === 9 && !/region:[wsnc]"/.test(east) && eAns.every(a => a.bars.every(x => x[0].includes(gname('e')))) && answer('web', 'east').bars.length === 0
+    && !/<polygon|hm-rg|data-a="lin:|data-a="region:|hm-gs/.test(inv) && D.shops.every(s => !inv.includes(esc(sname(s.id)))) && NAV.inv.join() === 'bridge,fc' && !NAV.east.includes('sim'), [polys, eAns.map(a => a.bars.length)]]);
+  /* the broken file */
+  rows.push(['last night’s run: the bank file came without its balance column, so cash stands on Monday’s figure and nothing else waits; 13 sources fine, 1 marked wrong in the data table',
+    BANK.broken && HL('all').m.cash === BANK.days[BANK.last] && BANK.last === -2 && (secData('fin').match(/class="hm-no"/g) || []).length === 2 && SRC.length === 14, [HL('all').m.cash]]);
+  if (HS.tourDone) rows.push(['after the tour: the cash score opened, the gap shown, December opened, the slider moved, a question answered, the same answer on the East manager’s screen, the pack and the room screen shown',
+    !!(HS.tour.cash && HS.tour.why && HS.tour.fc && HS.tour.sim && HS.tour.ask && HS.tour.east && HS.tour.pack && HS.tour.tv), HS.tour]);
+  return rows;
+};
+
+AG.boot({ id: 'dash-helm',
+  init: async () => { HS.ready = true; if (AG.auto) { HS.run = 0; HS.f = 0; } render(); },
+  jumps: {
+    why: async () => { const e = $('#hmWhy'); if (e) e.scrollIntoView({ block: 'start' }); },
+    cash: async () => openDr('lin', 'cash'),
+    region: async () => openDr('reg', 'e'),
+    fc: async () => AG.acts.sec(null, 'fc'),
+    bridge: async () => { AG.acts.sec(null, 'fc'); const e = $('.hm-brc'); if (e) e.scrollIntoView({ block: 'start' }); },
+    sim: async () => AG.acts.sec(null, 'sim'),
+    ads20: async () => { HS.o.ads = .2; AG.acts.sec(null, 'sim'); },
+    ask: async () => { AG.acts.sec(null, 'ask'); ask(T('h.q_stock')); },
+    margin: async () => { AG.acts.sec(null, 'ask'); ask(T('h.q_margin')); },
+    askno: async () => { AG.acts.sec(null, 'ask'); ask(T('h.co')); },
+    east: async () => AG.acts.role(null, 'east'),
+    eastask: async () => { AG.acts.role(null, 'east'); AG.acts.sec(null, 'ask'); ask(T('h.q_stock')); },
+    inv: async () => AG.acts.role(null, 'inv'),
+    invfc: async () => { AG.acts.role(null, 'inv'); AG.acts.sec(null, 'fc'); },
+    data: async () => AG.acts.sec(null, 'data'),
+    pack: async () => openDr('pack'),
+    night: async () => { HS.run = 3; paint(); },
+    tv: async () => tvOpen(),
+    tvfc: async () => { tvOpen(); HS.tvPage = 3; tvShow(); },
+  },
+  tour: async () => {
+    HS.live = true;
+    say('h.say1');
+    await A.point('#hmRun', { after: 300 });
+    for (let i = 1; i <= 14; i++) { HS.run = i; const r = $('#hmRun'); if (r) r.outerHTML = runCard(); await AG.sleep(i === 4 ? 800 : 200); }
+    paint(); await A.wait(1400);
+    say('h.say2', { v: num(HL('all').idx, 0), y: num(HL2('all').idx, 0) });
+    await A.point('#hmIdx', { after: 100 });
+    await grow('f', 1500, () => { const c = $('#hmIdx'); if (c) c.outerHTML = idxCard(HS.role); });
+    await A.wait(2200);
+    await A.tap('#hmS_cash', { after: 3800 }); HS.tour.cash = !!$('#dr-lin');
+    await A.tap('.dk-dr .dk-x', { after: 500 });
+    const gp = GAP();
+    say('h.say3', { p: pct(gp.parts.find(p => p.k === 'e').gap / gp.total, 0), q: pct(gp.parts.find(p => p.k === 'web').gap / gp.total, 0) });
+    await A.hover('#hmRg_e polygon:nth-of-type(2)', { after: 2400 }); TT.hide();
+    await A.scroll('#hmWhy', { after: 500 });
+    await A.hover('#hmWhy .hm-gs i', { after: 3400 }); TT.hide(); HS.tour.why = true;
+    say('h.say4', { v: cmoney(FC().tot) });
+    await A.tap('#hmN_fc', { after: 900 }); HS.tour.fc = !!$('#hmFc svg');
+    await A.hover('#hmFc .dk-hit', { x: .9, after: 3200 }); TT.hide();
+    await A.scroll('.hm-acc', { after: 400 });
+    await A.hover('.hm-ac li:last-child', { after: 2400 }); TT.hide();
+    say('h.say5');
+    await A.tap('#hmN_sim', { after: 700 });
+    const sl = await A.point('#hmSl_ads', { after: 200 });
+    for (const v of [.05, .1, .15, .2]) { sl.value = v; sl.dispatchEvent(new Event('input', { bubbles: true })); await AG.sleep(320); }
+    HS.tour.sim = HS.o.ads === .2;
+    await A.point('#hmOut', { after: 3600 });
+    say('h.say6');
+    await A.tap('#hmN_ask', { after: 600 });
+    await A.type('#hmQi', T('h.q_stock'), { cps: 14, after: 200 });
+    await A.tap('#hmQb', { after: 4200 }); HS.tour.ask = !!(HS.ans && HS.ans.k === 'stock');
+    say('h.sayr');
+    await A.tap('#hmR_east', { after: 4200 }); HS.tour.east = !!(HS.ans && HS.ans.bars.length && HS.ans.bars.every(x => x[0].includes(gname('e'))));
+    await A.tap('#hmR_fin', { after: 700 });
+    say('h.say7');
+    await A.tap('#hmBPack', { after: 4800 }); HS.tour.pack = !!$('#dr-pack');
+    await A.tap('.dk-dr .dk-x', { after: 500 });
+    say('h.say8');
+    await A.tap('#hmBTv', { after: 9200 }); HS.tour.tv = HS.tvPage >= 1;
+    await A.tap('#hmTv [data-a="tvclose"]', { after: 900 });
+    HS.say = null; const c = $('#hmCap'); if (c) c.classList.remove('on');
+    HS.live = false; HS.tourDone = true;
+  },
+  end: () => HS.tourDone });
+
+</script>
+</body>
+</html>

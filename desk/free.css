@@ -405,3 +405,73 @@
   .fr-dprint svg{width:100%!important;height:auto!important}
   .fr-dprint .fr-dk,.fr-dprint .fr-dcard{break-inside:avoid}
 }
+/* ---------- 9. logo check (2026-12-09): the hub picture, a drop zone with our own five to try, the report (score, twelve rows), the twelve places ---------- */
+.fr-s-logo .fr-lgp{fill:var(--wash);stroke:var(--line);stroke-width:1.5}
+.fr-s-logo .fr-lgm circle{fill:var(--co)}.fr-s-logo .fr-lgm path{stroke:var(--co);stroke-width:6;stroke-linecap:round}
+.fr-s-logo .fr-lgs rect{fill:var(--co);opacity:.85}
+.fr-s-logo .fr-lgc{fill:none;stroke:var(--co2);stroke-width:2;stroke-dasharray:4 5}
+.fr-s-logo .fr-lgk{fill:none;stroke:var(--co);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.fr-on .fr-lgs rect{animation:fr-pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d)}
+.fr-on .fr-lgk{animation:fr-arc .7s .8s cubic-bezier(.2,.8,.2,1) both}
+.fr-ldrop{display:grid;gap:14px;margin-top:clamp(24px,3.4vw,36px)}
+.fr-lzone{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i h b" "i p b";align-items:center;gap:4px 18px;padding:22px 24px;border:1.5px dashed var(--line);border-radius:16px;background:var(--wash);cursor:pointer;transition:border-color .2s,background-color .2s}
+.fr-lzone:hover,.fr-lzone.fr-lon{border-color:var(--co);background:color-mix(in srgb,var(--co) 8%,var(--wash))}
+.fr-lzone:focus-within{outline:2px solid var(--co2);outline-offset:3px}
+.fr-licon{grid-area:i;display:grid;color:var(--co)}
+.fr-lzone b{grid-area:h;color:var(--ink);font:700 18px/1.3 var(--sans)}
+.fr-lzone>span:not(.fr-licon):not(.btn){grid-area:p;color:var(--ink2);font-size:15px;line-height:1.5}
+.fr-lzone .btn{grid-area:b;pointer-events:none}
+.fr-lfile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fr-lours p{margin:0 0 8px;color:var(--ink2);font-size:15px;line-height:1.5}
+.fr-lours>div{display:flex;flex-wrap:wrap;gap:8px}
+.fr-lour{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px 6px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 14px/1.2 var(--sans);cursor:pointer;transition:border-color .2s}
+.fr-lour img{width:36px;height:36px;border-radius:8px;object-fit:contain;background:#fff}
+.fr-lour:hover,.fr-lour.fr-lon{border-color:var(--co)}
+.fr-lour:focus-visible{outline:2px solid var(--co2);outline-offset:2px}
+.fr-lpriv{margin:0;color:var(--ink3);font-size:14px;line-height:1.5}
+.fr-lout{margin-top:22px;min-width:0}
+.fr-lh2{margin:clamp(28px,4vw,40px) 0 14px;font:900 clamp(22px,2.6vw,28px)/1.2 var(--serif);color:var(--ink)}
+.fr-lres>.fr-lh2:first-child{margin-top:0}
+.fr-lhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--wash)}
+.fr-lpic{display:grid;place-items:center;width:clamp(96px,14vw,140px);aspect-ratio:1;border-radius:14px;background:repeating-conic-gradient(#E8E6E1 0 25%,#FFFFFF 0 50%) 0 0/16px 16px;overflow:hidden}
+.fr-lpic img{max-width:84%;max-height:84%;object-fit:contain}
+.fr-lsum{min-width:0;display:grid;gap:6px}
+.fr-lname{margin:0;color:var(--ink2);font-size:14px;overflow-wrap:anywhere}
+.fr-lscore{margin:0;display:flex;align-items:baseline;gap:8px}
+.fr-lscore b{font:900 clamp(44px,6vw,64px)/1 var(--serif);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.fr-lscore span{color:var(--ink2);font:600 15px/1 var(--sans)}
+.fr-lsay{margin:0;color:var(--ink);font-size:15px;line-height:1.55;max-width:40em;position:relative;padding-left:20px}
+/* 2026-12-09: the total's verdict carries the same green / amber / red dot as the twelve rows; the number itself is in the text colour, which
+   every style keeps readable (in the accent it read red under a red style, beside a verdict that said "very good") */
+.fr-lsay::before{content:"";position:absolute;left:0;top:.5em;width:12px;height:12px;border-radius:50%;background:var(--lc)}
+.fr-lcols{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--ink3);font:500 13px/1.4 var(--sans)}
+.fr-lcols i{width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.fr-lcols span{margin-left:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fr-lrows{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.fr-lrow{display:grid;gap:6px;align-content:start;padding:16px 18px 16px 44px;position:relative;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.fr-ldot{position:absolute;left:18px;top:21px;width:12px;height:12px;border-radius:50%;background:var(--lc)}
+.fr-lg{--lc:#3DD68C}.fr-ly{--lc:#F5B83D}.fr-lr{--lc:#E5484D}
+.fr-lrt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.fr-lrt h3{margin:0;color:var(--ink);font:700 16px/1.35 var(--sans)}
+.fr-lrt b{grid-column:1;color:var(--ink2);font:500 14px/1.45 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fr-lmk{grid-column:2;grid-row:1;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--lc) 18%,transparent);color:var(--ink);font:600 12px/1.5 var(--sans);white-space:nowrap}
+.fr-lfix{margin:0;color:var(--ink);font-size:14.5px;line-height:1.55}
+.fr-lstd{margin:0;color:var(--ink3);font-size:13px;line-height:1.5}
+.fr-lsub{margin:0 0 14px;color:var(--ink2);font-size:15px;line-height:1.55;max-width:46em}
+.fr-lscs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.fr-lsc{margin:0;display:grid;gap:6px}
+.fr-lscv{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.fr-lscv svg{display:block;width:100%;height:auto}
+.fr-lsc figcaption{color:var(--ink2);font:600 13px/1.4 var(--sans)}
+.fr-lpack{margin:18px 0 0;color:var(--ink2);font-size:14px;line-height:1.55;max-width:46em}
+.fr-lbtns{margin-top:14px}
+.fr-lby{margin:14px 0 0;color:var(--ink3);font-size:13px}
+@media (max-width:640px){
+  .fr-lzone{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i h" "i p" "b b";padding:18px}
+  .fr-lzone .btn{justify-self:start;margin-top:8px}
+  .fr-lhead{grid-template-columns:minmax(0,1fr);justify-items:start}
+}
+@media print{
+  .fr-logo .fr-ldrop,.fr-logo .fr-lbtns,.fr-logo #fr-lnext,.fr-logo .fr-dabout,.fr-logo .fr-back{display:none!important}
+  .fr-lrow,.fr-lhead,.fr-lsc{break-inside:avoid}
+}

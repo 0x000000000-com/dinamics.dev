@@ -39,9 +39,10 @@
     card: [['/dsj', 'up_see_full'], ['mailto:contact@dinamics.dev?subject=Dinamics%20e-card', 'up_talk']],
     invoice: [['/work/platform', 'up_see_platform'], ['/order?pkg=platform-starter', 'up_order_platform']],
     qr: [['/work/website', 'up_see_site'], ['/order?pkg=website-standard', 'up_order_site']],
-    greeting: [['/work/brand', 'up_see_brand'], ['mailto:contact@dinamics.dev?subject=Dinamics%20brand', 'up_talk']],
+    greeting: [['/craft/brand', 'up_see_brand'], ['mailto:contact@dinamics.dev?subject=Dinamics%20brand', 'up_talk']],
     ai: [['/work/chatbot', 'up_see_bot'], ['mailto:contact@dinamics.dev?subject=Dinamics%20AI', 'up_talk']],
     dash: [['/craft/dashboards', 'up_see_dash'], ['mailto:contact@dinamics.dev?subject=Dinamics%20dashboard', 'up_talk']],
+    logo: [['/craft/brand', 'up_see_logo'], ['mailto:contact@dinamics.dev?subject=Dinamics%20logo', 'up_talk']],
   };
   function upsell(tool = TOOL, v = tool) {
     return h('section', { cls: 'fr-up', 'aria-labelledby': 'fr-up-h' },

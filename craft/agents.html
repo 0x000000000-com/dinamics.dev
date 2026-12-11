@@ -303,13 +303,14 @@ html.w3d .wk3{width:1200px;text-decoration:none}
   .wk-cap h3{font-size:22px}.wk-cap p{font-size:15px;line-height:1.55}
   html.w3d .wk3{width:900px}
   .wk3-ph{right:-40px;bottom:-60px;width:250px}
-  .wk-cap.tight .meta{display:none}
-  .wk-cap.fit{display:flex;flex-direction:column;align-items:flex-start;overflow:hidden}
-  .wk-cap.fit>*{flex:none;max-width:100%}
-  html.w3d .wk-cap.fit>p:not([class]){flex:0 1 auto;align-self:stretch;min-height:0;display:block;line-height:23px;-webkit-line-clamp:unset;overflow-y:auto;overscroll-behavior-y:auto;
-    -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 2.4em),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 2.4em),transparent)}
-  html.w3d .wk-cap.fit.end>p:not([class]){-webkit-mask-image:none;mask-image:none}
 }
+/* a panel taller than its room (capFit): first without its chips and list (.tight), then its words scroll inside it, the link at its foot (.fit) */
+.wk-cap.tight .meta{display:none}
+.wk-cap.fit{display:flex;flex-direction:column;align-items:flex-start;overflow:hidden}
+.wk-cap.fit>*{flex:none;max-width:100%}
+html.w3d .wk-cap.fit>p:not([class]){flex:0 1 auto;align-self:stretch;min-height:0;display:block;-webkit-line-clamp:unset;overflow-y:auto;overscroll-behavior-y:auto;
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 2.4em),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 2.4em),transparent)}
+html.w3d .wk-cap.fit.end>p:not([class]){-webkit-mask-image:none;mask-image:none}
 /* a phone: the works' words stand on the bar at the bottom, not under it (--sbb: the bar as drawn, with the home-bar inset; capFit) */
 @media (max-width:700px){.wk-row{padding-bottom:calc(var(--sbb,calc(57px + env(safe-area-inset-bottom))) + 12px)}}
 
@@ -1360,16 +1361,23 @@ function capFit() {
   qa('.wk-row').forEach(rw => {
     const c = rw.querySelector('.wk-cap'), p = c && c.querySelector(':scope>p:not([class])'); if (!c) return;
     const st = p ? p.scrollTop : 0;   // where the reader was in the words (a phone's bar coming and going lays the page out again)
-    c.classList.remove('tight', 'fit', 'end'); c.style.maxHeight = ''; if (p) { p.removeAttribute('tabindex'); p.style.height = ''; }
-    if (!MOB) { if (c.offsetHeight > H - b0 - 32) c.classList.add('tight'); return; }
-    const cs = getComputedStyle(rw), foot = H * +rw.dataset.at + parseFloat(cs.minHeight) / 2 - parseFloat(cs.paddingBottom);   // the panel's foot at its stop
-    const room = Math.floor(foot - b0 - 22 - Math.min(160, Math.max(96, (H - b0 - b1) * 0.2)));   // its screen: 10 under the bars, 12 above the words (worksFit)
+    c.classList.remove('tight', 'fit', 'end'); c.style.maxHeight = ''; if (p) { p.removeAttribute('tabindex'); p.removeAttribute('data-scroll'); p.style.height = p.style.lineHeight = ''; }
+    let room;
+    // a computer (2026-12-11: at 1440x900 and 1366x768 the longer Malay and English panels of door 9 went up under the bars and off the foot):
+    // the panel holds just under the bars (wsMeasure) and keeps 20 clear at the foot
+    if (!MOB) room = Math.floor(H - b0 - 32);
+    else {
+      const cs = getComputedStyle(rw), foot = H * +rw.dataset.at + parseFloat(cs.minHeight) / 2 - parseFloat(cs.paddingBottom);   // the panel's foot at its stop
+      room = Math.floor(foot - b0 - 22 - Math.min(160, Math.max(96, (H - b0 - b1) * 0.2)));   // its screen: 10 under the bars, 12 above the words (worksFit)
+    }
     if (c.offsetHeight > room) c.classList.add('tight');
-    if (c.offsetHeight > room && p) {
+    if (c.offsetHeight > room + 12 && p) {   // a few pixels over still clears the bars (the room keeps 12-20 spare): no words that scroll 1 px
       c.classList.add('fit'); c.style.maxHeight = room + 'px';
-      // whole pixels for the words' box (and 23 px lines in it): a box a fraction of a pixel short of its end never reaches it, and a finger on
-      // the words then keeps scrolling them instead of the page (2026-12-11, Chinese at 360x800: 243.563 high, stuck at 44 of 44.437)
+      // whole pixels for the words' box and its lines: a box a fraction of a pixel short of its end never reaches it, and a finger on the
+      // words then keeps scrolling them instead of the page (2026-12-11, Chinese at 360x800: 243.563 high, stuck at 44 of 44.437)
+      const lh = parseFloat(getComputedStyle(p).lineHeight); if (lh) p.style.lineHeight = Math.round(lh) + 'px';
       p.style.height = Math.floor(p.getBoundingClientRect().height) + 'px'; p.tabIndex = 0; p.scrollTop = st; capEnd(c, p);
+      p.dataset.scroll = '';   // the galaxy's smooth wheel on a computer leaves [data-scroll] alone: the wheel reads the words (12-11: it walked the page instead)
       if (!p.dataset.ce) { p.dataset.ce = 1; p.addEventListener('scroll', () => capEnd(c, p), { passive: true }); }
     }
   });

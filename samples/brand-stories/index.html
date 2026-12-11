@@ -703,25 +703,28 @@ AG.boot = async o => {
 };
 window.AG = AG;
 
+const NM = {};
 'use strict';
-/* The three sample brands and their marks, each drawn from one unit s in a 120 × 120 box (the construction pages print these numbers).
-   Dawnbake: a loaf whose score is the horizon, the sun coming up behind it. Dewline: a dew drop so full the horizon bows under it.
-   Tidalune: a doorway; inside it the sea of that coast and the moon that pulls it; the sea's surface is drawn from that day's tide. */
+/* The three sample brands and their marks (approved 2026-12-11), each drawn in a 120 x 120 box; path data in marks_paths.js (NM).
+   Dawnbake: a loaf on the horizon; its single score is the first light - the bread is the sunrise.
+   Dewline: the dew line. On a glass of iced water dew forms only below the water line; the D is solid above the line, engraved below it,
+   and the name stands on the line. Tidalune: the wet moon. Near the equator the young moon lies on its back like a bowl; the bowl is drawn
+   from that night's real phase (its thickness) and holds the sea at that hotel's tide (the water level). */
 const fx = v => String(+(+v).toFixed(2));
 const BRAND = {
   dawnbake: { s: 8, name: 'Dawnbake', zh: '晨烘',
-    col: { ink: '#2B1A10', crust: '#7A3A16', sun: '#F2A03A', flour: '#FFF6E8', ground: '#FFF6E8' },
-    pairs: [['crust', 'ground'], ['sun', 'crust'], ['flour', 'crust']] },
+    col: { ink: '#1D2B5C', crust: '#7C3B18', sun: '#F4A53C', flour: '#FBF4E6', ground: '#FBF4E6' },
+    pairs: [['crust', 'ground'], ['sun', 'crust'], ['ink', 'ground']] },
   dewline: { s: 6.5, name: 'DEWLINE', zh: '露境',
-    col: { ink: '#1D2633', ground: '#F7F5F0', dawn: '#2F6FD0', noon: '#A8650C', night: '#7B2D7E' }, lines: ['dawn', 'noon', 'night'],
+    col: { ink: '#2A1F2D', ground: '#F2EFEA', dawn: '#A0607F', noon: '#6E4A1A', night: '#3B2A42', frost: '#DCD5E0', silver: '#C9C7CE' }, lines: ['dawn', 'noon', 'night'],
     pairs: [['dawn', 'ground'], ['noon', 'ground'], ['night', 'ground'], ['ink', 'ground']] },
   tidalune: { s: 6.4, name: 'TIDALUNE', zh: '潮汐', th: 'ไทดาลูน',
-    /* four times of day; the frame, the sea and the moon each sit on the ground, so each needs 3:1 against it */
+    /* four times of day. The bowl (moon) and the water (sea) each meet the ground, so each needs 3:1 against it; frame is the ink the name is set in */
     times: {
-      dawn: { ground: '#F6ECE3', frame: '#2B2340', sea: '#2F6F9A', moon: '#B5602B' },
-      day: { ground: '#F4F1EA', frame: '#14253B', sea: '#1C6A88', moon: '#B97A12' },
-      dusk: { ground: '#F2E2D6', frame: '#3B1D2C', sea: '#7B3F67', moon: '#B0481F' },
-      night: { ground: '#0D1828', frame: '#F4F1EA', sea: '#62B6D2', moon: '#F0C25C' },
+      dawn: { ground: '#F3D7CB', frame: '#3B2433', sea: '#7A5A6E', moon: '#946A3C', glint: '#F8E8DF' },
+      day: { ground: '#E4EEF0', frame: '#0D1B2E', sea: '#1F5568', moon: '#9C7A34', glint: '#F2F7F8' },
+      dusk: { ground: '#E9A56E', frame: '#2E1C28', sea: '#3A2433', moon: '#5A3328', glint: '#F6C99E' },
+      night: { ground: '#0D1B2E', frame: '#F1E6C8', sea: '#3E8FA6', moon: '#E3C98E', glint: '#F1E6C8' },
     },
     props: ['dawnbay', 'mooncape', 'pineisle', 'saltport', 'citycore'] },
 };
@@ -729,58 +732,86 @@ const BRAND = {
 const MK = (() => {
   const P = (d, f) => `<path d="${d}" fill="${f}"/>`;
   const S = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${fx(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const RC = (a, f) => `<rect x="${fx(a[0])}" y="${fx(a[1])}" width="${fx(a[2])}" height="${fx(a[3])}" fill="${f}"/>`;
   const half = (cx, cy, r, f) => P(`M${fx(cx - r)} ${fx(cy)} A${fx(r)} ${fx(r)} 0 0 1 ${fx(cx + r)} ${fx(cy)} Z`, f);
 
-  /* ---------- Dawnbake (s = 8): loaf 13s wide, 8s tall; score 1s; sun 2s; three rays 0.6s wide from 2.75s to 3.5s ---------- */
-  const LOAF = 'M14 94 C6 94 6 85 8 77 C13 49 34 30 60 30 C86 30 107 49 112 77 C114 85 114 94 106 94 Z';
-  const SCORE = 'M19 71 Q60 59 101 71';
+  /* ---------- Dawnbake: loaf 104 wide on the horizon (4 to 116); the score widens to 27 units at 62 % of its length (40 in the 16 px cut) ---------- */
   function dawnbake(c, o = {}) {
-    const s = BRAND.dawnbake.s, m = o.mono;
-    const crust = m || c.crust, cut = m ? c.ground : c.flour, sun = m ? c.ground : c.sun;
+    const m = o.mono;
     if (o.dir === 'B') {   /* round one: a D with an ear of wheat inside; its hairlines melt at 16 px */
       const ink = m || c.crust, k = [];
       for (let i = 0; i < 4; i++) for (const d of [-1, 1]) k.push(S(`M60 ${78 - i * 10} q${8 * d} -2 ${11 * d} -10`, ink, 2.6));
       return S('M28 24 H56 A36 36 0 0 1 56 96 H28 Z', ink, 6) + S('M60 92 V34', ink, 2.6) + k.join('');
     }
-    if (o.small) return P(LOAF, crust) + half(60, 66, 2.5 * s, sun) + S(SCORE, cut, 1.25 * s);
-    const rays = [-140, -90, -40].map(a => { const r = a * Math.PI / 180;
-      return S(`M${fx(60 + 2.75 * s * Math.cos(r))} ${fx(66 + 2.75 * s * Math.sin(r))} L${fx(60 + 3.5 * s * Math.cos(r))} ${fx(66 + 3.5 * s * Math.sin(r))}`, sun, 0.6 * s); }).join('');
-    return P(LOAF, crust) + rays + half(60, 66, 2 * s, sun) + S(SCORE, cut, s);
+    const v = o.small ? NM.db.small : NM.db.big, crust = m || c.crust;
+    return P(v.loaf, crust) + (m ? '' : P(v.score, c.sun)) + RC(v.line, crust);
   }
 
-  /* ---------- Dewline (s = 6.5): the drop is a circle of 4s with its tip 8s above the centre; the horizon is 14s long, 0.75s thick,
-     and bows 1s under the drop ---------- */
-  function drop(cx, cy, r, tip, f) {   /* tip: the height of the point above the centre */
-    const k = cy - 17 * r / 26 * tip / (2 * r);
-    return P(`M${fx(cx)} ${fx(cy - tip)} C${fx(cx)} ${fx(cy - tip)} ${fx(cx - r)} ${fx(k)} ${fx(cx - r)} ${fx(cy)} A${fx(r)} ${fx(r)} 0 0 0 ${fx(cx + r)} ${fx(cy)} C${fx(cx + r)} ${fx(k)} ${fx(cx)} ${fx(cy - tip)} ${fx(cx)} ${fx(cy - tip)} Z`, f);
+  /* ---------- Dewline: the D is 86 tall; the dew line cuts it at 56 % and runs 14 past it each side ---------- */
+  function dmono(ink, low, o = {}) {
+    const d = NM.dw.d, ext = o.ext == null ? 14 : o.ext, lw = o.small ? 3.2 : 1.6;
+    return P(d.top, ink) + P(o.small || o.flat ? d.low : d.hatch, low)
+      + (o.noLine ? '' : RC([d.x0 - ext, d.yl - lw / 2, d.x1 - d.x0 + 2 * ext, lw], ink));
   }
   function dewline(c, o = {}) {
-    const s = BRAND.dewline.s, col = o.mono || c[o.line || 'dawn'], ink = o.mono || c.ink;
-    if (o.small) return drop(60, 69, 4.5 * s, 9 * s, col) + S(`M${fx(60 - 7.5 * s)} 110 H${fx(60 + 7.5 * s)}`, ink, 1.25 * s);
-    if (o.part === 'drop') return drop(60, 60, 4 * s, 8 * s, col) + S('M47 58 A13 13 0 0 1 55 45', c.ground, 0.75 * s);
-    const y = 100.75, d = y + s, x0 = 60 - 7 * s, x1 = 60 + 7 * s;
-    return drop(60, 73, 4 * s, 8 * s, col) + S('M47 71 A13 13 0 0 1 55 58', c.ground, 0.75 * s)
-      + S(`M${fx(x0)} ${fx(y)} H36 C47 ${fx(y)} 49 ${fx(d)} 60 ${fx(d)} C71 ${fx(d)} 73 ${fx(y)} 84 ${fx(y)} H${fx(x1)}`, ink, 0.75 * s);
+    const ink = o.mono || c.ink, col = o.mono || c[o.line || 'night'];
+    return dmono(ink, col, o);
+  }
+  /* the old call sites drew a drop as a line's marker; a line is now marked by a small D in its colour, centred on cx, cy, 2r tall */
+  function drop(cx, cy, r, tip, f) {
+    const s = 2 * r / 86;
+    return `<g transform="translate(${fx(cx - 60 * s)} ${fx(cy - 60 * s)}) scale(${fx(s)})">${P(NM.dw.d.top, f)}${P(NM.dw.d.low, f)}</g>`;
+  }
+  /* the name standing on the dew line: [svg, width, height] at cap height h, origin top left */
+  function dewWord(ink, h, o = {}) {
+    const w = NM.dw.word, s = h / w.h, ext = o.ext == null ? (o.line === false ? 0 : 0.9 * h) : o.ext, lw = Math.max(0.6, 0.012 * h * 7.5), gap = 0.3 * h;
+    let out = `<g transform="translate(${fx(ext)} 0) scale(${fx(s)})">${P(w.d, ink)}</g>`, H = o.line === false ? h : h + gap + lw;
+    if (o.line !== false) out += RC([0, h + gap, w.w * s + 2 * ext, lw], o.lc || ink);
+    if (o.zh !== false) { const z = NM.dw.zh, zs = 0.3 * h / z.h; out += `<g transform="translate(${fx(ext + w.w * s / 2 - z.w * zs / 2)} ${fx(H + 0.42 * h)}) scale(${fx(zs)})">${P(z.d, ink)}</g>`; H += 0.42 * h + 0.3 * h; }
+    return [out, w.w * s + 2 * ext, H];
   }
 
-  /* ---------- Tidalune (s = 6.4): the door is 10s wide, its arch 5s across the radius, its sill 13s; frame 1s; the moon 1.25s;
-     the sea sits 0.9s inside the frame and 0.75s above the sill; its surface swings at most 1s either way ---------- */
-  const DOOR = { x0: 28, x1: 92, ay: 59.2, r: 32, sill: 104 };
-  function seaPath(tide, x0, x1, y, amp, yb) {
-    const n = tide.length, pts = tide.map((h, i) => [x0 + (x1 - x0) * i / (n - 1), y - amp * Math.max(-1, Math.min(1, h))]);
-    return 'M' + pts.map(p => fx(p[0]) + ' ' + fx(p[1])).join(' L') + ` L${fx(x1)} ${fx(yb)} L${fx(x0)} ${fx(yb)} Z`;
+  /* ---------- Tidalune: the wet moon. Two circles: the moon (radius R) and the dark disc (0.985 R) lifted by th R, where th follows
+     the lit share of tonight's moon; the bowl is what is left of the moon, the water fills the hollow up to the tide ---------- */
+  const BOWL = { cx: 60, cy: 44, R: 50 };
+  function wet(k, level, col, o = {}) {
+    const R = o.R || BOWL.R, cx = o.cx == null ? BOWL.cx : o.cx, cy = o.cy == null ? BOWL.cy : o.cy;
+    const ill = (1 - Math.cos(2 * Math.PI * k)) / 2;
+    let th = Math.max(0.2, Math.min(0.62, 0.1 + ill * 1.1)); if (o.small) th = Math.max(th, 0.42);   /* never thinner than 0.2 R (0.42 R in the 16 px cut) */
+    const r = 0.985 * R, ic = -R * th;                       /* the dark disc's centre, relative to the moon's */
+    const yt = (ic * ic + R * R - r * r) / (2 * ic), xt = Math.sqrt(Math.max(0, R * R - yt * yt));   /* the horns: where the two circles cross */
+    const bottom = ic + r, lv = Math.max(0, Math.min(1, level));
+    const wl = bottom - (bottom - (yt + 0.01 * R)) * (o.small ? 0.45 + 0.4 * lv : 0.32 + 0.5 * lv);   /* low water still fills a third of the hollow, so it never thins to a sliver */
+    const xw = Math.sqrt(Math.max(0, r * r - (wl - ic) * (wl - ic)));
+    const X = v => fx(cx + v), Y = v => fx(cy + v);
+    const bigO = yt < 0 ? 1 : 0, bigI = (yt - ic) < 0 ? 1 : 0;
+    let bowl = `M${X(-xt)} ${Y(yt)} A${fx(R)} ${fx(R)} 0 ${bigO} 0 ${X(xt)} ${Y(yt)} A${fx(r)} ${fx(r)} 0 ${bigI} 1 ${X(-xt)} ${Y(yt)} Z`;
+    if (o.small) {   /* the 16 px cut: the horns end square where the bowl is a pixel thick, instead of running out to a point */
+      const yc = yt + 0.1 * R, xo = Math.sqrt(R * R - yc * yc), xi = Math.sqrt(Math.max(0, r * r - (yc - ic) * (yc - ic)));
+      bowl = `M${X(-xo)} ${Y(yc)} A${fx(R)} ${fx(R)} 0 ${yc < 0 ? 1 : 0} 0 ${X(xo)} ${Y(yc)} L${X(xi)} ${Y(yc)} A${fx(r)} ${fx(r)} 0 ${(yc - ic) < 0 ? 1 : 0} 1 ${X(-xi)} ${Y(yc)} Z`; }
+    const pool = `M${X(-xw)} ${Y(wl)} A${fx(r)} ${fx(r)} 0 0 0 ${X(xw)} ${Y(wl)} Z`;
+    const gl = Math.max(0.6, 0.013 * R), inset = 0.012 * R;
+    let out = P(bowl, col.moon) + (o.mono ? '' : P(pool, col.sea));
+    if (o.mono) out += P(pool, col.moon).replace('/>', ' opacity=".45"/>');
+    else if (o.glint) out += RC([cx - xw + inset, cy + wl - gl, 2 * (xw - inset), 2 * gl], col.glint || col.ground).replace('/>', ' opacity=".9"/>');
+    return { svg: out, top: cy + yt - 0.04 * R, wl: cy + wl, bottom: cy + R, th, horn: cy + yt, half: xt, cup: cy + ic + r, cx, cy, R };
   }
   function tidalune(c, o = {}) {
-    const s = BRAND.tidalune.s, m = o.mono, t = c.times ? c.times[o.time || 'day'] : c;
-    const fr = m || t.frame, sw = m || t.sea, mn = m || t.moon;
-    const tide = o.tide || TIDE.wave(48, 0.7, 0.6), w = o.small ? 1.4 * s : s;
-    const door = S(`M${DOOR.x0} ${DOOR.sill} V${fx(DOOR.ay)} A${DOOR.r} ${DOOR.r} 0 0 1 ${DOOR.x1} ${fx(DOOR.ay)} V${DOOR.sill}`, fr, w)
-      + S(`M${fx(60 - 6.5 * s)} ${DOOR.sill} H${fx(60 + 6.5 * s)}`, fr, w);
-    if (o.small) return door + P(seaPath(TIDE.resample(tide, 24), 42, 78, 81, 0.7 * s, 91), sw) + `<circle cx="60" cy="52" r="${fx(1.5 * s)}" fill="${mn}"/>`;
-    const mo = o.moon == null ? 0.75 : o.moon, mx = 44 + 32 * mo, my = 56 - 8 * Math.sin(Math.PI * mo);
-    return door + P(seaPath(tide, 37, 83, 82.24, s, 96), sw) + `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(1.25 * s)}" fill="${mn}"/>`;
+    const t = c.times ? c.times[o.time || 'day'] : c, m = o.mono;
+    let lv = o.level;
+    if (lv == null) { const a = o.tide; lv = Array.isArray(a) ? (a[Math.round((o.hour == null ? 12 : o.hour) / 24 * (a.length - 1))] + 1) / 2 : 0.5; }
+    const col = m ? { moon: m, sea: m, glint: m, ground: m } : t;
+    return wet(o.k == null ? 0.14 : o.k, lv, col, { small: o.small, mono: !!m, glint: o.glint }).svg;
   }
-  return { dawnbake, dewline, tidalune, drop, DOOR, P, S, half };
+  /* TIDALUNE with the U drawn as the wet moon: [svg, width, cap height] at cap height h */
+  function tideWord(ink, col, h, o = {}) {
+    const W = NM.td, s = h / W.cap, R = (W.slot[1] / 2) * s * 1.02;
+    const m = wet(o.k == null ? 0.14 : o.k, o.level == null ? 0.5 : o.level, col, { R, cx: (W.slot[0] + W.slot[1] / 2) * s, cy: 0, small: h < 24 });
+    const lift = h - (m.bottom - m.top) ;   /* the bowl sits on the baseline, as tall as a capital */
+    const k = h / (m.bottom - m.top), bowl = `<g transform="translate(${fx((W.slot[0] + W.slot[1] / 2) * s)} ${fx(h)}) scale(${fx(k)}) translate(${fx(-(W.slot[0] + W.slot[1] / 2) * s)} ${fx(-m.bottom)})">${m.svg}</g>`;
+    return [`<g transform="translate(0 ${fx(h)}) scale(${fx(s)})">${P(W.letters, ink)}</g>` + bowl, W.w * s, h, lift];
+  }
+  return { dawnbake, dewline, dmono, dewWord, drop, tidalune, tideWord, wet, BOWL, P, S, RC, half };
 })();
 
 /* ---------- the tide: a day of water levels from four of the moon's and sun's tides (M2, S2, K1, O1), each coast with its own sizes and

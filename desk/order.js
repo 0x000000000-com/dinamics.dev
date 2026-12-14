@@ -1,6 +1,6 @@
 /* Dinamics · order page: pick a package, leave your details, get the quote on the spot. */
 (() => {
-  const { $, h, put, t, tf, api, store, ref, notify, mark } = window.Desk, DN = window.DN, D = window.DESK, P = D.packages;
+  const { $, h, put, t, tf, kindName, yearWhat, api, store, ref, notify, mark } = window.Desk, DN = window.DN, D = window.DESK, P = D.packages;
   let pkg = P.find(p => p.id === new URLSearchParams(location.search).get('pkg')) || null;
   const box = $('#pkg'), wrap = $('#order-wrap'), form = $('#order'), err = $('#order-err'), btn = $('#order-go');
   const money = n => 'US$' + n.toLocaleString('en-US');
@@ -11,26 +11,33 @@
     put(cSel, h('option', { value: '' }, t('pick_country')), ...D.countries.map(([c, zh, en]) => h('option', { value: c }, Desk.cname(c, zh, en))), h('option', { value: 'XX' }, t('other_country')));
     cSel.value = v;
   }
-  function price(p) { return [p.frm && DN.lang !== 'zh' ? t('from_pre') : '', money(p.usd), p.frm && DN.lang === 'zh' ? h('small', {}, t('from_suf')) : null]; }
+  // 原价 / 现在只需 (2026-12-14): the old price struck through until its last day (Kuala Lumpur date), then only the price
+  const sale = p => !!p.was && new Date(Date.now() + 288e5).toISOString().slice(0, 10) <= (D.was_until || '');
+  function price(p) { return [sale(p) ? h('small', { cls: 'dk-now' }, t('now_l') + ' ') : null, p.frm && DN.lang !== 'zh' ? t('from_pre') : '', money(p.usd), p.frm && DN.lang === 'zh' ? h('small', {}, t('from_suf')) : null]; }
+  const was = p => sale(p) ? h('p', { cls: 'dk-was' }, t('was_l') + ' ', h('s', {}, p.frm ? (DN.lang === 'zh' ? money(p.was) + t('from_suf') : t('from_pre').toLowerCase() + money(p.was)) : money(p.was))) : null;   // a 起 price: 原价 US$8,800 起
+  // the source code: not hidden, its amount in front of the visitor before any deposit (DSJ 2026-12-14 18:32)
+  const srcLine = p => p.src == null ? null : h('p', { cls: 'note dk-src', style: 'margin:6px 0 0' }, tf(p.frm ? 'src_frm' : p.was ? 'src_was' : 'src_same', { a: money(p.src), w: p.was ? money(p.was) : '' }));
   function draw() {
     const L = DN.lang; fillCountries(); agentIn.placeholder = L === 'th' ? 'TH1001' : 'MY1001';   // a Thai agent's code starts with TH
     if (!pkg) {
       wrap.hidden = true;
       put(box, h('h1', {}, t('choose')), h('p', { cls: 'lede' }, t('choose_sub')),
         h('div', { cls: 'tiers' }, P.map(p => h('a', { cls: 'tier', href: '?pkg=' + p.id, style: 'text-decoration:none;color:inherit;display:block' },
-          h('p', { cls: 'note', style: 'margin:0' }, t(p.kind === 'website' ? 'k_website' : 'k_platform')), h('h3', { style: 'margin-top:6px' }, p[L].name),
+          h('p', { cls: 'note', style: 'margin:0' }, kindName(p.kind)), h('h3', { style: 'margin-top:6px' }, p[L].name), was(p),
           h('p', { cls: 'pc', style: 'font-size:clamp(30px,3.4vw,40px)' }, ...price(p)), h('p', {}, p.frm ? t('frm_when') : p[L].days)))));
       return;
     }
     wrap.hidden = false;
     put(box, 
-      h('p', { cls: 'num' }, t(pkg.kind === 'website' ? 'k_website' : 'k_platform')),
+      h('p', { cls: 'num' }, kindName(pkg.kind)),
       h('h1', { style: 'margin-top:14px' }, pkg[L].name),
+      was(pkg),
       h('p', { cls: 'dk-price' }, ...price(pkg)),
       h('p', { cls: 'dk-when' }, pkg.frm ? t('frm_when') : pkg[L].days),
       h('ul', { cls: 'dk-list' }, pkg[L].items.map(i => h('li', {}, i))),
-      h('p', { cls: 'note', style: 'margin:18px 0 0' }, tf('year_line', { y: money(pkg.year), what: t(pkg.kind === 'website' ? 'year_site' : 'year_platform') })),
+      h('p', { cls: 'note', style: 'margin:18px 0 0' }, tf('year_line', { y: money(pkg.year), what: yearWhat(pkg.kind) })),
       h('p', { cls: 'note', style: 'margin:6px 0 0' }, t('excl')),
+      srcLine(pkg),
       h('p', { style: 'margin:16px 0 0' }, h('a', { href: '?', cls: 'note', onclick: e => { e.preventDefault(); pkg = null; history.replaceState(null, '', location.pathname); draw(); } }, t('change_pkg'))));
     $('#form-h').textContent = pkg.frm ? t('form_h_frm') : t('form_h');
     $('#note-label').textContent = pkg.frm ? t('f_note_req') : t('f_note');

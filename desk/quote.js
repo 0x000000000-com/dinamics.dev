@@ -1,6 +1,6 @@
 /* Dinamics · the quote: read it, accept it, follow the order from deposit to go-live. */
 (() => {
-  const { $, h, put, t, tf, api, store, copy, notify, mark, toast } = window.Desk, DN = window.DN, D = window.DESK;
+  const { $, h, put, t, tf, yearWhat, api, store, copy, notify, mark, toast } = window.Desk, DN = window.DN, D = window.DESK;
   const root = $('#quote');
   const m = /^#(DN-\d{4}-\d{3,})(?:\.([\w-]{20,}))?$/.exec(location.hash || '');
   const no = m && m[1], token = m && m[2];
@@ -69,9 +69,12 @@
     const ri = RC && Q.instalments.find(x => x.n === RC && x.receipt); if (ri) return receipt(Q, ri);
     document.title = t('title');
     const q = Q, items = Desk.pick(q.items);
+    // 原价 (2026-12-14): a quote made while the old price was still shown keeps it, struck through, beside what it costs now
+    const was = q.was && q.total && q.created <= ((D && D.was_until) || '') ? money(q.was) : '';
     const kids = [
       h('p', { cls: 'num' }, t('q_title')),
       h('h1', { style: 'margin-top:12px' }, tr(q.name)),
+      q.total && was ? h('p', { cls: 'dk-was' }, t('q_was') + ' ', h('s', {}, was)) : null,
       q.total ? h('p', { cls: 'dk-price' }, money(q.total)) : null,
       track(q.state === 'request' ? 'quoted' : q.state), q.peek ? h('p', { cls: 'dk-msg', style: 'margin-top:14px' }, t('peek_note')) : stateNote(q),
       q.account === 'can' && token ? h('div', { cls: 'dk-msg dk-claim', style: 'margin-top:14px' }, h('p', { style: 'margin:0' }, t('q_claim_p')),
@@ -92,14 +95,16 @@
         h('dt', {}, t('h_from')), h('dd', {}, 'Dinamics · dinamics.dev · contact@dinamics.dev'))),
       h('section', {}, h('h2', {}, t('sec_scope')),
         h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, t('th_item')), h('th', { cls: 'n' }, t('th_price')))),
-          h('tbody', {}, h('tr', {}, h('td', {}, h('b', {}, tr(q.name)), h('ul', { cls: 'dk-list', style: 'border:0;padding-top:8px;margin-top:4px' }, items.map(i => h('li', {}, i)))), h('td', { cls: 'n' }, q.total || t('to_price')))),
-          q.total ? h('tfoot', {}, h('tr', {}, h('td', {}, t('total')), h('td', { cls: 'n' }, money(q.total)))) : null)),
+          h('tbody', {}, h('tr', {}, h('td', {}, h('b', {}, tr(q.name)), h('ul', { cls: 'dk-list', style: 'border:0;padding-top:8px;margin-top:4px' }, items.map(i => h('li', {}, i)))), h('td', { cls: 'n' }, was ? [h('s', { cls: 'dk-was-c' }, was), h('br')] : null, q.total || t('to_price')))),
+          q.total ? h('tfoot', {}, h('tr', {}, h('td', {}, t('total')), h('td', { cls: 'n' }, money(q.total))),
+            // the source code: not in the total, and its amount is here, above where the client agrees and signs (DSJ 2026-12-14 18:32)
+            /^[\d,.]+$/.test(q.source_fee || '') ? h('tr', { cls: 'dk-src-row' }, h('td', {}, t('q_src')), h('td', { cls: 'n' }, money(q.source_fee))) : null) : null)),
       (q.days[L()] || (L() === 'th' && Desk.own(q.days.en))) ? h('section', {}, h('h2', {}, t('sec_time')), h('p', { style: 'margin:0' }, tf('time_line', { d: q.days[L()] || Desk.own(q.days.en) }))) : null,   // Thai: only when the page has the words for it
       q.instalments.length ? h('section', {}, h('h2', {}, t('sec_pay')),
         h('table', { cls: 'pay' }, h('thead', {}, h('tr', {}, h('th', {}, t('th_part')), h('th', {}, t('th_when')), h('th', { cls: 'n' }, t('th_share')), h('th', { cls: 'n' }, t('th_amount')), h('th', {}, t('th_status')))),
           h('tbody', {}, q.instalments.map(payRow))),
         h('ul', { cls: 'terms', style: 'margin-top:16px' }, ['pay1', 'pay2', 'pay3', 'pay4', 'pay5'].map(k => h('li', { html: t(k) })),
-          q.year ? h('li', {}, tf('year_line', { y: money(q.year), what: t(q.kind === 'platform' ? 'year_platform' : 'year_site') })) : null)) : null,
+          q.year ? h('li', {}, tf('year_line', { y: money(q.year), what: yearWhat(q.kind) })) : null)) : null,
       h('section', {}, h('h2', {}, t('sec_terms')), terms(q)));
     kids.push(sheet);
     if (q.state === 'quoted' && !q.peek) kids.push(acceptBox(q));

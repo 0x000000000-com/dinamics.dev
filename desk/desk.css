@@ -11,6 +11,11 @@
 .dk-panel{border:1px solid var(--line);border-radius:18px;background:var(--wash);padding:clamp(20px,3vw,30px)}
 .dk-price{font:800 clamp(40px,5vw,64px)/1 var(--sans);font-stretch:118%;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;margin:18px 0 0}
 .dk-price small{font-size:.36em;font-stretch:100%;margin-left:.2em}
+.dk-price small.dk-now,.tier .pc small.dk-now{margin:0 .35em 0 0;font-size:.34em}
+.tier .pc small.dk-now{font-size:15px}   /* the choose cards: 现在只需 readable beside the big price (DSJ's screenshot 2026-12-14 21:38) */
+.dk-was{margin:16px 0 -10px;font:600 15px/1.3 var(--sans);color:var(--ink2)}
+.dk-was s{text-decoration-thickness:1.5px}
+.tier .dk-was{margin:10px 0 -6px;font-size:14px}
 .dk-when{display:inline-flex;margin-top:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font:600 14px/1 var(--sans);color:var(--cot)}
 .dk-list{list-style:none;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--hair);display:grid;gap:9px}
 .dk-list li{position:relative;padding-left:18px;line-height:1.5}
@@ -51,6 +56,8 @@
 .qs th{font:600 13.5px/1.3 var(--sans);color:var(--ink2)}
 .qs td.n,.qs th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .qs tfoot td{border-bottom:0;font-weight:700}
+.qs tfoot .dk-src-row td{font-weight:500;font-size:.92em;color:var(--ink2);padding-top:2px}
+.dk-was-c{font-weight:500;font-size:.85em;color:var(--ink2)}
 .qs ul.terms{margin:0;padding-left:20px;display:grid;gap:10px;line-height:1.6}
 .qs ul.terms b{color:var(--ink)}
 .track{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}

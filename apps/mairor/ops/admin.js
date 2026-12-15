@@ -1,7 +1,7 @@
 /* The admin page: today's work first (payments to confirm, orders to assign, refunds owed), then shops, queuers, money,
    messages and settings. Anything that moves money asks once more, with the amount, before it is sent. */
-import { CFG, esc, bkk, now, t, lang, call, photoUrl, dishUrl, pickLang, useLang, hm, num, baht, dayText, errText, bar, langPicker, wire, store, picks, previewNav, monthText } from './kit.js';
-import * as R from '../rules.js';
+import { CFG, esc, bkk, now, t, lang, call, photoUrl, dishUrl, pickLang, useLang, hm, num, baht, dayText, errText, bar, langPicker, wire, store, picks, previewNav, monthText } from './kit.js?v=94680bda59';
+import * as R from '../rules.js?v=94680bda59';
 
 const KEY = 'mr.admin', LKEY = 'mr.admin.lang';
 const S = {

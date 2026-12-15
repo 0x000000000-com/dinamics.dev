@@ -1,7 +1,7 @@
 /* The promoter's page: one private link per person (the key after # is kept on the phone and wiped from the address).
    Top to bottom: the links to share, how the share works, this month, month by month, and the bookings they brought.
    It never shows a guest's name or contact. */
-import { CFG, esc, bkk, t, call, pickLang, useLang, dayText, errText, bar, langPicker, wire, store, previewNav, baht, monthText } from './kit.js';
+import { CFG, esc, bkk, t, call, pickLang, useLang, dayText, errText, bar, langPicker, wire, store, previewNav, baht, monthText } from './kit.js?v=94680bda59';
 
 const KEY = 'mr.promo', LKEY = 'mr.promo.lang';
 const S = { key: '', me: null, err: '', langOpen: false, copied: '', toast: '' };

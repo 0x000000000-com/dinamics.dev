@@ -1,6 +1,6 @@
 /* The queuer's page: one link per person (the key after # is kept on the phone and wiped from the address).
    Every job shows one big button for the next thing to do; each action asks one thing at a time. */
-import { CFG, esc, bkk, now, t, lang, call, photoUrl, pickLang, useLang, hm, dayText, errText, bar, langPicker, place, wayUrl, shrink, wire, store, previewNav } from './kit.js';
+import { CFG, esc, bkk, now, t, lang, call, photoUrl, pickLang, useLang, hm, dayText, errText, bar, langPicker, place, wayUrl, shrink, wire, store, previewNav } from './kit.js?v=94680bda59';
 
 const KEY = 'mr.team', LKEY = 'mr.team.lang';
 const S = { key: '', me: null, err: '', langOpen: false, sheet: null, toast: '', places: {} };

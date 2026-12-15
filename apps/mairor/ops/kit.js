@@ -1,8 +1,8 @@
 /* What the queuer page and the admin page share: the back end (or the preview stand-in), words, time and money. */
-import { CFG, esc, bkk, now, picks, detail } from '../core.js';
-import { t, setLang, lang, OPS_LANGS, OPS_NAME, WEEK, MONTH } from './words.js';
-import { MARK } from '../logo.js';
-import { gmaps } from '../rules.js';
+import { CFG, esc, bkk, now, picks, detail } from '../core.js?v=94680bda59';
+import { t, setLang, lang, OPS_LANGS, OPS_NAME, WEEK, MONTH } from './words.js?v=94680bda59';
+import { MARK } from '../logo.js?v=94680bda59';
+import { gmaps } from '../rules.js?v=94680bda59';
 export { CFG, esc, bkk, now, picks, detail, t, lang, OPS_LANGS, OPS_NAME };
 
 export const store = {

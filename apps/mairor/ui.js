@@ -1,7 +1,7 @@
 /* Building blocks every direction can use: plain, labelled markup. How they look is each direction's stylesheet. */
-import { S, CFG, t, esc, thb, thbText, num, dist, dayParts, dayLong, go, href, LANGS, LANG_NAME, LANG_SHORT, lastOrderCode, orderLink } from './core.js';
-import { WORD, MARK } from './logo.js';
-import { gmaps } from './rules.js';
+import { S, CFG, t, esc, thb, thbText, num, dist, dayParts, dayLong, go, href, LANGS, LANG_NAME, LANG_SHORT, lastOrderCode, orderLink } from './core.js?v=94680bda59';
+import { WORD, MARK } from './logo.js?v=94680bda59';
+import { gmaps } from './rules.js?v=94680bda59';
 
 /* one icon set: 24 px box, 1.75 px round stroke */
 const IC = {
@@ -122,7 +122,7 @@ export function halalLayers(vm, card = shopCard) {
 export function facts(vm) {
   const row = (k, v, cls = '') => (v ? `<div class="fx-row ${cls}"><dt>${t(k)}</dt><dd>${v}</dd></div>` : '');
   const hours = vm.hours.map(h => `<span class="fx-h"><b>${esc(h.days)}</b> <span class="num">${h.spans.join(' · ')}</span></span>`).join('');
-  const dishes = vm.dishes.length ? `<ul class="fx-di">${vm.dishes.map(d => `<li><span>${esc(d.zh)}</span>${d.th ? `<span lang="th">${esc(d.th)}</span>` : ''}</li>`).join('')}</ul>` : '';
+  const dishes = vm.dishes.length ? `<ul class="fx-di">${vm.dishes.map(d => `<li><span>${esc(d[S.lang] || d.zh)}</span>${S.lang !== 'th' && d.th ? `<span lang="th">${esc(d.th)}</span>` : ''}</li>`).join('')}</ul>` : '';
   const queue = vm.q && vm.q !== 'noneed' && vm.q !== 'refuse' && vm.pick ? `${t('s_queue_fact')}${vm.bk === 'stopped' ? ' · ' + t('s_book_stopped') : ''}<small>${esc(vm.qs)}</small>` : (vm.bk === 'online' ? t('s_book_online') : '');
   const link = (u, label) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${label}${ic('out')}</a>`;
   const links = [vm.phone ? `<a href="tel:${esc(vm.phone.replace(/[^+0-9]/g, ''))}" class="num">${esc(vm.phone)}</a>` : '', vm.web ? link(vm.web, t('s_web')) : '', vm.fb ? link(vm.fb, 'Facebook') : ''].filter(Boolean).join('');

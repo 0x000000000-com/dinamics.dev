@@ -1,8 +1,8 @@
 /* Direction 3 · Bangkok at night. Every restaurant is one light; the orange ones always have a queue; one light stays on for you. */
-import { S, t, esc, num, go, district } from './core.js';
-import * as U from './ui.js';
-import { drawDots, frameAround, frameOf, tileMap } from './geo.js';
-import { FRAME } from './lights.js';
+import { S, t, esc, num, go, district, idx } from './core.js?v=94680bda59';
+import * as U from './ui.js?v=94680bda59';
+import { drawDots, frameAround, frameOf, tileMap, shown } from './geo.js?v=94680bda59';
+import { FRAME } from './lights.js?v=94680bda59';
 
 const DOT = 'rgba(255,233,196,.9)', ORANGE = '#FF7A1A', INK = '#F3EFE7';
 /* the street map at night: dark streets, warm lights, the place in orange */
@@ -87,10 +87,17 @@ export default {
     if (kc && vm.all && vm.all.length) drawDots(kc, vm.all.filter(c => c.la != null), { frame: frameOf(vm.all, 0.04), dot: DOT, size: 1.3, marks: vm.all.filter(c => c.pick && c.la != null).map(c => ({ la: c.la, lo: c.lo, color: ORANGE, r: c.open ? 5 : 3.5 })) });
     const nc = root.querySelector('[data-near]');
     if (nc && vm.la != null && vm.kIndex >= 0) {
-      district(vm.kIndex).then(rows => {
-        if (!nc.isConnected) return;
-        const f = frameAround(vm.la, vm.lo, vm.st ? Math.max(700, Math.min(2600, vm.st.m * 1.5)) : 900);
-        drawDots(nc, rows, { frame: f, dot: DOT, size: 1.2, alpha: 0.72, marks: [...(vm.st ? [{ la: vm.st.la, lo: vm.st.lo, color: INK, r: 7, ring: 2.5 }] : []), { la: vm.la, lo: vm.lo, color: ORANGE, r: 8 }, { la: vm.la, lo: vm.lo, color: ORANGE, r: 15, ring: 1.5 }] });
+      const f = frameAround(vm.la, vm.lo, vm.st ? Math.max(700, Math.min(2600, vm.st.m * 1.5)) : 900);
+      const draw = rows => { if (nc.isConnected) drawDots(nc, rows, { frame: f, dot: DOT, size: 1.2, alpha: 0.72, marks: [...(vm.st ? [{ la: vm.st.la, lo: vm.st.lo, color: INK, r: 7, ring: 2.5 }] : []), { la: vm.la, lo: vm.lo, color: ORANGE, r: 8 }, { la: vm.la, lo: vm.lo, color: ORANGE, r: 15, ring: 1.5 }] }); };
+      /* the place's own district first, then every other district the box shows (a place near a district edge would
+         otherwise sit on a black half) */
+      district(vm.kIndex).then(own => {
+        draw(own);
+        return idx().then(ix => {
+          const v = shown(f, nc.clientWidth, nc.clientHeight);
+          const more = ix.k.map((d, k) => (k !== vm.kIndex && d.bb && d.bb[0] <= v.la1 && d.bb[2] >= v.la0 && d.bb[1] <= v.lo1 && d.bb[3] >= v.lo0 ? k : -1)).filter(k => k >= 0);
+          return more.length ? Promise.all(more.map(k => district(k).catch(() => []))).then(lists => draw(own.concat(...lists))) : null;
+        });
       }).catch(() => {});
     }
     /* the lights stay underneath: where the street map cannot load, they are what the guest sees */

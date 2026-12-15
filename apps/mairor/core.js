@@ -1,12 +1,14 @@
 /* MaiRor web app: data, words, addresses and actions shared by every page.
    The look lives in a direction module (views + stylesheet); this file never writes markup for a page. */
-import { T, LANGS, LANG_NAME, LANG_SHORT, WEEK, MONTH } from './i18n.js';
-import { refCode, refFresh } from './rules.js';
+import { T, LANGS, LANG_NAME, LANG_SHORT, WEEK, MONTH } from './i18n.js?v=94680bda59';
+import { refCode, refFresh } from './rules.js?v=94680bda59';
 export { LANGS, LANG_NAME, LANG_SHORT };
 
 const here = new URL('.', import.meta.url);
 /* a release adds ?v=<version> to every file; whatever this file loads later carries the same */
 const V = new URL(import.meta.url).search;
+/* a pick's note in the page language: four-language data is { zh, en, ms, th }; a plain string is shown as it is */
+export const tx = x => (!x ? '' : typeof x === 'string' ? x : x[S.lang] || x.en || x.zh || '');
 /* A deep address (a place, an order) is not a file on the site: the site's "not found" page remembers it, sends the visitor
    here, and this puts the address back before anything else reads it. The part after # never leaves the browser. */
 try {
@@ -284,10 +286,10 @@ async function shopVM(id) {
   return {
     id, name: n.main, sub: n.sub, cat: p ? p.cat[S.lang] : ix.c[b.c][S.lang], k: kName(ix, b ? b.k : p.k), kIndex: b ? b.k : p.k,
     addr: b ? [b.ad, b.kw, b.pc].filter(Boolean).join(' ') : (p.ad || ''), st, la: b ? b.la : p.la, lo: b ? b.lo : p.lo,
-    hours: hoursText(p && p.hr && p.hr.length ? p.hr : ownHours || []), hoursSrc: p && p.hr && p.hr.length ? p.hs : ownHours ? t('own_hours_src') : '',
+    hours: hoursText(p && p.hr && p.hr.length ? p.hr : ownHours || []), hoursSrc: p && p.hr && p.hr.length ? tx(p.hs) : ownHours ? t('own_hours_src') : '',
     own: inf ? inf.own.photos.map(x => ({ url: api.dishUrl(x.id), day: bkk(x.at).day })) : [], pid: inf ? inf.pid : null, qn: (b && (b.th || b.n)) || (p && (p.th || p.en)) || n.main, dishes: p ? p.di : [], price: p ? p.pr : '', mi: p && MI[p.mi] ? t(MI[p.mi]) : '',
     h: b ? b.h : 0, hb: b ? b.hb : '', phone: (b && b.ph) || (p && p.ph) || '', web: b ? b.w : '', fb: (b && b.fb) || (p && p.fb) || '',
-    pick: p ? p.no : 0, q: p ? p.q : '', qs: p ? p.qs : '', bk: p ? p.bk : '', src: p ? p.src : '', chk: p ? p.chk : ix.built,
+    pick: p ? p.no : 0, q: p ? p.q : '', qs: p ? tx(p.qs) : '', bk: p ? p.bk : '', src: p ? tx(p.src) : '', chk: p ? p.chk : ix.built,
     open: o && o.status === 'on' ? o : null, paused: !!(o && o.status === 'paused'), geo: ix.geo,
   };
 }

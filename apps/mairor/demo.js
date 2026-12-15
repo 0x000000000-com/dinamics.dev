@@ -1,10 +1,10 @@
 /* Stand-in for the back end, used only where the real one cannot be reached (previews). Same answers, same rules file;
    orders live in this page's memory. A guest's order walks through the day by itself so the progress page can be seen;
    the queuer and admin pages start from a sample day (marked as a demonstration on screen). */
-import * as R from './rules.js';
-import * as P from './parse.js';
-import * as BW from './botwords.js';
-import { T } from './i18n.js';
+import * as R from './rules.js?v=94680bda59';
+import * as P from './parse.js?v=94680bda59';
+import * as BW from './botwords.js?v=94680bda59';
+import { T } from './i18n.js?v=94680bda59';
 
 const TICKET = n => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#d9d4c8"/><g transform="rotate(-4 200 150)"><rect x="92" y="38" width="216" height="224" rx="6" fill="#fdfcf8"/><text x="200" y="86" text-anchor="middle" font-family="monospace" font-size="15" fill="#444">QUEUE · คิว</text><text x="200" y="176" text-anchor="middle" font-family="monospace" font-weight="700" font-size="84" fill="#111">${n}</text><path d="M108 206h184" stroke="#999" stroke-dasharray="5 5"/><text x="200" y="236" text-anchor="middle" font-family="monospace" font-size="13" fill="#666">17:02</text></g><text x="12" y="288" font-family="sans-serif" font-size="11" fill="#5d574b">示意照片 · sample</text></svg>`);
 const pad = n => String(n).padStart(2, '0');

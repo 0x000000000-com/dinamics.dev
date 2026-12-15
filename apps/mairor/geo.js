@@ -13,6 +13,12 @@ export function frameOf(pts, pad = 0.06) {
   const a = (la1 - la0) * pad || 200, o = (lo1 - lo0) * pad || 200;
   return { la0: la0 - a, la1: la1 + a, lo0: lo0 - o, lo1: lo1 + o };
 }
+/* the part of the map a box of w x h really shows when a frame is fitted into it (the frame plus the side margins) */
+export function shown(f, w, h) {
+  if (!w || !h) return f;
+  const P = project(f, w, h), dLo = w / (COS * P.k), dLa = h / P.k, cLo = (f.lo0 + f.lo1) / 2, cLa = (f.la0 + f.la1) / 2;
+  return { la0: cLa - dLa / 2, la1: cLa + dLa / 2, lo0: cLo - dLo / 2, lo1: cLo + dLo / 2 };
+}
 /* fit a frame into a box without stretching; returns x(lo), y(la) */
 export function project(f, w, h) {
   const fw = (f.lo1 - f.lo0) * COS, fh = f.la1 - f.la0, k = Math.min(w / fw, h / fh);

@@ -1,0 +1,28 @@
+/* shared by every direction: reset, helpers, and the preview switch (design stage only) */
+*,*::before,*::after{box-sizing:border-box}
+/* a grid or flex child may always shrink: a long row of chips inside it scrolls instead of widening the page */
+:where(#app) *{min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+a,button,select,input{transition:background-color .15s cubic-bezier(.22,1,.36,1),border-color .15s cubic-bezier(.22,1,.36,1),color .15s cubic-bezier(.22,1,.36,1)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-48px;z-index:50;padding:8px 12px;background:#fff;color:#111;border-radius:6px}
+.skip:focus{top:8px}
+.num{font-variant-numeric:tabular-nums}
+.mny{white-space:nowrap}
+.ic{width:20px;height:20px;flex:none}
+.pv{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 24px);padding:4px;border-radius:999px;background:#111;color:#fff;font:500 12px/1 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:bottom .18s ease}
+.pv-k{padding:0 4px 0 12px;color:#bbb;white-space:nowrap}
+.pv-hub{display:inline-flex;align-items:center;min-height:36px;border:0;border-radius:999px;padding:0 12px;background:transparent;color:#bbb;font:inherit;white-space:nowrap;text-decoration:none}
+.pv-hub{color:#fff;text-decoration:underline;text-underline-offset:3px}
+#app{padding-bottom:var(--pvh,0px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.bf-demo{padding:8px 12px;border-radius:8px;border:1px dashed currentColor}

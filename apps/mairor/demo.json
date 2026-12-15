@@ -1,0 +1,12 @@
+{
+  "note": "Design-stage settings for six picks. Start-before minutes, eat times and daily numbers are placeholders until the field survey; names and ids are the real picks.",
+  "staff": "Somchai",
+  "shops": [
+    {"id": "f397105d13ba", "name": "Jeh O Chula", "status": "on", "start_before": 150, "slots": ["18:00", "19:30", "21:00", "23:00"], "days": "1234567", "daily_cap": 3, "slot_cap": 1, "max_party": 6, "all_present": 1, "lead_notify": 20, "ticket": "paper", "sellout": ""},
+    {"id": "5f5d0ebaadc3", "name": "Katsu Midori Sushi (CentralWorld)", "status": "on", "start_before": 270, "slots": ["12:00", "13:00", "18:00", "19:00"], "days": "1234567", "daily_cap": 2, "slot_cap": 1, "max_party": 6, "all_present": 1, "lead_notify": 30, "ticket": "machine", "sellout": ""},
+    {"id": "ff2511684687", "name": "Thipsamai Pad Thai", "status": "on", "start_before": 90, "slots": ["17:30", "18:30", "19:30", "20:30"], "days": "1234567", "daily_cap": 3, "slot_cap": 1, "max_party": 8, "all_present": 0, "lead_notify": 20, "ticket": "line", "sellout": ""},
+    {"id": "6d7031670504", "name": "Tuang by Chef Yip (Tuang Dim Sum)", "status": "on", "start_before": 120, "slots": ["08:30", "09:30", "10:30"], "days": "234567", "daily_cap": 2, "slot_cap": 1, "max_party": 6, "all_present": 0, "lead_notify": 20, "ticket": "paper", "sellout": ""},
+    {"id": "5e67e6c406aa", "name": "Lek Seafood Yaowarat", "status": "on", "start_before": 120, "slots": ["18:30", "19:30", "20:30"], "days": "1234567", "daily_cap": 2, "slot_cap": 1, "max_party": 8, "all_present": 0, "lead_notify": 20, "ticket": "name", "sellout": ""},
+    {"id": "e0ceb1441a3f", "name": "Yaowarat Toast Bread", "status": "on", "start_before": 100, "slots": ["19:00", "20:00", "21:00"], "days": "1234567", "daily_cap": 3, "slot_cap": 1, "max_party": 4, "all_present": 0, "lead_notify": 15, "ticket": "paper", "sellout": ""}
+  ]
+}

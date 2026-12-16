@@ -702,8 +702,6 @@ html.w3d .apf.n4 .apf-ph{width:290px;flex:none}
   .dk-ctl{justify-content:center}
   .dk-cov span{opacity:1}
 }
-/* the works' window: its tab strip keeps the four names whole (it scrolls where it is narrow, the picked one brought into view) */
-#works .wsh-tabs button{flex:none;max-width:none}
 #works .ws-card small{text-wrap:pretty}   /* the kinds are whole sentences here (2026-12-01): no last character alone on a line */
 /* the film stop while there is no film: one window, the four take turns; their names under it, the one playing lit */
 .dkf{display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -740,10 +738,10 @@ html.w3d .dkf-names li{font-size:20px}
 .wsh-stage{margin:0}
 .wsh-device{position:relative;padding-right:6%}
 .wsh-win{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(217,178,107,.3);background:#0B0D16;box-shadow:0 60px 120px -50px #000}
+/* the works' window: every tab keeps its name whole; where the strip is narrow it scrolls and the picked one is brought into view (2026-12-16: was on the four-sample pages only) */
 .wsh-tabs{display:flex;gap:2px;padding:8px 12px 0;background:#141728;overflow-x:auto;scrollbar-width:none}
 .wsh-tabs::-webkit-scrollbar{display:none}
-.wsh-tabs button{display:flex;align-items:center;gap:8px;min-width:0;max-width:220px;flex:0 1 auto;padding:8px 16px 12px;border:0;border-radius:10px 10px 0 0;background:transparent;color:#8A92A6;font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
-.wsh-tabs button span{overflow:hidden;text-overflow:ellipsis}
+.wsh-tabs button{display:flex;align-items:center;gap:8px;flex:none;padding:8px 16px 12px;border:0;border-radius:10px 10px 0 0;background:transparent;color:#8A92A6;font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
 .wsh-tabs button i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
 .wsh-tabs button.on{background:#0B0D16;color:var(--ink)}
 .wsh-tabs button:hover{color:var(--ink)}
@@ -768,11 +766,10 @@ a.chip:hover{border-color:var(--glow)}
 .wsh-cap .go:hover{border-color:var(--glow)}
 @media (max-width:899px){.wsb-main{grid-template-columns:minmax(0,1fr)}.ws-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.wsh-device{padding-right:10%}.wsh-cap{margin-top:56px;min-height:11.5em;justify-content:flex-start}}
 @media (max-width:599px){.ws-card{padding:8px 8px 12px;border-radius:14px}.ws-card b{margin:12px 4px 0;font-size:14px}.ws-card small{margin:4px 4px 0 20px;font-size:12px}
-  .wsh-phone{width:27%;bottom:-26px;border-width:4px;border-radius:15px}.wsh-cap{margin-top:44px}.wsh-tabs button{flex:none;max-width:none;padding:8px 12px 12px}}
+  .wsh-phone{width:27%;bottom:-26px;border-width:4px;border-radius:15px}.wsh-cap{margin-top:44px}.wsh-tabs button{padding:8px 12px 12px}}
 @media (prefers-reduced-motion:reduce){.wsh-prog,.ws-card .bar{display:none}.ws-card:hover{transform:none}}
 
-/* our five platforms: a badge on each card, and the caption keeps the status, the kind and the six features */
-.ws-cards.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* our platforms: a badge on each card, and the caption keeps the status, the kind and the six features */
 .ws-card .th{position:relative}
 .ws-card .bd{position:absolute;left:7px;top:7px;display:inline-flex;align-items:center;gap:8px;padding:4px 8px;border-radius:99px;background:rgba(6,7,12,.82);color:#F2EDE3;font:600 11px/1 var(--body);font-style:normal;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .ws-card .bd.on::before{content:"";width:6px;height:6px;border-radius:50%;background:#3FBF7F;box-shadow:0 0 6px #3FBF7F}
@@ -789,7 +786,7 @@ a.chip:hover{border-color:var(--glow)}
 .wsh-cap li::before,.wk-cap li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:2px;border:1.5px solid var(--gold)}
 .wk-cap .wk-i+.st{margin-top:2px}
 .wk-cap ul{gap:4px}.wk-cap li{font-size:14px}
-@media (max-width:899px){.ws-cards.n5{grid-template-columns:repeat(6,minmax(0,1fr))}.ws-cards.n5 .ws-card{grid-column:span 2}.ws-cards.n5 .ws-card:nth-child(n+4){grid-column:span 3}.wsh-cap{min-height:0}}
+@media (max-width:899px){.wsh-cap{min-height:0}}
 @media (max-width:599px){.ws-card .bd{left:5px;top:5px;padding:4px 8px;font-size:11px}}
 /* along the horizon the six features show only where the panel has the room: a computer screen at least 821 px high */
 @media (max-width:700px),(max-height:820px){.wk-cap ul{display:none}}
@@ -1077,7 +1074,7 @@ a.chip:hover{border-color:var(--glow)}
     <div class="prc-bar"><label for="cur" data-t="pr_cur">看价格用</label><select id="cur"><option value="USD">USD · US$</option><option value="MYR">MYR · RM</option><option value="SGD">SGD · S$</option><option value="THB">THB · ฿</option><option value="IDR">IDR · Rp</option><option value="PHP">PHP · ₱</option><option value="CNY">CNY · CN¥</option><option value="HKD">HKD · HK$</option><option value="JPY">JPY · JP¥</option><option value="KRW">KRW · ₩</option><option value="AUD">AUD · A$</option><option value="EUR">EUR · €</option><option value="GBP">GBP · £</option></select><p data-th="pr_fx">其他货币按 <span id="fxd">2026-11-20</span> 的汇率换算，付款以美元为准。</p></div>
     <div class="prc-grid"><article class="tier"><h3 data-t="pr_1n">普通版</h3><p class="pr-was" data-until="2027-03-14"><span data-t="pr_was">原价</span> <s><b class="amt" data-usd="1200">US$1,200</b></s></p><p class="pr"><span class="pr-now" data-until="2027-03-14"><span data-t="pr_now">现在只需</span> </span><b class="amt" data-usd="790">US$790</b></p><p class="days" data-t="pr_1w">大约 1 周</p><ul><li data-t="pr_1_1">一个自动化：整理单据、定时报表、表格之间搬资料……任选一种</li><li data-t="pr_1_2">接上两个系统：你的邮箱、文件夹或表格</li><li data-t="pr_1_3">照你定的时间自己跑，跑完发你一份结果</li><li data-t="pr_1_4">出了例外交给你看，写清楚是哪一张、为什么</li><li data-t="pr_1_5">中英两种语言</li></ul><p class="pr-src"><span data-t="pr_src">要源代码另付</span> <b class="amt" data-usd="800">US$800</b></p><a class="btn gold" href="mailto:contact@dinamics.dev?subject=Dinamics%20%C2%B7%20Automation" data-t="pr_req">说需求，出报价</a></article><article class="tier"><h3 data-t="pr_2n">高级版</h3><p class="pr-was" data-until="2027-03-14"><span data-t="pr_was">原价</span> <s><b class="amt" data-usd="3600">US$3,600</b></s></p><p class="pr"><span class="pr-now" data-until="2027-03-14"><span data-t="pr_now">现在只需</span> </span><b class="amt" data-usd="2290">US$2,290</b></p><p class="days" data-t="pr_2w">大约 3 周</p><ul><li data-t="pr_2_1">一整条流程，最多接 6 个系统：网店、库存、记账、物流、客户、团队群</li><li data-t="pr_2_2">系统没回应自己重试；办不了的交给人，补好以后接着跑</li><li data-t="pr_2_3">要花钱的那一步，超过你定的金额先等你批准</li><li data-t="pr_2_4">每一次都留记录：哪个字段搬到哪里，一查就知道</li><li data-t="pr_2_5">三种语言</li></ul><p class="pr-src"><span data-t="pr_src">要源代码另付</span> <b class="amt" data-usd="1800">US$1,800</b></p><a class="btn gold" href="mailto:contact@dinamics.dev?subject=Dinamics%20%C2%B7%20Automation" data-t="pr_req">说需求，出报价</a></article><article class="tier"><h3 data-t="pr_3n">夯版</h3><p class="pr-was" data-until="2027-03-14"><span data-t="pr_was">原价</span> <s><span data-t="pr_srcpre"></span><b class="amt" data-usd="8800">US$8,800</b><span data-t="pr_srcsuf"> 起</span></s></p><p class="pr"><span class="pr-now" data-until="2027-03-14"><span data-t="pr_now">现在只需</span> </span><span data-t="pr_pre"></span><b class="amt" data-usd="5490">US$5,490</b><span data-t="pr_suf"> 起</span></p><p class="days" data-t="pr_3w">按需求排期</p><ul><li data-t="pr_3_1">整家公司的自动化：各部门的流程一起做</li><li data-t="pr_3_2">一个总控台：几点跑了什么、成功没有、省了多少时间和钱，一眼看全</li><li data-t="pr_3_3">出事先说：能自己好的自己好，要人的只停那一项</li><li data-t="pr_3_4">员工能用人话加新的自动化</li><li data-t="pr_3_5">放在你自己的服务器上也行</li></ul><p class="pr-src"><span data-t="pr_src">要源代码另付</span> <span data-t="pr_srcpre"></span><b class="amt" data-usd="4400">US$4,400</b><span data-t="pr_srcsuf"> 起</span></p><a class="btn" href="mailto:contact@dinamics.dev?subject=Dinamics%20%C2%B7%20Automation" data-t="pr_req">说需求，出报价</a></article></div>
     <div class="prc-notes"><p class="yr"><span data-t="pr_y1">第二年起每年 </span><b class="amt" data-usd="600">US$600</b><span data-t="pr_y2">：服务器、监控，你接的系统改了接口时跟着改，加每月一次小改。</span></p><p data-t="pr_flow">标好价的配套，下单当场出报价单：先付定金 50% 开工，做完付尾款 50%，再交付上线。</p><p data-t="pr_ex">不含第三方费用：你接的软件自己的月费（如果它们收）、收款手续费、短信、广告投放。不含源代码；要源代码，另付原价的 50%（最少 US$800），每一档要付多少写在价格卡上。</p></div>
-    <script>/* 原价: hidden after its last day (Kuala Lumpur date) */(()=>{const d=new Date(Date.now()+288e5).toISOString().slice(0,10);document.querySelectorAll("[data-until]").forEach(e=>{if(d>e.dataset.until)e.remove()})})()</script>
+    <script>/* 原价: hidden after its last day (UTC+8 date) */(()=>{const d=new Date(Date.now()+288e5).toISOString().slice(0,10);document.querySelectorAll("[data-until]").forEach(e=>{if(d>e.dataset.until)e.remove()})})()</script>
   </div></div></section>
   <section class="sec how3" id="how"><div class="wrap how-stage">
     <div class="pane how-pane yh-nodrag">

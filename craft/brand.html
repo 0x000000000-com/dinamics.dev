@@ -718,8 +718,6 @@ html.w3d .apf.n4 .apf-ph{width:290px;flex:none}
   .dk-ctl{justify-content:center}
   .dk-cov span{opacity:1}
 }
-/* the works' window: its tab strip keeps the four names whole (it scrolls where it is narrow, the picked one brought into view) */
-#works .wsh-tabs button{flex:none;max-width:none}
 #works .ws-card small{text-wrap:pretty}   /* the kinds are whole sentences here (2026-12-01): no last character alone on a line */
 /* the film stop while there is no film: one window, the four take turns; their names under it, the one playing lit */
 .dkf{display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -756,10 +754,10 @@ html.w3d .dkf-names li{font-size:20px}
 .wsh-stage{margin:0}
 .wsh-device{position:relative;padding-right:6%}
 .wsh-win{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(217,178,107,.3);background:#0B0D16;box-shadow:0 60px 120px -50px #000}
+/* the works' window: every tab keeps its name whole; where the strip is narrow it scrolls and the picked one is brought into view (2026-12-16: was on the four-sample pages only) */
 .wsh-tabs{display:flex;gap:2px;padding:8px 12px 0;background:#141728;overflow-x:auto;scrollbar-width:none}
 .wsh-tabs::-webkit-scrollbar{display:none}
-.wsh-tabs button{display:flex;align-items:center;gap:8px;min-width:0;max-width:220px;flex:0 1 auto;padding:8px 16px 12px;border:0;border-radius:10px 10px 0 0;background:transparent;color:#8A92A6;font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
-.wsh-tabs button span{overflow:hidden;text-overflow:ellipsis}
+.wsh-tabs button{display:flex;align-items:center;gap:8px;flex:none;padding:8px 16px 12px;border:0;border-radius:10px 10px 0 0;background:transparent;color:#8A92A6;font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
 .wsh-tabs button i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
 .wsh-tabs button.on{background:#0B0D16;color:var(--ink)}
 .wsh-tabs button:hover{color:var(--ink)}
@@ -784,11 +782,10 @@ a.chip:hover{border-color:var(--glow)}
 .wsh-cap .go:hover{border-color:var(--glow)}
 @media (max-width:899px){.wsb-main{grid-template-columns:minmax(0,1fr)}.ws-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.wsh-device{padding-right:10%}.wsh-cap{margin-top:56px;min-height:11.5em;justify-content:flex-start}}
 @media (max-width:599px){.ws-card{padding:8px 8px 12px;border-radius:14px}.ws-card b{margin:12px 4px 0;font-size:14px}.ws-card small{margin:4px 4px 0 20px;font-size:12px}
-  .wsh-phone{width:27%;bottom:-26px;border-width:4px;border-radius:15px}.wsh-cap{margin-top:44px}.wsh-tabs button{flex:none;max-width:none;padding:8px 12px 12px}}
+  .wsh-phone{width:27%;bottom:-26px;border-width:4px;border-radius:15px}.wsh-cap{margin-top:44px}.wsh-tabs button{padding:8px 12px 12px}}
 @media (prefers-reduced-motion:reduce){.wsh-prog,.ws-card .bar{display:none}.ws-card:hover{transform:none}}
 
-/* our five platforms: a badge on each card, and the caption keeps the status, the kind and the six features */
-.ws-cards.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* our platforms: a badge on each card, and the caption keeps the status, the kind and the six features */
 .ws-card .th{position:relative}
 .ws-card .bd{position:absolute;left:7px;top:7px;display:inline-flex;align-items:center;gap:8px;padding:4px 8px;border-radius:99px;background:rgba(6,7,12,.82);color:#F2EDE3;font:600 11px/1 var(--body);font-style:normal;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .ws-card .bd.on::before{content:"";width:6px;height:6px;border-radius:50%;background:#3FBF7F;box-shadow:0 0 6px #3FBF7F}
@@ -805,7 +802,7 @@ a.chip:hover{border-color:var(--glow)}
 .wsh-cap li::before,.wk-cap li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:2px;border:1.5px solid var(--gold)}
 .wk-cap .wk-i+.st{margin-top:2px}
 .wk-cap ul{gap:4px}.wk-cap li{font-size:14px}
-@media (max-width:899px){.ws-cards.n5{grid-template-columns:repeat(6,minmax(0,1fr))}.ws-cards.n5 .ws-card{grid-column:span 2}.ws-cards.n5 .ws-card:nth-child(n+4){grid-column:span 3}.wsh-cap{min-height:0}}
+@media (max-width:899px){.wsh-cap{min-height:0}}
 @media (max-width:599px){.ws-card .bd{left:5px;top:5px;padding:4px 8px;font-size:11px}}
 /* along the horizon the six features show only where the panel has the room: a computer screen at least 821 px high */
 @media (max-width:700px),(max-height:820px){.wk-cap ul{display:none}}
@@ -1106,7 +1103,7 @@ a.chip:hover{border-color:var(--glow)}
     <div class="prc-bar"><label for="cur" data-t="pr_cur">看价格用</label><select id="cur"><option value="USD">USD · US$</option><option value="MYR">MYR · RM</option><option value="SGD">SGD · S$</option><option value="THB">THB · ฿</option><option value="IDR">IDR · Rp</option><option value="PHP">PHP · ₱</option><option value="CNY">CNY · CN¥</option><option value="HKD">HKD · HK$</option><option value="JPY">JPY · JP¥</option><option value="KRW">KRW · ₩</option><option value="AUD">AUD · A$</option><option value="EUR">EUR · €</option><option value="GBP">GBP · £</option></select><p data-th="pr_fx">其他货币按 <span id="fxd">2026-11-20</span> 的汇率换算，付款以美元为准。</p></div>
     <div class="prc-grid"><article class="tier"><h3 data-t="pr_1n">普通版</h3><p class="pr-was" data-until="2027-03-14"><span data-t="pr_was">原价</span> <s><b class="amt" data-usd="480">US$480</b></s></p><p class="pr"><span class="pr-now" data-until="2027-03-14"><span data-t="pr_now">现在只需</span> </span><b class="amt" data-usd="290">US$290</b></p><p class="days" data-t="pr_1w">大约 1 周</p><ul><li data-t="pr_1_1">一个 Logo：先出 3 个方向，你选一个</li><li data-t="pr_1_2">四种排法：横版、竖版、图标、只有字；黑白、反白、印章版</li><li data-t="pr_1_3">3 个颜色、两种字体，一页人话规范（能存 PDF）</li><li data-t="pr_1_4">12 个场景成品图：店招、纸袋、WhatsApp 头像、名片……</li><li data-t="pr_1_5">头像、网站图标、App 图标三套文件，加名片设计</li><li data-t="pr_1_6">这个 Logo 的设计故事；全部源文件和版权都给你</li></ul><a class="btn gold" href="mailto:contact@dinamics.dev?subject=Dinamics%20%C2%B7%20Brand%20and%20logo" data-t="pr_req">说需求，出报价</a></article><article class="tier"><h3 data-t="pr_2n">高级版</h3><p class="pr-was" data-until="2027-03-14"><span data-t="pr_was">原价</span> <s><b class="amt" data-usd="1680">US$1,680</b></s></p><p class="pr"><span class="pr-now" data-until="2027-03-14"><span data-t="pr_now">现在只需</span> </span><b class="amt" data-usd="1090">US$1,090</b></p><p class="days" data-t="pr_2w">大约 3 周</p><ul><li data-t="pr_2_1">普通版的全部</li><li data-t="pr_2_2">Logo 家族：主标、副标、图标、字母组合、产品线子标</li><li data-t="pr_2_3">在线规范：能搜、能存 PDF；颜色系统带对比度表和色盲检查</li><li data-t="pr_2_4">中英马泰四种语言的字体搭配，图形元素和 24 个图标</li><li data-t="pr_2_5">40 个应用：包装、门店、网店、社媒、文具、员工、物流</li><li data-t="pr_2_6">3 秒动态 Logo，社媒模板：打字就按规则排好</li></ul><a class="btn gold" href="mailto:contact@dinamics.dev?subject=Dinamics%20%C2%B7%20Brand%20and%20logo" data-t="pr_req">说需求，出报价</a></article><article class="tier"><h3 data-t="pr_3n">夯版</h3><p class="pr-was" data-until="2027-03-14"><span data-t="pr_was">原价</span> <s><span data-t="pr_srcpre"></span><b class="amt" data-usd="5800">US$5,800</b><span data-t="pr_srcsuf"> 起</span></s></p><p class="pr"><span class="pr-now" data-until="2027-03-14"><span data-t="pr_now">现在只需</span> </span><span data-t="pr_pre"></span><b class="amt" data-usd="3690">US$3,690</b><span data-t="pr_suf"> 起</span></p><p class="days" data-t="pr_3w">按需求排期</p><ul><li data-t="pr_3_1">高级版的全部</li><li data-t="pr_3_2">会动的 Logo 系统：跟时间、门店、数据变，怎么变都认得出</li><li data-t="pr_3_3">声音 Logo，动效规范和动画库</li><li data-t="pr_3_4">品牌中心：素材库、模板工厂、品牌检查、权限、用量看板</li><li data-t="pr_3_5">中文、拉丁字母、泰文三种文字的字标，同一套比例</li><li data-t="pr_3_6">商标申请文件，加公开商标库的相似度初查（不是法律意见）</li></ul><a class="btn" href="mailto:contact@dinamics.dev?subject=Dinamics%20%C2%B7%20Brand%20and%20logo" data-t="pr_req">说需求，出报价</a></article></div>
     <div class="prc-notes"><p class="yr"><span data-t="pr_y1">第二年起每年 </span><b class="amt" data-usd="480">US$480</b><span data-t="pr_y2">：夯版的品牌中心，包括服务器、备份、模板更新，加每月一次小改。普通版、高级版没有年费，文件全交给你。</span></p><p data-t="pr_flow">标好价的配套，下单当场出报价单：先付定金 50% 开工，做完付尾款 50%，再交付上线。</p><p data-t="pr_ex">不含第三方费用：印刷和制作（店招、包装、名片）、商标申请的官费和律师费、你自己另外买的付费字体或图片。全部源文件和版权都交给你，不另收钱。</p></div>
-    <script>/* 原价: hidden after its last day (Kuala Lumpur date) */(()=>{const d=new Date(Date.now()+288e5).toISOString().slice(0,10);document.querySelectorAll("[data-until]").forEach(e=>{if(d>e.dataset.until)e.remove()})})()</script>
+    <script>/* 原价: hidden after its last day (UTC+8 date) */(()=>{const d=new Date(Date.now()+288e5).toISOString().slice(0,10);document.querySelectorAll("[data-until]").forEach(e=>{if(d>e.dataset.until)e.remove()})})()</script>
   </div></div></section>
   <section class="sec how3" id="how"><div class="wrap how-stage">
     <div class="pane how-pane yh-nodrag">

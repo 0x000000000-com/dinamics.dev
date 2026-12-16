@@ -658,10 +658,10 @@ html.w3d .apf.n4 .apf-ph{width:290px;flex:none}
 .wsh-stage{margin:0}
 .wsh-device{position:relative;padding-right:6%}
 .wsh-win{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(217,178,107,.3);background:#0B0D16;box-shadow:0 60px 120px -50px #000}
+/* the works' window: every tab keeps its name whole; where the strip is narrow it scrolls and the picked one is brought into view (2026-12-16: was on the four-sample pages only) */
 .wsh-tabs{display:flex;gap:2px;padding:8px 12px 0;background:#141728;overflow-x:auto;scrollbar-width:none}
 .wsh-tabs::-webkit-scrollbar{display:none}
-.wsh-tabs button{display:flex;align-items:center;gap:8px;min-width:0;max-width:220px;flex:0 1 auto;padding:8px 16px 12px;border:0;border-radius:10px 10px 0 0;background:transparent;color:#8A92A6;font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
-.wsh-tabs button span{overflow:hidden;text-overflow:ellipsis}
+.wsh-tabs button{display:flex;align-items:center;gap:8px;flex:none;padding:8px 16px 12px;border:0;border-radius:10px 10px 0 0;background:transparent;color:#8A92A6;font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer}
 .wsh-tabs button i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
 .wsh-tabs button.on{background:#0B0D16;color:var(--ink)}
 .wsh-tabs button:hover{color:var(--ink)}
@@ -686,11 +686,10 @@ a.chip:hover{border-color:var(--glow)}
 .wsh-cap .go:hover{border-color:var(--glow)}
 @media (max-width:899px){.wsb-main{grid-template-columns:minmax(0,1fr)}.ws-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.wsh-device{padding-right:10%}.wsh-cap{margin-top:56px;min-height:11.5em;justify-content:flex-start}}
 @media (max-width:599px){.ws-card{padding:8px 8px 12px;border-radius:14px}.ws-card b{margin:12px 4px 0;font-size:14px}.ws-card small{margin:4px 4px 0 20px;font-size:12px}
-  .wsh-phone{width:27%;bottom:-26px;border-width:4px;border-radius:15px}.wsh-cap{margin-top:44px}.wsh-tabs button{flex:none;max-width:none;padding:8px 12px 12px}}
+  .wsh-phone{width:27%;bottom:-26px;border-width:4px;border-radius:15px}.wsh-cap{margin-top:44px}.wsh-tabs button{padding:8px 12px 12px}}
 @media (prefers-reduced-motion:reduce){.wsh-prog,.ws-card .bar{display:none}.ws-card:hover{transform:none}}
 
-/* our five platforms: a badge on each card, and the caption keeps the status, the kind and the six features */
-.ws-cards.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* our platforms: a badge on each card, and the caption keeps the status, the kind and the six features */
 .ws-card .th{position:relative}
 .ws-card .bd{position:absolute;left:7px;top:7px;display:inline-flex;align-items:center;gap:8px;padding:4px 8px;border-radius:99px;background:rgba(6,7,12,.82);color:#F2EDE3;font:600 11px/1 var(--body);font-style:normal;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .ws-card .bd.on::before{content:"";width:6px;height:6px;border-radius:50%;background:#3FBF7F;box-shadow:0 0 6px #3FBF7F}
@@ -707,7 +706,7 @@ a.chip:hover{border-color:var(--glow)}
 .wsh-cap li::before,.wk-cap li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:2px;border:1.5px solid var(--gold)}
 .wk-cap .wk-i+.st{margin-top:2px}
 .wk-cap ul{gap:4px}.wk-cap li{font-size:14px}
-@media (max-width:899px){.ws-cards.n5{grid-template-columns:repeat(6,minmax(0,1fr))}.ws-cards.n5 .ws-card{grid-column:span 2}.ws-cards.n5 .ws-card:nth-child(n+4){grid-column:span 3}.wsh-cap{min-height:0}}
+@media (max-width:899px){.wsh-cap{min-height:0}}
 @media (max-width:599px){.ws-card .bd{left:5px;top:5px;padding:4px 8px;font-size:11px}}
 /* along the horizon the six features show only where the panel has the room: a computer screen at least 821 px high */
 @media (max-width:700px),(max-height:820px){.wk-cap ul{display:none}}
@@ -989,7 +988,7 @@ a.chip:hover{border-color:var(--glow)}
     <div class="prc-bar"><label for="cur" data-t="pr_cur">看价格用</label><select id="cur"><option value="USD">USD · US$</option><option value="MYR">MYR · RM</option><option value="SGD">SGD · S$</option><option value="THB">THB · ฿</option><option value="IDR">IDR · Rp</option><option value="PHP">PHP · ₱</option><option value="CNY">CNY · CN¥</option><option value="HKD">HKD · HK$</option><option value="JPY">JPY · JP¥</option><option value="KRW">KRW · ₩</option><option value="AUD">AUD · A$</option><option value="EUR">EUR · €</option><option value="GBP">GBP · £</option></select><p data-th="pr_fx">其他货币按 <span id="fxd">2026-11-20</span> 的汇率换算，付款以美元为准。</p></div>
     <div class="prc-grid"><article class="tier"><h3 data-t="pr_1n">入门机器人</h3><p class="pr-was" data-until="2027-03-14"><span data-t="pr_was">原价</span> <s><b class="amt" data-usd="900">US$900</b></s></p><p class="pr"><span class="pr-now" data-until="2027-03-14"><span data-t="pr_now">现在只需</span> </span><b class="amt" data-usd="590">US$590</b></p><p class="days" data-t="pr_1w">大约 3 天</p><ul><li data-t="pr_1_1">WhatsApp、LINE、Telegram 任选一个</li><li data-t="pr_1_2">一件主要的事：点餐、预约、答问题……任选一种</li><li data-t="pr_1_3">常见问题都答得上，答不上的交给店员</li><li data-t="pr_1_4">中英两种语言</li><li data-t="pr_1_5">第一年服务器包含</li></ul><p class="pr-src"><span data-t="pr_src">要源代码另付</span> <b class="amt" data-usd="800">US$800</b></p><a class="btn gold" href="mailto:contact@dinamics.dev?subject=Dinamics%20%C2%B7%20Chatbots" data-t="pr_req">说需求，出报价</a></article><article class="tier"><h3 data-t="pr_2n">标准机器人</h3><p class="pr-was" data-until="2027-03-14"><span data-t="pr_was">原价</span> <s><b class="amt" data-usd="2400">US$2,400</b></s></p><p class="pr"><span class="pr-now" data-until="2027-03-14"><span data-t="pr_now">现在只需</span> </span><b class="amt" data-usd="1490">US$1,490</b></p><p class="days" data-t="pr_2w">大约 2 周</p><ul><li data-t="pr_2_1">两个聊天软件，同一个后台</li><li data-t="pr_2_2">点餐或预约，在聊天里付款</li><li data-t="pr_2_3">店家那一面：订单、对话、今天的数字</li><li data-t="pr_2_4">提醒和群发</li><li data-t="pr_2_5">三种语言</li></ul><p class="pr-src"><span data-t="pr_src">要源代码另付</span> <b class="amt" data-usd="1200">US$1,200</b></p><a class="btn gold" href="mailto:contact@dinamics.dev?subject=Dinamics%20%C2%B7%20Chatbots" data-t="pr_req">说需求，出报价</a></article><article class="tier"><h3 data-t="pr_3n">定制机器人</h3><p class="pr-was" data-until="2027-03-14"><span data-t="pr_was">原价</span> <s><span data-t="pr_srcpre"></span><b class="amt" data-usd="6000">US$6,000</b><span data-t="pr_srcsuf"> 起</span></s></p><p class="pr"><span class="pr-now" data-until="2027-03-14"><span data-t="pr_now">现在只需</span> </span><span data-t="pr_pre"></span><b class="amt" data-usd="3790">US$3,790</b><span data-t="pr_suf"> 起</span></p><p class="days" data-t="pr_3w">按需求排期</p><ul><li data-t="pr_3_1">三个聊天软件加频道</li><li data-t="pr_3_2">接上你现有的收银、预约或会员系统</li><li data-t="pr_3_3">多家店、多种语言</li><li data-t="pr_3_4">第一年服务器包含</li></ul><p class="pr-src"><span data-t="pr_src">要源代码另付</span> <span data-t="pr_srcpre"></span><b class="amt" data-usd="3000">US$3,000</b><span data-t="pr_srcsuf"> 起</span></p><a class="btn" href="mailto:contact@dinamics.dev?subject=Dinamics%20%C2%B7%20Chatbots" data-t="pr_req">说需求，出报价</a></article></div>
     <div class="prc-notes"><p class="yr"><span data-t="pr_y1">第二年起每年 </span><b class="amt" data-usd="600">US$600</b><span data-t="pr_y2">：服务器、聊天软件改规则时跟着改、每月一次小改。</span></p><p data-t="pr_flow">标好价的配套，下单当场出报价单：先付定金 50% 开工，做完付尾款 50%，再交付上线。</p><p data-t="pr_ex">不含第三方费用：WhatsApp 和 LINE 的官方消息费（直接付给平台）、收款手续费、短信、广告投放。不含源代码；要源代码，另付原价的 50%（最少 US$800），每一档要付多少写在价格卡上。</p></div>
-    <script>/* 原价: hidden after its last day (Kuala Lumpur date) */(()=>{const d=new Date(Date.now()+288e5).toISOString().slice(0,10);document.querySelectorAll("[data-until]").forEach(e=>{if(d>e.dataset.until)e.remove()})})()</script>
+    <script>/* 原价: hidden after its last day (UTC+8 date) */(()=>{const d=new Date(Date.now()+288e5).toISOString().slice(0,10);document.querySelectorAll("[data-until]").forEach(e=>{if(d>e.dataset.until)e.remove()})})()</script>
   </div></div></section>
   <section class="sec how3" id="how"><div class="wrap how-stage">
     <div class="pane how-pane yh-nodrag">

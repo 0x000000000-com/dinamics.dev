@@ -225,7 +225,7 @@ DN.on(async l=>{L=l;T=S[l];$('maBot').textContent=T.bot;$('maBotS').textContent=
   <p class="prc-ex prc-rev" data-t="pr_rev">改稿：上线前包含 2 轮修改，一轮就是把要改的地方一次列好发给我们；第 3 轮起，每轮收项目价的 5%，最少 US$80。改字、换图、调颜色、调位置算修改；加页面、加功能不算修改，另外报价。上线后的小改（1 小时内改完）用年费里的次数，超出的每次按一轮收费。</p>
   <a class="prc-cta" href="mailto:contact@dinamics.dev" data-t="pr_cta">跟我们说你要做什么</a>
   <script type="application/json" id="fx">{"date":"2026-11-20","rates":{"MYR":4.1125,"SGD":1.2884,"THB":33.905,"IDR":18263,"PHP":63.777,"CNY":6.6777,"HKD":7.8389,"JPY":158.64,"KRW":1339.44,"AUD":1.5002,"EUR":0.90992,"GBP":0.76192}}</script>
-  <script>/* 原价: hidden after its last day (Kuala Lumpur date) */(()=>{const d=new Date(Date.now()+288e5).toISOString().slice(0,10);document.querySelectorAll("[data-until]").forEach(e=>{if(d>e.dataset.until)e.remove()})})()</script>
+  <script>/* 原价: hidden after its last day (UTC+8 date) */(()=>{const d=new Date(Date.now()+288e5).toISOString().slice(0,10);document.querySelectorAll("[data-until]").forEach(e=>{if(d>e.dataset.until)e.remove()})})()</script>
   <script>/* an agent's shared link (?a=MY1001): remember the code for the order page */try{const a=new URLSearchParams(location.search).get('a');if(/^[A-Z]{1,2}\d{4,6}$/i.test(a||''))localStorage.setItem('dn-ref',JSON.stringify({a:a.toUpperCase(),t:Date.now()}))}catch(e){}</script>
 </div></section>
 

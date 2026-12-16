@@ -178,6 +178,8 @@ export const W = {
   n_dish: ['也欢迎传 1–2 张菜的照片，审核通过送你一张九折券。', 'You are also welcome to send 1–2 photos of your dishes. Once approved, you get a 10% voucher.',
     'Anda juga boleh hantar 1–2 foto hidangan. Selepas diluluskan, anda dapat baucar 10%.', 'ส่งรูปอาหาร 1–2 รูปได้ด้วยนะ ผ่านการตรวจแล้วรับคูปองส่วนลด 10%'],
   b_dish: ['传菜照', 'Send dish photos', 'Hantar foto hidangan', 'ส่งรูปอาหาร'],
+  /* 2026-12-16: one place suggested after the rating; never says why */
+  n_rec: ['下次想吃别的，也可以看看这家：', 'Next time, you might also like this one:', 'Lain kali, mungkin anda suka yang ini juga:', 'ครั้งหน้าลองร้านนี้ดูไหม'],
   n_dish_ok: ['谢谢你的菜照，已经放上店页了。送你一张九折券 {c}，{d} 前用一次。', 'Thank you for the dish photo. It is now on the restaurant page. Here is a 10% voucher, {c}, valid once until {d}.',
     'Terima kasih atas foto hidangan. Ia kini di halaman restoran. Ini baucar 10%, {c}, sah sekali hingga {d}.', 'ขอบคุณสำหรับรูปอาหาร ขึ้นหน้าร้านแล้ว มอบคูปองส่วนลด 10% {c} ใช้ได้ 1 ครั้งถึง {d}'],
   rated: ['谢谢，记下了。', 'Thank you. Noted.', 'Terima kasih. Direkodkan.', 'ขอบคุณ บันทึกแล้ว'],

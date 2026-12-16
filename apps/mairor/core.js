@@ -1,7 +1,8 @@
 /* MaiRor web app: data, words, addresses and actions shared by every page.
    The look lives in a direction module (views + stylesheet); this file never writes markup for a page. */
-import { T, LANGS, LANG_NAME, LANG_SHORT, WEEK, MONTH } from './i18n.js?v=94680bda59';
-import { refCode, refFresh } from './rules.js?v=94680bda59';
+import { T, LANGS, LANG_NAME, LANG_SHORT, WEEK, MONTH } from './i18n.js?v=223e5278d5';
+import { refCode, refFresh } from './rules.js?v=223e5278d5';
+import * as RC from './rec.js?v=223e5278d5';
 export { LANGS, LANG_NAME, LANG_SHORT };
 
 const here = new URL('.', import.meta.url);
@@ -77,6 +78,10 @@ export const S = {
   order: { ask: false, busy: false, err: '', manual: '', copied: false },
   /* 3g: Google's photos and hours for the shop on screen (kept only while this page is open), and the dish photo page */
   dish: { code: null, agree: false, busy: false, err: '', sent: 0 },
+  /* 2026-12-16 R2: the three questions (a draft until "done"), and the spot suggestions are worked out for. The spot lives only
+     while this page is open: it is never stored nor sent. lastK = the district last looked at on the find page */
+  taste: { open: false, step: 0, eat: [], budget: null, avoid: [] },
+  rloc: null, rlocOpen: false, rlocMsg: '', lastK: null,
   langOpen: false,
 };
 
@@ -92,6 +97,7 @@ export const num = n => Number(n).toLocaleString('en-US');
 export const thb = n => `<span class="mny"><span class="thb">฿</span><span class="num">${num(n)}</span></span>`;
 export const thbText = n => '฿' + num(n);
 export function dist(m) {
+  m = Math.round(m);                                   /* a distance worked out on the page has decimals; data ones are whole */
   const km = (m / 1000).toFixed(1);
   if (S.lang === 'zh') return m < 1000 ? `${m} 米` : `${km} 公里`;
   if (S.lang === 'th') return m < 1000 ? `${m} ม.` : `${km} กม.`;
@@ -159,7 +165,7 @@ export const picks = () => once('picks', async () => {
   const rows = (await file('picks.json')).rows;
   return { rows, by: new Map(rows.map(r => [r.id, r])) };
 });
-const rowObj = (r, k) => ({ id: r[0], name: r[1], c: r[2], la: r[3], lo: r[4], g: r[5], h: r[6], s: r[7], m: r[8], p: r[9], k });
+const rowObj = (r, k) => ({ id: r[0], name: r[1], c: r[2], la: r[3], lo: r[4], g: r[5], h: r[6], s: r[7], m: r[8], p: r[9], chain: r[10] || 0, k });
 export const district = k => once('a:' + k, async () => (await file(`a/${k}.json`)).rows.map(r => rowObj(r, k)));
 export const halal = () => once('halal', async () => {
   const h = await file('halal.json');
@@ -208,8 +214,66 @@ export const api = {
   dishState: (code, h) => call('GET', `/api/orders/${code}/dish`, null, null, h),
   dishSend: (code, a, blob) => call('POST', `/api/orders/${code}/dish?consent=1`, blob, a.key, a.h),
   dishUrl: id => (CFG.demo ? demoApi.dishPhoto(id) : `${CFG.api}/api/dp/${id}`),
+  /* R2: the queuers' approved photos of a place (front, queue, menu) */
+  spUrl: id => (CFG.demo ? demoApi.shopPhoto(id) : `${CFG.api}/api/sp/${id}`),
+  /* 2026-12-16 recommendations: our own lift from ratings and, once it is open, "booked A also booked B" (weights only) */
+  rec: () => once('rec', () => call('GET', '/api/rec')),
 };
 const shopsSafe = () => api.shops().catch(() => new Map());
+
+/* ---------- recommendations (2026-12-16): what this phone keeps; the ranking is rec.js, the same file the bots use ----------
+   mr.aid  an anonymous id (only seeds a steady daily order; it is never sent)
+   mr.taste the three answers; mr.seen the places looked at; mr.bk the places booked from this phone.
+   Booking sends only rec.prefOut(): what to eat, budget, and the "not eaten" answers that cannot tell religion or health. */
+const readJ = (k, d) => { try { const v = JSON.parse(store.get(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+export function phoneId() {
+  let a = store.get('mr.aid');
+  if (!/^[0-9a-f]{16}$/.test(a || '')) { a = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('mr.aid', a); }
+  return a;
+}
+export const tasteGet = () => RC.tasteIn(readJ('mr.taste', {}));
+export function tasteSet(x) { const v = RC.tasteIn({ ...x, at: now() }); store.set('mr.taste', JSON.stringify(v)); return v; }
+const seenGet = () => readJ('mr.seen', []);
+const bookedGet = () => readJ('mr.bk', []);
+function noteSeen(it) { if (it && it.id) store.set('mr.seen', JSON.stringify(RC.seenAdd(seenGet(), it, now()))); }
+function noteBooked(id) { store.set('mr.bk', JSON.stringify([[id, now()], ...bookedGet().filter(b => Array.isArray(b) && b[0] !== id)].slice(0, 30))); }
+export const prefNow = () => RC.prefOut(tasteGet(), seenGet(), now());
+/* districts whose box comes within r metres of a spot (data ints), nearest first */
+function nearDistricts(ix, loc, r) {
+  const out = [];
+  ix.k.forEach((d, i) => {
+    const [a, b, c, e] = d.bb, la = Math.max(a, Math.min(c, loc.la)), lo = Math.max(b, Math.min(e, loc.lo));
+    const m = RC.metres(loc, { la, lo });
+    if (m <= r) out.push([m, RC.metres(loc, { la: d.c[0], lo: d.c[1] }), i]);
+  });
+  return out.sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]);
+}
+/* suggestions for this phone: A = places we queue for (bookable first), B = ordinary places with no queue, near loc
+   (data ints: the map's centre, a chosen station or the phone's position) or, without one, near the district looked at most */
+export async function recFor(loc, o = {}) {
+  const t = now();
+  const [ix, pk, shops, pub] = await Promise.all([idx(), picks(), shopsSafe(), api.rec().catch(() => ({ boost: {}, pairs: {}, pairs_on: false }))]);
+  const seen = seenGet(), boost = id => (pub.boost || {})[id] || 0;
+  const prof = RC.profile({ taste: tasteGet(), seen, booked: bookedGet() }, t);
+  const items = pk.rows.map(p => RC.fromPick(p, shops.get(p.id), boost(p.id))).filter(Boolean);
+  const src = new Map();                                /* id -> the list row a card is drawn from (not for picks) */
+  for (const [id, sh] of shops) {
+    if (sh.status !== 'on' || pk.by.has(id)) continue;
+    const d = await detail(id).catch(() => null);
+    const it = d && d.base ? RC.fromDetail(id, d.base, ix, sh, boost(id)) : null;
+    if (it) { items.push(it); const b = d.base; src.set(id, { id, name: nameOf(d).main, c: b.c, la: b.la, lo: b.lo, g: b.g, h: b.h, hb: b.hb, s: b.s, m: b.m, p: 0, k: b.k }); }
+  }
+  const area = RC.seenArea(seen, t);
+  const ks = loc ? nearDistricts(ix, loc, o.radius || 2500).slice(0, 4) : area >= 0 ? [area] : [];
+  for (const k of ks) for (const r of await district(k).catch(() => [])) {
+    if (r.p) continue;                                  /* a pick is already in, with its own facts */
+    const it = RC.fromRow(r, ix, shops.get(r.id), boost(r.id));
+    if (it) { items.push(it); src.set(r.id, r); }
+  }
+  const opt = { now: t, seed: `${phoneId()}|${bkk(t).day}`, pairs: pub.pairs_on ? pub.pairs : null };
+  const where = loc || (area >= 0 ? { la: ix.k[area].c[0], lo: ix.k[area].c[1] } : null);
+  return { A: RC.rank(items, prof, where, { ...opt, kind: 'A', n: o.n || 8 }), B: RC.rank(items, prof, where, { ...opt, kind: 'B', n: o.n || 8 }), districts: ks, area, where, src };
+}
 
 /* ---------- one shape for a place, whatever file it came from ---------- */
 function nameOf(o) {
@@ -217,7 +281,8 @@ function nameOf(o) {
   if (o.pick) {
     const p = o.pick;
     const main = L === 'zh' ? (p.zh || p.en) : L === 'th' ? (p.th || p.en) : p.en;
-    return { main, sub: L === 'th' ? p.en : (p.th || '') };
+    const sub = L === 'th' ? p.en : (p.th || '');
+    return { main, sub: sub && sub !== main ? sub : '' };
   }
   const b = o.base;
   const main = L === 'zh' ? (b.zh || b.lt || b.n) : L === 'th' ? (b.th || b.n) : (b.lt || b.n);
@@ -254,10 +319,47 @@ async function homeVM() {
   const open = cards.filter(c => c.open);
   const queue = cards.filter(c => !c.open && c.q === 'cand' && c.la != null).slice(0, 8);
   const any = [...shops.values()].find(s => s.price) || {};
-  return { n: ix.n, open, queue, picks: pk.rows, night: any.night_price || 300, prices: { A: 990, B: 1390, C: 2990 }, shops };
+  const taste = tasteGet(), ask = !taste.at || S.taste.open;
+  const rec = ask ? null : await recHome(ix, pk, shops).catch(() => null);
+  return { n: ix.n, open, queue, picks: pk.rows, night: any.night_price || 300, prices: { A: 990, B: 1390, C: 2990 }, shops,
+    ask: ask ? askVM(ix) : null, rec, lv: rec ? rec.lv : new Map() };
+}
+/* the three questions, one at a time (S.taste is the draft until "done") */
+function askVM(ix) {
+  const T = S.taste;
+  return { step: T.step, eat: T.eat, budget: T.budget, avoid: T.avoid, first: !tasteGet().at,
+    groups: RC.EAT.map((id, i) => ({ id, name: ix.g[i] ? ix.g[i][S.lang] || ix.g[i].en : id })), avoids: RC.AVOID, budgets: RC.BUDGETS };
+}
+/* where suggestions are for: the spot chosen on this page (me / a district / a station), else the district last looked at on
+   the find page, else (inside recFor) the district looked at most lately, else all of Bangkok */
+function spotOf(ix) {
+  const L = S.rloc;
+  if (L) return L;
+  const k = S.lastK;
+  if (k != null && ix.k[k]) return { la: ix.k[k].c[0], lo: ix.k[k].c[1], kind: 'k', i: k, label: kName(ix, k) };
+  return null;
+}
+const spotLabel = (ix, L) => (!L ? '' : L.kind === 'me' ? t('rec_me_lbl') : L.kind === 'st' ? (ix.s[L.i] ? (S.lang === 'th' ? ix.s[L.i].th : ix.s[L.i].en) : '') : kName(ix, L.i));
+async function recHome(ix, pk, shops) {
+  const spot = spotOf(ix);
+  const r = await recFor(spot ? { la: spot.la, lo: spot.lo } : null, { n: 9 });
+  const cardOf = x => (x.it.pick ? card(ix, shops, { id: x.id }, pk.by.get(x.id)) : r.src.has(x.id) ? card(ix, shops, r.src.get(x.id)) : null);
+  const far = x => (spot && x.it.la != null ? RC.metres(spot, x.it) : null);
+  const list = rows => rows.map(x => { const c = cardOf(x); return c ? { ...c, level: x.level, kind: x.it.kind, far: far(x) } : null; }).filter(Boolean);
+  const A = list(r.A), B = list(r.B);
+  /* the lights behind the marks: the districts the suggestions were looked for in */
+  const base = [];
+  for (const k of r.districts) base.push(...(await district(k).catch(() => [])));
+  const lv = new Map([...A, ...B].map(c => [c.id, c.level]));
+  const label = spot ? spotLabel(ix, spot) : r.area >= 0 ? kName(ix, r.area) : '';
+  return { A, B, lv, base, spot: r.where ? { la: r.where.la, lo: r.where.lo, mine: !!spot } : null, label, kind: spot ? spot.kind : r.area >= 0 ? 'seen' : 'all',
+    open: S.rlocOpen, msg: S.rlocMsg, k: spot && spot.kind === 'k' ? spot.i : spot ? -1 : r.area, st: spot && spot.kind === 'st' ? spot.i : -1,
+    districts: ix.k.map((d, i) => ({ i, name: d[S.lang] || d.en })).sort((a, b) => a.name.localeCompare(b.name, S.lang === 'zh' ? 'zh-Hans' : S.lang)),
+    stations: ix.sys.map((sy, si) => ({ id: sy.id, name: sy[S.lang] || sy.en, list: ix.s.map((st, i) => ({ i, name: S.lang === 'th' ? st.th : st.en, sys: st.sys })).filter(x => x.sys === si).sort((a, b) => a.name.localeCompare(b.name)) })).filter(g => g.list.length) };
 }
 async function findVM(r) {
   const [ix, pk, shops] = await Promise.all([idx(), picks(), shopsSafe()]);
+  if (r.k != null) S.lastK = r.k;
   const F = S.find, q = F.q.trim().toLowerCase();
   const hit = c => !q || (c.name + ' ' + c.sub).toLowerCase().includes(q);
   const base = { tab: r.tab, k: r.k, ix, n: ix.n, districts: ix.k.map((d, i) => ({ i, name: d[S.lang] || d.en, n: d.n.reduce((a, b) => a + b, 0), y: d.y })), groups: ix.g.map((g, i) => ({ i, name: g[S.lang] })) };
@@ -287,10 +389,14 @@ async function shopVM(id) {
     id, name: n.main, sub: n.sub, cat: p ? p.cat[S.lang] : ix.c[b.c][S.lang], k: kName(ix, b ? b.k : p.k), kIndex: b ? b.k : p.k,
     addr: b ? [b.ad, b.kw, b.pc].filter(Boolean).join(' ') : (p.ad || ''), st, la: b ? b.la : p.la, lo: b ? b.lo : p.lo,
     hours: hoursText(p && p.hr && p.hr.length ? p.hr : ownHours || []), hoursSrc: p && p.hr && p.hr.length ? tx(p.hs) : ownHours ? t('own_hours_src') : '',
-    own: inf ? inf.own.photos.map(x => ({ url: api.dishUrl(x.id), day: bkk(x.at).day })) : [], pid: inf ? inf.pid : null, qn: (b && (b.th || b.n)) || (p && (p.th || p.en)) || n.main, dishes: p ? p.di : [], price: p ? p.pr : '', mi: p && MI[p.mi] ? t(MI[p.mi]) : '',
+    own: inf ? inf.own.photos.map(x => ({ url: api.dishUrl(x.id), day: bkk(x.at).day })) : [],
+    place: inf && Array.isArray(inf.own.place) ? inf.own.place.map(x => ({ url: api.spUrl(x.id), kind: x.kind, day: bkk(x.at).day })) : [], pid: inf ? inf.pid : null, qn: (b && (b.th || b.n)) || (p && (p.th || p.en)) || n.main, dishes: p ? p.di : [], price: p ? p.pr : '', mi: p && MI[p.mi] ? t(MI[p.mi]) : '',
     h: b ? b.h : 0, hb: b ? b.hb : '', phone: (b && b.ph) || (p && p.ph) || '', web: b ? b.w : '', fb: (b && b.fb) || (p && p.fb) || '',
     pick: p ? p.no : 0, q: p ? p.q : '', qs: p ? tx(p.qs) : '', bk: p ? p.bk : '', src: p ? tx(p.src) : '', chk: p ? p.chk : ix.built,
     open: o && o.status === 'on' ? o : null, paused: !!(o && o.status === 'paused'), geo: ix.geo,
+    /* what the phone notes when this page is opened (recommendations) */
+    rec: { id, g: p && Number.isInteger(p.g) ? p.g : b && ix.c[b.c] ? ix.c[b.c].g : -1,
+      c: p ? 'p:' + ((p.cat && p.cat.en) || '') : b && ix.c[b.c] ? ix.c[b.c].id : '', k: b ? b.k : p.k },
   };
 }
 async function bookVM(id) {
@@ -345,7 +451,7 @@ async function dishVM(code) {
 }
 
 /* ---------- drawing ---------- */
-let D = null, root = null, lastOrder = '', bookAt = '';
+let D = null, root = null, lastOrder = '', bookAt = '', lastVM = null;
 export const ctx = () => ({ S, CFG, t, esc, thb, thbText, num, dist, dayParts, dayLong, href, go, LANGS, LANG_NAME, LANG_SHORT });
 async function loadDir(id) {
   const mod = (await import(`./${id}.js${V}`)).default;
@@ -385,6 +491,7 @@ async function draw() {
     vm = r.name === 'find' ? await findVM(r) : r.name === 'shop' ? await shopVM(r.id) : r.name === 'book' ? await bookVM(r.id) : r.name === 'order' ? await orderVM(r.code) : r.name === 'dish' ? await dishVM(r.code) : await homeVM();
   } catch (e) { vm = { failed: true, code: e.code || 'net' }; }
   if (my !== seq) return;
+  lastVM = vm;
   if (D.before) D.before(r, root);
   root.innerHTML = vm.failed ? D.views.fail(vm) : D.views[r.name](vm);
   root.dataset.page = r.name;
@@ -428,6 +535,8 @@ async function route(scroll) {
   if (S.route.name === 'order') takeKey();
   if (S.route.name === 'dish') takeDish();
   await draw();
+  /* a place opened (not a redraw of the same page): the phone notes it for its own suggestions */
+  if (S.route.name === 'shop' && lastVM && lastVM.rec && lastVM.rec.id === S.route.id) noteSeen(lastVM.rec);
   if (scroll) window.scrollTo(0, 0);
   watch();
 }
@@ -497,8 +606,8 @@ const ACT = {
     if (!B.name.trim() || !B.contact.trim()) { B.err = t('e_fields'); return draw(); }
     B.busy = true; B.err = ''; draw();
     try {
-      const j = await api.create({ shop: B.id, day: B.day, eat: B.eat, party: B.party, name: B.name.trim(), channel: B.channel, contact: B.contact.trim(), phone: B.channel === 'web' ? B.contact.trim() : '', lang: S.lang, ref: refNow() });
-      store.set('mr.k.' + j.code, j.key); store.set('mr.last', j.code);
+      const j = await api.create({ shop: B.id, day: B.day, eat: B.eat, party: B.party, name: B.name.trim(), channel: B.channel, contact: B.contact.trim(), phone: B.channel === 'web' ? B.contact.trim() : '', lang: S.lang, ref: refNow(), pref: prefNow() });
+      store.set('mr.k.' + j.code, j.key); store.set('mr.last', j.code); noteBooked(B.id);
       B.busy = false; B.eat = null;
       navigate('o/' + j.code);
     } catch (e) { B.busy = false; B.err = errText(e); cache.delete('shops'); draw(); }
@@ -534,7 +643,44 @@ const ACT = {
   },
   retry() { cache.clear(); draw(); },
   dagree() { S.dish.agree = !S.dish.agree; S.dish.err = ''; draw(); },
+  /* R2: the three questions. One question per step; "skip" or "done" closes them (and stops them coming back) */
+  tq(v) {
+    const T = S.taste, [what, arg] = v.split(':');
+    if (what === 'edit') { const c = tasteGet(); Object.assign(T, { open: true, step: 0, eat: [...c.eat], budget: c.budget, avoid: [...c.avoid] }); return draw().then(() => focusAsk()); }
+    if (what === 'eat') { T.eat = T.eat.includes(arg) ? T.eat.filter(x => x !== arg) : T.eat.length < 6 ? [...T.eat, arg] : T.eat; return draw(); }
+    if (what === 'avoid') { T.avoid = T.avoid.includes(arg) ? T.avoid.filter(x => x !== arg) : [...T.avoid, arg]; return draw(); }
+    if (what === 'budget') { T.budget = Number(arg); T.step = 2; return draw().then(() => focusAsk()); }
+    if (what === 'next') { T.step = Math.min(2, T.step + 1); return draw().then(() => focusAsk()); }
+    if (what === 'back') { T.step = Math.max(0, T.step - 1); return draw().then(() => focusAsk()); }
+    if (what === 'done') tasteSet({ eat: T.eat, budget: T.budget == null ? 0 : T.budget, avoid: T.avoid });
+    else if (what === 'skip') { const c = tasteGet(); tasteSet(c.at ? c : { skip: true }); }
+    else return;
+    Object.assign(T, { open: false, step: 0, eat: [], budget: null, avoid: [] });
+    draw().then(() => { const h = root.querySelector('#rec-h'); if (h) h.focus({ preventScroll: true }); });
+  },
+  /* R2: where the suggestions are for. "Near me" asks the phone only on this tap; the spot is never stored */
+  rloc(v) {
+    if (v === 'open') { S.rlocOpen = !S.rlocOpen; S.rlocMsg = ''; return draw(); }
+    if (v === 'all') { S.rloc = null; S.lastK = null; S.rlocOpen = false; S.rlocMsg = ''; return draw(); }
+    if (v !== 'me') return;
+    if (!navigator.geolocation) { S.rlocMsg = 'rec_me_no'; return draw(); }
+    S.rlocMsg = 'rec_me_wait'; draw();
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const loc = { la: Math.round((pos.coords.latitude - 13) * 1e5), lo: Math.round((pos.coords.longitude - 100) * 1e5) };
+      const ix = await idx();
+      if (!nearDistricts(ix, loc, 3000).length) { S.rlocMsg = 'rec_me_far'; return draw(); }
+      S.rloc = { ...loc, kind: 'me' }; S.rlocOpen = false; S.rlocMsg = ''; draw();
+    }, () => { S.rlocMsg = 'rec_me_no'; draw(); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  },
 };
+function focusAsk() { const h = root && root.querySelector('[data-ask-h]'); if (h) { const box = root.querySelector('.ask') || h; if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }
+async function spotPick(kind, v) {
+  if (v === '') return ACT.rloc('all');
+  const ix = await idx(), i = Number(v);
+  const p = kind === 'k' ? ix.k[i] && { la: ix.k[i].c[0], lo: ix.k[i].c[1] } : ix.s[i] && { la: ix.s[i].la, lo: ix.s[i].lo };
+  if (!p) return;
+  S.rloc = { ...p, kind, i }; S.rlocOpen = false; S.rlocMsg = ''; draw();
+}
 /* a photo from the phone, made small enough for the back end (400 KB): long side 1600 px, then lower quality until it fits */
 async function shrink(file) {
   const img = await createImageBitmap(file).catch(() => null);
@@ -598,6 +744,8 @@ function onChange(e) {
   const el = e.target;
   if (el.dataset.act === 'dishfile') return dishFile(el);
   if (el.dataset.act === 'dagree') return ACT.dagree();
+  if (el.dataset.act === 'rlk') return spotPick('k', el.value);
+  if (el.dataset.act === 'rlst') return spotPick('st', el.value);
   if (el.dataset.act === 'district') navigate(`find/${S.route.tab || 'all'}${el.value === '' ? '' : '/' + el.value}`);
   else if (el.dataset.act === 'group') ACT.group(el.value);
 }
@@ -625,6 +773,7 @@ export const lastOrderCode = () => { const c = store.get('mr.last'); return c &&
 /* ---------- start ---------- */
 export async function start(el) {
   root = el;
+  phoneId();
   takeRef();
   if (CFG.clean && Q0.has('lang')) { store.set('mr.lang', S.lang); }
   if (CFG.clean && (Q0.has('lang') || Q0.has('d'))) {

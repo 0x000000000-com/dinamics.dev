@@ -1,8 +1,8 @@
 /* Direction 3 · Bangkok at night. Every restaurant is one light; the orange ones always have a queue; one light stays on for you. */
-import { S, t, esc, num, go, district, idx } from './core.js?v=94680bda59';
-import * as U from './ui.js?v=94680bda59';
-import { drawDots, frameAround, frameOf, tileMap, shown } from './geo.js?v=94680bda59';
-import { FRAME } from './lights.js?v=94680bda59';
+import { S, t, esc, num, go, district, idx } from './core.js?v=223e5278d5';
+import * as U from './ui.js?v=223e5278d5';
+import { drawDots, frameAround, frameOf, tileMap, shown } from './geo.js?v=223e5278d5';
+import { FRAME } from './lights.js?v=223e5278d5';
 
 const DOT = 'rgba(255,233,196,.9)', ORANGE = '#FF7A1A', INK = '#F3EFE7';
 /* the street map at night: dark streets, warm lights, the place in orange */
@@ -11,8 +11,11 @@ const mapWords = () => ({ 'CooperativeGesturesHandler.WindowsHelpText': t('map_w
 const px = lo => ((lo - FRAME.lo0) / (FRAME.lo1 - FRAME.lo0) * (FRAME.w - 1)).toFixed(1);
 const py = la => ((FRAME.la1 - la) / (FRAME.la1 - FRAME.la0) * (FRAME.h - 1)).toFixed(1);
 
+/* R2: a pick among this phone's suggestions stands out more, the higher it ranks (rec.js levels 1-3) */
+const CITY_R = { 3: 8, 2: 7, 1: 6.5 };
 function city(vm, links) {
-  const dots = vm.picks.filter(p => p.la != null).map(p => { const on = vm.shops.get(p.id); const c = `<circle cx="${px(p.lo)}" cy="${py(p.la)}" r="${on ? 9 : 6}"${on ? ' class="on"' : ''}/>`; return links ? `<a ${go('s/' + p.id)} aria-label="${esc(p.en)}">${c}</a>` : c; }).join('');
+  const lv = vm.lv || new Map();
+  const dots = vm.picks.filter(p => p.la != null).map(p => { const on = vm.shops.get(p.id), l = lv.get(p.id) || 0; const c = `<circle cx="${px(p.lo)}" cy="${py(p.la)}" r="${on ? 9 : CITY_R[l] || 6}"${on ? ' class="on"' : l ? ` class="lv${l}"` : ''}/>`; return links ? `<a ${go('s/' + p.id)} aria-label="${esc(p.en)}">${c}</a>` : c; }).join('');
   return `<div class="city" data-lights><div class="city-in"><div class="city-dots"></div><svg viewBox="0 0 ${FRAME.w} ${FRAME.h}" ${links ? '' : 'aria-hidden="true"'}>${dots}</svg></div></div>`;
 }
 const lamp = '<i class="lamp" aria-hidden="true"></i>';
@@ -25,8 +28,9 @@ const views = {
         <div class="hero-cta"><a class="btn btn-main" ${go('find')}>${t('cta_pick')}${U.ic('right')}</a><a class="lk" href="#how">${t('cta_how')}</a></div>
         <p class="cap">${lamp}${t('lights_cap', { n: num(vm.n.all), p: num(vm.n.picks) })}</p></div></section>
       <div class="wrap">
+        ${U.recBlock(vm)}
         <section class="blk" aria-label="${t('find_t')}">${U.entrances(vm)}</section>
-        ${vm.open.length ? `<section class="blk"><div class="blk-h"><h2>${t('open_now_t')}</h2><a class="lk" ${go('find')}>${t('see_all')}</a></div><ul class="rs rs-row" data-scroll>${vm.open.map(c => U.shopCard(c)).join('')}</ul></section>` : ''}
+        ${vm.open.length && !vm.rec ? `<section class="blk"><div class="blk-h"><h2>${t('open_now_t')}</h2><a class="lk" ${go('find')}>${t('see_all')}</a></div><ul class="rs rs-row" data-scroll>${vm.open.map(c => U.shopCard(c)).join('')}</ul></section>` : ''}
         <section class="blk" id="how"><h2>${t('how_t')}</h2>${U.steps()}</section>
         <section class="blk two"><div><h2>${t('price_t')}</h2>${U.prices(vm)}</div><div><h2>${t('rule_t')}</h2>${U.rules()}</div></section>
         <section class="blk">${U.chat()}</section>
@@ -78,11 +82,47 @@ const views = {
   },
 };
 
+/* R2: the suggestions as lights, over the whole city's lights kept faint (the same picture as the opening one). Queue places
+   orange, no-queue places warm white; the higher a place ranks, the bigger its dot (rec.js levels: a place we can queue for
+   now is always 3). Only the spot (near me, a district, a station) has a ring. */
+const LV_R = { 3: 6.5, 2: 4.5, 1: 3.2 };
+let cityImg = null;
+function faintCity() {
+  if (!cityImg) cityImg = new Promise(done => {
+    const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d');
+      x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#FFE9C4'; x.fillRect(0, 0, c.width, c.height); done(c); };
+    im.onerror = () => done(null);
+    im.src = new URL('./img/lights-800.webp' + new URL(import.meta.url).search, import.meta.url).href;
+  });
+  return cityImg;
+}
+function drawRec(canvas, rec) {
+  const marks = [...rec.B.map(c => ({ ...c, col: INK })), ...rec.A.map(c => ({ ...c, col: ORANGE }))].filter(c => c.la != null);
+  if (!marks.length) return;
+  const pts = rec.spot && rec.spot.mine ? [...marks, rec.spot] : marks;
+  const out = [];
+  for (const l of [1, 2, 3]) for (const m of marks) if (m.level === l) out.push({ id: m.id, la: m.la, lo: m.lo, color: m.col, r: LV_R[l], level: l });
+  /* a dark edge under every mark keeps it apart from the lights around it */
+  const halo = out.map(m => ({ la: m.la, lo: m.lo, color: '#0B0C11', r: m.r + 2 }));
+  const spot = rec.spot && rec.spot.mine ? [{ la: rec.spot.la, lo: rec.spot.lo, color: INK, r: 9, ring: 2 }] : [];
+  const base = rec.base.length ? rec.base : marks;
+  const P = drawDots(canvas, base.filter(c => c.la != null), { frame: frameOf(pts, 0.12), dot: DOT, size: 1.1, alpha: 0.42, marks: out.flatMap((m, i) => [halo[i], m]).concat(spot) });
+  canvas.dataset.lv = out.map(m => `${m.id}:${m.level}:${m.r}`).join(',');
+  if (P) faintCity().then(img => {
+    if (!img || !canvas.isConnected) return;
+    const g = canvas.getContext('2d'), x0 = P.x(FRAME.lo0), y0 = P.y(FRAME.la1);
+    g.save(); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = 0.13;
+    g.drawImage(img, x0, y0, P.x(FRAME.lo1) - x0, P.y(FRAME.la0) - y0); g.restore();
+  });
+}
 let see = null, live = null;
 export default {
   id: 'c', theme: '#0B0C11', views,
   before() { if (see) { see.disconnect(); see = null; } if (live) { live.remove(); live = null; } },
   after(r, vm, root) {
+    const rc = root.querySelector('[data-rmap]');
+    if (rc && vm.rec) drawRec(rc, vm.rec);
     const kc = root.querySelector('[data-klights]');
     if (kc && vm.all && vm.all.length) drawDots(kc, vm.all.filter(c => c.la != null), { frame: frameOf(vm.all, 0.04), dot: DOT, size: 1.3, marks: vm.all.filter(c => c.pick && c.la != null).map(c => ({ la: c.la, lo: c.lo, color: ORANGE, r: c.open ? 5 : 3.5 })) });
     const nc = root.querySelector('[data-near]');

@@ -1,7 +1,7 @@
 /* Building blocks every direction can use: plain, labelled markup. How they look is each direction's stylesheet. */
-import { S, CFG, t, esc, thb, thbText, num, dist, dayParts, dayLong, go, href, LANGS, LANG_NAME, LANG_SHORT, lastOrderCode, orderLink } from './core.js?v=94680bda59';
-import { WORD, MARK } from './logo.js?v=94680bda59';
-import { gmaps } from './rules.js?v=94680bda59';
+import { S, CFG, t, esc, thb, thbText, num, dist, dayParts, dayLong, go, href, LANGS, LANG_NAME, LANG_SHORT, lastOrderCode, orderLink } from './core.js?v=223e5278d5';
+import { WORD, MARK } from './logo.js?v=223e5278d5';
+import { gmaps } from './rules.js?v=223e5278d5';
 
 /* one icon set: 24 px box, 1.75 px round stroke */
 const IC = {
@@ -131,9 +131,14 @@ export function facts(vm) {
 /* ---------- 3g: photos ----------
    Our own photos (guests' dish photos we approved) show here. Google's are on the shop's Google Maps page: a link out, nothing fetched. */
 export function shopPhotos(vm) {
-  if (!vm.own.length) return '';
+  const place = vm.place || [];
+  if (!vm.own.length && !place.length) return '';
   const more = gLink(vm);
-  return `<section class="gp" aria-labelledby="gp-h"><h2 id="gp-h">${t('photos_t')}</h2><div class="gp-own"><h3>${t('own_photos_t')}</h3><ul class="gp-strip" data-scroll>${vm.own.map(p => `<li><img src="${esc(p.url)}" alt="${t('own_photo_alt')}" loading="lazy" decoding="async"></li>`).join('')}</ul><p class="gp-note">${t('own_photos_note')}</p></div>${more ? `<p class="gp-more">${outA(more, 'gp-more-a', 'photo', t('gm_more'))}</p>` : ''}</section>`;
+  /* R2: the queuers' photos of the place come first (front, queue, menu), then guests' dish photos */
+  const ORDER = { front: 0, line: 1, menu: 2 };
+  const sp = place.length ? `<div class="gp-own gp-sp"><h3>${t('sp_photos_t')}</h3><ul class="gp-strip" data-scroll>${[...place].sort((a, b) => (ORDER[a.kind] ?? 3) - (ORDER[b.kind] ?? 3)).map(p => `<li><figure><img src="${esc(p.url)}" alt="${t('sp_alt', { k: t('spk_' + p.kind) })}" loading="lazy" decoding="async"><figcaption>${t('spk_' + p.kind)}</figcaption></figure></li>`).join('')}</ul><p class="gp-note">${t('sp_photos_note')}</p></div>` : '';
+  const dish = vm.own.length ? `<div class="gp-own"><h3>${t('own_photos_t')}</h3><ul class="gp-strip" data-scroll>${vm.own.map(p => `<li><img src="${esc(p.url)}" alt="${t('own_photo_alt')}" loading="lazy" decoding="async"></li>`).join('')}</ul><p class="gp-note">${t('own_photos_note')}</p></div>` : '';
+  return `<section class="gp" aria-labelledby="gp-h"><h2 id="gp-h">${t('photos_t')}</h2>${sp}${dish}${more ? `<p class="gp-more">${outA(more, 'gp-more-a', 'photo', t('gm_more'))}</p>` : ''}</section>`;
 }
 /* the order page, after the meal: send dish photos for a voucher */
 export function orderDish(vm) {
@@ -279,3 +284,43 @@ export const fail = () => `<main id="main" class="oops"><h1>${t('e_net')}</h1><b
 export const noOrder = vm => `<main id="main" class="oops"><h1>${t(vm.offline ? 'e_net' : 'o_missing')}</h1><p>${vm.offline ? '' : t('o_missing_d')}</p>${vm.offline ? `<button type="button" class="btn btn-main" data-act="retry">${t('retry')}</button>` : `<a class="btn btn-main" ${go('find')}>${t('cta_pick')}</a>`}</main>`;
 export const noShop = () => `<main id="main" class="oops"><h1>${t('none')}</h1><a class="btn btn-main" ${go('find')}>${t('cta_pick')}</a></main>`;
 export { orderLink, href };
+
+/* ---------- R2 (2026-12-16): suggestions on the home page ----------
+   The heading stays neutral and no card says why it is there (DSJ). Two lists apart: queue places (bookable first) and
+   good places with no queue near the spot. */
+export function ask(a) {
+  const n = a.step, m = 3;
+  const prog = `<div class="bk-prog"><p class="bk-n">${t('bk_step', { n: n + 1, m })}</p><ol class="ask-prog" aria-hidden="true">${[0, 1, 2].map(i => `<li class="${i < n ? 'is-done' : i === n ? 'is-now' : ''}"></li>`).join('')}</ol></div>`;
+  const chip = (act, on, label) => `<button type="button" class="chip" data-act="tq:${act}" aria-pressed="${on}">${label}</button>`;
+  let q;
+  if (n === 0) q = `<h3 class="bk-q" tabindex="-1" data-ask-h>${t('tq1')}</h3><p class="bk-tip">${t('tq1_tip')}</p><div class="ask-ch">${a.groups.map(g => chip('eat:' + g.id, a.eat.includes(g.id), esc(g.name))).join('')}</div>
+    <div class="ask-go"><button type="button" class="btn btn-main" data-act="tq:next">${t('tq_next')}${ic('right')}</button></div>`;
+  else if (n === 1) q = `<h3 class="bk-q" tabindex="-1" data-ask-h>${t('tq2')}</h3><div class="ask-bu">${a.budgets.map(b => `<button type="button" class="sl" data-act="tq:budget:${b}" aria-pressed="${a.budget === b}"><span class="sl-t">${t('tq2_' + b)}</span></button>`).join('')}</div>`;
+  else q = `<h3 class="bk-q" tabindex="-1" data-ask-h>${t('tq3')}</h3><p class="bk-tip">${t('tq3_tip')}</p><div class="ask-ch">${a.avoids.map(v => chip('avoid:' + v, a.avoid.includes(v), t('av_' + v))).join('')}</div>
+    <div class="ask-go"><button type="button" class="btn btn-main" data-act="tq:done">${t('tq_done')}${ic('check')}</button></div>`;
+  const back = n > 0 ? `<button type="button" class="lk ask-back" data-act="tq:back">${ic('left')}<span>${t('tq_back')}</span></button>` : '';
+  return `<div class="ask" role="group" aria-labelledby="rec-h">${a.first && n === 0 ? `<p class="ask-in">${t('tq_intro')}</p>` : ''}<div class="ask-top">${prog}<button type="button" class="lk ask-skip" data-act="tq:skip">${t(a.first ? 'tq_skip' : 'tq_keep')}</button></div>
+    <div class="ask-now">${back}${q}</div><p class="rec-pv">${t('rec_privacy')}</p></div>`;
+}
+export function spot(r) {
+  const where = r.kind === 'all' ? t('rec_all') : t('rec_near', { p: esc(r.label) });
+  const btn = `<button type="button" class="rc-where" data-act="rloc:open" aria-expanded="${r.open}">${ic('pin')}<span class="rc-wl">${where}</span><span class="rc-wc">${t('rec_change')}</span></button>`;
+  if (!r.open) return `<div class="rc-spot">${btn}</div>`;
+  const kOpts = r.districts.map(d => `<option value="${d.i}"${r.kind === 'k' && r.k === d.i ? ' selected' : ''}>${esc(d.name)}</option>`).join('');
+  const sOpts = r.stations.map(g => `<optgroup label="${esc(g.name)}">${g.list.map(s => `<option value="${s.i}"${r.st === s.i ? ' selected' : ''}>${esc(g.id === 'RAIL' ? s.name : g.id + ' ' + s.name)}</option>`).join('')}</optgroup>`).join('');
+  const sel = (act, label, opts) => `<label class="fl-sel"><span class="vh">${label}</span><select data-act="${act}" aria-label="${label}"><option value="">${label}</option>${opts}</select>${ic('down')}</label>`;
+  const msg = r.msg ? `<p class="rc-msg" role="status">${t(r.msg)}</p>` : '';
+  return `<div class="rc-spot">${btn}<div class="rc-pick"><button type="button" class="chip" data-act="rloc:me" aria-pressed="${r.kind === 'me'}">${ic('pin')}${t('rec_me')}</button>${sel('rlk', t('rec_k'), kOpts)}${sel('rlst', t('rec_st'), sOpts)}${r.kind !== 'all' ? `<button type="button" class="chip" data-act="rloc:all">${t('rec_all')}</button>` : ''}${msg}</div></div>`;
+}
+const recCard = c => shopCard(c, c.kind === 'B' && c.far != null ? `<span class="sc-far">${t('rec_far', { d: dist(c.far) })}</span>` : '');
+export function recLists(r) {
+  const lst = (id, title, sub, rows, more) => `<div class="rc-l" id="${id}"><div class="blk-h"><h3>${title}</h3>${more || ''}</div><p class="rc-d">${sub}</p>${rows.length ? `<ul class="rs rs-row" data-scroll>${rows.map(recCard).join('')}</ul>` : `<p class="rc-none">${t('rec_none')}</p>`}</div>`;
+  const map = r.A.length + r.B.length ? `<figure class="klights rc-map"><canvas data-rmap></canvas><figcaption><span class="rc-key"><i class="rc-ka"></i>${t('rec_key_a')}</span><span class="rc-key"><i class="rc-kb"></i>${t('rec_key_b')}</span><span class="rc-key rc-ks">${t('rec_key_s')}</span></figcaption></figure>` : '';
+  return `${map}${lst('rec-a', t('rec_a'), t('rec_a_d'), r.A, `<a class="lk" ${go('find')}>${t('see_all')}</a>`)}${lst('rec-b', t('rec_b'), r.kind === 'all' ? t('rec_b_all') : t('rec_b_d'), r.B, '')}`;
+}
+export function recBlock(vm) {
+  const head = `<div class="blk-h"><h2 id="rec-h" tabindex="-1">${t('rec_t')}</h2>${vm.rec ? `<button type="button" class="lk" data-act="tq:edit">${t('rec_edit')}</button>` : ''}</div>`;
+  if (vm.ask) return `<section class="blk rec" aria-labelledby="rec-h">${head}${ask(vm.ask)}</section>`;
+  if (!vm.rec) return '';
+  return `<section class="blk rec" aria-labelledby="rec-h">${head}${spot(vm.rec)}${recLists(vm.rec)}<p class="rec-pv">${t('rec_privacy')}</p></section>`;
+}

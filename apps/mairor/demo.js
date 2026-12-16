@@ -1,21 +1,26 @@
 /* Stand-in for the back end, used only where the real one cannot be reached (previews). Same answers, same rules file;
    orders live in this page's memory. A guest's order walks through the day by itself so the progress page can be seen;
    the queuer and admin pages start from a sample day (marked as a demonstration on screen). */
-import * as R from './rules.js?v=94680bda59';
-import * as P from './parse.js?v=94680bda59';
-import * as BW from './botwords.js?v=94680bda59';
-import { T } from './i18n.js?v=94680bda59';
+import * as R from './rules.js?v=223e5278d5';
+import * as P from './parse.js?v=223e5278d5';
+import * as BW from './botwords.js?v=223e5278d5';
+import { T } from './i18n.js?v=223e5278d5';
 
 const TICKET = n => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#d9d4c8"/><g transform="rotate(-4 200 150)"><rect x="92" y="38" width="216" height="224" rx="6" fill="#fdfcf8"/><text x="200" y="86" text-anchor="middle" font-family="monospace" font-size="15" fill="#444">QUEUE · คิว</text><text x="200" y="176" text-anchor="middle" font-family="monospace" font-weight="700" font-size="84" fill="#111">${n}</text><path d="M108 206h184" stroke="#999" stroke-dasharray="5 5"/><text x="200" y="236" text-anchor="middle" font-family="monospace" font-size="13" fill="#666">17:02</text></g><text x="12" y="288" font-family="sans-serif" font-size="11" fill="#5d574b">示意照片 · sample</text></svg>`);
 const pad = n => String(n).padStart(2, '0');
 /* 3g sample pictures, drawn here and marked as samples on the picture itself: a dish (guests' photos) and a shop front (Google's) */
 const DISH = (hue, label) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="hsl(${hue} 22% 22%)"/><ellipse cx="200" cy="160" rx="150" ry="104" fill="#f4efe6"/><ellipse cx="200" cy="160" rx="112" ry="76" fill="#e9e2d4"/><circle cx="176" cy="148" r="38" fill="hsl(${hue} 70% 52%)"/><circle cx="232" cy="170" r="30" fill="hsl(${(hue + 40) % 360} 60% 45%)"/><circle cx="210" cy="128" r="16" fill="#5d8a3a"/><text x="12" y="288" font-family="sans-serif" font-size="12" fill="#f3efe7">示意照片 · sample · ${label}</text></svg>`);
 
+/* 2026-12-16 a sample shop front for the queuers' shop photos (taken upright, R2), marked as a sample on the picture itself */
+const FRONT = (hue, label) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="hsl(${hue} 18% 84%)"/><rect x="24" y="96" width="252" height="270" fill="hsl(${hue} 25% 40%)"/><rect x="24" y="72" width="252" height="48" rx="4" fill="hsl(${(hue + 30) % 360} 70% 48%)"/><rect x="48" y="160" width="92" height="206" fill="#2b2620"/><rect x="160" y="160" width="96" height="84" fill="#f2e9d8"/><text x="12" y="390" font-family="sans-serif" font-size="12" fill="#2b2620">示意照片 · sample · ${label}</text></svg>`);
+
 export function make(opts = {}) {
   const s = { ...R.DEFAULTS, manual_pay: 'Demo: bank transfer details appear here.' };
   const orders = new Map(), photos = new Map(), outbox = [];
   /* 3g: dish photos (status new / ok / no), our own hours, and how many "Google" looks the preview made */
   const dishes = [], hours = new Map(), gcount = { find: 0 }, gplace = new Set();
+  /* 2026-12-16: the queuers' shop photos (status new / ok / no) */
+  const sphotos = [];
   /* promoters (3f): two sample people; any private link opens the first one's page */
   const promoters = [], visits = [], payouts = [];
   let conf = null, seq = 0, seeded = false, obId = 0;
@@ -73,7 +78,16 @@ export function make(opts = {}) {
     const st = R.dishOpen({ status: o.status, q_end: o.q_start + 3600 }, items.filter(d => d.status !== 'no').length, now(), s);
     return { can: st.ok, why: st.why || null, left: st.left || 0, max: s.dish_per_order, pct: s.coupon_pct, items };
   }
-  const ownOf = id => ({ photos: dishes.filter(d => d.shop_id === id && d.status === 'ok' && d.consent).map(d => ({ id: d.id, at: d.at })), hours: hours.get(id) || null });
+  const ownOf = id => ({ photos: dishes.filter(d => d.shop_id === id && d.status === 'ok' && d.consent).map(d => ({ id: d.id, at: d.at })), hours: hours.get(id) || null,
+    place: sphotos.filter(x => x.shop_id === id && x.status === 'ok').map(x => ({ id: x.id, kind: x.kind, at: x.at })) });
+  /* the queuer's shop photos for one job: what it has and what it may still take (the back end's rules) */
+  function spOf(o, me) {
+    const sp = sphotos.filter(x => x.code === o.code && x.status !== 'no').map(x => ({ kind: x.kind, status: x.status }));
+    if (!['queuing', 'ready', 'seated'].includes(o.status)) return { sp, spopen: [] };
+    const spopen = R.SHOP_PHOTO_KINDS.filter(k => R.shopPhotoOpen({ staff_id: o.staff_id, status: o.status, q_end: o.q_start + 3600 }, me, k, now()).ok && !sp.some(x => x.kind === k)
+      && sphotos.filter(x => x.shop_id === o.shop && x.kind === k && x.status !== 'no').length < s.shop_photo_per_kind);
+    return { sp, spopen };
+  }
   /* an order the way the admin page gets it from the database */
   const dbRow = o => ({ code: o.code, shop_id: o.shop, day: o.day, eat: o.eat, party: o.party, name: o.name, channel: o.channel, contact: o.contact, phone: o.channel === 'web' ? o.contact : '', lang: o.lang,
     status: o.status === 'hold' && o.hold_until <= now() ? 'expired' : o.status, hold_until: o.hold_until, base: o.base, night: o.night, price: o.price, paid: o.paid, refunded: o.refunded, refund_due: o.refund_due || 0,
@@ -114,6 +128,8 @@ export function make(opts = {}) {
     g.events.push({ id: 3, at: t0 - 90000, kind: 'seated', data: {}, photo: 'A012', who: 'staff:SDEMO1' });
     dishes.push({ id: 'd' + '1'.repeat(31), code: g.code, shop_id: g.shop, at: t0 - 80000, consent: 1, status: 'ok', reviewed_at: t0 - 70000, url: DISH(18, 'MaiRor') },
       { id: 'd' + '2'.repeat(31), code: g.code, shop_id: g.shop, at: t0 - 79000, consent: 1, status: 'new', url: DISH(140, 'MaiRor') });
+    sphotos.push({ id: 's' + '1'.repeat(31), code: g.code, shop_id: g.shop, staff_id: 'SDEMO1', kind: 'front', at: t0 - 88000, status: 'ok', reviewed_at: t0 - 70000, url: FRONT(20, 'MaiRor') },
+      { id: 's' + '2'.repeat(31), code: a.code, shop_id: a.shop, staff_id: 'SDEMO1', kind: 'front', at: t0 - 2300, status: 'new', url: FRONT(200, 'MaiRor') });
     tell(a, 'progress', { ahead: 4, eta: a.eta });
     tell(b, 'assigned', { staff: conf.staff });
     seedPromo(sh, at, mk);
@@ -225,6 +241,8 @@ export function make(opts = {}) {
     const url = new URL(path, 'http://demo'), p = url.pathname, q = url.searchParams;
     let g;
     if (p === '/api/health') return { ok: true, stripe: false };
+    /* recommendations: the preview has no seated tables, so no lift from ratings and "booked A also B" stays off */
+    if (p === '/api/rec') return { ok: true, v: 1, pairs_on: false, boost: {}, pairs: {} };
     if (p === '/api/shops') return { ok: true, shops: c.shops.filter(x => ['on', 'paused'].includes(x.status)).map(pub) };
     if ((g = p.match(/^\/api\/shops\/(\w+)\/avail$/))) {
       const sh = shop(g[1]), day = q.get('day');
@@ -304,13 +322,22 @@ export function make(opts = {}) {
         const jobs = [...orders.values()].filter(o => o.staff_id === me && (['assigned', 'accepted', 'queuing', 'ready'].includes(o.status) || o.q_start > t - 86400)).sort((a, b) => a.q_start - b.q_start).map(o => {
           const sh = shop(o.shop), last = [...o.events].reverse().find(e => e.kind === 'arrive' || e.kind === 'progress');
           return { code: o.code, shop_id: o.shop, shop_name: sh.name, day: o.day, eat: o.eat, party: o.party, name: o.name, phone: o.channel === 'web' ? o.contact : '', status: o.status, q_start: o.q_start, ahead: o.ahead ?? null, eta: o.eta ?? null,
-            all_present: sh.all_present, lead_notify: sh.lead_notify, ticket: sh.ticket, start_before: sh.start_before, last_at: last ? last.at : null };
+            all_present: sh.all_present, lead_notify: sh.lead_notify, ticket: sh.ticket, start_before: sh.start_before, last_at: last ? last.at : null, q_end: o.q_start + 3600, ...spOf(o, me) };
         });
-        return { ok: true, staff: { id: me, name: staffList()[0].name }, jobs, t, arrive_early_min: s.arrive_early_min };
+        return { ok: true, staff: { id: me, name: staffList()[0].name }, jobs, t, arrive_early_min: s.arrive_early_min, sp_kb: s.shop_photo_kb };
       }
-      if ((g = p.match(/^\/api\/staff\/orders\/(\w+)\/(photo|act)$/))) {
+      if ((g = p.match(/^\/api\/staff\/orders\/(\w+)\/(photo|act|shopphoto)$/))) {
         const o = orders.get(g[1]);
         if (!o || o.staff_id !== me) throw err('not_found', 404);
+        if (g[2] === 'shopphoto') {
+          const kind = q.get('kind') || '', open = R.shopPhotoOpen({ staff_id: o.staff_id, status: o.status, q_end: o.q_start + 3600 }, me, kind, now());
+          if (!open.ok) throw err(open.why, 409);
+          if (!spOf(o, me).spopen.includes(kind)) throw err(sphotos.some(x => x.code === o.code && x.kind === kind && x.status !== 'no') ? 'taken' : 'enough', 409);
+          const id = 's' + Math.random().toString(16).slice(2, 12).padEnd(31, '0');
+          sphotos.push({ id, code: o.code, shop_id: o.shop, staff_id: me, kind, at: now(), status: 'new', url: body instanceof Blob ? URL.createObjectURL(body) : FRONT(90, 'new') });
+          ev(o, 'shop_photo', { kind, id }, null, 'staff:' + me);
+          return { ok: true, id, kind };
+        }
         if (g[2] === 'photo') { const id = 'P' + Math.random().toString(36).slice(2, 10); photos.set(id, body instanceof Blob ? URL.createObjectURL(body) : TICKET('?')); return { ok: true, photo: id }; }
         return staffAct(o, body, me);
       }
@@ -355,6 +382,31 @@ export function make(opts = {}) {
         if (to === 'ok' && o && !o.dishCoupon) { coupon = o.dishCoupon = 'MRC' + Math.random().toString(36).slice(2, 8).toUpperCase(); ev(o, 'coupon', { code: coupon }); tell(o, 'dish_ok', { coupon }); }
         if (o) ev(o, to === 'ok' ? 'dish_ok' : 'dish_no', { id: d.id }, null, 'admin');
         return { ok: true, status: to, coupon };
+      }
+      /* 2026-12-16: the queuers' shop photos and how far the bookable shops are with our own photos */
+      if (p === '/api/admin/shopphoto') {
+        const st = q.get('status') || 'new', cnt = {};
+        if (!['new', 'ok', 'no'].includes(st)) throw err('status', 400);
+        for (const x of sphotos) cnt[x.status] = (cnt[x.status] || 0) + 1;
+        return { ok: true, photos: sphotos.filter(x => x.status === st).sort((a, b) => b.at - a.at).map(({ url, ...x }) => ({ ...x, size: 48000, shop_name: (shop(x.shop_id) || {}).name || '' })), counts: cnt };
+      }
+      if ((g = p.match(/^\/api\/admin\/shopphoto\/(\w+)$/))) {
+        const x = sphotos.find(z => z.id === g[1]);
+        if (!x) throw err('not_found', 404);
+        const to = body.ok ? 'ok' : 'no';
+        if (x.status === to) throw err('same', 409);
+        x.status = to; x.reviewed_at = now();
+        const o = orders.get(x.code);
+        if (o) ev(o, to === 'ok' ? 'shop_photo_ok' : 'shop_photo_no', { id: x.id }, null, 'admin');
+        return { ok: true, status: to };
+      }
+      if (p === '/api/admin/rec') {
+        const open = c.shops.filter(x => x.status === 'on').map(x => ({ id: x.id, name: x.name }));
+        const by = (list, st) => Object.entries(list.filter(x => x.status === st && (x.consent === undefined || x.consent)).reduce((m, x) => ((m[x.shop_id] = (m[x.shop_id] || 0) + 1), m), {})).map(([shop_id, n]) => ({ shop_id, n }));
+        const pend = [...by(sphotos, 'new'), ...by(dishes, 'new')].reduce((m, x) => ((m[x.shop_id] = (m[x.shop_id] || 0) + x.n), m), {});
+        const photos = R.photoProgress(open, { dish: by(dishes, 'ok'), place: by(sphotos, 'ok'), pending: Object.entries(pend).map(([shop_id, n]) => ({ shop_id, n })) }, s);
+        const seated = [...orders.values()].filter(o => o.status === 'seated').length;
+        return { ok: true, photos: { ...photos, bytes: (dishes.length + sphotos.length) * 64000, cap: 500e6 }, pairs: { on: R.pairsOn(seated, s), seated, need: s.rec_pairs_seated, shops: 0 } };
       }
       if (p === '/api/admin/google') return { ok: true, month: R.monthOf(R.bkk(now()).day), key: false, cap: s.g_find_cap, find: gcount.find, months: [{ month: R.monthOf(R.bkk(now()).day), find: gcount.find }], shops: { asked: gplace.size, found: 0 } };
       if ((g = p.match(/^\/api\/admin\/hours\/(\w+)$/))) {
@@ -414,5 +466,6 @@ export function make(opts = {}) {
     }
     throw err('not_found', 404);
   }
-  return { call, photo: id => photos.get(id) || TICKET(id === 'SOLD' ? '—' : id), dishPhoto: id => { const d = dishes.find(x => x.id === id); return d && d.status !== 'no' ? d.url : DISH(0, '—'); } };
+  return { call, photo: id => photos.get(id) || TICKET(id === 'SOLD' ? '—' : id), dishPhoto: id => { const d = dishes.find(x => x.id === id); return d && d.status !== 'no' ? d.url : DISH(0, '—'); },
+    shopPhoto: id => { const x = sphotos.find(z => z.id === id); return x && x.status !== 'no' ? x.url : FRONT(0, '—'); } };
 }

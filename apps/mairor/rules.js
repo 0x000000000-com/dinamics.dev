@@ -20,6 +20,14 @@ export const DEFAULTS = {
   promo_pct: 10,
   g_find_cap: 20000,
   dish_per_order: 2, dish_days: 14,
+  /* recommendations (2026-12-16) */
+  rec_pairs_seated: 500,   /* "booked A, also booked B" opens once this many tables were seated (DSJ) */
+  rec_pair_min: 3,         /* a pair counts only when at least this many different guests booked both */
+  shop_photo_min: 5,       /* our own photos a bookable shop needs (approved shop photos + approved dish photos) */
+  shop_photo_pct: 80,      /* the admin is told once this share of the bookable shops has them ... */
+  shop_photo_shops: 5,     /* ... and there are at least this many bookable shops */
+  shop_photo_kb: 300,      /* the largest shop photo a queuer may send */
+  shop_photo_per_kind: 2,  /* shop photos kept per shop and kind (new or approved): enough, and the free database stays small */
 };
 export const SETTING_TYPES = Object.fromEntries(Object.entries(DEFAULTS).map(([k, v]) => [k, typeof v]));
 
@@ -244,6 +252,45 @@ export function promoTable(orders, visits = [], payouts = []) {
   return out;
 }
 export const promoBlank = blank;
+
+/* ---------- recommendations: our own figures, shop photos, "booked A also booked B" (2026-12-16) ---------- */
+/* a shop's lift from our own ratings: only with 5 ratings or more; never shown, only used to order suggestions */
+export function boostOf(ratings, avg) {
+  if (!(ratings >= 5)) return 0;
+  return avg >= 4.3 ? 1 : avg <= 3.2 ? -1 : 0;
+}
+export const pairsOn = (seated, s) => seated >= s.rec_pairs_seated;
+/* rows { x, y, n } (n = different guests who were seated at both) -> { x: [[y, weight 1..3], ... five at most] }; counts never leave */
+export function pairTable(rows, min) {
+  const out = {};
+  for (const r of rows) {
+    if (!(r.n >= min) || r.x === r.y) continue;
+    const l = (out[r.x] ||= []);
+    if (l.length < 5) l.push([r.y, r.n >= 10 ? 3 : r.n >= 5 ? 2 : 1]);
+  }
+  return out;
+}
+/* the queuer's shop photos: front, the queue, the menu; once each per job, while at the shop or soon after */
+export const SHOP_PHOTO_KINDS = ['front', 'line', 'menu'];
+export function shopPhotoOpen(o, staffId, kind, now) {
+  if (!o || o.staff_id !== staffId) return { ok: false, why: 'not_found' };
+  if (!SHOP_PHOTO_KINDS.includes(kind)) return { ok: false, why: 'kind' };
+  if (!['queuing', 'ready', 'seated'].includes(o.status)) return { ok: false, why: 'state' };
+  if (now > o.q_end + 6 * 3600) return { ok: false, why: 'too_late' };
+  return { ok: true };
+}
+/* how far the bookable shops are with our own photos; ready = the admin may switch on browsing by photos */
+export function photoProgress(shops, counts, s) {
+  const by = k => Object.fromEntries((counts[k] || []).map(r => [r.shop_id, r.n]));
+  const d = by('dish'), p = by('place'), q = by('pending');
+  const rows = shops.map(x => {
+    const own = (d[x.id] || 0) + (p[x.id] || 0);
+    return { id: x.id, name: x.name, own, dish: d[x.id] || 0, place: p[x.id] || 0, pending: q[x.id] || 0, enough: own >= s.shop_photo_min };
+  });
+  const n = rows.length, enough = rows.filter(r => r.enough).length;
+  return { n, enough, pct: n ? Math.floor(enough * 100 / n) : 0, ready: n >= s.shop_photo_shops && enough * 100 >= s.shop_photo_pct * n,
+    need: { min: s.shop_photo_min, pct: s.shop_photo_pct, shops: s.shop_photo_shops }, shops: rows };
+}
 
 /* ---------- shop photos, opening hours and Google Maps links (3g, 2026-12-15) ----------
    Google is never shown inside our pages (DSJ 2026-12-15: "只用跳出去"): every "see it on Google" is a link out to the shop's

@@ -1,7 +1,7 @@
 /* The admin page: today's work first (payments to confirm, orders to assign, refunds owed), then shops, queuers, money,
    messages and settings. Anything that moves money asks once more, with the amount, before it is sent. */
-import { CFG, esc, bkk, now, t, lang, call, photoUrl, dishUrl, pickLang, useLang, hm, num, baht, dayText, errText, bar, langPicker, wire, store, picks, previewNav, monthText } from './kit.js?v=94680bda59';
-import * as R from '../rules.js?v=94680bda59';
+import { CFG, esc, bkk, now, t, lang, call, photoUrl, dishUrl, spUrl, pickLang, useLang, hm, num, baht, dayText, errText, bar, langPicker, wire, store, picks, previewNav, monthText } from './kit.js?v=223e5278d5';
+import * as R from '../rules.js?v=223e5278d5';
 
 const KEY = 'mr.admin', LKEY = 'mr.admin.lang';
 const S = {
@@ -10,7 +10,7 @@ const S = {
   open: null, edit: null, ask: null, link: null, report: null, range: null, outbox: null, bots: null, set: null, setForm: null, find: '', found: [], err: '',
   desk: { text: '', got: null, form: null, done: null, err: '' },
   pm: { month: '', data: null, form: { name: '', code: '', rate: '', contact: '' }, link: null, err: '', copied: '' },
-  ph: { status: 'new', list: null, counts: {}, g: null },
+  ph: { kind: 'dish', status: 'new', list: null, counts: {}, g: null, rec: null },
 };
 let root;
 /* money: the last two weeks and the next two (money already taken for coming tables counts) */
@@ -204,7 +204,10 @@ function outbox() {
   if (!S.outbox) return tip + '<p class="loading" aria-busy="true"></p>';
   if (!S.outbox.length) return tip + `<p class="empty">${t('ob_none')}</p>`;
   const who = x => (x.channel === 'wechat' ? 'WeChat ' : x.channel === 'wa' ? 'WhatsApp ' : x.channel === 'line' ? 'LINE ' : x.channel === 'tg' ? 'Telegram ' : '') + x.contact;
-  return tip + `<ul class="obl obl-msg">${S.outbox.map(x => `<li><div class="mg-h"><b>${t('obk_' + x.kind)}</b><span class="mg-why mg-why-${esc(x.why)}">${t('ob_why_' + x.why)}</span></div>
+  /* a notice for the admin (2026-12-16): only to read, then "got it" */
+  const mine = x => `<li><div class="mg-h"><b>${t('obk_' + x.kind)}</b><span class="mg-why mg-why-admin">${t('ob_why_admin')}</span></div><p class="mg-m">${hm(x.created_at)}</p><p class="mg-t mg-note">${esc(x.text)}</p>
+    <div class="mg-b"><button type="button" class="obtn obtn-main" data-act="ob:${x.id}:sent">${t('ob_ack')}</button></div></li>`;
+  return tip + `<ul class="obl obl-msg">${S.outbox.map(x => x.why === 'admin' ? mine(x) : `<li><div class="mg-h"><b>${t('obk_' + x.kind)}</b><span class="mg-why mg-why-${esc(x.why)}">${t('ob_why_' + x.why)}</span></div>
     <p class="mg-m">${esc(x.code)} · ${t('ob_to', { x: esc(who(x)) })} · ${hm(x.created_at)}</p><pre class="mg-t">${esc(x.text)}</pre>${x.err ? `<p class="mg-err">${esc(x.err)}</p>` : ''}
     <div class="mg-b"><button type="button" class="obtn obtn-main" data-act="obcopy:${x.id}">${t(S.copied === x.id ? 'copied' : 'copy')}</button><button type="button" class="obtn obtn-alt" data-act="ob:${x.id}:sent">${t('ob_sent')}</button>${x.why === 'failed' ? `<button type="button" class="obtn obtn-alt" data-act="ob:${x.id}:retry">${t('ob_retry')}</button>` : ''}<button type="button" class="olk" data-act="ob:${x.id}:skip">${t('ob_skip')}</button></div></li>`).join('')}</ul>`;
 }
@@ -258,7 +261,8 @@ async function deskRead(want = {}) {
 
 const SET_GROUPS = [['g_price', ['price_A', 'price_B', 'price_C', 'night_price', 'coupon_pct', 'coupon_days']], ['g_team', ['pkg_3', 'pkg_5', 'pkg_12', 'pkg_24', 'night_cost', 'handoff_min']],
   ['g_time', ['hold_min', 'min_lead_min', 'max_days', 'arrive_early_min', 'photo_days', 'holds_per_ip']], ['g_promo', ['promo_pct']],
-  ['g_photos', ['g_find_cap', 'dish_per_order', 'dish_days']]];
+  ['g_photos', ['g_find_cap', 'dish_per_order', 'dish_days']],
+  ['g_rec', ['shop_photo_min', 'shop_photo_pct', 'shop_photo_shops', 'shop_photo_per_kind', 'shop_photo_kb', 'rec_pairs_seated', 'rec_pair_min']]];
 function settings() {
   if (!S.setForm) return '<p class="loading" aria-busy="true"></p>';
   const f = S.setForm;
@@ -411,12 +415,13 @@ const A = {
   async pcopy(k) { try { await navigator.clipboard.writeText(k === 'tab' ? promoTsv() : S.pm.link[k]); S.pm.copied = k; } catch (e) { /* stays on screen */ } draw(); },
   dnext() { S.desk = { text: '', got: null, form: null, done: null, err: '' }; draw(); const el = root.querySelector('[data-in="dtext"]'); if (el) el.focus(); },
   phst(v) { S.ph.status = v; S.ph.list = null; draw(); loadPhotos().then(draw); },
+  phkind(v) { S.ph.kind = v === 'shop' ? 'shop' : 'dish'; S.ph.status = 'new'; S.ph.list = null; draw(); loadPhotos().then(draw); },
   async phset(v) {
     const [id, ok] = v.split(':');
     if (S.busy) return;
     S.busy = true; draw();
     try {
-      const j = await api('POST', `/api/admin/dish/${id}`, { ok: ok === '1' });
+      const j = await api('POST', `/api/admin/${S.ph.kind === 'shop' ? 'shopphoto' : 'dish'}/${id}`, { ok: ok === '1' });
       toast(j.coupon ? t('ph_coupon_sent', { c: j.coupon }) : t('done'));
       await loadPhotos();
     } catch (e) { S.msg = errText(e); }
@@ -456,23 +461,40 @@ async function loadHours(id) {
   } catch (e) { /* not in the list or not reachable: the field starts empty */ }
 }
 async function loadPhotos() {
-  const [d, g] = await Promise.all([api('GET', `/api/admin/dish?status=${S.ph.status}`), api('GET', '/api/admin/google')]);
-  S.ph.list = d.dish; S.ph.counts = d.counts || {}; S.ph.g = g;
+  const P = S.ph, shop = P.kind === 'shop';
+  const [d, g, r] = await Promise.all([api('GET', `/api/admin/${shop ? 'shopphoto' : 'dish'}?status=${P.status}`), api('GET', '/api/admin/google'), api('GET', '/api/admin/rec')]);
+  P.list = shop ? d.photos : d.dish; P.counts = d.counts || {}; P.g = g; P.rec = r;
+}
+/* 2026-12-16: how far the bookable shops are with our own photos (queuers' shop photos + approved dish photos), and when
+   "booked A also booked B" opens; the admin is told once in the messages list when the photos are enough */
+function recUse(r) {
+  if (!r) return '';
+  const p = r.photos, q = r.pairs, mb = n => num(Math.round(n / 1e6));
+  const lead = p.ready ? t('sp_prog_ready', { e: p.enough, n: p.n, p: p.pct, m: p.need.min })
+    : t('sp_prog_d', { e: p.enough, n: p.n, p: p.pct, m: p.need.min, need: p.need.pct, s: p.need.shops });
+  /* the shops short of photos first */
+  const rows = [...p.shops].sort((a, b) => a.own - b.own || String(shopName(a.id)).localeCompare(String(shopName(b.id)))).map(x => `<tr><td><b>${esc(shopName(x.id) || x.name)}</b></td><td class="r num" data-l="${t('sp_col_own')}">${x.own} / ${p.need.min}</td><td class="r num" data-l="${t('sp_col_split')}">${x.place} + ${x.dish}</td><td class="r num" data-l="${t('sp_col_wait')}">${x.pending}</td><td data-l="${t('sp_col_ok')}"${x.enough ? ' class="sp-ok"' : ''}>${x.enough ? t('sp_yes') : t('sp_short', { n: p.need.min - x.own })}</td></tr>`).join('');
+  return `<h2 class="oh2">${t('sp_prog_t')}</h2><p class="otip${p.ready ? ' sp-ready' : ''}">${lead}</p>
+    ${p.shops.length ? `<table class="ot sp-ot"><thead><tr><th>${t('col_shop')}</th><th class="r">${t('sp_col_own')}</th><th class="r">${t('sp_col_split')}</th><th class="r">${t('sp_col_wait')}</th><th>${t('sp_col_ok')}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">${t('sp_prog_none')}</p>`}
+    <div class="kvs sp-kvs"><div class="kv"><span>${t('sp_store')}</span><b class="num">${mb(p.bytes)} / ${mb(p.cap)} MB</b></div><div class="kv"><span>${t('sp_pairs')}</span><b class="num">${num(q.seated)} / ${num(q.need)} · ${t(q.on ? 'sp_pairs_on' : 'sp_pairs_off')}</b></div></div>`;
 }
 function photos() {
-  const P = S.ph;
+  const P = S.ph, shop = P.kind === 'shop';
   if (!P.list) return '<p class="loading" aria-busy="true"></p>';
+  const kinds = `<div class="ochips ph-f ph-k">${['dish', 'shop'].map(k => `<button type="button" class="ochip" data-act="phkind:${k}" aria-pressed="${P.kind === k}">${t('ph_k_' + k)}</button>`).join('')}</div>`;
   const tabs = `<div class="ochips ph-f">${['new', 'ok', 'no'].map(k => `<button type="button" class="ochip" data-act="phst:${k}" aria-pressed="${P.status === k}">${t('ph_' + k)} <b class="num">${P.counts[k] || 0}</b></button>`).join('')}</div>`;
-  const btns = d => d.status === 'new' ? `<button type="button" class="obtn obtn-main" data-act="phset:${d.id}:1"${S.busy ? ' disabled' : ''}>${t(d.coupon_given ? 'ph_approve_only' : 'ph_approve')}</button><button type="button" class="obtn obtn-alt" data-act="phset:${d.id}:0"${S.busy ? ' disabled' : ''}>${t('ph_refuse')}</button>`
+  const btns = d => d.status === 'new' ? `<button type="button" class="obtn obtn-main" data-act="phset:${d.id}:1"${S.busy ? ' disabled' : ''}>${t(shop ? 'ph_sp_approve' : d.coupon_given ? 'ph_approve_only' : 'ph_approve')}</button><button type="button" class="obtn obtn-alt" data-act="phset:${d.id}:0"${S.busy ? ' disabled' : ''}>${t('ph_refuse')}</button>`
     : d.status === 'ok' ? `<button type="button" class="obtn obtn-alt" data-act="phset:${d.id}:0"${S.busy ? ' disabled' : ''}>${t('ph_takedown')}</button>` : `<button type="button" class="obtn obtn-alt" data-act="phset:${d.id}:1"${S.busy ? ' disabled' : ''}>${t('ph_restore')}</button>`;
-  const list = P.list.length ? `<ul class="ph-list">${P.list.map(d => `<li class="ph-c">${d.status === 'no' ? '<span class="ph-gone"></span>' : `<img src="${esc(dishUrl(d.id))}" alt="${t('ph_alt', { s: esc(d.shop_name || d.shop_id) })}" loading="lazy">`}<div class="ph-b"><p class="ph-s">${esc(d.shop_name || d.shop_id)}</p><p class="ph-m"><button type="button" class="olk" data-act="open:${d.code}">${esc(d.code)}</button> · ${esc(dayText(bkk(d.at).day))} ${hm(d.at)}${d.consent ? ` · ${t('ph_consent')}` : ''}</p><div class="arow">${btns(d)}</div></div></li>`).join('')}</ul>` : `<p class="empty">${t('ph_none')}</p>`;
-  return `<h2 class="oh2">${t('ph_t')}</h2><p class="otip">${t('ph_tip')}</p>${tabs}${list}${googleUse(P.g)}`;
+  const pic = d => d.status === 'no' ? '<span class="ph-gone"></span>' : shop ? `<img src="${esc(spUrl(d.id))}" alt="${t('ph_sp_alt', { s: esc(d.shop_name || d.shop_id), k: t('sp_' + d.kind) })}" loading="lazy">`
+    : `<img src="${esc(dishUrl(d.id))}" alt="${t('ph_alt', { s: esc(d.shop_name || d.shop_id) })}" loading="lazy">`;
+  const list = P.list.length ? `<ul class="ph-list">${P.list.map(d => `<li class="ph-c">${pic(d)}<div class="ph-b"><p class="ph-s">${esc(d.shop_name || d.shop_id)}${shop ? ` · ${t('sp_' + d.kind)}` : ''}</p><p class="ph-m"><button type="button" class="olk" data-act="open:${d.code}">${esc(d.code)}</button> · ${esc(dayText(bkk(d.at).day))} ${hm(d.at)}${d.consent ? ` · ${t('ph_consent')}` : ''}</p><div class="arow">${btns(d)}</div></div></li>`).join('')}</ul>` : `<p class="empty">${t('ph_none')}</p>`;
+  return `${recUse(P.rec)}<h2 class="oh2">${t(shop ? 'ph_sp_t' : 'ph_t')}</h2>${kinds}<p class="otip">${t(shop ? 'ph_sp_tip' : 'ph_tip')}</p>${tabs}${list}${googleUse(P.g)}`;
 }
 function googleUse(g) {
   if (!g) return '';
   const row = (k, v) => `<div class="kv"><span>${t(k)}</span><b class="num">${v}</b></div>`;
   return `<h2 class="oh2">${t('ph_g_t', { m: monthText(g.month) })}</h2>${g.key ? '' : `<p class="otip warn">${t('ph_g_nokey')}</p>`}
-    <div class="kvs">${row('ph_g_find', `${num(g.find)} / ${num(g.cap)}`)}${row('ph_g_shops', `${num(g.shops.found)} / ${num(g.shops.asked)}`)}</div>
+    <div class="kvs ph-gkv">${row('ph_g_find', `${num(g.find)} / ${num(g.cap)}`)}${row('ph_g_shops', `${num(g.shops.found)} / ${num(g.shops.asked)}`)}</div>
     <p class="otip">${t('ph_g_tip')}</p>`;
 }
 

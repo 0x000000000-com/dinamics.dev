@@ -291,3 +291,17 @@ html.lock{overflow:hidden}
 .kv span{font-size:13px;color:var(--o-ink2)}
 .kv b{font-size:20px;font-weight:600}
 @media (max-width:520px){.ph-c{grid-template-columns:1fr}.ph-c img,.ph-gone{width:100%}}
+
+/* 2026-12-16: the queuer's shop photos on a job card; the admin's photo progress and notices */
+.jb-sp{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--o-line2)}
+.jb-sp-t{font-size:15px;color:var(--o-ink2)}
+.jb-sp-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.jb-sp-r .obtn{min-height:48px;font-size:15px;padding:8px}
+.spk{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 8px;border-radius:14px;font-size:14px;font-weight:600;text-align:center;line-height:1.3}
+.spk-new{background:var(--o-amber-bg);color:var(--o-amber)}
+.spk-ok{background:var(--o-green-bg);color:var(--o-green)}
+.sp-ready{color:var(--o-green)!important;font-weight:600}
+.sp-ot{margin-bottom:8px}
+.ph-k{margin:0 0 4px}
+.mg-note{white-space:normal}
+.sp-ok{color:var(--o-green);font-weight:600}

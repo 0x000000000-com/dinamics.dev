@@ -1,6 +1,6 @@
 /* The queuer's page: one link per person (the key after # is kept on the phone and wiped from the address).
    Every job shows one big button for the next thing to do; each action asks one thing at a time. */
-import { CFG, esc, bkk, now, t, lang, call, photoUrl, pickLang, useLang, hm, dayText, errText, bar, langPicker, place, wayUrl, shrink, wire, store, previewNav } from './kit.js?v=94680bda59';
+import { CFG, esc, bkk, now, t, lang, call, photoUrl, pickLang, useLang, hm, dayText, errText, bar, langPicker, place, wayUrl, shrink, wire, store, previewNav } from './kit.js?v=223e5278d5';
 
 const KEY = 'mr.team', LKEY = 'mr.team.lang';
 const S = { key: '', me: null, err: '', langOpen: false, sheet: null, toast: '', places: {} };
@@ -14,7 +14,11 @@ function takeKey() {
 }
 const H = () => ({ 'x-staff': S.key });
 
-const FLOW = { accept: ['ok'], arrive: ['photo', 'ahead', 'eta', 'ok'], progress: ['photo', 'ahead', 'eta', 'ok'], ready: ['ok'], seated: ['photo', 'ok'], late: ['photo', 'ok'], fail: ['reason', 'photo', 'ok'] };
+const FLOW = { accept: ['ok'], arrive: ['photo', 'ahead', 'eta', 'ok'], progress: ['photo', 'ahead', 'eta', 'ok'], ready: ['ok'], seated: ['photo', 'ok'], late: ['photo', 'ok'], fail: ['reason', 'photo', 'ok'],
+  shop_front: ['photo', 'ok'], shop_line: ['photo', 'ok'], shop_menu: ['photo', 'ok'] };
+/* 2026-12-16: photos of the shop itself for our own pages, taken while at the shop: once each per job, while the shop needs them */
+const SPK = ['front', 'line', 'menu'];
+const isShop = act => act.startsWith('shop_');
 const REASONS = ['shop_closed', 'sold_out', 'shop_limit', 'shop_refused', 'profile_late', 'staff_issue'];
 const FINAL = ['seated', 'failed', 'late', 'cancelled', 'expired'];
 const steps = sh => FLOW[sh.act].filter(s => !(s === 'photo' && sh.act === 'fail' && sh.reason === 'staff_issue'));
@@ -33,6 +37,16 @@ function moves(j) {
 }
 
 /* ---------- drawing ---------- */
+function spRow(j) {
+  const sp = j.sp || [], open = j.spopen || [];
+  if (!sp.length && !open.length) return '';
+  const item = k => {
+    const got = sp.find(x => x.kind === k);
+    if (got) return `<span class="spk spk-${got.status}">${t('sp_' + k)} · ${t('sp_st_' + got.status)}</span>`;
+    return open.includes(k) ? `<button type="button" class="obtn obtn-alt spk-b" data-act="open:${j.code}:shop_${k}">${t('sp_' + k)}</button>` : '';
+  };
+  return `<div class="jb-sp"><p class="jb-sp-t">${t('sp_t')}</p><div class="jb-sp-r">${SPK.map(item).join('')}</div></div>`;
+}
 function card(j) {
   const p = S.places[j.shop_id], L = lang();
   const name = p ? (L === 'th' ? p.th || p.en : L === 'zh' ? p.zh || p.en : p.en) || j.shop_name : j.shop_name;
@@ -50,6 +64,7 @@ function card(j) {
     ${due ? `<p class="jb-due${now() > due ? ' is-late' : ''}">${now() > due ? t('t_overdue') : t('t_last', { t: hm(j.last_at), n: hm(due) })}</p>` : ''}
     ${tips.length ? `<ul class="jb-tips">${tips.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
     ${m.main ? `<div class="jb-act">${btn(m.main)}${early ? `<p class="jb-early">${t('t_early', { t: hm(earliest(j)) })}</p>` : ''}${m.more.length ? `<div class="jb-more">${m.more.map(btn).join('')}</div>` : ''}</div>` : ''}
+    ${spRow(j)}
     ${p && p.la != null && !FINAL.includes(j.status) ? `<a class="jb-map" href="${esc(wayUrl(p))}" target="_blank" rel="noopener noreferrer" data-out>${t('t_map')}</a>` : ''}
   </li>`;
 }
@@ -74,8 +89,8 @@ function sheet() {
     <p class="sh-job">${esc(j.shop_name)} · ${esc(j.eat)} · ${t('ppl', { n: j.party })}</p><h2 class="sh-t">${t('a_' + sh.act)}</h2>`;
   let body = '';
   if (at === 'photo') {
-    const what = { arrive: j.ticket === 'line' ? 'q_photo_line' : 'q_photo_ticket', progress: 'q_photo_line', seated: 'q_photo_seat', late: 'q_photo_late', fail: 'q_photo_fail' }[sh.act];
-    body = `<h3 class="sh-q" tabindex="-1" data-q>${t(what)}</h3><p class="sh-tip">${t('q_photo_tip')}</p>
+    const what = { arrive: j.ticket === 'line' ? 'q_photo_line' : 'q_photo_ticket', progress: 'q_photo_line', seated: 'q_photo_seat', late: 'q_photo_late', fail: 'q_photo_fail', shop_front: 'q_sp_front', shop_line: 'q_sp_line', shop_menu: 'q_sp_menu' }[sh.act];
+    body = `<h3 class="sh-q" tabindex="-1" data-q>${t(what)}</h3><p class="sh-tip">${t(isShop(sh.act) ? 'q_sp_tip' : 'q_photo_tip')}</p>
       ${sh.url ? `<img class="sh-img" src="${sh.url}" alt="">` : ''}${sh.err ? `<p class="oer" role="alert">${esc(sh.err)}</p>` : ''}
       <label class="obtn ${sh.url ? 'obtn-alt' : 'obtn-main'} sh-cam"><input type="file" accept="image/*" capture="environment" data-photo hidden>${t(sh.url ? 'q_retake' : 'q_take')}</label>
       ${sh.url ? `<button type="button" class="obtn obtn-main" data-act="snext">${t('next')}</button>` : ''}`;
@@ -96,6 +111,7 @@ function sheet() {
     if (sh.reason) lines.push(`<p class="sh-sum">${t('r_' + sh.reason)}</p>`);
     if (sh.act === 'accept') lines.push(`<p class="sh-tip">${t('q_accept_d')}</p>`);
     if (sh.act === 'ready') lines.push(`<p class="sh-tip">${t('q_ready_d')}</p>`);
+    if (isShop(sh.act)) lines.push(`<p class="sh-tip">${t('q_sp_d')}</p>`);
     body = `${n > 1 ? `<h3 class="sh-q" tabindex="-1" data-q>${t('q_check')}</h3>` : ''}${lines.join('')}${sh.err ? `<p class="oer" role="alert">${esc(sh.err)}</p>` : ''}
       <button type="button" class="obtn obtn-main" data-act="send"${sh.busy ? ' disabled' : ''}>${sh.busy ? t('q_sending') : t('q_send')}</button>`;
   }
@@ -162,6 +178,13 @@ const A = {
     if (sh.busy) return;
     sh.busy = true; sh.err = ''; draw();
     try {
+      if (isShop(sh.act)) {
+        await call('POST', `/api/staff/orders/${sh.code}/shopphoto?kind=${sh.act.slice(5)}`, sh.blob, H());
+        if (sh.url) URL.revokeObjectURL(sh.url);
+        S.sheet = null;
+        await load();
+        return toast(t('sp_sent'));
+      }
       let photo;
       if (sh.blob) photo = (await call('POST', `/api/staff/orders/${sh.code}/photo?kind=${sh.act}`, sh.blob, H())).photo;
       const body = { act: sh.act, ...(photo ? { photo } : {}) };
@@ -177,7 +200,8 @@ const A = {
       if (e.code === 'too_early') sh.err = t('e_too_early', { t: hm(e.j.from) });
       else if (e.code === 'photo' || e.code === 'photo_size' || e.code === 'photo_type') sh.err = t('e_photo');
       else if (e.code === 'photo_needed') sh.err = t('e_photo_needed');
-      else if (e.code === 'state' || e.code === 'changed' || e.code === 'not_found') { S.sheet = null; await load(); return toast(t('e_changed')); }
+      else if (e.code === 'taken' || e.code === 'enough') { S.sheet = null; await load(); return toast(t('sp_enough')); }
+      else if (e.code === 'state' || e.code === 'changed' || e.code === 'not_found' || e.code === 'too_late') { S.sheet = null; await load(); return toast(t('e_changed')); }
       else sh.err = errText(e);
       draw();
     }
@@ -195,7 +219,7 @@ export function start(el) {
     if (!f) return;
     const sh = S.sheet;
     try {
-      const b = await shrink(f);
+      const b = await shrink(f, 1280, isShop(sh.act) ? ((S.me && S.me.sp_kb) || 300) * 1000 - 8000 : 390000);
       if (sh.url) URL.revokeObjectURL(sh.url);
       Object.assign(sh, { blob: b, url: URL.createObjectURL(b), err: '' });
     } catch (x) { sh.err = t('e_photo'); }

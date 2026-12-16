@@ -1,8 +1,8 @@
 /* What the queuer page and the admin page share: the back end (or the preview stand-in), words, time and money. */
-import { CFG, esc, bkk, now, picks, detail } from '../core.js?v=94680bda59';
-import { t, setLang, lang, OPS_LANGS, OPS_NAME, WEEK, MONTH } from './words.js?v=94680bda59';
-import { MARK } from '../logo.js?v=94680bda59';
-import { gmaps } from '../rules.js?v=94680bda59';
+import { CFG, esc, bkk, now, picks, detail } from '../core.js?v=223e5278d5';
+import { t, setLang, lang, OPS_LANGS, OPS_NAME, WEEK, MONTH } from './words.js?v=223e5278d5';
+import { MARK } from '../logo.js?v=223e5278d5';
+import { gmaps } from '../rules.js?v=223e5278d5';
 export { CFG, esc, bkk, now, picks, detail, t, lang, OPS_LANGS, OPS_NAME };
 
 export const store = {
@@ -32,6 +32,7 @@ export async function call(method, path, body, headers = {}) {
 }
 export const photoUrl = id => (CFG.demo && demo ? demo.photo(id) : `${CFG.api}/api/p/${id}`);
 export const dishUrl = id => (CFG.demo && demo ? demo.dishPhoto(id) : `${CFG.api}/api/dp/${id}`);
+export const spUrl = id => (CFG.demo && demo ? demo.shopPhoto(id) : `${CFG.api}/api/sp/${id}`);
 
 export function pickLang(key, first) {
   const q = new URLSearchParams(location.search).get('lang');
@@ -88,7 +89,7 @@ export async function place(id) {
 export const wayUrl = p => gmaps({ lat: p.la != null ? 13 + p.la / 1e5 : null, lng: p.lo != null ? 100 + p.lo / 1e5 : null, pid: p.pid, name: p.th || p.en }, true);
 
 /* a phone photo made small enough for the back end (under 400 kB), as a JPEG */
-export async function shrink(file, max = 1280) {
+export async function shrink(file, max = 1280, cap = 390000) {
   const img = await new Promise((ok, no) => { const u = URL.createObjectURL(file); const i = new Image(); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = no; i.src = u; });
   const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement('canvas');
@@ -96,7 +97,7 @@ export async function shrink(file, max = 1280) {
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   for (const q of [0.8, 0.7, 0.6, 0.5, 0.4]) {
     const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', q));
-    if (b && b.size <= 390000) return b;
+    if (b && b.size <= cap) return b;
   }
   throw Object.assign(new Error('photo'), { code: 'photo' });
 }

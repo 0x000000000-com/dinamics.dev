@@ -55,6 +55,7 @@ body{display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 /* Tower: a control tower's radar at night. Warm black, fine rings, one amber light that sweeps the day. */
+small{font-size:max(11px,.8333em)}   /* a <small> is the browser's "smaller" (1/1.2 of the line it sits in), never under 11 px */
 #app{--bg:#121110;--sf:#191715;--sf2:#201D1A;--line:#2D2925;--ink:#F0EAE2;--ink2:#B7AEA3;--mut:#7E756A;--acc:#FFB547;--accd:rgba(255,181,71,.14);--focus:#FFB547;--markbg:rgba(255,181,71,.25)}
 body{background:#121110}
 .tw{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);background:var(--bg);color:var(--ink);font-size:13.5px}
@@ -82,8 +83,8 @@ body{background:#121110}
 .tw-disc{fill:#151413;stroke:#2A2622}
 .tw-ring{fill:none;stroke:#2A2622;stroke-width:1}
 .tw-tick{stroke:#3A342E;stroke-width:1}.tw-tick.big{stroke:#5A5148;stroke-width:1.6}
-.tw-hl{fill:var(--mut);font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace}
-.tw-rl{fill:#6A6157;font-size:11px;font-weight:600}
+.tw-hl{fill:var(--mut);font:600 calc(12px * var(--zf, 1)) ui-monospace,SFMono-Regular,Menlo,monospace}
+.tw-rl{fill:#6A6157;font-size:calc(11px * var(--zf, 1));font-weight:600}
 .tw-band{fill:none;stroke:rgba(255,181,71,.16);stroke-width:5;stroke-linecap:round}
 .tw-every{fill:none;stroke:rgba(255,181,71,.28);stroke-width:1.4;stroke-dasharray:1 7}
 .tw-dot{fill:#151413;stroke:#8C7A5E;stroke-width:1.6;transition:fill .3s}
@@ -116,7 +117,7 @@ svg[data-dept="fin"] [data-dp="fin"],svg[data-dept="sales"] [data-dp="sales"],sv
 .tw-kpis b i{font-style:normal;font-size:12px;font-weight:600;color:var(--ink2);margin-left:3px}
 .tw-kpis .money{border-color:rgba(255,181,71,.45)}
 .tw-kpis .money b{color:var(--acc)}
-.tw-cost{border:0;background:none;padding:0;color:var(--ink2);font-size:10.5px;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+.tw-cost{border:0;background:none;padding:0;color:var(--ink2);font-size:11px;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
 .tw-kpis.m{display:none}
 .tw-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
 .tw-tabs button{border:0;background:none;padding:8px 10px;font-size:13px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:5px;align-items:center}
@@ -129,13 +130,14 @@ svg[data-dept="fin"] [data-dp="fin"],svg[data-dept="sales"] [data-dp="sales"],sv
 .tw-feed{list-style:none;margin:0;padding:0}
 .tw-fl{display:grid;grid-template-columns:44px auto minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 0;border-bottom:1px solid #24211D;font-size:12px}
 .tw-ft{font:600 11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2)}
-.tw-fd{font-size:10.5px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap;margin-top:1px}
+.tw-fd{font-size:11px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap;margin-top:1px}
 .tw-fx{min-width:0}
 .tw-fx b{font-weight:550;display:inline}
 .tw-fx small{color:var(--acc);margin-left:6px;font-weight:600}
 .tw-fr{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.tw-fr small{font-size:10.5px;color:var(--mut);white-space:nowrap}
-.tw-chip{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.tw-fx small{font-size:11px;white-space:nowrap}
+.tw-fr small{font-size:11px;color:var(--mut);white-space:nowrap}
+.tw-chip{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
 .tw-chip.wait{border-color:var(--acc);color:var(--acc)}
 .tw-chip.heal,.tw-chip.fixed{border-color:#5A5148;color:var(--ink)}
 .tw-fl.wait b{color:var(--acc)}
@@ -155,7 +157,7 @@ svg[data-dept="fin"] [data-dp="fin"],svg[data-dept="sales"] [data-dp="sales"],sv
 .tw-list{list-style:none;margin:0;padding:0}
 .tw-li>button{width:100%;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;border:0;border-bottom:1px solid #24211D;background:none;color:var(--ink);padding:8px 2px}
 .tw-li>button:hover{background:var(--sf2)}
-.tw-ld{grid-row:span 2;font-size:10.5px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap;display:flex;gap:4px;align-items:center}
+.tw-ld{grid-row:span 2;font-size:11px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap;display:flex;gap:4px;align-items:center}
 .tw-ld em{font-style:normal;color:var(--acc)}
 .tw-li b{font-size:12.5px;font-weight:600}
 .tw-li small{font-size:11px;color:var(--mut)}
@@ -184,7 +186,7 @@ svg[data-dept="fin"] [data-dp="fin"],svg[data-dept="sales"] [data-dp="sales"],sv
 .tw-sb h5{margin:4px 0 0;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
 .tw-seg{display:flex;flex-wrap:wrap;gap:6px}
 .tw-seg button{border:1px solid var(--line);background:#141211;color:var(--ink2);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:550;display:inline-flex;gap:6px;align-items:center}
-.tw-seg button i{font-style:normal;width:16px;height:16px;border-radius:50%;background:#2A1A00;color:var(--acc);font-size:10.5px;display:inline-grid;place-items:center}
+.tw-seg button i{font-style:normal;width:16px;height:16px;border-radius:50%;background:#2A1A00;color:var(--acc);font-size:11px;display:inline-grid;place-items:center}
 .tw-seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#2A1A00}
 .tw-tog{display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
 .tw-tog input{width:17px;height:17px;accent-color:var(--acc);flex:none}
@@ -745,19 +747,22 @@ function render() {
   </main></div>`;
   TW.litN = 0; TW.tickN = 0; TW.feedN = -1; TW.incN = -1;
   paint();
+  /* the radar is drawn at the size of its box: its words grow as it shrinks, so none is under 11 px on the screen (a phone draws it at 0.6) */
+  const sv = $('#twSvg'), zf = () => { const m = sv.getScreenCTM(), s = m ? Math.hypot(m.a, m.b) : 0; if (s) sv.style.setProperty('--zf', Math.max(1, 11.2 / (11 * s)).toFixed(3)); };
+  zf(); if (window.ResizeObserver) new ResizeObserver(zf).observe(sv);
 }
 function radarBase() {
   let s = `<circle class="tw-disc" cx="${CX}" cy="${CY}" r="${R1 + 18}"/>`;
   RINGS.forEach(dp => { s += `<circle class="tw-ring" data-dp="${dp}" cx="${CX}" cy="${CY}" r="${ringR(dp)}"/>`; });
   for (let h = 0; h < 24; h++) { const [x0, y0] = at(h * 60, R1 + (h % 3 ? 10 : 2)), [x1, y1] = at(h * 60, R1 + 18); s += `<line class="tw-tick${h % 3 ? '' : ' big'}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`; }
-  for (let h = 0; h < 24; h += 3) { const [x, y] = at(h * 60, R1 + 34); s += `<text class="tw-hl" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle">${pad2(h)}</text>`; }
+  for (let h = 0; h < 24; h += 3) { const [x, y] = at(h * 60, R1 + 34); s += `<text class="tw-hl" x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy=".35em" text-anchor="middle">${pad2(h)}</text>`; }
   for (const a of DATA.autos) {
     const r = ringR(a.dp), w = a.wh;
     if (w[0] === 'ev' && a.k !== 'bad') s += `<path class="tw-band" data-dp="${a.dp}" d="${arc(w[1] * 60, w[2] * 60, r + (a.k === 'pack' || a.k === 'quote' ? 5 : a.k === 'notify' || a.k === 'route' ? -5 : 0))}"/>`;
     else if (w[0] === 'every') s += `<circle class="tw-every" data-dp="${a.dp}" cx="${CX}" cy="${CY}" r="${r + (a.k === 'clean' ? 6 : -6)}"/>`;
   }
   TW.plan.filter(x => x.one).forEach(x => { const [px, py] = at(x.t, ringR(x.dp)); s += `<circle class="tw-dot" id="twD${x.i}" data-dp="${x.dp}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5"/>`; });
-  RINGS.forEach(dp => { s += `<text class="tw-rl" data-dp="${dp}" x="${CX - 8}" y="${(CY - ringR(dp) + 4).toFixed(1)}" text-anchor="end">${esc(deptName(dp))}</text>`; });
+  RINGS.forEach(dp => { s += `<text class="tw-rl" data-dp="${dp}" x="${CX - 8}" y="${(CY - ringR(dp)).toFixed(1)}" dy=".35em" text-anchor="end">${esc(deptName(dp))}</text>`; });
   return s;
 }
 function wedge() { const a0 = -Math.PI / 2, a1 = a0 - 0.32, r = R1 + 4; return `M ${CX} ${CY} L ${CX + r * Math.cos(a0)} ${CY + r * Math.sin(a0)} A ${r} ${r} 0 0 0 ${(CX + r * Math.cos(a1)).toFixed(1)} ${(CY + r * Math.sin(a1)).toFixed(1)} Z`; }

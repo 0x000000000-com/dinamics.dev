@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F1E9DC">
+<title>整点 · 旧网站换新样板</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237A1F1F'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23FBEFD9'/%3E%3Cpath d='M16 10v6l4 3' fill='none' stroke='%232A1408' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* the dashboard kit: type, the parts every chart shares (grid, axes, lines, bars, heat, waterfall, bubbles, table twin), the tooltip, the drawer,
+   the language buttons, the sample note, the tour's finger and a toast. Each sample sets its colours on :root and draws everything else. */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus,var(--acc));outline-offset:2px}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.i.s{width:15px;height:15px;vertical-align:-3px}
+.n,.tn{font-variant-numeric:tabular-nums}
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column}
+#app{flex:1 1 0;min-height:0;position:relative}
+
+/* cards and their headers; a card can show its chart or its table twin */
+.dk-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.dk-ch{display:flex;align-items:center;gap:8px;min-height:24px}
+.dk-ch h3{margin:0;font-size:13px;font-weight:650;color:var(--ink);line-height:1.3}
+.dk-ch .dk-sub{color:var(--mut);font-size:12px;margin-left:2px}
+.dk-ch .sp{flex:1}
+.dk-tg{border:1px solid var(--line);background:none;border-radius:7px;font-size:11.5px;padding:2px 8px;color:var(--ink2);white-space:nowrap}
+.dk-tg[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
+.fig{position:relative;min-height:120px;flex:1 1 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* chart marks: hairline solid grid, quiet axes, 2 px lines, end dots, a band for "usual" */
+.dk-grid{stroke:var(--grid);stroke-width:1;shape-rendering:crispEdges}
+.dk-ax{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.dk-ln{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dk-dot{fill:var(--c1);stroke:var(--panel);stroke-width:2}
+.dk-lab{fill:var(--ink2);font-size:11.5px;font-weight:600}
+.dk-band{fill:var(--band);stroke:none}
+.dk-now{stroke:var(--ink2);stroke-width:1;opacity:.6}
+.dk-span{fill:var(--warnbg);stroke:none}
+.dk-mark{fill:var(--panel);stroke:var(--warn);stroke-width:2.5}
+.dk-cross line{stroke:var(--ink2);stroke-width:1}
+.dk-hit{fill:transparent;cursor:crosshair;outline:none}
+.dk-hit:focus-visible{stroke:var(--acc);stroke-width:2}
+.dk-qd{stroke:var(--grid);stroke-width:1.5}
+.dk-ql{fill:var(--mut);font-size:11.5px;font-weight:600}
+.dk-bub{fill:var(--c1);fill-opacity:.82;stroke:var(--panel);stroke-width:2;transition:stroke .12s}
+.dk-bub.hov,.dk-bub.on{stroke:var(--ink);stroke-width:2.5;fill-opacity:1}
+.dk-wf{stroke:none;outline:none}
+.dk-wf:focus-visible{stroke:var(--ink);stroke-width:2}
+.wf-tot{fill:var(--ink2)}.wf-pos{fill:var(--pos)}.wf-neg{fill:var(--neg)}.wf-loss{fill:var(--neg)}
+.dk-wfl{stroke:var(--mut);stroke-width:1}
+.dk-wv{fill:var(--ink);font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.dk-wn{font-size:11px}
+.dk-spark{display:block;overflow:visible}
+.dk-spark path{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-linejoin:round}
+.dk-spark circle{fill:var(--ink2)}
+.dk-dial{display:block;width:100%;height:auto}
+.dl-bg{fill:none;stroke:var(--grid);stroke-width:9;stroke-linecap:round}
+.dl-v{fill:none;stroke:var(--acc);stroke-width:9;stroke-linecap:round}
+.dl-t{stroke:var(--panel);stroke-width:2}
+
+/* ranked bars */
+.dk-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.dk-bars li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:4px 4px;border-radius:7px;outline:none}
+.dk-bars li:hover,.dk-bars li:focus-visible{background:var(--panel2)}
+.dk-bars li[data-a]{cursor:pointer}
+.dk-bn{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-bt{height:10px;position:relative}
+.dk-bb{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--c1);transition:width .45s cubic-bezier(.3,.7,.2,1)}
+.dk-bb.neg{background:var(--neg)}
+.dk-bv{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;min-width:4.2em}
+.dk-bd{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;min-width:4.6em;white-space:nowrap}
+.dk-sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0;background:var(--c1)}
+
+/* heat grid: one hue, light to dark */
+.dk-heat{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(0,1fr));gap:2px;align-items:center}
+.dk-hc{font-size:11px;font-weight:500;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-hr{font-size:11px;font-weight:500;color:var(--ink2);padding-right:6px;white-space:nowrap}
+.dk-hx{display:block;height:16px;border-radius:3px;background:color-mix(in oklab,var(--seq) calc(var(--k) * 100%),var(--seq0));outline:none}
+.dk-scale{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);margin-top:6px}
+.dk-scale i{flex:0 1 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--seq0),var(--seq))}
+
+/* changes: the arrow carries the state's colour, the number stays in text colour; never colour alone */
+.dk-d{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.dk-d::before{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
+.dk-d.up::before{border-bottom:6px solid var(--good)}
+.dk-d.dn::before{border-top:6px solid var(--bad)}
+.dk-d.flat::before{width:7px;height:2px;border:0;background:var(--mut)}
+.dk-d.dn.ok::before{border-top-color:var(--good)}.dk-d.up.ko::before{border-bottom-color:var(--bad)}
+
+/* table twin */
+.dk-tw{overflow-x:auto;max-height:100%}
+.dk-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.dk-tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+.dk-tbl td{padding:5px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+.dk-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* the tooltip */
+.dk-tip{position:fixed;left:0;top:0;z-index:90;pointer-events:none;opacity:0;max-width:260px;padding:8px 10px;border-radius:9px;background:var(--tipbg,#16181d);color:var(--tipink,#fff);
+  font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .12s}
+.dk-tip.on{opacity:1}
+.dk-tip b{font-weight:650}
+.dk-tip .r{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.dk-tip .m{opacity:.72}
+
+/* the drawer */
+.dk-back{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.28);opacity:0;pointer-events:none;transition:opacity .2s}
+.dk-back.on{opacity:1;pointer-events:auto}
+/* the drawer opens as a wipe from the right edge (clip-path), so nothing in it ever sits past the edge of the screen while it moves */
+.dk-dr{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(440px,94vw);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);
+  box-shadow:-12px 0 32px rgba(0,0,0,.14);clip-path:inset(0 0 0 100%);visibility:hidden;
+  transition:clip-path .26s cubic-bezier(.3,.7,.2,1),visibility 0s .26s;display:flex;flex-direction:column}
+.dk-dr.wide{width:min(660px,96vw)}
+.dk-dr.on{clip-path:inset(0 0 0 -40px);visibility:visible;transition:clip-path .26s cubic-bezier(.3,.7,.2,1)}
+.dk-dr:focus{outline:none}
+.dk-dr header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dk-dr header b{flex:1;font-size:15px}
+.dk-x{border:0;background:none;padding:6px;border-radius:8px;color:var(--ink2);min-width:36px;min-height:36px}
+.dk-x:hover{background:var(--panel2)}
+.dk-drb{flex:1;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.dk-eq{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7}
+.dk-eq .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}
+.dk-eq .r>b,.dk-eq .r>span:last-child:not(:first-child){flex:none;white-space:nowrap}
+.dk-eq .r.t{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:650}
+.dk-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dk-src li{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dk-src li span{flex:1}
+.dk-src li small{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-h4{margin:4px 0 0;font-size:12px;font-weight:650;color:var(--mut)}
+
+/* controls */
+.dk-seg{display:inline-flex;background:var(--panel2);border-radius:9px;padding:2px;gap:2px}
+.dk-seg button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink2);white-space:nowrap;min-height:30px}
+.dk-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dk-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:550;min-height:34px;white-space:nowrap}
+.dk-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink,#fff)}
+.dk-btn:hover{border-color:var(--ink2)}
+.dk-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--ink2);white-space:nowrap}
+.dk-say{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the sample note and the language buttons, under the sample */
+.ag-strip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#15171c;color:rgba(255,255,255,.8);font-size:12px;line-height:1.35}
+.ag-out{margin:0;min-width:0}
+.ag-out a{color:#fff}
+.ag-lang{display:flex;gap:2px;flex:none}
+.ag-lang button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}
+.ag-lang button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+.ag-finger{position:fixed;left:0;top:0;z-index:95;width:28px;height:28px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(255,255,255,.55);border:2px solid rgba(18,20,26,.55);box-shadow:0 2px 10px rgba(0,0,0,.22);
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(-40px,-40px)}
+.ag-finger.on{opacity:1}
+.ag-finger.down{background:rgba(255,255,255,.85);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.22)}
+.ag-toast{position:fixed;left:50%;bottom:58px;z-index:70;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(92vw,520px);
+  padding:9px 14px;border-radius:10px;background:#16181d;color:#fff;font-size:13px;transition:opacity .2s,transform .2s}
+.ag-toast.on{opacity:1;transform:translate(-50%,0)}
+.ag-quick *,.ag-quick *::before,.ag-quick *::after{transition:none!important;animation-duration:0s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* the interface kit: an old screen under a new one with a line between them, the frame around it, the column beside it */
+.ui{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 20px 16px;gap:8px;background:var(--bg);color:var(--ink)}
+.ui-h{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none}
+.ui-h h1{margin:0;font-size:19px;font-weight:750;line-height:1.2}
+.ui-tabs{display:flex;gap:4px;flex:none}
+.ui-tabs button{border:0;border-radius:8px;background:none;padding:0 14px;min-height:40px;font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.ui-tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.u-say{margin:0;flex:none;font-size:21px;line-height:1.35;font-weight:700;min-height:1.35em;text-wrap:balance}
+@keyframes usay{from{opacity:0;transform:translateY(4px)}}
+.u-say.in{animation:usay .3s both}
+.ui-m{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:22px}
+.ui-st{min-height:0;display:flex;align-items:center;justify-content:center}
+.ui-sd{min-height:0;overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.ui-sd::-webkit-scrollbar{display:none}
+.ui-notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ui-notes button{width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 0 14px;display:block;min-height:44px}
+.ui-notes button[aria-pressed=true]{border-top-color:var(--ink);box-shadow:0 -2px 0 var(--ink)}
+.ui-notes b{display:block;font-size:15.5px;line-height:1.35}.ui-notes span{display:block;color:var(--ink2);font-size:13.5px;line-height:1.45;margin-top:2px}
+/* the stage */
+@property --x{syntax:'<percentage>';inherits:true;initial-value:42%}
+.rf{position:relative;text-align:left;flex:none;overflow:hidden;overflow:clip;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.16),0 18px 36px -20px rgba(0,0,0,.45);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.rf.ph{border-radius:34px;box-shadow:0 0 0 9px #121416,0 24px 40px -18px rgba(0,0,0,.5)}
+.rf-o,.rf-n{position:absolute;inset:0;overflow:hidden;overflow:clip}
+.rf-n{clip-path:inset(0 0 0 var(--x,42%))}
+.rf-in{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.rf-in button{cursor:pointer}
+.rf-ln{position:absolute;top:0;bottom:0;left:var(--x,42%);width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.28);pointer-events:none}
+.rf-kn{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 5px 14px rgba(0,0,0,.35);display:grid;place-items:center}
+.rf-kn svg{width:24px;height:18px;fill:none;stroke:#15171a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rf-rng{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;margin:0}
+.rf-rng:focus-visible~.rf-ln .rf-kn{outline:3px solid var(--focus,#1C4ED8);outline-offset:3px}
+.rf-lab{position:absolute;left:0;top:0;visibility:visible;opacity:.01;pointer-events:none;overflow:hidden;z-index:-1}
+.hit{outline:4px solid #1C4ED8;outline-offset:3px;border-radius:6px}
+.rf-tb{border-collapse:collapse;width:100%;font-size:14px}.rf-tb th{font-weight:600;text-align:left;font-size:12.5px;color:var(--ink2);padding:0 0 6px}.rf-tb td{border-top:1px solid var(--line);padding:8px 0}.rf-tb th+th,.rf-tb .n{text-align:right;padding-left:10px;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:860px){
+ .ui{padding:10px 12px;gap:8px}.ui-h{display:block}.ui-h h1{font-size:16px;margin-bottom:6px}.ui-tabs{gap:2px}.ui-tabs button{flex:1 1 auto;padding:0 6px;font-size:13px;white-space:normal;line-height:1.2}
+ .u-say{font-size:16.5px;min-height:2.7em}
+ .ui-m{display:flex;flex-direction:column;gap:10px}.ui-st{flex:1 1 0}.ui-sd{flex:none;justify-content:flex-start;gap:8px;max-height:42%}
+ .ui-notes{flex-direction:row;gap:10px;overflow-x:auto;scrollbar-width:none}.ui-notes li{flex:0 0 auto;width:46%}.ui-notes button{padding:8px 0;height:100%}.ui-notes b{font-size:14px}.ui-notes span{font-size:12.5px}
+}
+.rf.th{border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}.rf.th .rf-kn,.rf.th .rf-rng{display:none}
+.rf-end .rf-kn{width:24px;margin-left:-12px;border-radius:12px}.rf-end .rf-kn svg{width:16px;height:12px}
+
+/* Chime: burgundy and brass over the blue and yellow of the site as it was. */
+:root{--bg:#F1E9DC;--ink:#2A1408;--ink2:#6B5546;--line:#D9C9B2;--panel:#fff;--acc:#7A1F1F;--mut:#6B5546}
+.chime .rf-in,.chime{font-size:16px}
+.chime .oc{height:100%;min-height:680px;background:#0000A0 repeating-conic-gradient(#0000A0 0 25%,#0000B4 0 50%) 0 0/24px 24px;color:#000;font:15px/1.4 "Times New Roman",SimSun,"Songti SC","Noto Serif CJK SC",serif;padding:14px}
+.chime .bx{width:820px;margin:0 auto;background:#FFFFCC;border:5px ridge #C0C0C0;padding:10px 14px;min-height:760px;text-align:center}
+.chime .oc h2{color:#F00;font-size:28px;line-height:1.2;margin:6px 0;text-shadow:2px 2px #FF0}.chime .mq{background:#000;color:#0F0;padding:4px;font-weight:700;font-size:13px}
+.chime .cols{display:flex;gap:14px;text-align:left;margin-top:10px}.chime .nv{width:176px;flex:none;background:#C0C0C0;padding:8px}.chime .u{border:0;background:none;padding:0;color:#00F;text-decoration:underline;font:inherit;text-align:left}.chime .nv .u{display:block;margin:11px 0}.chime .u.vis{color:#808;font-weight:700}
+.chime .pg{flex:1;min-height:520px}.chime .pg h4{font-size:20px;margin:4px 0;color:#800000}.chime .pg h5{font-size:16px;margin:18px 0 4px;color:#800000}.chime .pg p{margin:10px 0}.chime .pg .red{color:#F00;margin-top:34px;font-size:12px}.chime mark{background:#FF0;font-weight:700;font-size:19px}.chime .oc hr{border:2px inset;margin:6px 0}.chime .ct{display:inline-block;background:#000;color:#F33;font:700 12px "Courier New",monospace;padding:3px 10px;margin:4px 0}
+.chime .shr{width:860px;transform:scale(.4535);transform-origin:0 0;height:1676px;background:#0000A0}.chime .shr .bx{width:auto}
+.chime .nc{height:100%;overflow:auto;scrollbar-width:none;background:#7A1F1F;color:#FBEFD9;font-family:"Chime Serif","Songti SC","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC","Noto Serif Thai",Georgia,serif}.chime .nc::-webkit-scrollbar{display:none}
+.chime .top{position:relative;height:790px;overflow:hidden;padding:52px 60px}.chime .face{position:absolute;right:-110px;top:34px;width:720px;height:720px}.face text{font:700 32px Georgia,"Times New Roman",serif;fill:#2A1408}
+.chime .tx{position:relative;width:520px}.chime .nm{font-size:20px;font-weight:700;margin:0}.chime .nc h2{font-size:78px;line-height:1.1;margin:76px 0 22px;font-weight:900;white-space:nowrap}.chime .wh{font-size:20px;line-height:1.55;margin:0;width:400px}
+:lang(en) .chime .nc h2,:lang(ms) .chime .nc h2{font-size:58px;letter-spacing:-.02em}:lang(th) .chime .nc h2{font-size:62px;line-height:1.3;font-weight:800}
+.chime .inf{position:absolute;left:60px;bottom:44px;display:flex;gap:36px;font-size:16px;line-height:1.5;width:460px}.chime .inf>div{flex:1}.chime .inf b{display:block;font-size:21px}.chime .inf span{display:block}.chime .tel{display:flex;align-items:center;min-height:44px;margin:-7px 0;color:#FFD88A;font-size:21px;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.chime .kd{background:#FBEFD9;color:#2A1408;padding:52px 60px 60px}.chime .kd h3{font-size:42px;line-height:1.2;margin:0 0 26px;font-weight:900}.chime .ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.chime .k svg{width:84px;height:84px;fill:none;stroke:#7A1F1F;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;display:block;margin-bottom:10px}.chime .k b{display:block;font-size:20px;line-height:1.3}.chime .k span{font-size:17px}
+.chime .qt{font-size:20px;margin:36px 0 8px;font-weight:700}.chime .ab{font-size:17px;margin:0}
+.chime .nc .hit{outline-color:#FFD23F}.chime .kd .hit{outline-color:#1C4ED8}
+.chime .m .top{height:620px;padding:24px 20px}.chime .m .nm{font-size:17px}.chime .m .tx{width:auto}.chime .m h2,:lang(en) .chime .m h2,:lang(ms) .chime .m h2,:lang(th) .chime .m h2{font-size:clamp(34px,12.5cqw,52px);margin:18px 0 10px}.chime .rf-in.m,.chime .m{container-type:inline-size}
+:lang(en) .chime .m h2,:lang(ms) .chime .m h2,:lang(th) .chime .m h2{font-size:clamp(32px,10.6cqw,42px)}
+.chime .m .wh{font-size:17px;width:auto;max-width:290px}.chime .m .top{display:flex;flex-direction:column}.chime .m .face{position:relative;order:3;flex:none;width:350px;height:350px;right:auto;top:auto;bottom:auto;margin:16px 0 0 0;align-self:center}.chime .m .inf{position:static;order:2;display:block;width:auto;margin-top:16px}.chime .m .inf span+span,.chime .m .tel+span{display:none}.chime .m .inf>div+div{margin-top:4px}.chime .m .inf b,.chime .m .tel{font-size:19px}
+.chime .m .kd{padding:32px 20px 40px}.chime .m .kd h3{font-size:30px}.chime .m .ks{grid-template-columns:repeat(2,minmax(0,1fr))}.chime .m>.nc{height:100%}.rf.ph .m{height:760px}
+.chime .rf-in.m .top{height:max(100%,500px)}
+.qs{display:flex;flex-direction:column;gap:8px}.qs button{border:1.5px solid var(--ink);border-radius:8px;background:none;min-height:46px;padding:8px 14px;text-align:left;font-weight:650;font-size:15.5px;line-height:1.3}.qs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.res p{margin:0;padding:12px 0;border-top:1px solid var(--line)}.res b{display:block;font-size:19px;line-height:1.3}.res span{color:var(--ink2);font-size:14px}.res .rn b{color:#7A1F1F}
+.mp{list-style:none;margin:0;padding:0}.mp button{width:100%;display:block;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:6px 0;min-height:44px;line-height:1.35}.mp button[aria-pressed=true]{box-shadow:inset 0 2px 0 var(--ink)}.mp b{font-size:14.5px;display:block}.mp span{font-size:13px;color:var(--ink2)}.mp .gone b{text-decoration:line-through;font-weight:500}
+.px{margin:0;font-size:16px;line-height:1.5;font-weight:600}
+@media (max-width:860px){.qs{flex-direction:row;overflow-x:auto;scrollbar-width:none}.qs button{flex:0 0 auto;max-width:46%;font-size:13.5px;padding:6px 10px}.res{display:flex;gap:14px}.res p{flex:1;padding:6px 0;border:0}.res b{font-size:15px}.res span{font-size:12.5px}.mp{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}.mp li{flex:0 0 40%}.px{font-size:14px}.rf-tb td{padding:4px 0;font-size:13px}}
+
+@font-face{font-family:"Chime Serif";src:url(data:font/woff2;base64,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) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+0000-024F,U+2000-206F}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* one set of line icons for the AI agent samples: 24 px box, drawn with the stroke each sample sets (the mini app set plus the agent parts at the end) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/>',
+  docs: '<path d="M8.5 3.5h7l3.5 3.5v11h-10.5z"/><path d="M15.5 3.5V7H19M5.5 7v13.5h10"/>',
+  upload: '<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v4.5h15V15"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  layers: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
+  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>',
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3-9.6 6.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  chart: '<path d="M4 20.5h16M7 17V11M11.5 17V6.5M16 17v-4"/>',
+  trend: '<path d="M3.5 17.5 9 12l3.5 3.5 8-8"/><path d="M15 7.5h5.5V13"/>',
+  filter: '<path d="M4 5h16l-6.200 7.500v6L10.200 20v-7.500z"/>',
+  quote: '<path d="M5 17.500c2.500-.5 4-2.500 4-5.500V7.500H5v4.500h3M14 17.500c2.500-.5 4-2.500 4-5.500V7.500h-4v4.500h3"/>',
+  book: '<path d="M4.500 5.500c2.500-1 5-1 7.500.5v14c-2.500-1.500-5-1.500-7.500-.5zM19.500 5.500c-2.500-1-5-1-7.500.5v14c2.500-1.500 5-1.500 7.500-.5z"/>',
+  hash: '<path d="M9.500 4 8 20M16 4l-1.500 16M4.500 9h15M4 15h15"/>',
+  hourglass: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 9 5 9 8.500s-9 3.500-9 8.500M16.500 3.500c0 5-9 5-9 8.500s9 3.500 9 8.500"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.500a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  handoff: '<circle cx="8" cy="7.500" r="3"/><path d="M3 19.500c.5-3.500 2.500-5.500 5-5.500 1.500 0 2.800.6 3.700 1.700M14 15.500h7M18 12.500l3 3-3 3"/>',
+  eyeoff: '<path d="M4 4l16 16M10.500 6.200A9.600 9.600 0 0 1 12 6c5 0 8.500 6 8.500 6a15 15 0 0 1-2.800 3.300M6.300 7.800C4.500 9.300 3.500 12 3.500 12s3.500 6 8.500 6c1.300 0 2.500-.3 3.500-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  split: '<path d="M12 20.500V13M12 13 6 7M12 13l6-6M6 7V3.500M18 7V3.500M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500"/>',
+  thumb: '<path d="M7.500 10.500v9h-3v-9zM7.500 10.500 11 3.500c1.500 0 2.500 1 2.500 2.500v3h5c1 0 1.800.9 1.600 1.900l-1.400 7c-.2.9-1 1.600-1.900 1.600H7.500"/>',
+};
+
+'use strict';
+/* The kit under every dashboard sample: words in four languages, the address settings, a tour that plays by itself with a visible finger,
+   number and date formats, and the charts the samples draw (line with a band, ranked bars, heat grid, waterfall, bubbles, sparkline, dial),
+   each with a hover layer, keyboard focus and a table twin. Nothing here asks the network for anything.
+   ?lang=zh|en|ms|th  ?auto=1 (the tour)  ?s=<state> (open on one state)  ?fast=1 (for checks)  ?emb=1 (inside another page: no outer bits) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms', 'th'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms', th: 'th' };
+const LOC = { zh: 'zh-CN', en: 'en-US', ms: 'ms', th: 'th-u-ca-gregory' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = { id: '', lang: 'en', W: {}, acts: {}, langFns: [], timers: [], jumps: {}, done: false, started: false, step: '',
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, auto: Q.get('auto') === '1', emb: Q.get('emb') === '1' };
+AG.quick = AG.fast || AG.calm;
+const T = (k, v) => { let s = (AG.W[AG.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[AG.lang] != null ? o[AG.lang] : o.en));
+const quad = (zh, en, ms, th) => ({ zh, en, ms, th });
+const pad2 = n => String(n).padStart(2, '0');
+const MINUS = '−';
+const num = (n, d = 0) => { const f = Math.abs(n).toFixed(d).split('.'); return (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f[1] ? '.' + f[1] : ''); };
+const money = (n, d = 0) => (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + '$' + num(Math.abs(n), d);
+const cnum = n => new Intl.NumberFormat(LOC[AG.lang], { notation: 'compact', maximumSignificantDigits: 3 }).format(n);
+const cmoney = n => (n < 0 ? MINUS : '') + '$' + cnum(Math.abs(n));
+const pct = (x, d = 1) => num(x * 100, d) + '%';
+const sgn = (x, d = 1) => (x > 0 && +(x * 100).toFixed(d) !== 0 ? '+' : '') + pct(x, d);
+const ppt = (x, d = 1) => (x > 0 ? '+' : '') + num(x * 100, d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : 0;
+const dfmt = (d, o) => new Intl.DateTimeFormat(LOC[AG.lang], o).format(d);
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const day0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+/* a seeded random: the same sample plays the same way every time */
+const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const pois = (r, lam) => { if (lam <= 0) return 0; if (lam > 40) return Math.max(0, Math.round(lam + Math.sqrt(lam) * gauss(r))); let k = 0, p = 1; const L0 = Math.exp(-lam); do { k++; p *= r(); } while (p > L0); return k - 1; };
+/* the quantile of a sorted copy */
+const qtl = (a, q) => { const s = [...a].sort((x, y) => x - y); if (!s.length) return 0; const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+
+AG.on = (n, f) => { AG.acts[n] = f; };
+AG.onLang = f => { AG.langFns.push(f); };
+AG.after = (ms, f) => { const id = setTimeout(f, AG.fast ? ms / 10 : (AG.calm ? Math.min(ms, 60) : ms)); AG.timers.push(id); return id; };
+AG.every = (ms, f) => { const id = setInterval(f, AG.fast ? Math.max(16, ms / 10) : ms); AG.timers.push(id); return id; };
+AG.sleep = ms => new Promise(r => AG.after(ms, r));
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+  const [n, ...rest] = t.dataset.a.split(':'), f = AG.acts[n]; if (!f) return;
+  e.preventDefault(); f(t, rest.join(':'), e);
+});
+AG.setLang = l => {
+  if (!LANGS.includes(l)) return; AG.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  $$('.ag-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const out = $('.ag-out'); if (out) out.innerHTML = T('k.out');
+  AG.langFns.forEach(f => f(l));
+};
+AG.toast = (text, ms = 2400) => {
+  let t = $('.ag-toast'); if (!t) { t = document.createElement('div'); t.className = 'ag-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = fmt(text); t.classList.add('on'); clearTimeout(t._h); t._h = AG.after(ms, () => t.classList.remove('on'));
+};
+
+/* ---------- the tour: a visible finger that really taps ---------- */
+const A = (() => {
+  let f = null;
+  const finger = () => { if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const el = s => typeof s === 'string' ? $(s) : s;
+  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 22)]; };
+  const move = async (e, ms = 520) => {
+    const fi = finger(); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const [x, y] = center(e); fi.classList.add('on');
+    fi.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; fi.style.transform = `translate(${x - 14}px,${y - 14}px)`;
+    await AG.sleep(AG.quick ? 0 : ms + 60);
+  };
+  const press = async () => { const fi = finger(); fi.classList.add('down'); await AG.sleep(140); fi.classList.remove('down'); };
+  return {
+    async tap(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await press(); e.focus && e.focus({ preventScroll: true }); e.click(); await AG.sleep(o.after != null ? o.after : 260); return e; },
+    async point(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await AG.sleep(o.after != null ? o.after : 300); return e; },
+    async hover(s, o = {}) { const e = await A.until(() => el(s), 6000, s); await move(e, o.ms);
+      const r = e.getBoundingClientRect(), x = o.x != null ? r.left + r.width * o.x : r.left + r.width / 2, y = r.top + r.height / 2;
+      e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: y })); await AG.sleep(o.after || 400); return e; },
+    async type(s, text, o = {}) {
+      const e = await A.tap(s, { after: 120 }); e.value = '';
+      const cs = [...text], d = AG.quick ? 0 : 1000 / (o.cps || 16);
+      for (const c of cs) { e.value += c; e.dispatchEvent(new Event('input', { bubbles: true })); if (d) await new Promise(r => setTimeout(r, d * (0.6 + Math.random() * 0.8))); }
+      if (o.enter) e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await AG.sleep(o.after != null ? o.after : 300); return e;
+    },
+    async scroll(s, o = {}) { const e = await A.until(() => el(s), 6000, s); e.scrollIntoView({ behavior: AG.quick ? 'auto' : 'smooth', block: o.block || 'center' }); await AG.sleep(o.after || 500); return e; },
+    wait: ms => AG.sleep(ms),
+    until(fn, ms = 8000, what = '') {
+      return new Promise((res, rej) => { const t0 = performance.now(); const go = () => { let v; try { v = fn(); } catch (x) { v = null; }
+        if (v) { res(v); return; } if (performance.now() - t0 > (AG.fast ? ms * 3 : ms)) { rej(new Error('waited too long for ' + what)); return; }
+        setTimeout(go, 40); }; go(); });
+    },
+    rest() { if (f) f.classList.remove('on'); },
+  };
+})();
+
+/* ---------- the tooltip: one for the page; marks carry data-tip, focus shows the same as hover ---------- */
+const TT = (() => {
+  let t = null;
+  const box = () => { if (!t) { t = document.createElement('div'); t.className = 'dk-tip'; t.setAttribute('role', 'tooltip'); document.body.appendChild(t); } return t; };
+  const show = (html, x, y) => { const b = box(); b.innerHTML = html; b.classList.add('on');
+    const w = b.offsetWidth, h = b.offsetHeight, W = innerWidth, H = innerHeight;
+    let left = x + 14, top = y - h - 12; if (left + w > W - 8) left = x - w - 14; if (left < 8) left = 8; if (top < 8) top = y + 16; if (top + h > H - 8) top = H - h - 8;
+    b.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`; };
+  const hide = () => { if (t) t.classList.remove('on'); };
+  const near = e => e.target.closest && e.target.closest('[data-tip]');
+  document.addEventListener('pointerover', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, e.clientX || r.right, e.clientY || r.top); } });
+  document.addEventListener('pointermove', e => { const m = near(e); if (m) show(m.dataset.tip, e.clientX, e.clientY); });
+  document.addEventListener('pointerout', e => { if (near(e)) hide(); });
+  document.addEventListener('focusin', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, r.left + r.width / 2, r.top); } });
+  document.addEventListener('focusout', e => { if (near(e)) hide(); });
+  addEventListener('scroll', hide, true);
+  return { show, hide };
+})();
+
+/* ---------- charts: SVG drawn at the box's real size, redrawn when the box changes size ---------- */
+const CH = (() => {
+  const live = new Map();       // host -> draw function
+  const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { const f = live.get(e.target); if (f) f(); })) : null;
+  const mount = (host, draw) => { if (!host) return; live.set(host, draw); if (ro) ro.observe(host); draw(); };
+  const unmount = host => { if (!host) return; live.delete(host); if (ro) ro.unobserve(host); };     // the box shows something else now (its table): stop redrawing the chart into it
+  const nice = (lo, hi, n = 4) => {     // round ticks
+    if (hi === lo) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, t = [];
+    for (let v = a; v <= b + step / 2; v += step) t.push(+v.toFixed(10));
+    return t;
+  };
+  const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  /* a line chart: series (2 px), an optional band, a "now" mark, end labels, a crosshair with a tooltip; arrow keys move it */
+  function line(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sp.padL != null ? sp.padL : (sm ? 40 : 52), padR = sp.padR != null ? sp.padR : (sm ? 12 : 64), padT = 10, padB = 24;
+      const xs = sp.x, ys = sp.y, all = [].concat(...sp.series.map(s => s.pts.map(p => p[1])), sp.band ? sp.band.hi.map(p => p[1]).concat(sp.band.lo.map(p => p[1])) : []);
+      const ylo = ys.min != null ? ys.min : Math.min(0, ...all), yhi = ys.max != null ? ys.max : Math.max(...all, ylo + 1);
+      const yt = nice(ylo, yhi, sm ? 3 : 4), y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - xs.min) / (xs.max - xs.min) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(ys.fmt(v))}</text>`; });
+      (xs.ticks || []).forEach((v, i) => { if (sm && i % 2) return; s += `<text class="dk-ax" x="${X(v)}" y="${H - 6}" text-anchor="middle">${esc(xs.fmt(v))}</text>`; });
+      if (sp.band) { const lo = sp.band.lo.map(p => [X(p[0]), Y(p[1])]), hi = sp.band.hi.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-band ${sp.band.cls || ''}" d="${path(hi)}L${lo.slice().reverse().map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z"/>`; }
+      if (sp.now != null) s += `<line class="dk-now" x1="${X(sp.now)}" x2="${X(sp.now)}" y1="${padT}" y2="${H - padB}"/>`;
+      (sp.spans || []).forEach(z => { s += `<rect class="dk-span ${z.cls || ''}" x="${X(z.a)}" y="${padT}" width="${Math.max(1, X(z.b) - X(z.a))}" height="${H - padT - padB}"/>`; });
+      sp.series.forEach(se => { if (!se.pts.length) return; const P = se.pts.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-ln ${se.cls || ''}" d="${path(P)}"${se.dash ? ' stroke-dasharray="4 4"' : ''}/>`;
+        if (se.end !== false) { const e = P[P.length - 1]; s += `<circle class="dk-dot ${se.cls || ''}" cx="${e[0]}" cy="${e[1]}" r="3.5"/>`;
+          if (se.label && !sm) s += `<text class="dk-lab" x="${Math.min(e[0] + 7, W - 4)}" y="${e[1] + 4}"${e[0] + 7 > W - padR + 50 ? ' text-anchor="end"' : ''}>${esc(se.label)}</text>`; } });
+      (sp.marks || []).forEach(m => { s += `<circle class="dk-mark ${m.cls || ''}" cx="${X(m.x)}" cy="${Y(m.y)}" r="5"/>`; });
+      s += `<g class="dk-cross" style="display:none"><line y1="${padT}" y2="${H - padB}"/></g><rect class="dk-hit" x="${padL}" y="${padT}" width="${Math.max(1, W - padL - padR)}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      if (!sp.hover) return;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'), cross = svg.querySelector('.dk-cross'), ln = cross.firstChild;
+      const xsAll = [...new Set([].concat(...sp.series.map(se => se.pts.map(p => p[0]))))].sort((a, b) => a - b);
+      let cur = -1;
+      const at = i => { if (i < 0 || i >= xsAll.length) return; cur = i; const x = xsAll[i], px = X(x); cross.style.display = ''; ln.setAttribute('x1', px); ln.setAttribute('x2', px);
+        const r = svg.getBoundingClientRect(); TT.show(sp.hover(x), r.left + px, r.top + padT + 10); };
+      const near = cx => { const r = svg.getBoundingClientRect(), x = xs.min + (cx - r.left - padL) / (W - padL - padR) * (xs.max - xs.min); let b = 0, d = Infinity; xsAll.forEach((v, i) => { const dd = Math.abs(v - x); if (dd < d) { d = dd; b = i; } }); return b; };
+      hit.addEventListener('pointermove', e => at(near(e.clientX)));
+      hit.addEventListener('pointerleave', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('focus', () => at(cur < 0 ? xsAll.length - 1 : cur));
+      hit.addEventListener('blur', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); at(clamp((cur < 0 ? xsAll.length - 1 : cur) + n, 0, xsAll.length - 1)); } });
+    });
+  }
+  /* ranked bars as HTML rows: name, bar (share of the largest), value, change; a 2 px gap between rows */
+  function bars(host, rows, o = {}) {
+    const max = o.max || Math.max(...rows.map(r => Math.abs(r.v)), 1);
+    host.innerHTML = `<ol class="dk-bars${o.cls ? ' ' + o.cls : ''}">` + rows.map((r, i) => `<li${r.id ? ` data-id="${esc(r.id)}"` : ''}${r.a ? ` data-a="${esc(r.a)}"` : ''} tabindex="0" data-tip="${esc(r.tip || '')}">`
+      + `<span class="dk-bn">${r.sw ? `<i class="dk-sw ${r.sw}"></i>` : ''}${esc(r.name)}</span>`
+      + `<span class="dk-bt"><i class="dk-bb ${r.cls || ''}${r.v < 0 ? ' neg' : ''}" style="width:${(Math.abs(r.v) / max * 100).toFixed(2)}%"></i></span>`
+      + `<b class="dk-bv">${esc(o.fmt ? o.fmt(r.v) : num(r.v))}</b>${r.d != null ? `<span class="dk-bd">${r.d}</span>` : ''}</li>`).join('') + '</ol>';
+  }
+  /* a heat grid as HTML: one hue, light to dark (sequential), a scale under it */
+  function heat(host, sp) {
+    const vals = []; sp.rows.forEach((_, r) => sp.cols.forEach((_, c) => vals.push(sp.v(r, c))));
+    const max = sp.max || Math.max(...vals, 1);
+    host.innerHTML = `<div class="dk-heat" style="--cols:${sp.cols.length}"><span></span>${sp.cols.map((c, i) => `<b class="dk-hc">${i % (sp.every || 1) ? '' : esc(c)}</b>`).join('')}`
+      + sp.rows.map((rn, r) => `<b class="dk-hr">${esc(rn)}</b>` + sp.cols.map((cn, c) => { const v = sp.v(r, c), k = clamp(v / max, 0, 1);
+        return `<i class="dk-hx" tabindex="-1" style="--k:${k.toFixed(3)}" data-tip="${esc(sp.tip(r, c, v))}"></i>`; }).join('')).join('')
+      + `</div><div class="dk-scale"><span>${esc(sp.lo || '0')}</span><i></i><span>${esc(sp.hi || num(max))}</span></div>`;
+  }
+  /* a waterfall: start, the steps that take away or add, the end; each bar from the running total */
+  function waterfall(host, steps, o = {}) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 8 : 12, padR = 8, padT = 22, padB = sm ? 40 : 34, n = steps.length, gap = 2;
+      let run = 0; const segs = steps.map(st => { let a, b; if (st.kind === 'start' || st.kind === 'total') { a = 0; b = st.v; run = st.v; } else { a = run; b = run + st.v; run = b; } return Object.assign({}, st, { a, b }); });
+      const lo = Math.min(0, ...segs.map(s => Math.min(s.a, s.b))), hi = Math.max(...segs.map(s => Math.max(s.a, s.b)));
+      const Y = v => padT + (1 - (v - lo) / (hi - lo || 1)) * (H - padT - padB), bw = (W - padL - padR) / n;
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}"><line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+      segs.forEach((g, i) => { const x = padL + i * bw + gap, w = Math.max(2, bw - gap * 2), y = Math.min(Y(g.a), Y(g.b)), h = Math.max(1.5, Math.abs(Y(g.a) - Y(g.b)));
+        const cls = g.cls || (g.kind === 'start' || g.kind === 'total' ? (g.v < 0 ? 'wf-loss' : 'wf-tot') : g.v < 0 ? 'wf-neg' : 'wf-pos');
+        s += `<rect class="dk-wf ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" tabindex="0" data-tip="${esc(g.tip || (g.name + ' · ' + (o.fmt ? o.fmt(g.v) : num(g.v))))}"/>`;
+        if (i < n - 1 && g.kind !== 'total') s += `<line class="dk-wfl" x1="${x + w}" x2="${x + bw + gap * 2}" y1="${Y(g.b)}" y2="${Y(g.b)}"/>`;
+        s += `<text class="dk-wv" x="${x + w / 2}" y="${y - 6}" text-anchor="middle">${esc(o.short ? o.short(g.v) : (o.fmt ? o.fmt(g.v) : num(g.v)))}</text>`;
+        const nm = sm && g.sname ? g.sname : g.name;
+        s += `<text class="dk-ax dk-wn" x="${x + w / 2}" y="${H - padB + 16}" text-anchor="middle">${esc(nm)}</text>`; });
+      host.innerHTML = s + '</svg>';
+    });
+  }
+  /* bubbles on two axes with quadrant lines; the nearest bubble answers the pointer (no pinpoint targets) */
+  function scatter(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 40 : 52, padR = 14, padT = 12, padB = 30;
+      const xt = nice(sp.x.min, sp.x.max, sm ? 3 : 5), yt = nice(sp.y.min, sp.y.max, 4), x0 = xt[0], x1 = xt[xt.length - 1], y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - x0) / (x1 - x0) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      const rmax = Math.max(...sp.pts.map(p => p.r), 1), R = r => 4 + Math.sqrt(r / rmax) * (sm ? 12 : 18);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(sp.y.fmt(v))}</text>`; });
+      xt.forEach(v => { s += `<text class="dk-ax" x="${X(v)}" y="${H - 10}" text-anchor="middle">${esc(sp.x.fmt(v))}</text>`; });
+      if (sp.q) { s += `<line class="dk-qd" x1="${X(sp.q.x)}" x2="${X(sp.q.x)}" y1="${padT}" y2="${H - padB}"/><line class="dk-qd" x1="${padL}" x2="${W - padR}" y1="${Y(sp.q.y)}" y2="${Y(sp.q.y)}"/>`;
+        const ql = sp.q.labels; s += `<text class="dk-ql" x="${padL + 8}" y="${padT + 14}">${esc(ql[0])}</text><text class="dk-ql" x="${W - padR - 8}" y="${padT + 14}" text-anchor="end">${esc(ql[1])}</text>`
+          + `<text class="dk-ql" x="${padL + 8}" y="${H - padB - 8}">${esc(ql[2])}</text><text class="dk-ql" x="${W - padR - 8}" y="${H - padB - 8}" text-anchor="end">${esc(ql[3])}</text>`; }
+      const P = sp.pts.map(p => ({ p, x: X(p.x), y: Y(p.y), r: R(p.r) })).sort((a, b) => b.r - a.r);
+      P.forEach(q => { s += `<circle class="dk-bub ${q.p.cls || ''}${q.p.on ? ' on' : ''}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" data-id="${esc(q.p.id)}"/>`; });
+      /* labels where they fit: right, left, above or below a bubble, never over another bubble, label or a corner's words; a label that fits nowhere is left to the tooltip */
+      const cx = scatter.cx || (scatter.cx = document.createElement('canvas').getContext('2d')); cx.font = '600 11.5px ' + getComputedStyle(host).fontFamily;
+      const boxes = P.map(q => ({ x0: q.x - q.r, y0: q.y - q.r, x1: q.x + q.r, y1: q.y + q.r }));
+      if (sp.q) sp.q.labels.forEach((t, i) => { const w = cx.measureText(t).width, x0 = i % 2 ? W - padR - 8 - w : padL + 8, y = i < 2 ? padT + 14 : H - padB - 8; boxes.push({ x0, y0: y - 11, x1: x0 + w, y1: y + 3 }); });
+      const clash = a => boxes.some(b => !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1));
+      P.slice().sort((a, b) => (b.p.on ? 1 : 0) - (a.p.on ? 1 : 0) || b.r - a.r).forEach(q => { if (!q.p.lab) return; const w = cx.measureText(q.p.lab).width;
+        for (const [x, y, an] of [[q.x + q.r + 4, q.y + 4, 'start'], [q.x - q.r - 4, q.y + 4, 'end'], [q.x, q.y - q.r - 5, 'middle'], [q.x, q.y + q.r + 13, 'middle']]) {
+          const x0 = an === 'start' ? x : an === 'end' ? x - w : x - w / 2, b = { x0, y0: y - 11, x1: x0 + w, y1: y + 3 };
+          if (b.x0 < 2 || b.x1 > W - 2 || b.y0 < 0 || b.y1 > H - padB || clash(b)) continue;
+          boxes.push(b); s += `<text class="dk-lab" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}">${esc(q.p.lab)}</text>`; break; } });
+      s += `<rect class="dk-hit" x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'); let cur = 0;
+      const show = q => { svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); const b = svg.querySelector(`.dk-bub[data-id="${CSS.escape(q.p.id)}"]`); if (b) b.classList.add('hov');
+        const r = svg.getBoundingClientRect(); TT.show(sp.tip(q.p), r.left + q.x, r.top + q.y - q.r); };
+      hit.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) show(b); else TT.hide(); });
+      hit.addEventListener('pointerleave', () => { TT.hide(); svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); });
+      hit.addEventListener('pointerdown', e => { if (!sp.pick) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) sp.pick(b.p); });
+      const order = [...P].sort((a, b) => a.x - b.x);
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); cur = clamp(cur + n, 0, order.length - 1); show(order[cur]); }
+        if (e.key === 'Enter' && sp.pick) sp.pick(order[cur].p); });
+      hit.addEventListener('focus', () => show(order[cur]));
+      hit.addEventListener('blur', () => TT.hide());
+    });
+  }
+  /* a sparkline as a string: thin line, the last value marked */
+  function spark(vals, o = {}) {
+    const w = o.w || 84, h = o.h || 22, lo = Math.min(...vals), hi = Math.max(...vals), n = vals.length;
+    const P = vals.map((v, i) => [1 + i / Math.max(1, n - 1) * (w - 4), 2 + (1 - (v - lo) / (hi - lo || 1)) * (h - 4)]), e = P[P.length - 1];
+    return `<svg class="dk-spark ${o.cls || ''}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${path(P)}"/><circle cx="${e[0]}" cy="${e[1]}" r="2.2"/></svg>`;
+  }
+  /* a dial: an arc from min to max, the value on it, ticks at the bands */
+  function dial(v, o = {}) {
+    const min = o.min || 0, max = o.max || 100, a0 = -210, a1 = 30, r = 54, cx = 64, cy = 64, A = x => (a0 + (clamp(x, min, max) - min) / (max - min) * (a1 - a0)) * Math.PI / 180;
+    const pt = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)], arc = (x0, x1, rr) => { const p = pt(A(x0), rr), q = pt(A(x1), rr), big = (A(x1) - A(x0)) > Math.PI ? 1 : 0; return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}A${rr} ${rr} 0 ${big} 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
+    const ticks = (o.ticks || [0, 50, 70, 85, 100]).map(t => { const p = pt(A(t), r + 6), q = pt(A(t), r - 6); return `<line class="dl-t" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`; }).join('');
+    return `<svg class="dk-dial" viewBox="0 0 128 100" aria-hidden="true"><path class="dl-bg" d="${arc(min, max, r)}"/><path class="dl-v" d="${arc(min, v, r)}"/>${ticks}</svg>`;
+  }
+  /* a table twin: columns {k, h, n (number), f (format)} */
+  function table(cols, rows, o = {}) {
+    return `<div class="dk-tw" data-scroll-x><table class="dk-tbl"><thead><tr>${cols.map(c => `<th${c.n ? ' class="n"' : ''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>`
+      + rows.map(r => `<tr>${cols.map(c => `<td${c.n ? ' class="n"' : ''}>${c.html ? c.html(r) : esc(c.f ? c.f(r[c.k], r) : r[c.k])}</td>`).join('')}</tr>`).join('') + `</tbody></table></div>`;
+  }
+  return { line, bars, heat, waterfall, scatter, spark, dial, table, nice, mount, unmount };
+})();
+
+/* ---------- the drawer: what a number is made of, a report, a setting ---------- */
+const DR = (() => {
+  let back = null, last = null;
+  const close = () => { const d = $('.dk-dr'); if (d) { d.classList.remove('on'); AG.after(200, () => { const x = $('.dk-dr:not(.on)'); if (x) x.remove(); }); } if (back) back.classList.remove('on'); if (last && last.focus) last.focus({ preventScroll: true }); DR.open_ = ''; };
+  const open = (id, title, html, o = {}) => {
+    $$('.dk-dr').forEach(d => d.remove()); last = document.activeElement;
+    if (!back) { back = document.createElement('div'); back.className = 'dk-back'; back.addEventListener('click', close); document.body.appendChild(back); }
+    const d = document.createElement('aside'); d.className = 'dk-dr' + (o.wide ? ' wide' : ''); d.id = 'dr-' + id; d.tabIndex = -1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+    d.innerHTML = `<header><b>${esc(title)}</b><button type="button" class="dk-x" data-a="drclose" aria-label="${esc(T('k.close'))}">${I('x')}</button></header><div class="dk-drb">${html}</div>`;
+    document.body.appendChild(d); back.classList.add('on'); DR.open_ = id;
+    requestAnimationFrame(() => { d.classList.add('on'); d.focus({ preventScroll: true }); });   // the dialog takes focus; Tab reaches its close button first
+    return d;
+  };
+  AG.on('drclose', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.dk-dr.on')) close(); });
+  return { open, close, open_: '' };
+})();
+
+/* ---------- start ---------- */
+AG.boot = async o => {
+  AG.id = o.id; AG.jumps = o.jumps || {}; AG.end = o.end || (() => AG.done); if (o.selfcheck) AG.selfcheck = o.selfcheck;
+  const pick = Q.get('lang'), nav = (navigator.language || 'en').toLowerCase();
+  AG.lang = LANGS.includes(pick) ? pick : nav.startsWith('zh') ? 'zh' : nav.startsWith('ms') ? 'ms' : nav.startsWith('th') ? 'th' : 'en';
+  document.documentElement.classList.toggle('ag-quick', AG.quick); document.documentElement.classList.toggle('ag-emb', AG.emb);
+  if (!AG.emb) {
+    const strip = document.createElement('div'); strip.className = 'ag-strip';
+    strip.innerHTML = `<p class="ag-out"></p><div class="ag-lang" role="group" aria-label="${esc(T('k.lang'))}">${LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="false">${{ zh: '中文', en: 'EN', ms: 'BM', th: 'ไทย' }[l]}</button>`).join('')}</div>`;
+    $('.ag-lang', strip).addEventListener('click', e => { const b = e.target.closest('button'); if (b) AG.setLang(b.dataset.l); });
+    document.body.appendChild(strip);
+  }
+  AG.setLang(AG.lang);
+  await o.init();
+  const s = Q.get('s');
+  if (s && AG.jumps[s]) { await AG.jumps[s](); AG.step = 's:' + s; }
+  AG.started = true;
+  if (AG.auto && o.tour) {
+    try { await AG.sleep(600); await o.tour(); } catch (err) { console.error('tour stopped: ' + err.message); }
+    A.rest(); AG.done = true;
+  }
+};
+window.AG = AG;
+
+/* ---------- what the three interface samples share (an old screen given a new face, the system under it unchanged): measuring a screen that is really on the page (colours, contrast, sizes), a line that says
+   what is going on, and colour sums. Every score shown in a sample is measured here, on the elements themselves. ---------- */
+const UK = (() => {
+  const px = s => { const m = String(s).match(/[\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 0]; };
+  const rgb = s => { const a = px(s); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
+  const over = (t, u) => ({ r: t.r * t.a + u.r * (1 - t.a), g: t.g * t.a + u.g * (1 - t.a), b: t.b * t.a + u.b * (1 - t.a), a: 1 });
+  const lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  const lum = c => .2126 * lin(c.r) + .7152 * lin(c.g) + .0722 * lin(c.b);
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const hex = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+  const unhex = h => ({ r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), a: 1 });
+  const mix = (a, b, k) => ({ r: a.r + (b.r - a.r) * k, g: a.g + (b.g - a.g) * k, b: a.b + (b.b - a.b) * k, a: 1 });
+  const bgOf = el => { const st = []; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.a > 0) { st.push(c); if (c.a >= .999) break; } }
+    let b = { r: 255, g: 255, b: 255, a: 1 }; for (let i = st.length - 1; i >= 0; i--) b = over(st[i], b); return b; };
+  const seen = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0'; };
+  const texts = root => [...root.querySelectorAll('*')].filter(e => !e.closest('svg') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && seen(e));
+  /* a screen drawn smaller or larger is measured at its own size: k = the scale it is drawn at */
+  const one = (el, k = 1) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el), b = bgOf(el), f = over(rgb(cs.color), b);
+    return { w: r.width / k, h: r.height / k, fs: parseFloat(cs.fontSize), fw: cs.fontWeight, lh: cs.lineHeight, fg: hex(f), bg: hex(b), cr: ratio(f, b), rad: parseFloat(cs.borderTopLeftRadius) || 0 }; };
+  const need = m => m.fs >= 24 || (m.fs >= 18.66 && +m.fw >= 700) ? 3 : 4.5;      // WCAG 2.2, 1.4.3
+  const TAPS = 'button:not([disabled]),input,select,[role=button],a[href]';
+  function audit(root, k = 1, o = {}) {
+    const tap = o.tap || 44, small = o.small || 13, T0 = texts(root), out = { taps: 0, tapBad: [], text: 0, faint: [], tiny: [], cut: [] };
+    [...root.querySelectorAll(TAPS)].filter(seen).forEach(e => { const m = one(e, k); out.taps++; if (m.h < tap - .6 || m.w < tap - .6) out.tapBad.push(e); });
+    T0.forEach(e => { if (e.closest('[disabled],[data-noaudit]')) return; const m = one(e, k); out.text++; if (m.cr < need(m) - .005) out.faint.push(e); if (m.fs < small) out.tiny.push(e);
+      const cs = getComputedStyle(e); if ((cs.overflowX === 'hidden' || cs.whiteSpace === 'nowrap') && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) { out.cut.push(e); return; }
+      const r = e.getBoundingClientRect(); for (let p = e.parentElement; p; p = p === root ? null : p.parentElement) { if (getComputedStyle(p).overflowX === 'visible') continue; const q = p.getBoundingClientRect(); if (r.right > q.right + 1.5 || r.left < q.left - 1.5) { out.cut.push(e); break; } } });     // or it runs out of the box that holds it
+    return out;
+  }
+  /* black or white, whichever reads better on c; and c moved towards dark (or light) until `to` reads on it at 4.5 */
+  const inkOn = c => ratio(unhex('#FFFFFF'), c) >= 4.5 ? '#FFFFFF' : ratio(unhex('#101418'), c) >= ratio(unhex('#FFFFFF'), c) ? '#101418' : '#FFFFFF';
+  const until = (c, bg, want = 4.5) => { const goal = lum(bg) > .3 ? unhex('#000000') : unhex('#FFFFFF'); let k = 0, x = c; while (ratio(x, bg) < want && k < 1) { k += .02; x = unhex(hex(mix(c, goal, k))); } return x; };
+  return { rgb, lum, ratio, hex, unhex, mix, bgOf, texts, one, need, audit, inkOn, until, seen };
+})();
+/* the line that says what is on the screen */
+const SAY = { k: '', v: null };
+const say = (k, v) => { SAY.k = k; SAY.v = v || null; const b = $('#uSay'); if (b) { b.textContent = k ? T(k, v) : ''; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); } };
+/* ---------- the line between an old screen and its new one: both are drawn from the same data, the new one lies on top and is cut at --x. Every
+   stage on the page is cut at the same place; the line can be dragged from anywhere on a stage, and a tap still reaches the screen under it ---------- */
+const RF = (() => {
+  const S = { x: 42, cfg: {}, tok: 0 }, SM = matchMedia('(max-width:860px)');
+  const set = v => { S.x = clamp(v, 0, 100); document.documentElement.style.setProperty('--x', S.x.toFixed(2) + '%'); document.documentElement.classList.toggle('rf-end', S.x < 4 || S.x > 96); $$('.rf-rng').forEach(r => { r.value = Math.round(S.x); }); };
+  const slide = (to, ms = 900) => new Promise(res => { const id = ++S.tok, a = S.x; if (AG.quick || document.hidden) { set(to); res(); return; } const t0 = performance.now();
+    const go = t => { if (id !== S.tok) { res(); return; } const k = clamp((t - t0) / ms, 0, 1); set(a + (to - a) * (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)); if (k < 1) requestAnimationFrame(go); else res(); }; requestAnimationFrame(go); });
+  /* cfg: {w, h the screen's own size, ph: a phone, old(m), neu(m), cls} ; m = drawn for a narrow window */
+  const stage = (k, cfg) => { S.cfg[k] = cfg; return `<div class="rf${cfg.ph ? ' ph' : ''}${cfg.thumb ? ' th' : ''} ${cfg.cls || ''}" data-k="${k}"${cfg.thumb ? ' inert' : ''}><div class="rf-o" data-small-ok data-clip-ok><div class="rf-in"></div></div><div class="rf-n"><div class="rf-in"></div></div>`
+    + `<input class="rf-rng" type="range" min="0" max="100" value="${Math.round(S.x)}" aria-label="${esc(T('k.line'))}"><span class="rf-ln" aria-hidden="true"><i class="rf-kn"><svg viewBox="0 0 28 20"><path d="M9 3 2 10l7 7M19 3l7 7-7 7"/></svg></i></span></div>`; };
+  const keep = (box, html) => { const y = $$('[data-roll]', box).map(e => e.scrollTop); if (box._h === html) return; box._h = html; box.innerHTML = html; $$('[data-roll]', box).forEach((e, i) => { e.scrollTop = y[i] || 0; }); };
+  const paint = () => $$('.rf').forEach(st => { const c = S.cfg[st.dataset.k], host = st.parentElement, W = host.clientWidth - (c.ph && !c.thumb ? 20 : 0), H = host.clientHeight - (c.ph && !c.thumb ? 20 : 0); if (W < 40 || H < 40) return;
+    const m = SM.matches && !c.ph && !c.thumb, k = m ? 1 : Math.min(c.max || 1.25, W / c.w, H / c.h), w = m ? W : c.w * k, h = m ? H : c.h * k;
+    st.style.width = w + 'px'; st.style.height = h + 'px'; const [o, n] = $$('.rf-in', st), ko = m ? Math.max(h / c.h, .62) : k;
+    Object.assign(o.style, { width: (m ? c.mold || c.w : c.w) + 'px', height: (m ? h / ko : c.h) + 'px', transform: `scale(${ko})` }); Object.assign(n.style, { width: (m ? w : c.w) + 'px', height: (m ? h : c.h) + 'px', transform: `scale(${k})` });
+    st.dataset.sc = k; n.classList.toggle('m', m); keep(o, c.old(m)); keep(n, c.neu(m)); });
+  let d = null, moved = false; const at = e => { const r = d.el.getBoundingClientRect(); S.tok++; set((e.clientX - r.left) / r.width * 100); };
+  document.addEventListener('pointerdown', e => { moved = false; const el = e.target.closest && e.target.closest('.rf'); if (!el || S.cfg[el.dataset.k].thumb || e.target.closest('[data-nodrag]')) return; const r = el.getBoundingClientRect(); d = { el, x: e.clientX, y: e.clientY, on: Math.abs(e.clientX - r.left - r.width * S.x / 100) < 26 }; if (d.on) S.tok++; });
+  document.addEventListener('pointermove', e => { if (!d) return; if (!moved && Math.abs(e.clientX - d.x) > 7 && Math.abs(e.clientX - d.x) > Math.abs(e.clientY - d.y)) { moved = true; try { d.el.setPointerCapture(e.pointerId); } catch (_) { /* a pointer the page made itself */ } if (RF.onDrag) RF.onDrag(); } if (moved) at(e); });
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { d = null; }));
+  document.addEventListener('click', e => { if (moved && e.target.closest('.rf')) { e.stopImmediatePropagation(); e.preventDefault(); } moved = false; }, true);
+  document.addEventListener('input', e => { if (e.target.classList.contains('rf-rng')) { S.tok++; set(+e.target.value); } });
+  let rt = 0; addEventListener('resize', () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { if (RF.onSize) RF.onSize(); else paint(); }); });
+  /* the finger holds the knob and pulls it to `to` (the tour) */
+  const pull = async (to, ms = 1700, sel = '.rf:not(.th)') => { const st = $(sel), f = () => $('.ag-finger'), kn = $('.rf-kn', st); if (!st) return; await A.point(kn, { ms: 420, after: 80 }); const g = f(); g.classList.add('down'); let on = !AG.quick;
+    const follow = () => { if (!on) return; const r = kn.getBoundingClientRect(); g.style.transitionDuration = '0ms'; g.style.transform = `translate(${r.left + r.width / 2 - 14}px,${r.top + r.height / 2 - 14}px)`; requestAnimationFrame(follow); }; follow(); await slide(to, ms); on = false; g.classList.remove('down'); await AG.sleep(120); };
+  /* what is wrong with a screen, measured on the screen itself at its own size: too small to read, too faint, too small to tap */
+  const lab = (html, w, h, cls, o) => { const b = document.createElement('div'); b.className = 'rf-lab ' + (cls || ''); b.style.cssText = `width:${w}px;height:${h}px`; b.innerHTML = html; $('#app').appendChild(b); const a = UK.audit(b, 1, o); const t = b.innerText.replace(/\s/g, '').length; b.remove(); return { tiny: a.tiny.length, faint: a.faint.length, tap: a.tapBad.length, cut: a.cut.length, chars: t, btn: a.taps, who: a.tiny.concat(a.faint, a.tapBad).slice(0, 6).map(e => e.className + ':' + (e.textContent || '').slice(0, 18)) }; };
+  const measure = k => { const c = S.cfg[k]; return { o: lab(c.old(false), c.w, c.h), n: lab(c.neu(false), c.w, c.h) }; };
+  const table = r => `<table class="rf-tb"><tr><th>${esc(T('k.mh'))}</th><th>${esc(T('k.old'))}</th><th>${esc(T('k.new'))}</th></tr>${[['m1', 'tiny'], ['m2', 'faint'], ['m3', 'tap']].map(([w, f]) => `<tr><td>${esc(T('k.' + w))}</td><td class="n">${r.o[f]}</td><td class="n">${r.n[f]}</td></tr>`).join('')}</table>`;
+  const hit = sel => { $$('.rf .hit').forEach(e => e.classList.remove('hit')); if (sel) $$('.rf-n ' + sel).forEach(e => { e.classList.add('hit'); const r = e.closest('[data-roll]'); if (r) { const k = r.getBoundingClientRect().height / r.clientHeight || 1, a = e.getBoundingClientRect(), b = r.getBoundingClientRect(), y = (a.top - b.top) / k + r.scrollTop; r.scrollTop = y + a.height / k < r.clientHeight ? 0 : y + a.height / k / 2 - r.clientHeight / 2; } }); };
+  /* a stage never slides under its own line (a finger brought to a knob at the edge once scrolled it) */
+  let off = 0; document.addEventListener('scroll', e => { if (e.target.classList && /^rf( |$)|^rf-[on]/.test(e.target.className)) off = Math.max(off, Math.abs(e.target.scrollLeft) + Math.abs(e.target.scrollTop)); }, true);
+  const still = () => ['no stage has slid under its line', !off, off];
+  return { still, S, SM, set, slide, stage, paint, pull, lab, measure, table, hit };
+})();
+/* the frame every one of the three samples has: its name and tabs, the line that says what is on, the stage, the column beside it */
+const frame = (nm, tabs, cur, main) => `<div class="ui"><header class="ui-h"><h1>${nm}</h1><div class="ui-tabs" role="tablist">${tabs.map(([k, w]) => `<button type="button" role="tab" aria-selected="${k === cur}" data-a="tab:${k}">${esc(T(w))}</button>`).join('')}</div></header><p class="u-say" id="uSay" role="status">${SAY.k ? T(SAY.k, SAY.v) : ''}</p>${main}</div>`;
+const notes = (ks, on, act = 'note') => `<ul class="ui-notes" data-scroll-x>${ks.map((k, i) => `<li><button type="button" data-a="${act}:${i}" aria-pressed="${on === i}"><b>${esc(T(k + 'a'))}</b><span>${esc(T(k + 'b'))}</span></button></li>`).join('')}</ul>`;
+
+AG.W = {"zh":{"k.out":"界面设计样板 · 店名和内容都是编的 · <a href=\"https://dinamics.dev/craft/ui\">Dinamics</a> 制作","k.close":"关闭","k.table":"看成表格","k.chart":"看成图","k.how":"这个数怎么来的","k.copy":"复制","k.copied":"已复制","k.formula":"怎么算","k.sources":"从哪来","k.rows":"{n} 行","k.synced":"{t} 更新","k.lang":"语言","k.line":"旧画面和新画面之间的线","k.old":"旧","k.new":"新","k.mh":"这一屏当场量","k.m1":"字小到难读","k.m2":"字跟底色太接近","k.m3":"按钮小到难按","app.title":"整点 · 旧网站换新样板","e.nm":"整点 Chime","e.t1":"拉开看","e.t2":"找得到吗","e.t3":"内容去哪了","e.t4":"手机上","t.pull":"同一家钟表店，同样的内容。左右拉那条线。","t.find":"挑一个客人会问的问题，看两边各要点几下。","t.map":"旧网站九个菜单，一页装得下。","t.phone":"在手机上打开：旧的只能缩小来看，新的会自己排好。","s.nm":"霍尔钟表修理","s.mantel":"座钟","s.wall":"挂钟","s.pocket":"怀表","s.watch":"老手表","s.wk":"大约 {n} 周","s.open":"周二到周六，10:00–18:00","s.addr":"磨坊街 18 号","n.since":"{nm}，{y} 年开店","n.h":"钟停了？\n带来。","n.what":"座钟、挂钟、怀表、老手表，都修。","n.call":"先打来说说是什么钟","n.how":"修多久","n.quote":"先看，再报价。你点头了才动手。","n.about":"父亲传给女儿，修了两代人的钟。","p.home":"首页","p.about":"关于我们","p.cult":"企业文化","p.svc":"服务项目","p.news":"新闻中心","p.guest":"留言板","p.link":"友情链接","p.cont":"联系我们","p.fav":"加入收藏","p.hrs":"营业时间","p.map":"公司地址","p.tel":"联系电话","x.wel":"★ 欢迎光临 {nm} ★","x.mq":">>> 热烈欢迎新老顾客光临指导!!! 最佳浏览分辨率 800x600 <<<","x.home":"本店成立于 {y} 年，专业从事各类钟表之维修、保养业务。技术力量雄厚，服务周到，价格合理，深受广大顾客好评。竭诚欢迎各界朋友前来洽谈!","x.about":"本店由父亲创立，现由女儿经营，两代人专注钟表维修。","x.cult":"诚信为本，质量第一，顾客至上，开拓创新。","x.svc":"请点击下列类别查看详情：","x.det":"维修周期：{w}。本店先行检查，再行报价，经顾客确认后方可施工。","x.news":"[NEW!] 网站正式开通","x.empty":"暂无内容","x.cont":"请选择：","x.fav":"请按 Ctrl+D 收藏本站","x.plug":"※ 如显示不正常，请安装最新版插件 ※","x.vis":"您是第 0013507 位访客","n.1a":"先说能帮什么","n.1b":"不用先读一段公司简介","n.2a":"修什么，一行看完","n.2b":"旧的要点进服务项目，再点一次","n.3a":"地址和时间就在眼前","n.3b":"电话一按就打","n.4a":"看一眼就记得","n.4b":"钟面走的是现在的时间","q.pocket":"怀表要修多久？","q.open":"星期六开门吗？","q.addr":"店在哪里？","q.o":"旧网站：点 {n} 下","q.n0":"新网站：不用点","q.ns":"新网站：往下滑一次","w.home":"变成第一句话","w.about":"一句话，在最下面","w.cult":"没有实在内容，拿掉","w.svc":"四种钟，各要修多久","w.news":"只有一条旧消息，拿掉","w.guest":"是空的，拿掉","w.link":"是空的，拿掉","w.cont":"地址、时间、电话，第一屏","w.fav":"浏览器自己有，拿掉","e.px":"手机上，旧网站的字只有 {a} 像素高，新的是 {b}。"},"en":{"k.out":"A sample interface, with an invented business · made by <a href=\"https://dinamics.dev/craft/ui\">Dinamics</a>","k.close":"Close","k.table":"Show as a table","k.chart":"Show as a chart","k.how":"How this number is made","k.copy":"Copy","k.copied":"Copied","k.formula":"The sum","k.sources":"Where it comes from","k.rows":"{n} rows","k.synced":"updated {t}","k.lang":"Language","k.line":"The line between the old screen and the new","k.old":"Old","k.new":"New","k.mh":"Measured on this screen","k.m1":"Words too small","k.m2":"Words too faint","k.m3":"Buttons too small","app.title":"Chime · an old web site with a new face","e.nm":"Chime","e.t1":"Pull it","e.t2":"Find it","e.t3":"Where it went","e.t4":"On a phone","t.pull":"The same clock shop, the same facts. Pull the line.","t.find":"Pick something a customer would ask, and see how many taps each side takes.","t.map":"Nine menu items on the old site fit on one page.","t.phone":"Opened on a phone: the old one shrinks, the new one rearranges itself.","s.nm":"Holt Clock Repair","s.mantel":"Mantel clocks","s.wall":"Wall clocks","s.pocket":"Pocket watches","s.watch":"Old wristwatches","s.wk":"about {n} weeks","s.open":"Tuesday to Saturday, 10:00–18:00","s.addr":"18 Mill Street","n.since":"{nm}, since {y}","n.h":"Clock stopped?\nBring it in.","n.what":"Mantel clocks, wall clocks, pocket watches and old wristwatches.","n.call":"Call first and tell us which clock","n.how":"How long it takes","n.quote":"We look first, then quote. Nothing starts until you agree.","n.about":"Father to daughter, two generations of repairs.","p.home":"Home","p.about":"About Us","p.cult":"Our Culture","p.svc":"Services","p.news":"News Center","p.guest":"Guestbook","p.link":"Links","p.cont":"Contact Us","p.fav":"Add to Favorites","p.hrs":"Business Hours","p.map":"Company Address","p.tel":"Telephone","x.wel":"★ WELCOME TO {nm} ★","x.mq":">>> Welcome all new and old customers!!! Best viewed at 800x600 <<<","x.home":"Established in {y}, our company specialises in the repair and maintenance of all kinds of timepieces. We have strong technical force, thoughtful service and reasonable prices, and are deeply praised by the masses of customers!","x.about":"The company was founded by the father and is now operated by the daughter, two generations in clock repair.","x.cult":"Honesty, quality first, customer supreme, pioneering and innovative.","x.svc":"Please click a category below for details:","x.det":"Repair period: {w}. The item is inspected first and quoted afterwards; work starts upon confirmation by the customer.","x.news":"[NEW!] Our web site is now open","x.empty":"No content yet","x.cont":"Please select:","x.fav":"Press Ctrl+D to bookmark this site","x.plug":"※ If this page does not display, install the latest plug-in ※","x.vis":"You are visitor No. 0013507","n.1a":"Says how it can help","n.1b":"No company profile to read first","n.2a":"What it repairs, in one line","n.2b":"It took two taps to find before","n.3a":"Address and hours in plain sight","n.3b":"Tap the number to call","n.4a":"Easy to remember","n.4b":"The clock face shows the time right now","q.pocket":"How long for a pocket watch?","q.open":"Open on Saturday?","q.addr":"Where is the shop?","q.o":"Old site: {n} taps","q.n0":"New page: no taps","q.ns":"New page: one scroll","w.home":"Now the first line","w.about":"One line, at the bottom","w.cult":"Said nothing real: removed","w.svc":"Four kinds, how long each takes","w.news":"One old item: removed","w.guest":"Empty: removed","w.link":"Empty: removed","w.cont":"Address, hours, phone: first screen","w.fav":"The browser has it: removed","e.px":"On a phone the old site’s words are {a} pixels high, the new page’s {b}."},"ms":{"k.out":"Contoh antara muka dengan perniagaan rekaan · dibina oleh <a href=\"https://dinamics.dev/craft/ui\">Dinamics</a>","k.close":"Tutup","k.table":"Tunjuk sebagai jadual","k.chart":"Tunjuk sebagai carta","k.how":"Bagaimana nombor ini dikira","k.copy":"Salin","k.copied":"Disalin","k.formula":"Kiraan","k.sources":"Dari mana","k.rows":"{n} baris","k.synced":"dikemas kini {t}","k.lang":"Bahasa","k.line":"Garis antara skrin lama dan baharu","k.old":"Lama","k.new":"Baharu","k.mh":"Diukur pada skrin ini","k.m1":"Teks terlalu kecil","k.m2":"Teks terlalu pudar","k.m3":"Butang terlalu kecil","app.title":"Chime · laman web lama dengan wajah baharu","e.nm":"Chime","e.t1":"Tarik","e.t2":"Cari","e.t3":"Ke mana isinya","e.t4":"Di telefon","t.pull":"Kedai jam yang sama, isi yang sama. Tarik garis itu.","t.find":"Pilih satu soalan pelanggan dan lihat berapa ketikan di setiap belah.","t.map":"Sembilan menu di laman lama muat dalam satu halaman.","t.phone":"Dibuka di telefon: yang lama mengecil, yang baharu menyusun semula.","s.nm":"Holt Baiki Jam","s.mantel":"Jam meja","s.wall":"Jam dinding","s.pocket":"Jam saku","s.watch":"Jam tangan lama","s.wk":"kira-kira {n} minggu","s.open":"Selasa hingga Sabtu, 10:00–18:00","s.addr":"18 Mill Street","n.since":"{nm}, sejak {y}","n.h":"Jam berhenti?\nBawa ke sini.","n.what":"Jam meja, jam dinding, jam saku dan jam tangan lama.","n.call":"Telefon dahulu, beritahu jam apa","n.how":"Berapa lama","n.quote":"Kami lihat dahulu, kemudian beri harga. Kerja bermula selepas anda setuju.","n.about":"Dari bapa kepada anak perempuan, dua generasi membaiki jam.","p.home":"Utama","p.about":"Tentang Kami","p.cult":"Budaya Syarikat","p.svc":"Perkhidmatan","p.news":"Pusat Berita","p.guest":"Buku Tetamu","p.link":"Pautan","p.cont":"Hubungi Kami","p.fav":"Tambah ke Kegemaran","p.hrs":"Waktu Perniagaan","p.map":"Alamat Syarikat","p.tel":"Telefon","x.wel":"★ SELAMAT DATANG KE {nm} ★","x.mq":">>> Selamat datang semua pelanggan!!! Paparan terbaik 800x600 <<<","x.home":"Ditubuhkan pada {y}, syarikat kami pakar dalam pembaikan dan penyelenggaraan semua jenis jam. Tenaga teknikal yang kukuh, layanan yang teliti dan harga berpatutan, amat dipuji oleh para pelanggan!","x.about":"Syarikat diasaskan oleh bapa dan kini dikendalikan oleh anak perempuannya, dua generasi dalam pembaikan jam.","x.cult":"Jujur, kualiti diutamakan, pelanggan paling penting, inovatif.","x.svc":"Sila klik kategori di bawah untuk butiran:","x.det":"Tempoh pembaikan: {w}. Barang diperiksa dahulu dan sebut harga diberi kemudian; kerja bermula selepas pengesahan pelanggan.","x.news":"[NEW!] Laman web kami kini dibuka","x.empty":"Tiada kandungan","x.cont":"Sila pilih:","x.fav":"Tekan Ctrl+D untuk menanda laman ini","x.plug":"※ Jika paparan tidak betul, pasang pemalam terkini ※","x.vis":"Anda pelawat ke-0013507","n.1a":"Terus kata apa boleh dibantu","n.1b":"Tanpa perlu membaca profil syarikat","n.2a":"Apa yang dibaiki, satu baris","n.2b":"Dahulu perlu dua ketikan","n.3a":"Alamat dan waktu di depan mata","n.3b":"Ketik nombor untuk menelefon","n.4a":"Mudah diingat","n.4b":"Muka jam menunjukkan waktu sekarang","q.pocket":"Berapa lama untuk jam saku?","q.open":"Buka hari Sabtu?","q.addr":"Di mana kedainya?","q.o":"Laman lama: {n} ketikan","q.n0":"Halaman baharu: tanpa ketikan","q.ns":"Halaman baharu: satu skrol","w.home":"Jadi baris pertama","w.about":"Satu baris, di bawah","w.cult":"Tiada isi sebenar: dibuang","w.svc":"Empat jenis, tempoh setiap satu","w.news":"Satu berita lama: dibuang","w.guest":"Kosong: dibuang","w.link":"Kosong: dibuang","w.cont":"Alamat, waktu, telefon: skrin pertama","w.fav":"Pelayar sudah ada: dibuang","e.px":"Di telefon, teks laman lama setinggi {a} piksel, halaman baharu {b}."},"th":{"k.out":"หน้าจอตัวอย่าง ธุรกิจและเนื้อหาเป็นของสมมติ · สร้างโดย <a href=\"https://dinamics.dev/craft/ui\">Dinamics</a>","k.close":"ปิด","k.table":"ดูเป็นตาราง","k.chart":"ดูเป็นกราฟ","k.how":"ตัวเลขนี้มาจากไหน","k.copy":"คัดลอก","k.copied":"คัดลอกแล้ว","k.formula":"วิธีคิด","k.sources":"มาจากไหน","k.rows":"{n} แถว","k.synced":"อัปเดต {t}","k.lang":"ภาษา","k.line":"เส้นแบ่งหน้าจอเก่ากับใหม่","k.old":"เก่า","k.new":"ใหม่","k.mh":"วัดจากหน้านี้","k.m1":"ตัวหนังสือเล็กไป","k.m2":"ตัวหนังสือจางไป","k.m3":"ปุ่มเล็กไป","app.title":"Chime · เว็บเก่าหน้าใหม่","e.nm":"Chime","e.t1":"ลากดู","e.t2":"หาเจอไหม","e.t3":"เนื้อหาไปไหน","e.t4":"บนมือถือ","t.pull":"ร้านนาฬิกาเดิม เนื้อหาเดิม ลากเส้นดูได้เลย","t.find":"เลือกเรื่องที่ลูกค้าจะถาม แล้วดูว่าแต่ละฝั่งต้องกดกี่ครั้ง","t.map":"เมนูเก้าหัวข้อของเว็บเก่า อยู่ในหน้าเดียวได้","t.phone":"เปิดบนมือถือ: ของเก่าย่อจนเล็ก ของใหม่จัดตัวเองให้พอดี","s.nm":"Holt ซ่อมนาฬิกา","s.mantel":"นาฬิกาตั้งโต๊ะ","s.wall":"นาฬิกาแขวน","s.pocket":"นาฬิกาพก","s.watch":"นาฬิกาข้อมือเก่า","s.wk":"ประมาณ {n} สัปดาห์","s.open":"อังคารถึงเสาร์ 10:00–18:00","s.addr":"18 Mill Street","n.since":"{nm} ตั้งแต่ปี {y}","n.h":"นาฬิกาหยุด?\nเอามาเลย","n.what":"นาฬิกาตั้งโต๊ะ นาฬิกาแขวน นาฬิกาพก และนาฬิกาข้อมือเก่า","n.call":"โทรมาบอกก่อนว่านาฬิกาแบบไหน","n.how":"ใช้เวลานานแค่ไหน","n.quote":"ดูก่อน แล้วเสนอราคา คุณตกลงแล้วเราจึงเริ่มซ่อม","n.about":"จากพ่อสู่ลูกสาว ซ่อมนาฬิกามาสองรุ่น","p.home":"หน้าแรก","p.about":"เกี่ยวกับเรา","p.cult":"วัฒนธรรมองค์กร","p.svc":"บริการ","p.news":"ศูนย์ข่าว","p.guest":"สมุดเยี่ยม","p.link":"ลิงก์เพื่อนบ้าน","p.cont":"ติดต่อเรา","p.fav":"เพิ่มในรายการโปรด","p.hrs":"เวลาทำการ","p.map":"ที่อยู่บริษัท","p.tel":"โทรศัพท์","x.wel":"★ ยินดีต้อนรับสู่ {nm} ★","x.mq":">>> ยินดีต้อนรับลูกค้าทุกท่าน!!! แสดงผลดีที่สุดที่ 800x600 <<<","x.home":"ก่อตั้งเมื่อปี {y} บริษัทของเราเชี่ยวชาญการซ่อมและบำรุงรักษานาฬิกาทุกชนิด ทีมช่างแข็งแกร่ง บริการใส่ใจ ราคาสมเหตุสมผล ได้รับคำชมจากลูกค้าอย่างกว้างขวาง!","x.about":"บริษัทก่อตั้งโดยคุณพ่อ ปัจจุบันดำเนินงานโดยลูกสาว สองรุ่นในงานซ่อมนาฬิกา","x.cult":"ซื่อสัตย์ คุณภาพมาก่อน ลูกค้าสำคัญที่สุด บุกเบิกและสร้างสรรค์","x.svc":"กรุณาคลิกหมวดด้านล่างเพื่อดูรายละเอียด:","x.det":"ระยะเวลาซ่อม: {w} ตรวจสอบก่อนแล้วจึงเสนอราคา เริ่มงานเมื่อลูกค้ายืนยัน","x.news":"[NEW!] เว็บไซต์เปิดแล้ว","x.empty":"ยังไม่มีเนื้อหา","x.cont":"กรุณาเลือก:","x.fav":"กด Ctrl+D เพื่อบันทึกเว็บนี้","x.plug":"※ หากแสดงผลไม่ถูกต้อง กรุณาติดตั้งปลั๊กอินล่าสุด ※","x.vis":"คุณคือผู้เยี่ยมชมคนที่ 0013507","n.1a":"บอกก่อนว่าช่วยอะไรได้","n.1b":"ไม่ต้องอ่านประวัติบริษัทก่อน","n.2a":"ซ่อมอะไรบ้าง อ่านบรรทัดเดียว","n.2b":"เมื่อก่อนต้องกดสองครั้ง","n.3a":"ที่อยู่และเวลาอยู่ตรงหน้า","n.3b":"แตะเบอร์แล้วโทรได้เลย","n.4a":"เห็นแล้วจำได้","n.4b":"หน้าปัดเดินตามเวลาจริงตอนนี้","q.pocket":"นาฬิกาพกซ่อมนานไหม","q.open":"วันเสาร์เปิดไหม","q.addr":"ร้านอยู่ที่ไหน","q.o":"เว็บเก่า: กด {n} ครั้ง","q.n0":"หน้าใหม่: ไม่ต้องกด","q.ns":"หน้าใหม่: เลื่อนลงครั้งเดียว","w.home":"กลายเป็นประโยคแรก","w.about":"เหลือหนึ่งบรรทัด อยู่ล่างสุด","w.cult":"ไม่มีเนื้อหาจริง ตัดออก","w.svc":"สี่ชนิด แต่ละชนิดนานเท่าไร","w.news":"มีข่าวเก่าข่าวเดียว ตัดออก","w.guest":"ว่างเปล่า ตัดออก","w.link":"ว่างเปล่า ตัดออก","w.cont":"ที่อยู่ เวลา โทรศัพท์ อยู่หน้าแรก","w.fav":"เบราว์เซอร์มีอยู่แล้ว ตัดออก","e.px":"บนมือถือ ตัวหนังสือเว็บเก่าสูง {a} พิกเซล หน้าใหม่ {b}"}};
+'use strict';
+/* Chime: the facts of the shop, once. The old site and the new page are both written from here; the way to an answer on the old site is worked
+   out from the links its pages really have. */
+const SH = { y: 1962, tel: '+1 555 010 0142', kinds: [['mantel', '2–3'], ['wall', '1–2'], ['pocket', '2'], ['watch', '1–2']] };
+const MENU = ['home', 'about', 'cult', 'svc', 'news', 'guest', 'link', 'cont', 'fav'];
+const wk = i => T('s.wk', { n: SH.kinds[i][1] });
+/* the old site's pages: [title, body]; a link is data-a="go:<page>", an answer carries data-ans */
+const lk = (p, w) => `<button type="button" class="u" data-a="go:${p}">${esc(w)}</button>`;
+const PAGES0 = {
+  home: () => `<p>${esc(T('x.home', { y: SH.y }))}</p><h5>${esc(T('p.news'))}</h5><p>· ${esc(T('x.news'))}</p>`,
+  about: () => `<p>${esc(T('x.about'))}</p>`, cult: () => `<p>${esc(T('x.cult'))}</p>`, news: () => `<p>· ${esc(T('x.news'))}</p>`,
+  guest: () => `<p>${esc(T('x.empty'))}</p>`, link: () => `<p>${esc(T('x.empty'))}</p>`, fav: () => `<p>${esc(T('x.fav'))}</p>`,
+  svc: () => `<p>${esc(T('x.svc'))}</p>${SH.kinds.map(k => `<p>→ ${lk('k_' + k[0], T('s.' + k[0]))}</p>`).join('')}`,
+  cont: () => `<p>${esc(T('x.cont'))}</p>${['map', 'hrs', 'tel'].map(k => `<p>→ ${lk(k, T('p.' + k))}</p>`).join('')}`,
+  hrs: () => `<p data-ans="open"><mark>${esc(T('s.open'))}</mark></p>`, map: () => `<p data-ans="addr"><mark>${esc(T('s.addr'))}</mark></p>`, tel: () => `<p data-ans="tel">${SH.tel}</p>`,
+};
+SH.kinds.forEach((k, i) => { PAGES0['k_' + k[0]] = () => `<p data-ans="${k[0]}"><mark>${esc(T('s.' + k[0]))}</mark></p><p>${esc(T('x.det', { w: wk(i) }))}</p>`; });
+const title0 = p => p.startsWith('k_') ? T('s.' + p.slice(2)) : T('p.' + p);
+const links = p => [...new Set((PAGES0[p]().match(/go:(\w+)/g) || []).map(x => x.slice(3)).concat(MENU))];
+/* the shortest way from the home page to the page that holds an answer */
+function way(ans) { const seen = { home: null }, q = ['home']; while (q.length) { const p = q.shift(); if (PAGES0[p]().includes(`data-ans="${ans}"`)) { const r = []; for (let x = p; x !== 'home'; x = seen[x]) r.unshift(x); return r; } links(p).forEach(n => { if (!(n in seen)) { seen[n] = p; q.push(n); } }); } return null; }
+const CM = { tab: 'pull', pg: 'home', q: '', nt: -1, gone: '', run: 0, tour: null };
+
+'use strict';
+/* Chime: the old site as such sites were, the new page, and the column beside them. */
+const face = () => { const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) * 30, m = d.getMinutes() * 6 + d.getSeconds() / 10; let t = '';
+  for (let i = 0; i < 60; i++) t += `<path d="M0-${i % 5 ? 174 : 162}V-182" transform="rotate(${i * 6})" stroke="#2A1408" stroke-width="${i % 5 ? 2 : 6}"/>`;
+  'XII I II III IV V VI VII VIII IX X XI'.split(' ').forEach((r, i) => { const a = i * Math.PI / 6; t += `<text x="${(Math.sin(a) * 134).toFixed(1)}" y="${(-Math.cos(a) * 134 + 11).toFixed(1)}" text-anchor="middle">${r}</text>`; });
+  return `<svg class="face" viewBox="-216 -216 432 432" aria-hidden="true"><circle r="212" fill="#C8963E"/><circle r="201" fill="#8A5A1C"/><circle r="194" fill="#FBEFD9"/>${t}<g class="hh" transform="rotate(${h})"><path d="M-7 26 0-106 7 26Z" fill="#2A1408"/><circle cy="-74" r="11" fill="#FBEFD9" stroke="#2A1408" stroke-width="5"/></g><g class="mh" transform="rotate(${m})"><path d="M-5 30 0-160 5 30Z" fill="#2A1408"/></g><g class="sh"><path d="M0 38V-166" stroke="#B3261E" stroke-width="2.5"/></g><circle r="10" fill="#C8963E" stroke="#2A1408" stroke-width="3"/></svg>`; };
+const KIND = { mantel: '<path d="M10 54V30C10 14 54 14 54 30v24zM6 58h52"/><circle cx="32" cy="36" r="11"/><path d="M32 29v7l5 3"/>', wall: '<path d="M18 6h28v52H18z"/><circle cx="32" cy="21" r="10"/><path d="M32 15v6l4 2M32 36v10"/><circle cx="32" cy="49" r="4"/>',
+  pocket: '<circle cx="32" cy="38" r="20"/><circle cx="32" cy="38" r="15"/><path d="M32 28v10l7 4M29 18v-6h6v6"/><circle cx="32" cy="8" r="5"/>', watch: '<path d="M24 16V4h16v12M24 48v12h16V48"/><circle cx="32" cy="32" r="18"/><path d="M32 21v11l7 5M50 32h4"/>' };
+const oldSite = () => `<div class="oc"><div class="bx"><h2>${esc(T('x.wel', { nm: T('s.nm') }))}</h2><div class="mq">${esc(T('x.mq'))}</div><div class="cols"><div class="nv">${MENU.map(p => `<button type="button" class="u${CM.pg === p ? ' vis' : ''}" data-a="go:${p}" data-p="${p}">${esc(T('p.' + p))}</button>`).join('')}</div>`
+  + `<div class="pg"><h4>${esc(title0(CM.pg))}</h4><hr>${PAGES0[CM.pg]()}<p class="red">${esc(T('x.plug'))}</p></div></div><hr><p class="ct">${esc(T('x.vis'))}</p></div></div>`;
+const newSite = () => `<div class="nc" data-roll><section class="top">${face()}<div class="tx"><p class="nm c-home">${esc(T('n.since', { nm: T('s.nm'), y: SH.y }))}</p><h2 class="c1">${esc(T('n.h')).replace('\n', '<br>')}</h2><p class="wh c2">${esc(T('n.what'))}</p></div>`
+  + `<div class="inf c3 c-cont"><div class="a-addr"><b>${esc(T('s.addr'))}</b><span class="a-open">${esc(T('s.open'))}</span></div><div><a class="tel" href="tel:${SH.tel.replace(/ /g, '')}" data-a="tel">${SH.tel}</a><span>${esc(T('n.call'))}</span></div></div></section>`
+  + `<section class="kd c-svc"><h3>${esc(T('n.how'))}</h3><div class="ks">${SH.kinds.map((k, i) => `<div class="k a-${k[0]}"><svg viewBox="0 0 64 64" aria-hidden="true">${KIND[k[0]]}</svg><b>${esc(T('s.' + k[0]))}</b><span>${esc(wk(i))}</span></div>`).join('')}</div><p class="qt">${esc(T('n.quote'))}</p><p class="ab c-about">${esc(T('n.about'))}</p></section></div>`;
+const DESK = { w: 1100, h: 790, mold: 860, cls: 'chime', old: oldSite, neu: newSite };
+/* the same two pages in a phone's window: the old one as wide as it always was and shrunk to fit, the new one laid out for the phone */
+const PHW = 390, PHH = 760, PHONE = { w: PHW, h: PHH, ph: 1, cls: 'chime', old: () => `<div class="shr">${oldSite()}</div>`, neu: () => `<div class="m">${newSite()}</div>` };
+const TABS = [['pull', 'e.t1'], ['find', 'e.t2'], ['map', 'e.t3'], ['phone', 'e.t4']], QS = ['pocket', 'open', 'addr'], GONE = ['cult', 'news', 'guest', 'link', 'fav'];
+function side() {
+  if (CM.tab === 'pull') return notes(['n.1', 'n.2', 'n.3', 'n.4'], CM.nt);
+  if (CM.tab === 'find') { const r = CM.q && way(CM.q); return `<div class="qs" data-scroll-x>${QS.map(q => `<button type="button" data-a="ask:${q}" aria-pressed="${CM.q === q}">${esc(T('q.' + q))}</button>`).join('')}</div>${r ? `<div class="res"><p class="ro"><b>${esc(T('q.o', { n: r.length }))}</b><span>${r.map(p => esc(title0(p))).join(' › ')}</span></p><p class="rn"><b>${esc(T(CM.q === 'pocket' ? 'q.ns' : 'q.n0'))}</b></p></div>` : ''}`; }
+  if (CM.tab === 'map') return `<ul class="mp" data-scroll-x>${MENU.map(p => `<li class="${GONE.includes(p) ? 'gone' : ''}"><button type="button" data-a="went:${p}" aria-pressed="${CM.gone === p}"><b>${esc(T('p.' + p))}</b><span>${esc(T('w.' + p))}</span></button></li>`).join('')}</ul>`;
+  const px = 15 * PHW / 860; return `<p class="px">${esc(T('e.px', { a: num(px, 1), b: 17 }))}</p>${RF.table(meas())}`;
+}
+const MS = {}; const meas = () => { const k = AG.lang; if (!MS[k]) { const w = CM.pg; CM.pg = 'home'; MS[k] = { o: RF.lab(`<div style="zoom:${PHW / 860}">${oldSite()}</div>`, PHW, PHH, 'chime', { small: 13 * 860 / PHW }), n: RF.lab(`<div class="m" style="height:${PHH}px">${newSite()}</div>`, PHW, PHH, 'chime') }; CM.pg = w; } return MS[k]; };
+function render() { const c = CM.tab === 'phone' ? PHONE : DESK; $('#app').innerHTML = frame(esc(T('e.nm')), TABS, CM.tab, `<main class="ui-m"><div class="ui-st">${RF.stage('s', c)}</div><aside class="ui-sd" id="sd"></aside></main>`); paint(); }
+function paint() { const s = $('#sd'); if (s) s.innerHTML = side(); RF.paint(); tick(); }
+const tick = () => { const s = new Date().getSeconds() * 6; $$('.sh').forEach(e => e.setAttribute('transform', `rotate(${s})`)); };
+
+'use strict';
+/* Chime at work: the old site's links, the three questions, where the nine menu items went, the tour and its own checks. */
+AG.on('go', (b, p) => { CM.pg = p; CM.run++; paint(); });
+AG.on('tel', () => { AG.toast(SH.tel); });
+AG.on('tab', (b, t) => { CM.tab = t; CM.nt = -1; CM.q = ''; CM.gone = ''; CM.pg = 'home'; CM.run++; say('t.' + t); render(); RF.slide(t === 'map' ? 30 : 42, 500); });
+AG.on('note', (b, i) => { CM.nt = +i; paint(); RF.hit(i === '3' ? '.face' : '.c' + (+i + 1)); RF.slide(0); });
+/* a question: the old site is walked link by link, then the line goes back and the new page shows where the answer is */
+AG.on('ask', async (b, q) => { const id = ++CM.run; CM.q = q; CM.pg = 'home'; paint(); RF.hit(''); await RF.slide(100, 600);
+  for (const p of way(q)) { await AG.sleep(650); if (id !== CM.run) return; CM.pg = p; paint(); }
+  await AG.sleep(1300); if (id !== CM.run) return; RF.hit('.a-' + q); await RF.slide(0, 1100); });
+AG.on('went', (b, p) => { CM.gone = p; CM.pg = p; paint(); RF.hit(GONE.includes(p) ? '' : '.c-' + p); RF.slide(GONE.includes(p) ? 100 : 0); });
+RF.onSize = render; AG.onLang(() => { if (CM.ready) render(); });
+AG.every(1000, tick);
+AG.selfcheck = () => { const rows = [], ans = ['pocket', 'open', 'addr'], M = meas();
+  rows.push(['the way to each answer on the old site is two links, each one really on the page before it', ans.every(q => { const w = way(q); let at = 'home'; return w && w.length === 2 && w.every(p => { const ok = links(at).includes(p); at = p; return ok; }); }), ans.map(way)]);
+  const box = document.createElement('div'); box.innerHTML = newSite(); const all = MENU.concat(Object.keys(PAGES0)).map(p => PAGES0[p]()).join(' '), txt = box.textContent;
+  rows.push(['both sides say the same: the address, the hours, the phone, every kind and how long it takes', [T('s.addr'), T('s.open'), SH.tel].concat(SH.kinds.map((k, i) => wk(i)), SH.kinds.map(k => T('s.' + k[0]))).every(x => txt.includes(x) && all.includes(esc(x))), null]);
+  rows.push(['every menu item that stayed can be pointed at on the new page', MENU.filter(p => !GONE.includes(p)).every(p => box.querySelector('.c-' + p)), null]);
+  rows.push(['the new page has nothing too small, too faint or too small to tap; the old one, shrunk to a phone, has', M.n.tiny + M.n.faint + M.n.tap === 0 && M.o.tiny > 5 && M.o.tap > 5, [M.n, M.o]]);
+  const f = $('.rf-n .face'); if (f) { const q = f.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2, hit = $$('.rf-n .top .tx p, .rf-n .top h2, .rf-n .top .inf *').filter(e => { if ([...e.children].some(c => c.tagName !== 'BR')) return false; const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].some(r => r.width && Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)) < q.width / 2); });
+    rows.push(['no line of the new page runs over the clock face', !hit.length, hit.map(e => e.textContent.slice(0, 30))]); }
+  if (CM.tour) rows.push(['the tour asked, was answered on both sides, and ended on the phone', CM.tour.join() === 'svc>k_pocket,phone', CM.tour]);
+  rows.push(RF.still());
+  return rows; };
+AG.boot({ id: 'ui-chime',
+  init: async () => { CM.ready = true; SAY.k = 't.pull'; render(); RF.set(42); },
+  jumps: { half: async () => { RF.set(38); }, neu: async () => { RF.set(0); }, old: async () => { RF.set(100); }, note: async () => { CM.nt = 1; paint(); RF.hit('.c2'); RF.set(0); },
+    find: async () => { CM.tab = 'find'; CM.q = 'pocket'; CM.pg = 'k_pocket'; SAY.k = 't.find'; render(); RF.set(55); RF.hit('.a-pocket'); }, map: async () => { CM.tab = 'map'; CM.gone = 'svc'; CM.pg = 'svc'; SAY.k = 't.map'; render(); RF.set(40); }, phone: async () => { CM.tab = 'phone'; SAY.k = 't.phone'; render(); RF.set(50); } },
+  tour: async () => { say('t.pull'); RF.set(100); await A.wait(1900); await RF.pull(0, 2600); await A.wait(2200); await RF.pull(52, 1500); await A.wait(1000);
+    await A.tap('[data-a="note:1"]', { after: 2300 }); RF.hit('');
+    await A.tap('[data-a="tab:find"]', { after: 1100 }); await A.tap('[data-a="ask:pocket"]', { after: 200 }); await A.until(() => CM.pg === 'k_pocket' && RF.S.x === 0, 12000, 'the answer'); const w = way('pocket').join('>'); await A.wait(2600);
+    await A.tap('[data-a="tab:map"]', { after: 1300 }); await A.tap('[data-a="went:guest"]', { after: 2100 }); await A.tap('[data-a="went:svc"]', { after: 2400 });
+    await A.tap('[data-a="tab:phone"]', { after: 900 }); await RF.pull(100, 1300); await A.wait(1700); await RF.pull(0, 2000); await A.wait(2600); CM.tour = [w, CM.tab]; },
+  end: () => !!CM.tour });
+
+</script>
+</body>
+</html>

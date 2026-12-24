@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A2A66">
+<title>滚进店 · 3D 小街游戏样板</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232A2A66'/%3E%3Cpath d='M5 23h22v3H5z' fill='%23B4713F'/%3E%3Ccircle cx='13' cy='16' r='7' fill='%23E8332C'/%3E%3Cpath d='M10 9.700a7 7 0 0 1 6 0v12.600a7 7 0 0 1-6 0z' fill='%23FFF4E2'/%3E%3C/svg%3E">
+<style>
+/* the dashboard kit: type, the parts every chart shares (grid, axes, lines, bars, heat, waterfall, bubbles, table twin), the tooltip, the drawer,
+   the language buttons, the sample note, the tour's finger and a toast. Each sample sets its colours on :root and draws everything else. */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus,var(--acc));outline-offset:2px}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.i.s{width:15px;height:15px;vertical-align:-3px}
+.n,.tn{font-variant-numeric:tabular-nums}
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column}
+#app{flex:1 1 0;min-height:0;position:relative}
+
+/* cards and their headers; a card can show its chart or its table twin */
+.dk-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.dk-ch{display:flex;align-items:center;gap:8px;min-height:24px}
+.dk-ch h3{margin:0;font-size:13px;font-weight:650;color:var(--ink);line-height:1.3}
+.dk-ch .dk-sub{color:var(--mut);font-size:12px;margin-left:2px}
+.dk-ch .sp{flex:1}
+.dk-tg{border:1px solid var(--line);background:none;border-radius:7px;font-size:11.5px;padding:2px 8px;color:var(--ink2);white-space:nowrap}
+.dk-tg[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
+.fig{position:relative;min-height:120px;flex:1 1 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* chart marks: hairline solid grid, quiet axes, 2 px lines, end dots, a band for "usual" */
+.dk-grid{stroke:var(--grid);stroke-width:1;shape-rendering:crispEdges}
+.dk-ax{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.dk-ln{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dk-dot{fill:var(--c1);stroke:var(--panel);stroke-width:2}
+.dk-lab{fill:var(--ink2);font-size:11.5px;font-weight:600}
+.dk-band{fill:var(--band);stroke:none}
+.dk-now{stroke:var(--ink2);stroke-width:1;opacity:.6}
+.dk-span{fill:var(--warnbg);stroke:none}
+.dk-mark{fill:var(--panel);stroke:var(--warn);stroke-width:2.5}
+.dk-cross line{stroke:var(--ink2);stroke-width:1}
+.dk-hit{fill:transparent;cursor:crosshair;outline:none}
+.dk-hit:focus-visible{stroke:var(--acc);stroke-width:2}
+.dk-qd{stroke:var(--grid);stroke-width:1.5}
+.dk-ql{fill:var(--mut);font-size:11.5px;font-weight:600}
+.dk-bub{fill:var(--c1);fill-opacity:.82;stroke:var(--panel);stroke-width:2;transition:stroke .12s}
+.dk-bub.hov,.dk-bub.on{stroke:var(--ink);stroke-width:2.5;fill-opacity:1}
+.dk-wf{stroke:none;outline:none}
+.dk-wf:focus-visible{stroke:var(--ink);stroke-width:2}
+.wf-tot{fill:var(--ink2)}.wf-pos{fill:var(--pos)}.wf-neg{fill:var(--neg)}.wf-loss{fill:var(--neg)}
+.dk-wfl{stroke:var(--mut);stroke-width:1}
+.dk-wv{fill:var(--ink);font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.dk-wn{font-size:11px}
+.dk-spark{display:block;overflow:visible}
+.dk-spark path{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-linejoin:round}
+.dk-spark circle{fill:var(--ink2)}
+.dk-dial{display:block;width:100%;height:auto}
+.dl-bg{fill:none;stroke:var(--grid);stroke-width:9;stroke-linecap:round}
+.dl-v{fill:none;stroke:var(--acc);stroke-width:9;stroke-linecap:round}
+.dl-t{stroke:var(--panel);stroke-width:2}
+
+/* ranked bars */
+.dk-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.dk-bars li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:4px 4px;border-radius:7px;outline:none}
+.dk-bars li:hover,.dk-bars li:focus-visible{background:var(--panel2)}
+.dk-bars li[data-a]{cursor:pointer}
+.dk-bn{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-bt{height:10px;position:relative}
+.dk-bb{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--c1);transition:width .45s cubic-bezier(.3,.7,.2,1)}
+.dk-bb.neg{background:var(--neg)}
+.dk-bv{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;min-width:4.2em}
+.dk-bd{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;min-width:4.6em;white-space:nowrap}
+.dk-sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0;background:var(--c1)}
+
+/* heat grid: one hue, light to dark */
+.dk-heat{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(0,1fr));gap:2px;align-items:center}
+.dk-hc{font-size:11px;font-weight:500;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-hr{font-size:11px;font-weight:500;color:var(--ink2);padding-right:6px;white-space:nowrap}
+.dk-hx{display:block;height:16px;border-radius:3px;background:color-mix(in oklab,var(--seq) calc(var(--k) * 100%),var(--seq0));outline:none}
+.dk-scale{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);margin-top:6px}
+.dk-scale i{flex:0 1 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--seq0),var(--seq))}
+
+/* changes: the arrow carries the state's colour, the number stays in text colour; never colour alone */
+.dk-d{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.dk-d::before{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
+.dk-d.up::before{border-bottom:6px solid var(--good)}
+.dk-d.dn::before{border-top:6px solid var(--bad)}
+.dk-d.flat::before{width:7px;height:2px;border:0;background:var(--mut)}
+.dk-d.dn.ok::before{border-top-color:var(--good)}.dk-d.up.ko::before{border-bottom-color:var(--bad)}
+
+/* table twin */
+.dk-tw{overflow-x:auto;max-height:100%}
+.dk-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.dk-tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+.dk-tbl td{padding:5px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+.dk-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* the tooltip */
+.dk-tip{position:fixed;left:0;top:0;z-index:90;pointer-events:none;opacity:0;max-width:260px;padding:8px 10px;border-radius:9px;background:var(--tipbg,#16181d);color:var(--tipink,#fff);
+  font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .12s}
+.dk-tip.on{opacity:1}
+.dk-tip b{font-weight:650}
+.dk-tip .r{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.dk-tip .m{opacity:.72}
+
+/* the drawer */
+.dk-back{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.28);opacity:0;pointer-events:none;transition:opacity .2s}
+.dk-back.on{opacity:1;pointer-events:auto}
+/* the drawer opens as a wipe from the right edge (clip-path), so nothing in it ever sits past the edge of the screen while it moves */
+.dk-dr{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(440px,94vw);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);
+  box-shadow:-12px 0 32px rgba(0,0,0,.14);clip-path:inset(0 0 0 100%);visibility:hidden;
+  transition:clip-path .26s cubic-bezier(.3,.7,.2,1),visibility 0s .26s;display:flex;flex-direction:column}
+.dk-dr.wide{width:min(660px,96vw)}
+.dk-dr.on{clip-path:inset(0 0 0 -40px);visibility:visible;transition:clip-path .26s cubic-bezier(.3,.7,.2,1)}
+.dk-dr:focus{outline:none}
+.dk-dr header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dk-dr header b{flex:1;font-size:15px}
+.dk-x{border:0;background:none;padding:6px;border-radius:8px;color:var(--ink2);min-width:36px;min-height:36px}
+.dk-x:hover{background:var(--panel2)}
+.dk-drb{flex:1;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.dk-eq{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7}
+.dk-eq .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}
+.dk-eq .r>b,.dk-eq .r>span:last-child:not(:first-child){flex:none;white-space:nowrap}
+.dk-eq .r.t{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:650}
+.dk-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dk-src li{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dk-src li span{flex:1}
+.dk-src li small{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-h4{margin:4px 0 0;font-size:12px;font-weight:650;color:var(--mut)}
+
+/* controls */
+.dk-seg{display:inline-flex;background:var(--panel2);border-radius:9px;padding:2px;gap:2px}
+.dk-seg button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink2);white-space:nowrap;min-height:30px}
+.dk-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dk-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:550;min-height:34px;white-space:nowrap}
+.dk-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink,#fff)}
+.dk-btn:hover{border-color:var(--ink2)}
+.dk-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--ink2);white-space:nowrap}
+.dk-say{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the sample note and the language buttons, under the sample */
+.ag-strip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#15171c;color:rgba(255,255,255,.8);font-size:12px;line-height:1.35}
+.ag-out{margin:0;min-width:0}
+.ag-out a{color:#fff}
+.ag-lang{display:flex;gap:2px;flex:none}
+.ag-lang button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}
+.ag-lang button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+.ag-finger{position:fixed;left:0;top:0;z-index:95;width:28px;height:28px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(255,255,255,.55);border:2px solid rgba(18,20,26,.55);box-shadow:0 2px 10px rgba(0,0,0,.22);
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(-40px,-40px)}
+.ag-finger.on{opacity:1}
+.ag-finger.down{background:rgba(255,255,255,.85);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.22)}
+.ag-toast{position:fixed;left:50%;bottom:58px;z-index:70;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(92vw,520px);
+  padding:9px 14px;border-radius:10px;background:#16181d;color:#fff;font-size:13px;transition:opacity .2s,transform .2s}
+.ag-toast.on{opacity:1;transform:translate(-50%,0)}
+.ag-quick *,.ag-quick *::before,.ag-quick *::after{transition:none!important;animation-duration:0s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* the games' frame: the stage fills the window, a column of settings beside it on a computer, sheets over it */
+.gm{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 292px;background:var(--bg);color:var(--ink)}
+.gm-st{position:relative;overflow:hidden;overflow:clip;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gm-st canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gm-sd{min-height:0;overflow:auto;scrollbar-width:none;padding:20px 20px 20px;display:flex;flex-direction:column;gap:20px;background:var(--side,var(--bg));border-left:1px solid var(--line)}
+.gm-sd::-webkit-scrollbar{display:none}
+.gm-sd h2{margin:0 0 8px;font-size:15px;line-height:1.3;font-weight:700}
+.gm-sd p{margin:0;font-size:13px;line-height:1.5;color:var(--ink2)}
+.gm-snd{border:0;background:var(--chip);color:var(--chipink);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.gm-snd .i{width:22px;height:22px;vertical-align:0}
+.gm-go{border:0;background:var(--go);color:var(--goink);border-radius:999px;min-height:54px;padding:0 30px;font-size:18px;font-weight:750;line-height:1.2;white-space:nowrap}
+.gm-go:active{transform:translateY(1px)}
+.gm-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--well)}
+.gm-seg button{border:0;background:none;border-radius:9px;min-height:40px;padding:2px 6px;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink2)}
+.gm-seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (max-width:860px){.gm{grid-template-columns:minmax(0,1fr)}.gm-sd{display:none}}
+/* the strip on top, with the way out first */
+.ag-strip{padding:4px 12px 4px 8px}.ag-out{flex:1 1 0}.gk-back{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;color:#15171c;font-size:15px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap}.gk-back:focus-visible{outline:3px solid #ffb627;outline-offset:2px}
+@media (max-width:600px){.ag-strip{flex-wrap:wrap;gap:3px 10px}.ag-out{order:3;flex:1 0 100%;font-size:11.500px}}
+
+/* Roll In: the last light on a street. Deep violet ink, one marigold for what can be pressed. */
+:root{--bg:#FFF7EC;--side:#FFF7EC;--ink:#261F4D;--ink2:#625A82;--line:#E9DCCB;--well:#F3E7D6;--go:#FFB627;--goink:#261F4D;--chip:rgba(255,249,240,.95);--chipink:#261F4D;--focus:#E8332C;--disp:"Roll Big","PingFang SC","Noto Sans SC","Noto Sans Thai",sans-serif}
+.gm-sd{gap:17px}.gm-sd h2,.sh.st h2{font-size:14px;margin:0 0 7px;line-height:1.35}.gm-sd .tp{font:700 20px/1.3 var(--disp);margin:0}
+.hd{position:absolute;left:0;right:0;top:0;padding:14px 16px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;z-index:3}.hd button{pointer-events:auto}
+.go{min-width:0;margin-right:auto;background:var(--chip);border-radius:18px;padding:9px 16px 10px;display:grid;gap:1px;max-width:min(330px,62vw)}.go b{font:700 34px/1.05 var(--disp);font-variant-numeric:tabular-nums}.go span{font-size:15px;font-weight:700;line-height:1.3}.go i{font-style:normal;font-size:12.500px;line-height:1.35;color:var(--ink2);font-weight:600}
+.pk{display:flex;gap:4px;margin-top:5px}.pk u{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px #C9B9A4}.pk .on{background:#FFB627;box-shadow:none}
+.rb{flex:none;display:none;white-space:nowrap;border:0;min-height:44px;border-radius:22px;background:var(--chip);padding:0 14px;font-size:14px;font-weight:650}
+.ready .go,.over .go,.in .go{visibility:hidden}
+.tp2{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);margin:0;background:rgba(30,22,66,.78);color:#fff;font-size:15px;font-weight:600;line-height:1.35;padding:8px 16px;border-radius:12px;white-space:nowrap;pointer-events:none;transition:opacity .4s}.gm:not(.play) .tp2,.moved .tp2{opacity:0}
+.js{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 3px rgba(255,255,255,.7);pointer-events:none;display:none}.js.on{display:block}.js i{position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:#FFB627}
+.rd{position:absolute;left:0;right:0;top:7%;display:grid;justify-items:center;text-align:center;padding:0 18px;color:#fff}.rd h1{margin:0;font:700 clamp(76px,12vw,132px)/1 var(--disp);letter-spacing:-.03em;text-shadow:0 4px 0 #7A2A5C,0 14px 40px rgba(30,10,50,.5)}:lang(zh-CN) .rd h1{letter-spacing:.02em;font-weight:800}.rd p{margin:14px 0 18px;font-size:18px;line-height:1.4;font-weight:650;background:rgba(38,31,77,.78);padding:7px 16px;border-radius:12px;text-wrap:balance;max-width:28em}
+.gf{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.gf li{background:var(--chip);color:var(--ink);font-size:13.500px;font-weight:650;line-height:1.3;border-radius:10px;padding:6px 12px}
+.sh{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 24px));max-height:calc(100% - 20px);overflow:auto;scrollbar-width:none;background:var(--bg);border-radius:24px;padding:22px;text-align:center;touch-action:auto}.sh h1{margin:0;font:700 28px/1.2 var(--disp)}.sh .gm-go{width:100%;margin-top:14px;white-space:normal;line-height:1.25;padding:8px 18px}.sh .nt{margin:10px 0 0;font-size:12.500px;line-height:1.45;color:var(--ink2);text-wrap:balance}
+.sh.hm{top:auto;bottom:18px;transform:translateX(-50%);animation:rup .35s .55s both}@keyframes rup{from{opacity:0;transform:translate(-50%,24px)}}.hm .s{color:var(--ink);font:700 56px/1.05 var(--disp);margin:4px 0 6px;font-variant-numeric:tabular-nums}.hm p:not(.vp,.s){margin:0;font-size:13.500px;line-height:1.5;color:var(--ink2)}
+.vc{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}.vc li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border-radius:14px;padding:10px 14px 10px 10px;background:var(--well)}.vc li.w{background:#FFDC8F}.vc .d{width:44px;height:44px;border-radius:12px;display:block}.vc b{display:block;font-size:15.500px;line-height:1.3}.vc span{font-size:13px;line-height:1.35;color:var(--ink2)}.vc .w span,.vc li.w span{color:#5A4312}.vc em{font:700 19px/1 var(--disp);font-variant-numeric:tabular-nums}
+.sh .vp{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--ink);color:#fff;font-weight:650;font-size:14.500px;line-height:1.4}
+.fr{display:grid;gap:6px}.fr button{border:1.500px solid var(--line);background:none;border-radius:12px;min-height:44px;display:flex;align-items:center;gap:10px;padding:5px 12px 5px 7px;text-align:left;font-size:14px;font-weight:650;line-height:1.25}.fr button[aria-pressed=true]{border-color:var(--ink);background:var(--well)}.fr i{width:30px;height:30px;border-radius:9px;flex:none}.fr u{margin-left:auto;text-decoration:none;font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:600}
+.bl{display:flex;gap:10px}.bl button{border:0;width:46px;height:46px;border-radius:50%;padding:0;box-shadow:0 0 0 2px var(--line)}.bl button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.br{display:grid;gap:7px}.br div{display:grid;grid-template-columns:5.6em minmax(0,1fr) 2.6em;align-items:center;gap:8px;font-size:13px;line-height:1.25}.br i{height:12px;border-radius:0 4px 4px 0;display:block}.br b{text-align:right;font-variant-numeric:tabular-nums}
+.sh.st{text-align:left;display:grid;gap:14px}.sh.st .gm-go{margin-top:0}
+.ng{display:none}.nogl .ng{display:grid;place-items:center;position:absolute;inset:0;margin:0;padding:30px;text-align:center;background:#F6C9A6;font-size:16px}
+@media (max-width:860px){.rb{display:block}.hd{padding:10px}.go{padding:8px 13px 9px}.go b{font-size:29px}.rd p{font-size:16.500px}.sh{padding:18px 16px}.rd{top:9%}}
+@media (max-height:620px){.rd{top:2%}.rd h1{font-size:62px}.rd p{margin:8px 0 10px}.sh{padding:14px 20px}.vc{margin-top:8px;gap:5px}.vc li{padding:6px 12px 6px 8px}.vc .d{width:32px;height:32px}.sh .gm-go{margin-top:8px;min-height:46px}.hm .s{color:var(--ink);font-size:42px}}
+.wy{position:absolute;left:0;top:0;display:none;align-items:center;gap:7px;background:var(--go);color:var(--goink);border-radius:20px;padding:7px 13px 7px 9px;font-size:13.500px;font-weight:700;line-height:1.2;white-space:nowrap;pointer-events:none;z-index:2}.wy.on{display:flex}.wy i{width:18px;height:18px;flex:none;background:currentColor;clip-path:polygon(0 36%,52% 36%,52% 8%,100% 50%,52% 92%,52% 64%,0 64%)}
+.ph{margin-top:10px;min-height:44px;border:0;border-radius:22px;padding:0 18px;background:var(--chip);color:var(--ink);font-size:14.500px;font-weight:650}.ph[aria-pressed=true]{background:var(--ink);color:#fff}
+
+@font-face{font-family:"Roll Big";src:url(data:font/woff2;base64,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) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+0000-024F,U+2000-206F}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* one set of line icons for the AI agent samples: 24 px box, drawn with the stroke each sample sets (the mini app set plus the agent parts at the end) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/>',
+  docs: '<path d="M8.5 3.5h7l3.5 3.5v11h-10.5z"/><path d="M15.5 3.5V7H19M5.5 7v13.5h10"/>',
+  upload: '<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v4.5h15V15"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  layers: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
+  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>',
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3-9.6 6.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  chart: '<path d="M4 20.5h16M7 17V11M11.5 17V6.5M16 17v-4"/>',
+  trend: '<path d="M3.5 17.5 9 12l3.5 3.5 8-8"/><path d="M15 7.5h5.5V13"/>',
+  filter: '<path d="M4 5h16l-6.200 7.500v6L10.200 20v-7.500z"/>',
+  quote: '<path d="M5 17.500c2.500-.5 4-2.500 4-5.500V7.500H5v4.500h3M14 17.500c2.500-.5 4-2.500 4-5.500V7.500h-4v4.500h3"/>',
+  book: '<path d="M4.500 5.500c2.500-1 5-1 7.500.5v14c-2.500-1.500-5-1.500-7.500-.5zM19.500 5.500c-2.500-1-5-1-7.500.5v14c2.500-1.500 5-1.500 7.500-.5z"/>',
+  hash: '<path d="M9.500 4 8 20M16 4l-1.500 16M4.500 9h15M4 15h15"/>',
+  hourglass: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 9 5 9 8.500s-9 3.500-9 8.500M16.500 3.500c0 5-9 5-9 8.500s9 3.500 9 8.500"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.500a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  handoff: '<circle cx="8" cy="7.500" r="3"/><path d="M3 19.500c.5-3.500 2.500-5.500 5-5.500 1.500 0 2.800.6 3.700 1.700M14 15.500h7M18 12.500l3 3-3 3"/>',
+  eyeoff: '<path d="M4 4l16 16M10.500 6.200A9.600 9.600 0 0 1 12 6c5 0 8.500 6 8.500 6a15 15 0 0 1-2.800 3.300M6.300 7.800C4.500 9.300 3.500 12 3.500 12s3.500 6 8.500 6c1.300 0 2.500-.3 3.500-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  split: '<path d="M12 20.500V13M12 13 6 7M12 13l6-6M6 7V3.500M18 7V3.500M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500"/>',
+  thumb: '<path d="M7.500 10.500v9h-3v-9zM7.500 10.500 11 3.500c1.500 0 2.500 1 2.500 2.500v3h5c1 0 1.800.9 1.600 1.900l-1.400 7c-.2.9-1 1.600-1.900 1.600H7.500"/>',
+};
+
+'use strict';
+/* The kit under every dashboard sample: words in four languages, the address settings, a tour that plays by itself with a visible finger,
+   number and date formats, and the charts the samples draw (line with a band, ranked bars, heat grid, waterfall, bubbles, sparkline, dial),
+   each with a hover layer, keyboard focus and a table twin. Nothing here asks the network for anything.
+   ?lang=zh|en|ms|th  ?auto=1 (the tour)  ?s=<state> (open on one state)  ?fast=1 (for checks)  ?emb=1 (inside another page: no outer bits) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms', 'th'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms', th: 'th' };
+const LOC = { zh: 'zh-CN', en: 'en-US', ms: 'ms', th: 'th-u-ca-gregory' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = { id: '', lang: 'en', W: {}, acts: {}, langFns: [], timers: [], jumps: {}, done: false, started: false, step: '',
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, auto: Q.get('auto') === '1', emb: Q.get('emb') === '1' };
+AG.quick = AG.fast || AG.calm;
+const T = (k, v) => { let s = (AG.W[AG.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[AG.lang] != null ? o[AG.lang] : o.en));
+const quad = (zh, en, ms, th) => ({ zh, en, ms, th });
+const pad2 = n => String(n).padStart(2, '0');
+const MINUS = '−';
+const num = (n, d = 0) => { const f = Math.abs(n).toFixed(d).split('.'); return (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f[1] ? '.' + f[1] : ''); };
+const money = (n, d = 0) => (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + '$' + num(Math.abs(n), d);
+const cnum = n => new Intl.NumberFormat(LOC[AG.lang], { notation: 'compact', maximumSignificantDigits: 3 }).format(n);
+const cmoney = n => (n < 0 ? MINUS : '') + '$' + cnum(Math.abs(n));
+const pct = (x, d = 1) => num(x * 100, d) + '%';
+const sgn = (x, d = 1) => (x > 0 && +(x * 100).toFixed(d) !== 0 ? '+' : '') + pct(x, d);
+const ppt = (x, d = 1) => (x > 0 ? '+' : '') + num(x * 100, d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : 0;
+const dfmt = (d, o) => new Intl.DateTimeFormat(LOC[AG.lang], o).format(d);
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const day0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+/* a seeded random: the same sample plays the same way every time */
+const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const pois = (r, lam) => { if (lam <= 0) return 0; if (lam > 40) return Math.max(0, Math.round(lam + Math.sqrt(lam) * gauss(r))); let k = 0, p = 1; const L0 = Math.exp(-lam); do { k++; p *= r(); } while (p > L0); return k - 1; };
+/* the quantile of a sorted copy */
+const qtl = (a, q) => { const s = [...a].sort((x, y) => x - y); if (!s.length) return 0; const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+
+AG.on = (n, f) => { AG.acts[n] = f; };
+AG.onLang = f => { AG.langFns.push(f); };
+AG.after = (ms, f) => { const id = setTimeout(f, AG.fast ? ms / 10 : (AG.calm ? Math.min(ms, 60) : ms)); AG.timers.push(id); return id; };
+AG.every = (ms, f) => { const id = setInterval(f, AG.fast ? Math.max(16, ms / 10) : ms); AG.timers.push(id); return id; };
+AG.sleep = ms => new Promise(r => AG.after(ms, r));
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+  const [n, ...rest] = t.dataset.a.split(':'), f = AG.acts[n]; if (!f) return;
+  e.preventDefault(); f(t, rest.join(':'), e);
+});
+AG.setLang = l => {
+  if (!LANGS.includes(l)) return; AG.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  $$('.ag-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const out = $('.ag-out'); if (out) out.innerHTML = T('k.out');
+  AG.langFns.forEach(f => f(l));
+};
+AG.toast = (text, ms = 2400) => {
+  let t = $('.ag-toast'); if (!t) { t = document.createElement('div'); t.className = 'ag-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = fmt(text); t.classList.add('on'); clearTimeout(t._h); t._h = AG.after(ms, () => t.classList.remove('on'));
+};
+
+/* ---------- the tour: a visible finger that really taps ---------- */
+const A = (() => {
+  let f = null;
+  const finger = () => { if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const el = s => typeof s === 'string' ? $(s) : s;
+  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 22)]; };
+  const move = async (e, ms = 520) => {
+    const fi = finger(); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const [x, y] = center(e); fi.classList.add('on');
+    fi.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; fi.style.transform = `translate(${x - 14}px,${y - 14}px)`;
+    await AG.sleep(AG.quick ? 0 : ms + 60);
+  };
+  const press = async () => { const fi = finger(); fi.classList.add('down'); await AG.sleep(140); fi.classList.remove('down'); };
+  return {
+    async tap(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await press(); e.focus && e.focus({ preventScroll: true }); e.click(); await AG.sleep(o.after != null ? o.after : 260); return e; },
+    async point(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await AG.sleep(o.after != null ? o.after : 300); return e; },
+    async hover(s, o = {}) { const e = await A.until(() => el(s), 6000, s); await move(e, o.ms);
+      const r = e.getBoundingClientRect(), x = o.x != null ? r.left + r.width * o.x : r.left + r.width / 2, y = r.top + r.height / 2;
+      e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: y })); await AG.sleep(o.after || 400); return e; },
+    async type(s, text, o = {}) {
+      const e = await A.tap(s, { after: 120 }); e.value = '';
+      const cs = [...text], d = AG.quick ? 0 : 1000 / (o.cps || 16);
+      for (const c of cs) { e.value += c; e.dispatchEvent(new Event('input', { bubbles: true })); if (d) await new Promise(r => setTimeout(r, d * (0.6 + Math.random() * 0.8))); }
+      if (o.enter) e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await AG.sleep(o.after != null ? o.after : 300); return e;
+    },
+    async scroll(s, o = {}) { const e = await A.until(() => el(s), 6000, s); e.scrollIntoView({ behavior: AG.quick ? 'auto' : 'smooth', block: o.block || 'center' }); await AG.sleep(o.after || 500); return e; },
+    wait: ms => AG.sleep(ms),
+    until(fn, ms = 8000, what = '') {
+      return new Promise((res, rej) => { const t0 = performance.now(); const go = () => { let v; try { v = fn(); } catch (x) { v = null; }
+        if (v) { res(v); return; } if (performance.now() - t0 > (AG.fast ? ms * 3 : ms)) { rej(new Error('waited too long for ' + what)); return; }
+        setTimeout(go, 40); }; go(); });
+    },
+    rest() { if (f) f.classList.remove('on'); },
+  };
+})();
+
+/* ---------- the tooltip: one for the page; marks carry data-tip, focus shows the same as hover ---------- */
+const TT = (() => {
+  let t = null;
+  const box = () => { if (!t) { t = document.createElement('div'); t.className = 'dk-tip'; t.setAttribute('role', 'tooltip'); document.body.appendChild(t); } return t; };
+  const show = (html, x, y) => { const b = box(); b.innerHTML = html; b.classList.add('on');
+    const w = b.offsetWidth, h = b.offsetHeight, W = innerWidth, H = innerHeight;
+    let left = x + 14, top = y - h - 12; if (left + w > W - 8) left = x - w - 14; if (left < 8) left = 8; if (top < 8) top = y + 16; if (top + h > H - 8) top = H - h - 8;
+    b.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`; };
+  const hide = () => { if (t) t.classList.remove('on'); };
+  const near = e => e.target.closest && e.target.closest('[data-tip]');
+  document.addEventListener('pointerover', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, e.clientX || r.right, e.clientY || r.top); } });
+  document.addEventListener('pointermove', e => { const m = near(e); if (m) show(m.dataset.tip, e.clientX, e.clientY); });
+  document.addEventListener('pointerout', e => { if (near(e)) hide(); });
+  document.addEventListener('focusin', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, r.left + r.width / 2, r.top); } });
+  document.addEventListener('focusout', e => { if (near(e)) hide(); });
+  addEventListener('scroll', hide, true);
+  return { show, hide };
+})();
+
+/* ---------- charts: SVG drawn at the box's real size, redrawn when the box changes size ---------- */
+const CH = (() => {
+  const live = new Map();       // host -> draw function
+  const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { const f = live.get(e.target); if (f) f(); })) : null;
+  const mount = (host, draw) => { if (!host) return; live.set(host, draw); if (ro) ro.observe(host); draw(); };
+  const unmount = host => { if (!host) return; live.delete(host); if (ro) ro.unobserve(host); };     // the box shows something else now (its table): stop redrawing the chart into it
+  const nice = (lo, hi, n = 4) => {     // round ticks
+    if (hi === lo) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, t = [];
+    for (let v = a; v <= b + step / 2; v += step) t.push(+v.toFixed(10));
+    return t;
+  };
+  const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  /* a line chart: series (2 px), an optional band, a "now" mark, end labels, a crosshair with a tooltip; arrow keys move it */
+  function line(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sp.padL != null ? sp.padL : (sm ? 40 : 52), padR = sp.padR != null ? sp.padR : (sm ? 12 : 64), padT = 10, padB = 24;
+      const xs = sp.x, ys = sp.y, all = [].concat(...sp.series.map(s => s.pts.map(p => p[1])), sp.band ? sp.band.hi.map(p => p[1]).concat(sp.band.lo.map(p => p[1])) : []);
+      const ylo = ys.min != null ? ys.min : Math.min(0, ...all), yhi = ys.max != null ? ys.max : Math.max(...all, ylo + 1);
+      const yt = nice(ylo, yhi, sm ? 3 : 4), y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - xs.min) / (xs.max - xs.min) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(ys.fmt(v))}</text>`; });
+      (xs.ticks || []).forEach((v, i) => { if (sm && i % 2) return; s += `<text class="dk-ax" x="${X(v)}" y="${H - 6}" text-anchor="middle">${esc(xs.fmt(v))}</text>`; });
+      if (sp.band) { const lo = sp.band.lo.map(p => [X(p[0]), Y(p[1])]), hi = sp.band.hi.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-band ${sp.band.cls || ''}" d="${path(hi)}L${lo.slice().reverse().map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z"/>`; }
+      if (sp.now != null) s += `<line class="dk-now" x1="${X(sp.now)}" x2="${X(sp.now)}" y1="${padT}" y2="${H - padB}"/>`;
+      (sp.spans || []).forEach(z => { s += `<rect class="dk-span ${z.cls || ''}" x="${X(z.a)}" y="${padT}" width="${Math.max(1, X(z.b) - X(z.a))}" height="${H - padT - padB}"/>`; });
+      sp.series.forEach(se => { if (!se.pts.length) return; const P = se.pts.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-ln ${se.cls || ''}" d="${path(P)}"${se.dash ? ' stroke-dasharray="4 4"' : ''}/>`;
+        if (se.end !== false) { const e = P[P.length - 1]; s += `<circle class="dk-dot ${se.cls || ''}" cx="${e[0]}" cy="${e[1]}" r="3.5"/>`;
+          if (se.label && !sm) s += `<text class="dk-lab" x="${Math.min(e[0] + 7, W - 4)}" y="${e[1] + 4}"${e[0] + 7 > W - padR + 50 ? ' text-anchor="end"' : ''}>${esc(se.label)}</text>`; } });
+      (sp.marks || []).forEach(m => { s += `<circle class="dk-mark ${m.cls || ''}" cx="${X(m.x)}" cy="${Y(m.y)}" r="5"/>`; });
+      s += `<g class="dk-cross" style="display:none"><line y1="${padT}" y2="${H - padB}"/></g><rect class="dk-hit" x="${padL}" y="${padT}" width="${Math.max(1, W - padL - padR)}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      if (!sp.hover) return;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'), cross = svg.querySelector('.dk-cross'), ln = cross.firstChild;
+      const xsAll = [...new Set([].concat(...sp.series.map(se => se.pts.map(p => p[0]))))].sort((a, b) => a - b);
+      let cur = -1;
+      const at = i => { if (i < 0 || i >= xsAll.length) return; cur = i; const x = xsAll[i], px = X(x); cross.style.display = ''; ln.setAttribute('x1', px); ln.setAttribute('x2', px);
+        const r = svg.getBoundingClientRect(); TT.show(sp.hover(x), r.left + px, r.top + padT + 10); };
+      const near = cx => { const r = svg.getBoundingClientRect(), x = xs.min + (cx - r.left - padL) / (W - padL - padR) * (xs.max - xs.min); let b = 0, d = Infinity; xsAll.forEach((v, i) => { const dd = Math.abs(v - x); if (dd < d) { d = dd; b = i; } }); return b; };
+      hit.addEventListener('pointermove', e => at(near(e.clientX)));
+      hit.addEventListener('pointerleave', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('focus', () => at(cur < 0 ? xsAll.length - 1 : cur));
+      hit.addEventListener('blur', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); at(clamp((cur < 0 ? xsAll.length - 1 : cur) + n, 0, xsAll.length - 1)); } });
+    });
+  }
+  /* ranked bars as HTML rows: name, bar (share of the largest), value, change; a 2 px gap between rows */
+  function bars(host, rows, o = {}) {
+    const max = o.max || Math.max(...rows.map(r => Math.abs(r.v)), 1);
+    host.innerHTML = `<ol class="dk-bars${o.cls ? ' ' + o.cls : ''}">` + rows.map((r, i) => `<li${r.id ? ` data-id="${esc(r.id)}"` : ''}${r.a ? ` data-a="${esc(r.a)}"` : ''} tabindex="0" data-tip="${esc(r.tip || '')}">`
+      + `<span class="dk-bn">${r.sw ? `<i class="dk-sw ${r.sw}"></i>` : ''}${esc(r.name)}</span>`
+      + `<span class="dk-bt"><i class="dk-bb ${r.cls || ''}${r.v < 0 ? ' neg' : ''}" style="width:${(Math.abs(r.v) / max * 100).toFixed(2)}%"></i></span>`
+      + `<b class="dk-bv">${esc(o.fmt ? o.fmt(r.v) : num(r.v))}</b>${r.d != null ? `<span class="dk-bd">${r.d}</span>` : ''}</li>`).join('') + '</ol>';
+  }
+  /* a heat grid as HTML: one hue, light to dark (sequential), a scale under it */
+  function heat(host, sp) {
+    const vals = []; sp.rows.forEach((_, r) => sp.cols.forEach((_, c) => vals.push(sp.v(r, c))));
+    const max = sp.max || Math.max(...vals, 1);
+    host.innerHTML = `<div class="dk-heat" style="--cols:${sp.cols.length}"><span></span>${sp.cols.map((c, i) => `<b class="dk-hc">${i % (sp.every || 1) ? '' : esc(c)}</b>`).join('')}`
+      + sp.rows.map((rn, r) => `<b class="dk-hr">${esc(rn)}</b>` + sp.cols.map((cn, c) => { const v = sp.v(r, c), k = clamp(v / max, 0, 1);
+        return `<i class="dk-hx" tabindex="-1" style="--k:${k.toFixed(3)}" data-tip="${esc(sp.tip(r, c, v))}"></i>`; }).join('')).join('')
+      + `</div><div class="dk-scale"><span>${esc(sp.lo || '0')}</span><i></i><span>${esc(sp.hi || num(max))}</span></div>`;
+  }
+  /* a waterfall: start, the steps that take away or add, the end; each bar from the running total */
+  function waterfall(host, steps, o = {}) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 8 : 12, padR = 8, padT = 22, padB = sm ? 40 : 34, n = steps.length, gap = 2;
+      let run = 0; const segs = steps.map(st => { let a, b; if (st.kind === 'start' || st.kind === 'total') { a = 0; b = st.v; run = st.v; } else { a = run; b = run + st.v; run = b; } return Object.assign({}, st, { a, b }); });
+      const lo = Math.min(0, ...segs.map(s => Math.min(s.a, s.b))), hi = Math.max(...segs.map(s => Math.max(s.a, s.b)));
+      const Y = v => padT + (1 - (v - lo) / (hi - lo || 1)) * (H - padT - padB), bw = (W - padL - padR) / n;
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}"><line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+      segs.forEach((g, i) => { const x = padL + i * bw + gap, w = Math.max(2, bw - gap * 2), y = Math.min(Y(g.a), Y(g.b)), h = Math.max(1.5, Math.abs(Y(g.a) - Y(g.b)));
+        const cls = g.cls || (g.kind === 'start' || g.kind === 'total' ? (g.v < 0 ? 'wf-loss' : 'wf-tot') : g.v < 0 ? 'wf-neg' : 'wf-pos');
+        s += `<rect class="dk-wf ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" tabindex="0" data-tip="${esc(g.tip || (g.name + ' · ' + (o.fmt ? o.fmt(g.v) : num(g.v))))}"/>`;
+        if (i < n - 1 && g.kind !== 'total') s += `<line class="dk-wfl" x1="${x + w}" x2="${x + bw + gap * 2}" y1="${Y(g.b)}" y2="${Y(g.b)}"/>`;
+        s += `<text class="dk-wv" x="${x + w / 2}" y="${y - 6}" text-anchor="middle">${esc(o.short ? o.short(g.v) : (o.fmt ? o.fmt(g.v) : num(g.v)))}</text>`;
+        const nm = sm && g.sname ? g.sname : g.name;
+        s += `<text class="dk-ax dk-wn" x="${x + w / 2}" y="${H - padB + 16}" text-anchor="middle">${esc(nm)}</text>`; });
+      host.innerHTML = s + '</svg>';
+    });
+  }
+  /* bubbles on two axes with quadrant lines; the nearest bubble answers the pointer (no pinpoint targets) */
+  function scatter(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 40 : 52, padR = 14, padT = 12, padB = 30;
+      const xt = nice(sp.x.min, sp.x.max, sm ? 3 : 5), yt = nice(sp.y.min, sp.y.max, 4), x0 = xt[0], x1 = xt[xt.length - 1], y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - x0) / (x1 - x0) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      const rmax = Math.max(...sp.pts.map(p => p.r), 1), R = r => 4 + Math.sqrt(r / rmax) * (sm ? 12 : 18);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(sp.y.fmt(v))}</text>`; });
+      xt.forEach(v => { s += `<text class="dk-ax" x="${X(v)}" y="${H - 10}" text-anchor="middle">${esc(sp.x.fmt(v))}</text>`; });
+      if (sp.q) { s += `<line class="dk-qd" x1="${X(sp.q.x)}" x2="${X(sp.q.x)}" y1="${padT}" y2="${H - padB}"/><line class="dk-qd" x1="${padL}" x2="${W - padR}" y1="${Y(sp.q.y)}" y2="${Y(sp.q.y)}"/>`;
+        const ql = sp.q.labels; s += `<text class="dk-ql" x="${padL + 8}" y="${padT + 14}">${esc(ql[0])}</text><text class="dk-ql" x="${W - padR - 8}" y="${padT + 14}" text-anchor="end">${esc(ql[1])}</text>`
+          + `<text class="dk-ql" x="${padL + 8}" y="${H - padB - 8}">${esc(ql[2])}</text><text class="dk-ql" x="${W - padR - 8}" y="${H - padB - 8}" text-anchor="end">${esc(ql[3])}</text>`; }
+      const P = sp.pts.map(p => ({ p, x: X(p.x), y: Y(p.y), r: R(p.r) })).sort((a, b) => b.r - a.r);
+      P.forEach(q => { s += `<circle class="dk-bub ${q.p.cls || ''}${q.p.on ? ' on' : ''}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" data-id="${esc(q.p.id)}"/>`; });
+      /* labels where they fit: right, left, above or below a bubble, never over another bubble, label or a corner's words; a label that fits nowhere is left to the tooltip */
+      const cx = scatter.cx || (scatter.cx = document.createElement('canvas').getContext('2d')); cx.font = '600 11.5px ' + getComputedStyle(host).fontFamily;
+      const boxes = P.map(q => ({ x0: q.x - q.r, y0: q.y - q.r, x1: q.x + q.r, y1: q.y + q.r }));
+      if (sp.q) sp.q.labels.forEach((t, i) => { const w = cx.measureText(t).width, x0 = i % 2 ? W - padR - 8 - w : padL + 8, y = i < 2 ? padT + 14 : H - padB - 8; boxes.push({ x0, y0: y - 11, x1: x0 + w, y1: y + 3 }); });
+      const clash = a => boxes.some(b => !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1));
+      P.slice().sort((a, b) => (b.p.on ? 1 : 0) - (a.p.on ? 1 : 0) || b.r - a.r).forEach(q => { if (!q.p.lab) return; const w = cx.measureText(q.p.lab).width;
+        for (const [x, y, an] of [[q.x + q.r + 4, q.y + 4, 'start'], [q.x - q.r - 4, q.y + 4, 'end'], [q.x, q.y - q.r - 5, 'middle'], [q.x, q.y + q.r + 13, 'middle']]) {
+          const x0 = an === 'start' ? x : an === 'end' ? x - w : x - w / 2, b = { x0, y0: y - 11, x1: x0 + w, y1: y + 3 };
+          if (b.x0 < 2 || b.x1 > W - 2 || b.y0 < 0 || b.y1 > H - padB || clash(b)) continue;
+          boxes.push(b); s += `<text class="dk-lab" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}">${esc(q.p.lab)}</text>`; break; } });
+      s += `<rect class="dk-hit" x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'); let cur = 0;
+      const show = q => { svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); const b = svg.querySelector(`.dk-bub[data-id="${CSS.escape(q.p.id)}"]`); if (b) b.classList.add('hov');
+        const r = svg.getBoundingClientRect(); TT.show(sp.tip(q.p), r.left + q.x, r.top + q.y - q.r); };
+      hit.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) show(b); else TT.hide(); });
+      hit.addEventListener('pointerleave', () => { TT.hide(); svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); });
+      hit.addEventListener('pointerdown', e => { if (!sp.pick) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) sp.pick(b.p); });
+      const order = [...P].sort((a, b) => a.x - b.x);
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); cur = clamp(cur + n, 0, order.length - 1); show(order[cur]); }
+        if (e.key === 'Enter' && sp.pick) sp.pick(order[cur].p); });
+      hit.addEventListener('focus', () => show(order[cur]));
+      hit.addEventListener('blur', () => TT.hide());
+    });
+  }
+  /* a sparkline as a string: thin line, the last value marked */
+  function spark(vals, o = {}) {
+    const w = o.w || 84, h = o.h || 22, lo = Math.min(...vals), hi = Math.max(...vals), n = vals.length;
+    const P = vals.map((v, i) => [1 + i / Math.max(1, n - 1) * (w - 4), 2 + (1 - (v - lo) / (hi - lo || 1)) * (h - 4)]), e = P[P.length - 1];
+    return `<svg class="dk-spark ${o.cls || ''}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${path(P)}"/><circle cx="${e[0]}" cy="${e[1]}" r="2.2"/></svg>`;
+  }
+  /* a dial: an arc from min to max, the value on it, ticks at the bands */
+  function dial(v, o = {}) {
+    const min = o.min || 0, max = o.max || 100, a0 = -210, a1 = 30, r = 54, cx = 64, cy = 64, A = x => (a0 + (clamp(x, min, max) - min) / (max - min) * (a1 - a0)) * Math.PI / 180;
+    const pt = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)], arc = (x0, x1, rr) => { const p = pt(A(x0), rr), q = pt(A(x1), rr), big = (A(x1) - A(x0)) > Math.PI ? 1 : 0; return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}A${rr} ${rr} 0 ${big} 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
+    const ticks = (o.ticks || [0, 50, 70, 85, 100]).map(t => { const p = pt(A(t), r + 6), q = pt(A(t), r - 6); return `<line class="dl-t" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`; }).join('');
+    return `<svg class="dk-dial" viewBox="0 0 128 100" aria-hidden="true"><path class="dl-bg" d="${arc(min, max, r)}"/><path class="dl-v" d="${arc(min, v, r)}"/>${ticks}</svg>`;
+  }
+  /* a table twin: columns {k, h, n (number), f (format)} */
+  function table(cols, rows, o = {}) {
+    return `<div class="dk-tw" data-scroll-x><table class="dk-tbl"><thead><tr>${cols.map(c => `<th${c.n ? ' class="n"' : ''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>`
+      + rows.map(r => `<tr>${cols.map(c => `<td${c.n ? ' class="n"' : ''}>${c.html ? c.html(r) : esc(c.f ? c.f(r[c.k], r) : r[c.k])}</td>`).join('')}</tr>`).join('') + `</tbody></table></div>`;
+  }
+  return { line, bars, heat, waterfall, scatter, spark, dial, table, nice, mount, unmount };
+})();
+
+/* ---------- the drawer: what a number is made of, a report, a setting ---------- */
+const DR = (() => {
+  let back = null, last = null;
+  const close = () => { const d = $('.dk-dr'); if (d) { d.classList.remove('on'); AG.after(200, () => { const x = $('.dk-dr:not(.on)'); if (x) x.remove(); }); } if (back) back.classList.remove('on'); if (last && last.focus) last.focus({ preventScroll: true }); DR.open_ = ''; };
+  const open = (id, title, html, o = {}) => {
+    $$('.dk-dr').forEach(d => d.remove()); last = document.activeElement;
+    if (!back) { back = document.createElement('div'); back.className = 'dk-back'; back.addEventListener('click', close); document.body.appendChild(back); }
+    const d = document.createElement('aside'); d.className = 'dk-dr' + (o.wide ? ' wide' : ''); d.id = 'dr-' + id; d.tabIndex = -1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+    d.innerHTML = `<header><b>${esc(title)}</b><button type="button" class="dk-x" data-a="drclose" aria-label="${esc(T('k.close'))}">${I('x')}</button></header><div class="dk-drb">${html}</div>`;
+    document.body.appendChild(d); back.classList.add('on'); DR.open_ = id;
+    requestAnimationFrame(() => { d.classList.add('on'); d.focus({ preventScroll: true }); });   // the dialog takes focus; Tab reaches its close button first
+    return d;
+  };
+  AG.on('drclose', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.dk-dr.on')) close(); });
+  return { open, close, open_: '' };
+})();
+
+/* ---------- start ---------- */
+AG.boot = async o => {
+  AG.id = o.id; AG.jumps = o.jumps || {}; AG.end = o.end || (() => AG.done); if (o.selfcheck) AG.selfcheck = o.selfcheck;
+  const pick = Q.get('lang'), nav = (navigator.language || 'en').toLowerCase();
+  AG.lang = LANGS.includes(pick) ? pick : nav.startsWith('zh') ? 'zh' : nav.startsWith('ms') ? 'ms' : nav.startsWith('th') ? 'th' : 'en';
+  document.documentElement.classList.toggle('ag-quick', AG.quick); document.documentElement.classList.toggle('ag-emb', AG.emb);
+  if (!AG.emb) {
+    const strip = document.createElement('div'); strip.className = 'ag-strip';
+    strip.innerHTML = `<p class="ag-out"></p><div class="ag-lang" role="group" aria-label="${esc(T('k.lang'))}">${LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="false">${{ zh: '中文', en: 'EN', ms: 'BM', th: 'ไทย' }[l]}</button>`).join('')}</div>`;
+    $('.ag-lang', strip).addEventListener('click', e => { const b = e.target.closest('button'); if (b) AG.setLang(b.dataset.l); });
+    document.body.appendChild(strip);
+  }
+  AG.setLang(AG.lang);
+  await o.init();
+  const s = Q.get('s');
+  if (s && AG.jumps[s]) { await AG.jumps[s](); AG.step = 's:' + s; }
+  AG.started = true;
+  if (AG.auto && o.tour) {
+    try { await AG.sleep(600); await o.tour(); } catch (err) { console.error('tour stopped: ' + err.message); }
+    A.rest(); AG.done = true;
+  }
+};
+window.AG = AG;
+
+/* ---------- what the three games share: a clock that runs the game in steps of one size, a canvas as sharp as the screen, sounds made on the spot,
+   and a finger that holds, drags and lets go like a visitor's. Nothing asks the network. ---------- */
+const GK = (() => {
+  const DT = 1 / 60, G = { t: 0, fns: [], draws: [], on: true, snd: false, steps: 0 };
+  let last = 0, acc = 0;
+  const frame = now => { requestAnimationFrame(frame); const dt = Math.min(.12, Math.max(0, (now - last) / 1000)); last = now; if (!G.on) return;
+    acc += dt * (AG.fast ? 10 : 1); let n = 0; while (acc >= DT && n < 90) { acc -= DT; n++; G.t += DT; G.steps++; G.fns.forEach(f => f(DT)); } if (n >= 90) acc = 0; G.draws.forEach(f => f(G.t)); };
+  const run = (step, draw) => { G.fns.push(step); G.draws.push(draw); if (G.fns.length === 1) requestAnimationFrame(t => { last = t; frame(t); }); };
+  /* a canvas that fills its box; fit() is called whenever the box changes size */
+  const sheet = (c, fit, kind = '2d') => { const S = { c, x: kind === '2d' ? c.getContext('2d') : null, W: 0, H: 0, D: 1 };
+    const go = () => { const r = c.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return; S.D = Math.min(S.most || 2, devicePixelRatio || 1); S.W = r.width; S.H = r.height; c.width = Math.round(r.width * S.D); c.height = Math.round(r.height * S.D); if (fit) fit(S); };
+    new ResizeObserver(go).observe(c.parentElement); S.go = go; go(); return S; };
+  /* sounds: a note, or a puff of noise; silent until the visitor turns them on */
+  let ac = null, nb = null;
+  const actx = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return ac; };
+  const note = (f, len = .16, vol = .12, type = 'sine', to = 0, at = 0) => { if (!G.snd || AG.fast) return; const a = actx(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + .02); };
+  const puff = (len = .2, vol = .1, f = 900, q = 1) => { if (!G.snd || AG.fast) return; const a = actx(); if (!a) return; const s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; s.buffer = nb; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b).connect(g).connect(a.destination); s.start(t); s.stop(t + len); };
+  const chime = (fs, gap = .08, vol = .1, type = 'triangle') => fs.forEach((f, i) => note(f, .32, vol, type, 0, i * gap));
+  const sndBtn = () => $$('[data-a="snd"]').forEach(b => { b.classList.toggle('on', G.snd); b.setAttribute('aria-label', T(G.snd ? 'k.soff' : 'k.son')); b.title = b.getAttribute('aria-label');
+    b.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/>${G.snd ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="m16 9.500 5 5M21 9.500l-5 5"/>'}</svg>`; });
+  AG.on('snd', () => { G.snd = !G.snd; if (G.snd) { const a = actx(); if (a && a.resume) a.resume(); chime([523, 784]); } sndBtn(); });
+  /* the finger of the tour as a real pointer: down at a point, along a way, up again */
+  const fing = () => { let f = $('.ag-finger'); if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const put = (x, y, ms = 0) => { const f = fing(); f.classList.add('on'); f.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; f.style.transform = `translate(${x - 14}px,${y - 14}px)`; };
+  const fire = (el, n, x, y) => el.dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, isPrimary: true, pointerType: 'touch', button: 0, buttons: n === 'pointerup' ? 0 : 1 }));
+  const down = (el, x, y) => { put(x, y, 0); fing().classList.add('down'); fire(el, 'pointerdown', x, y); };
+  const move = (el, x, y, ms = 0) => { put(x, y, ms); fire(el, 'pointermove', x, y); };
+  const up = (el, x, y) => { fing().classList.remove('down'); fire(el, 'pointerup', x, y); };
+  /* wait on the game's own clock (so a slow machine and a fast check see the same game) */
+  const gwait = s => { const t = G.t + s; return A.until(() => G.t >= t, 90000, 'the game clock'); };
+  const when = (fn, what, ms = 90000) => A.until(fn, ms, what);
+  const rr = (x, a, b, w, h, r) => { r = Math.min(r, w / 2, h / 2); x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+  return { G, DT, run, sheet, note, puff, chime, sndBtn, put, down, move, up, gwait, when, rr, fing };
+})();
+const lerp = (a, b, k) => a + (b - a) * k, ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, smooth = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+AG.onLang(() => GK.sndBtn());
+/* the way out: the strip goes on top, and its first button leads back to the page the visitor came from; opened by itself, to the craft page of the games.
+   A page that shows a copy of the sample says where back is with <meta name="back">. */
+{ const boot = AG.boot; AG.boot = o => boot({ ...o, init: async () => { const s = $('.ag-strip'); if (s) { const m = $('meta[name=back]'), r = document.referrer, own = l => { try { const u = new URL(l); return u.origin === location.origin && u.pathname !== location.pathname && !u.pathname.startsWith('/samples/'); } catch (e) { return false; } }, a = document.createElement('a'); a.className = 'gk-back'; a.rel = 'noreferrer';   /* the craft page would take the game for the page before it, and its own way back would lead straight here again */ a.href = m ? m.content : own(r) ? r : 'https://dinamics.dev/craft/games'; a.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>'; const say = () => { a.lastChild.textContent = T('k.back'); }; say(); AG.onLang(say); s.prepend(a); document.body.prepend(s); const own0 = AG.selfcheck; AG.selfcheck = () => { const b = a.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return [...own0(), ['the way back is on the page, on top, first, big enough and not covered', b.top >= 0 && b.top < 20 && b.left < 20 && b.height >= 40 && b.width >= 60 && a.contains(hit) && !!a.getAttribute('href'), [b.x, b.y, b.width, b.height].map(Math.round)]]; }; } await o.init(); } }); }
+
+AG.W = {"zh":{"k.out":"游戏样板 · 名字和分数榜都是编的 · <a href=\"https://dinamics.dev/craft/games\">Dinamics</a> 制作","k.close":"关闭","k.table":"看成表格","k.chart":"看成图","k.how":"这个数怎么来的","k.copy":"复制","k.copied":"已复制","k.formula":"怎么算","k.sources":"从哪来","k.rows":"{n} 行","k.synced":"{t} 更新","k.lang":"语言","k.back":"返回","k.son":"开声音","k.soff":"关声音","app.title":"滚进店 · 3D 小街游戏样板","r.nm":"滚进店","r.how":"斜一斜整条街，让球滚到店门口。","r.go":"出发，三家店","r.again":"再滚一次","r.next":"去下一家：{s}","r.end":"看三家的成绩","r.ph":"用手机斜着玩","r.pon":"正在用手机斜着玩","r.where":"店在这边","r.pno":"这台机器感觉不到倾斜，用手指拖就行","r.drag":"往哪边拖，就往哪边滚","r.sec":"{n} 秒","s.flower":"花店","s.book":"书店","s.tea":"茶馆","g.flower":"{n} 秒内到，送一枝花","g.book":"{n} 秒内到，送一张书签","g.tea":"{n} 秒内到，送一杯茶","v.flower":"送你一枝花","v.book":"送你一张书签","v.tea":"送你一杯茶","v.off":"这次九折","r.at":"到{s}了","r.pk":"捡到 {a} / {b} 样，每样少算 2 秒","r.fl":"掉进河里 {n} 次，每次多算 3 秒","r.all":"整条街都走到了","r.show":"走进店里，给店员看这一页","r.nt":"照用了几秒给，不抽奖；送什么、几秒，由各家店定。","m.h":"整条街怎么设","m.f":"先带大家去哪一家","m.s":"天色","m.b":"球","m.t":"斜起来有多滑","m.c":"今天从游戏里走进店的人","m.x":"好了","w.dusk":"傍晚","w.day":"白天","w.night":"晚上","y.soft":"慢","y.mid":"刚好","y.wild":"很滑","b.a":"红白球","b.b":"金紫球","b.c":"青绿球","r.ng":"这台机器的浏览器画不了 3D，换一台手机或电脑就能玩。"},"en":{"k.out":"A sample game with invented names and scores · made by <a href=\"https://dinamics.dev/craft/games\">Dinamics</a>","k.close":"Close","k.table":"Show as a table","k.chart":"Show as a chart","k.how":"How this number is made","k.copy":"Copy","k.copied":"Copied","k.formula":"The sum","k.sources":"Where it comes from","k.rows":"{n} rows","k.synced":"updated {t}","k.lang":"Language","k.back":"Back","k.son":"Sound on","k.soff":"Sound off","app.title":"Roll In · a little town in 3D","r.nm":"Roll In","r.how":"Tilt the whole street and roll the ball to the shop.","r.go":"Start: three shops","r.again":"Roll again","r.next":"Next: {s}","r.end":"See all three","r.ph":"Tilt the phone","r.pon":"Tilting is on","r.where":"The shop is this way","r.pno":"This device cannot feel a tilt. Drag instead","r.drag":"Drag the way you want it to roll","r.sec":"{n} s","s.flower":"Flower shop","s.book":"Bookshop","s.tea":"Tea house","g.flower":"In {n} s: a flower is yours","g.book":"In {n} s: a bookmark is yours","g.tea":"In {n} s: a cup of tea is yours","v.flower":"A flower, on the house","v.book":"A bookmark, on the house","v.tea":"A cup of tea, on the house","v.off":"10% off this time","r.at":"You are at the {s}","r.pk":"{a} of {b} picked up, 2 s off for each","r.fl":"In the canal {n} times, 3 s more for each","r.all":"You have been down the whole street","r.show":"Walk in and show this page","r.nt":"It goes by the seconds, never by a draw. Each shop sets its own gift and time.","m.h":"Set up the street","m.f":"Which shop comes first","m.s":"Time of day","m.b":"The ball","m.t":"How fast it rolls","m.c":"Walked in from the game today","m.x":"Done","w.dusk":"Dusk","w.day":"Day","w.night":"Night","y.soft":"Slow","y.mid":"Medium","y.wild":"Fast","b.a":"Red ball","b.b":"Gold ball","b.c":"Teal ball","r.ng":"This browser cannot draw in 3D. Please try another phone or computer."},"ms":{"k.out":"Contoh permainan dengan nama dan markah rekaan · dibina oleh <a href=\"https://dinamics.dev/craft/games\">Dinamics</a>","k.close":"Tutup","k.table":"Tunjuk sebagai jadual","k.chart":"Tunjuk sebagai carta","k.how":"Bagaimana nombor ini dikira","k.copy":"Salin","k.copied":"Disalin","k.formula":"Kiraan","k.sources":"Dari mana","k.rows":"{n} baris","k.synced":"dikemas kini {t}","k.lang":"Bahasa","k.back":"Kembali","k.son":"Hidupkan bunyi","k.soff":"Matikan bunyi","app.title":"Roll In · pekan kecil 3D","r.nm":"Roll In","r.how":"Condongkan jalan dan gulingkan bola ke kedai.","r.go":"Mula: tiga kedai","r.again":"Main lagi","r.next":"Seterusnya: {s}","r.end":"Lihat ketiga-tiganya","r.ph":"Condongkan telefon","r.pon":"Mod condong aktif","r.where":"Kedai di sini","r.pno":"Peranti ini tiada pengesan condong. Seret sahaja","r.drag":"Seret ke arah bola patut bergolek","r.sec":"{n} s","s.flower":"Kedai bunga","s.book":"Kedai buku","s.tea":"Kedai teh","g.flower":"Dalam {n} s: sekuntum bunga","g.book":"Dalam {n} s: penanda buku","g.tea":"Dalam {n} s: secawan teh","v.flower":"Sekuntum bunga percuma","v.book":"Penanda buku percuma","v.tea":"Secawan teh percuma","v.off":"Diskaun 10% kali ini","r.at":"Sampai di {s}","r.pk":"{a} daripada {b} dikutip, tolak 2 s setiap satu","r.fl":"Jatuh terusan {n} kali, tambah 3 s setiap kali","r.all":"Seluruh jalan sudah dilawati","r.show":"Masuk kedai dan tunjukkan halaman ini","r.nt":"Ikut masa, bukan cabutan. Setiap kedai menetapkan hadiah dan masanya.","m.h":"Tetapan jalan","m.f":"Kedai mana dahulu","m.s":"Waktu","m.b":"Bola","m.t":"Laju golekan","m.c":"Masuk kedai dari permainan hari ini","m.x":"Siap","w.dusk":"Senja","w.day":"Siang","w.night":"Malam","y.soft":"Perlahan","y.mid":"Sederhana","y.wild":"Laju","b.a":"Bola merah","b.b":"Bola emas","b.c":"Bola hijau","r.ng":"Pelayar ini tidak dapat melukis 3D. Cuba telefon atau komputer lain."},"th":{"k.out":"เกมตัวอย่าง ชื่อและคะแนนเป็นของสมมติ · สร้างโดย <a href=\"https://dinamics.dev/craft/games\">Dinamics</a>","k.close":"ปิด","k.table":"ดูเป็นตาราง","k.chart":"ดูเป็นกราฟ","k.how":"ตัวเลขนี้มาจากไหน","k.copy":"คัดลอก","k.copied":"คัดลอกแล้ว","k.formula":"วิธีคิด","k.sources":"มาจากไหน","k.rows":"{n} แถว","k.synced":"อัปเดต {t}","k.lang":"ภาษา","k.back":"กลับ","k.son":"เปิดเสียง","k.soff":"ปิดเสียง","app.title":"Roll In · เมืองจิ๋ว 3D","r.nm":"Roll In","r.how":"เอียงทั้งถนน ให้ลูกบอลกลิ้งไปถึงหน้าร้าน","r.go":"เริ่ม สามร้าน","r.again":"เล่นอีกครั้ง","r.next":"ร้านต่อไป {s}","r.end":"ดูทั้งสามร้าน","r.ph":"เอียงมือถือเล่น","r.pon":"เปิดโหมดเอียงแล้ว","r.where":"ร้านอยู่ทางนี้","r.pno":"เครื่องนี้จับการเอียงไม่ได้ ใช้นิ้วลากแทน","r.drag":"ลากไปทางไหน บอลกลิ้งไปทางนั้น","r.sec":"{n} วิ","s.flower":"ร้านดอกไม้","s.book":"ร้านหนังสือ","s.tea":"ร้านน้ำชา","g.flower":"ใน {n} วิ รับดอกไม้หนึ่งดอก","g.book":"ใน {n} วิ รับที่คั่นหนังสือ","g.tea":"ใน {n} วิ รับชาหนึ่งถ้วย","v.flower":"รับฟรี ดอกไม้หนึ่งดอก","v.book":"รับฟรี ที่คั่นหนังสือ","v.tea":"รับฟรี ชาหนึ่งถ้วย","v.off":"ครั้งนี้ลด 10%","r.at":"ถึง{s}แล้ว","r.pk":"เก็บได้ {a} จาก {b} ชิ้น ลดชิ้นละ 2 วิ","r.fl":"ตกคลอง {n} ครั้ง บวกครั้งละ 3 วิ","r.all":"เดินครบทั้งถนนแล้ว","r.show":"เดินเข้าร้านแล้วโชว์หน้านี้","r.nt":"ให้ตามเวลาที่ใช้ ไม่มีการสุ่ม แต่ละร้านกำหนดของแถมและเวลาเอง","m.h":"ตั้งค่าถนน","m.f":"ไปร้านไหนก่อน","m.s":"ช่วงเวลา","m.b":"ลูกบอล","m.t":"กลิ้งเร็วแค่ไหน","m.c":"เดินเข้าร้านจากเกมวันนี้","m.x":"เสร็จ","w.dusk":"พลบค่ำ","w.day":"กลางวัน","w.night":"กลางคืน","y.soft":"ช้า","y.mid":"กลาง","y.wild":"เร็ว","b.a":"บอลแดง","b.b":"บอลทอง","b.c":"บอลเขียว","r.ng":"เบราว์เซอร์นี้แสดงภาพ 3D ไม่ได้ ลองใช้เครื่องอื่น"}};
+'use strict';
+/* ---------- a small 3D kit for the games that are seen in space (WebGL 1, no library): matrices, shapes put together from boxes, tubes and balls,
+   one sun with real shadows, a sky, fog, things that shine, signs drawn on a canvas, sparks. A game builds its shapes once and says every frame what is where. ---------- */
+const V3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit: a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); } };
+const M4 = { id: () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+  mul: (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
+  persp: (f, a, n, z) => { const t = 1 / Math.tan(f / 2); return new Float32Array([t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (z + n) / (n - z), -1, 0, 0, 2 * z * n / (n - z), 0]); },
+  ortho: (r, n, z) => new Float32Array([1 / r, 0, 0, 0, 0, 1 / r, 0, 0, 0, 0, 2 / (n - z), 0, 0, 0, (z + n) / (n - z), 1]),
+  look: (e, c, up = [0, 1, 0]) => { const z = V3.unit(V3.sub(e, c)), X = V3.unit(V3.x(up, z)), y = V3.x(z, X); return { m: new Float32Array([X[0], y[0], z[0], 0, X[1], y[1], z[1], 0, X[2], y[2], z[2], 0, -V3.dot(X, e), -V3.dot(y, e), -V3.dot(z, e), 1]), X, y, z }; },
+  at: (x, y, z, s = 1) => new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, x, y, z, 1]),
+  /* moved, turned about y, then nodded (x) and leaned (z), sized */
+  pose: (x, y, z, a = 0, lx = 0, lz = 0, sx = 1, sy = sx, sz = sx) => { const c = Math.cos(a), s = Math.sin(a), cx = Math.cos(lx), nx = Math.sin(lx), cz = Math.cos(lz), nz = Math.sin(lz); return new Float32Array([(c * cz + s * nx * nz) * sx, cx * nz * sx, (-s * cz + c * nx * nz) * sx, 0, (-c * nz + s * nx * cz) * sy, cx * cz * sy, (s * nz + c * nx * cz) * sy, 0, s * cx * sz, -nx * sz, c * cx * sz, 0, x, y, z, 1]); },
+  spin: (ax, t) => { const [x, y, z] = ax, c = Math.cos(t), s = Math.sin(t), k = 1 - c; return new Float32Array([x * x * k + c, x * y * k + z * s, x * z * k - y * s, 0, x * y * k - z * s, y * y * k + c, y * z * k + x * s, 0, x * z * k + y * s, y * z * k - x * s, z * z * k + c, 0, 0, 0, 0, 1]); },
+  on: (m, p, w = 1) => [0, 1, 2, 3].map(i => m[i] * p[0] + m[4 + i] * p[1] + m[8 + i] * p[2] + m[12 + i] * w) };
+const hex3 = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].map(v => Math.pow(v / 255, 2.2)); };
+const G3 = (() => {
+  const W = { gl: null, ok: true, S: null, SH: 2048 }; let g;
+  /* what a colour's fourth number means: 0 plain, 1 takes the thing's own colour, 2 gives light, 3 polished */
+  const LIT = 0, TINT = 1, GLOW = 2, SHINE = 3;
+  const SKY = `uniform vec3 uTop,uLow,uMid,uSun,uDir;vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(uLow,mix(uMid,uTop,smoothstep(.12,.7,y)),smoothstep(0.,.2,y));float s=max(dot(d,uDir),0.);return c+uSun*(pow(s,700.)*2.+pow(s,14.)*.12);}vec3 tone(vec3 c){c=c*(1.+c*.12)/(1.+c*.42);return pow(c,vec3(.4545));}`;
+  const prog = (vs, fs) => { const mk = (t, s) => { const o = g.createShader(t); g.shaderSource(o, 'precision highp float;' + s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error('shader: ' + g.getShaderInfoLog(o)); return o; }, p = g.createProgram(); g.attachShader(p, mk(g.VERTEX_SHADER, vs)); g.attachShader(p, mk(g.FRAGMENT_SHADER, fs)); ['aP', 'aN', 'aC'].forEach((n, i) => g.bindAttribLocation(p, i, n)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error('link: ' + g.getProgramInfoLog(p));
+    const u = {}; for (let i = 0; i < g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i++) { const a = g.getActiveUniform(p, i); u[a.name] = [g.getUniformLocation(p, a.name), a.type]; }
+    return { p, set: o => { for (const k in o) if (u[k]) { const [l, t] = u[k], v = o[k]; t === g.FLOAT ? g.uniform1f(l, v) : t === g.FLOAT_VEC2 ? g.uniform2fv(l, v) : t === g.FLOAT_VEC3 ? g.uniform3fv(l, v) : t === g.FLOAT_VEC4 ? g.uniform4fv(l, v) : t === g.FLOAT_MAT4 ? g.uniformMatrix4fv(l, false, v) : g.uniform1i(l, v); } } }; };
+  const buf = (t, d) => { const o = g.createBuffer(); g.bindBuffer(t, o); g.bufferData(t, d, g.STATIC_DRAW); return o; };
+  /* a builder: shapes go in, one mesh (in as many parts as 16-bit numbers need) comes out */
+  const build = () => { let P = [], N = [], C = [], I = []; const parts = []; const flush = () => { if (!I.length) return; parts.push({ v: [[P, 3], [N, 3], [C, 4]].map(([a, n]) => [buf(g.ARRAY_BUFFER, new Float32Array(a)), n]), i: buf(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(I)), n: I.length }); P = []; N = []; C = []; I = []; };
+    const col = (c, w = 0) => typeof c === 'string' ? [...hex3(c), w] : c.length === 3 ? [...c, w] : c; const room = n => { if (P.length / 3 + n > 65000) flush(); }, dim = (c, k) => [c[0] * k, c[1] * k, c[2] * k, c[3]];
+    const add = (p, n, c) => { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(c[0], c[1], c[2], c[3]); return P.length / 3 - 1; };
+    const B = { M: null, col,
+      put(p) { return B.M ? M4.on(B.M, p).slice(0, 3) : p; }, dirn(n) { return B.M ? V3.unit(M4.on(B.M, n, 0).slice(0, 3)) : n; },
+      quad(a, b, c, d, cl, w, k2) { room(4); cl = col(cl, w); const n = B.dirn(V3.unit(V3.x(V3.sub(b, a), V3.sub(d, a)))), lo = k2 ? dim(cl, k2) : cl, i = add(B.put(a), n, lo); add(B.put(b), n, lo); add(B.put(c), n, cl); add(B.put(d), n, cl); I.push(i, i + 1, i + 2, i, i + 2, i + 3); return B; },
+      tri(a, b, c, cl, w) { room(3); cl = col(cl, w); const n = B.dirn(V3.unit(V3.x(V3.sub(b, a), V3.sub(c, a)))), i = add(B.put(a), n, cl); add(B.put(b), n, cl); add(B.put(c), n, cl); I.push(i, i + 1, i + 2); return B; },
+      /* a box standing on y, a little darker at its foot (k) */
+      box(x, y, z, w, h, d, cl, fl = 0, a = 0, k = .8, top) { const c = Math.cos(a), s = Math.sin(a), q = (u, v, e) => [x + u * w / 2 * c + e * d / 2 * s, y + v * h, z - u * w / 2 * s + e * d / 2 * c]; B.quad(q(-1, 0, 1), q(1, 0, 1), q(1, 1, 1), q(-1, 1, 1), cl, fl, k); B.quad(q(1, 0, 1), q(1, 0, -1), q(1, 1, -1), q(1, 1, 1), cl, fl, k); B.quad(q(1, 0, -1), q(-1, 0, -1), q(-1, 1, -1), q(1, 1, -1), cl, fl, k); B.quad(q(-1, 0, -1), q(-1, 0, 1), q(-1, 1, 1), q(-1, 1, -1), cl, fl, k); B.quad(q(-1, 1, 1), q(1, 1, 1), q(1, 1, -1), q(-1, 1, -1), top || cl, fl); if (y > .02 || y < -.02) B.quad(q(-1, 0, -1), q(1, 0, -1), q(1, 0, 1), q(-1, 0, 1), cl, fl); return B; },
+      /* a bevelled box: the edges catch the light */
+      slab(x, y, z, w, h, d, e, cl, fl = 0, a = 0) { const c = Math.cos(a), s = Math.sin(a), q = (u, v, r) => [x + u * c + r * s, y + v, z - u * s + r * c], W2 = w / 2, D = d / 2, R = [[[W2 - e, 0, D - e], 0], [[W2, e, D], 0], [[W2, h - e, D], 0], [[W2 - e, h, D - e], 0]].map(r => r[0]); const ring = r => [[-r[0], r[1], r[2]], [r[0], r[1], r[2]], [r[0], r[1], -r[2]], [-r[0], r[1], -r[2]]]; for (let k = 0; k < 3; k++) { const A = ring(R[k]), Z = ring(R[k + 1]); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; B.quad(q(...A[i]), q(...A[j]), q(...Z[j]), q(...Z[i]), cl, fl); } } const T = ring(R[3]), U = ring(R[0]); B.quad(q(...T[0]), q(...T[1]), q(...T[2]), q(...T[3]), cl, fl); B.quad(q(...U[3]), q(...U[2]), q(...U[1]), q(...U[0]), cl, fl); return B; },
+      /* a smooth surface f(u, v); the normals come from the surface itself */
+      grid(f, U, V, cl, fl) { room((U + 1) * (V + 1)); const b = P.length / 3, e = 1e-3; for (let i = 0; i <= U; i++) for (let j = 0; j <= V; j++) { const u = i / U, v = j / V, p = f(u, v), d1 = V3.sub(f(Math.min(1, u + e), v), f(Math.max(0, u - e), v)), d2 = V3.sub(f(u, v + e), f(u, v - e)); let n = V3.x(d2, d1); const l = Math.hypot(...n); n = l > 1e-12 ? n.map(z => z / l) : [0, u < .5 ? -1 : 1, 0]; add(B.put(p), B.dirn(n), col(typeof cl === 'function' ? cl(p, n, u, v) : cl, fl)); } for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) { const a = b + i * (V + 1) + j; I.push(a, a + 1, a + V + 1, a + 1, a + V + 2, a + V + 1); } return B; },
+      ball(x, y, z, rx, ry, rz, cl, fl, U = 10, V = 14) { return B.grid((u, v) => { const t = Math.PI * (1 - u), f = v * TAU3; return [x + Math.sin(t) * Math.sin(f) * rx, y + Math.cos(t) * ry, z + Math.sin(t) * Math.cos(f) * rz]; }, U, V, cl, fl); },
+      /* a tube along y, r0 at the foot and r1 at the top, closed */
+      tube(x, y, z, r0, r1, h, cl, fl, V = 12, lid = true) { B.grid((u, v) => { const f = v * TAU3, r = lerp(r0, r1, u); return [x + Math.sin(f) * r, y + u * h, z + Math.cos(f) * r]; }, 1, V, cl, fl); if (lid) for (let i = 0; i < V; i++) { const a = i / V * TAU3, b = (i + 1) / V * TAU3; if (r1 > .001) B.tri([x, y + h, z], [x + Math.sin(a) * r1, y + h, z + Math.cos(a) * r1], [x + Math.sin(b) * r1, y + h, z + Math.cos(b) * r1], cl, fl); if (r0 > .001) B.tri([x, y, z], [x + Math.sin(b) * r0, y, z + Math.cos(b) * r0], [x + Math.sin(a) * r0, y, z + Math.cos(a) * r0], cl, fl); } return B; },
+      rod(a, b, r, cl, fl, V = 8, r2 = r) { const d = V3.sub(b, a), l = Math.hypot(...d), y = V3.unit(d), X = V3.unit(V3.x(Math.abs(y[1]) > .9 ? [1, 0, 0] : [0, 1, 0], y)), z = V3.x(X, y), K = B.M, m = new Float32Array([...X, 0, ...y, 0, ...z, 0, ...a, 1]); B.M = K ? M4.mul(K, m) : m; B.tube(0, 0, 0, r, r2, l, cl, fl, V); B.M = K; return B; },
+      ring(x, y, z, R, r, cl, fl, U = 8, V = 24) { return B.grid((u, v) => { const f = v * TAU3, t = u * TAU3, q = R + Math.cos(t) * r; return [x + Math.sin(f) * q, y + Math.sin(t) * r, z + Math.cos(f) * q]; }, U, V, cl, fl); },
+      with(m, f) { const K = B.M; B.M = K ? M4.mul(K, m) : m; f(B); B.M = K; return B; },
+      done() { flush(); return parts; }, get size() { return P.length / 3; } }; return B; };
+  const TAU3 = Math.PI * 2;
+  const draw = (mesh, bare) => mesh.forEach(q => { q.v.forEach(([o, n], i) => { if (bare && i) { g.disableVertexAttribArray(i); return; } g.bindBuffer(g.ARRAY_BUFFER, o); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 0, 0); }); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, q.i); g.drawElements(g.TRIANGLES, q.n, g.UNSIGNED_SHORT, 0); });
+  /* a sign: drawn on a canvas, kept on the chip */
+  const sign = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, c); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); const two = v => (v & (v - 1)) === 0; if (two(w) && two(h)) { g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); } else g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); return t; };
+  const init = (c, fit, keep, sh) => { g = W.gl = c.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!keep }); W.ok = !!g; if (!g) { document.body.classList.add('nogl'); return false; } if (sh) W.SH = sh; W.SH = Math.min(W.SH, g.getParameter(g.MAX_RENDERBUFFER_SIZE));
+    const VS = `attribute vec3 aP,aN;attribute vec4 aC;uniform mat4 uPV,uM,uLP;varying vec3 vP,vN;varying vec4 vC,vS;void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*aN;vC=aC;vS=uLP*vec4(w.xyz+normalize(vN)*.06,1.);gl_Position=uPV*w;}`;
+    W.lit = prog(VS, SKY + `uniform vec3 uUp,uDn,uEye,uTint;uniform float uFog,uFar,uLamp,uT,uSS,uFade,uHit;uniform sampler2D uSh;varying vec3 vP,vN;varying vec4 vC,vS;float dz(vec2 p){return dot(texture2D(uSh,p),vec4(1.,1./255.,1./65025.,1./16581375.));}float shade(vec3 N){vec3 q=vS.xyz/vS.w*.5+.5;if(q.x<.002||q.y<.002||q.x>.998||q.y>.998||q.z>1.)return 1.;float s=0.,b=.0012+.002*(1.-max(dot(N,uDir),0.));for(int i=0;i<3;i++)for(int j=0;j<3;j++){vec2 o=(vec2(float(i),float(j))-1.)*uSS;s+=step(q.z-b,dz(q.xy+o));}return s/9.;}
+void main(){vec3 N=normalize(vN),V=normalize(uEye-vP),a=vC.rgb;float w=vC.w;if(w>.5&&w<1.5)a*=uTint;float gl=step(1.5,w)*step(w,2.5),sp=step(2.5,w);float d=max(dot(N,uDir),0.);float sd=d>0.?shade(N):0.;vec3 c=a*(mix(uDn,uUp,N.y*.5+.5)+uSun*d*sd);vec3 H=normalize(V+uDir);c+=uSun*pow(max(dot(N,H),0.),mix(24.,220.,sp))*mix(.06,1.6,sp)*sd;float F=pow(1.-max(dot(N,V),0.),4.);c+=sky(reflect(-V,N))*mix(F*.18,.12+.7*F,sp);c=mix(c,a*uLamp,gl);c=mix(c,vec3(1.6),uHit);float f=1.-exp(-max(length(uEye-vP)-uFar,0.)*uFog);gl_FragColor=vec4(tone(mix(c,mix(uLow,uMid,.25),f)),uFade);}`);
+    W.dep = prog(`attribute vec3 aP;uniform mat4 uLP,uM;varying float z;void main(){vec4 p=uLP*uM*vec4(aP,1.);z=p.z*.5+.5;gl_Position=p;}`, `varying float z;void main(){vec4 e=fract(clamp(z,0.,.9999)*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=e;}`);
+    W.bg = prog(`attribute vec3 aP;varying vec2 q;void main(){q=aP.xy;gl_Position=vec4(aP.xy,.9999,1.);}`, SKY + `uniform vec3 uX,uY,uZ;uniform vec2 uF;varying vec2 q;void main(){gl_FragColor=vec4(tone(sky(normalize(uX*q.x*uF.x+uY*q.y*uF.y-uZ))),1.);}`);
+    W.dot = prog(`attribute vec4 aP;attribute vec4 aC;uniform mat4 uPV;uniform float uK;varying vec4 c;void main(){gl_Position=uPV*vec4(aP.xyz,1.);gl_PointSize=clamp(aP.w*uK/gl_Position.w,1.,uK*.6);c=aC;}`, `varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);gl_FragColor=vec4(c.rgb*c.a*a*a,c.a*a*a);}`);
+    W.pic = prog(`attribute vec3 aP;uniform mat4 uPV,uM;varying vec2 q;varying vec3 vP;void main(){q=aP.xy*.5+.5;vec4 w=uM*vec4(aP,1.);vP=w.xyz;gl_Position=uPV*w;}`, `uniform sampler2D uTx;uniform float uA,uL;varying vec2 q;varying vec3 vP;void main(){vec4 c=texture2D(uTx,q);gl_FragColor=vec4(c.rgb*uL,c.a)*uA;}`);
+    const q = build(); q.quad([-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], [1, 1, 1]); W.q = q.done(); W.pb = g.createBuffer(); W.pc = g.createBuffer();
+    W.tx = g.createTexture(); g.bindTexture(g.TEXTURE_2D, W.tx); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, W.SH, W.SH, 0, g.RGBA, g.UNSIGNED_BYTE, null); [[g.TEXTURE_MIN_FILTER, g.NEAREST], [g.TEXTURE_MAG_FILTER, g.NEAREST], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(([k, v]) => g.texParameteri(g.TEXTURE_2D, k, v)); W.fb = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, W.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, W.tx, 0); const rb = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, rb); g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT16, W.SH, W.SH); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, rb); g.bindFramebuffer(g.FRAMEBUFFER, null);
+    c.addEventListener('webglcontextlost', e => { e.preventDefault(); W.ok = false; document.body.classList.add('nogl'); }); W.S = GK.sheet(c, fit, 'gl'); return true; };
+  /* one frame. o: eye, look, fov; env {top, mid, low, sun, dir, up, dn, fog, far, lamp}; focus and reach of the shadows; things [{mesh, m, tint, hit, fade, noshadow}];
+     pics [{t, m, a, l}]; dots [[x, y, z, size, r, g, b, a], ...]; glow (the same, adding light); over: things drawn last, in front of everything */
+  /* a machine that cannot keep up gets fewer pixels, in three steps, rather than a slower game */
+  let seen = 0, slow = 0; const keepUp = S => { const t = performance.now(), d = t - seen; seen = t; if (d > 400 || AG.fast) return; slow = d > 30 ? slow + 1 : Math.max(0, slow - 2); if (slow < 40) return; slow = -60; const D = S.D > 1.4 ? 1.4 : S.D > 1 ? 1 : .7; if (S.D > D) { S.most = D; S.go(); } };
+  const frame = o => { const S = W.S; if (!g || !W.ok || !S || !S.W) return; if (AG.fast && !Q.get('s') && performance.now() - seen < 900) return; keepUp(S); const E = o.env, dir = V3.unit(E.dir), f = o.focus || [0, 0, 0], r = o.reach || 20, L = M4.look(V3.add(f, dir, r * 2), f, Math.abs(dir[1]) > .98 ? [0, 0, 1] : [0, 1, 0]), texel = 2 * r / W.SH;
+    /* the shadow's own grid moves in whole steps, so its edges do not crawl */
+    L.m[12] = Math.round(L.m[12] / texel) * texel; L.m[13] = Math.round(L.m[13] / texel) * texel; const LP = M4.mul(M4.ortho(r, .1, r * 4), L.m); g.disable(g.BLEND); g.enable(g.DEPTH_TEST); g.depthMask(true); g.enable(g.CULL_FACE); g.cullFace(g.BACK);
+    g.bindFramebuffer(g.FRAMEBUFFER, W.fb); g.viewport(0, 0, W.SH, W.SH); g.clearColor(1, 1, 1, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(W.dep.p); W.dep.set({ uLP: LP }); o.things.forEach(t => { if (t.noshadow || t.fade != null) return; W.dep.set({ uM: t.m }); draw(t.mesh, true); }); g.bindFramebuffer(g.FRAMEBUFFER, null);
+    const a = S.W / S.H, cam = M4.look(o.eye, o.look, o.up), PV = W.PV = M4.mul(M4.persp(o.fov, a, o.near || .1, o.reachFar || 300), cam.m), th = Math.tan(o.fov / 2), base = { uPV: PV, uLP: LP, uTop: hex3(E.top), uMid: hex3(E.mid), uLow: hex3(E.low), uSun: E.sun, uDir: dir, uUp: E.up, uDn: E.dn, uEye: o.eye, uFog: E.fog || 0, uFar: E.far || 0, uLamp: E.lamp || 1, uT: GK.G.t, uSS: 1 / W.SH, uSh: 0, uFade: 1, uHit: 0, uTint: [1, 1, 1] }; W.cam = cam;
+    g.viewport(0, 0, S.c.width, S.c.height); g.clear(g.DEPTH_BUFFER_BIT); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, W.tx); g.depthMask(false); g.useProgram(W.bg.p); W.bg.set({ ...base, uX: cam.X, uY: cam.y, uZ: cam.z, uF: [th * a, th] }); draw(W.q, true); g.depthMask(true);
+    g.useProgram(W.lit.p); W.lit.set(base); const one = t => { W.lit.set({ uM: t.m, uTint: t.tint || [1, 1, 1], uHit: t.hit || 0, uFade: t.fade == null ? 1 : t.fade }); draw(t.mesh); }; o.things.forEach(t => { if (t.fade == null) one(t); });
+    g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); o.things.forEach(t => { if (t.fade != null) one(t); }); g.disable(g.CULL_FACE); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    if (o.pics && o.pics.length) { g.useProgram(W.pic.p); W.pic.set({ uPV: PV, uTx: 0 }); o.pics.forEach(p => { g.bindTexture(g.TEXTURE_2D, p.t); W.pic.set({ uM: p.m, uA: p.a == null ? 1 : p.a, uL: p.l || 1 }); draw(W.q, true); }); }
+    const pts = (l, add) => { if (!l || !l.length) return; const A = new Float32Array(l.length * 4), C = new Float32Array(l.length * 4); l.forEach((p, i) => { A.set(p.slice(0, 4), i * 4); C.set(p.slice(4, 8), i * 4); }); g.useProgram(W.dot.p); W.dot.set({ uPV: PV, uK: S.H * S.D / 2 / th }); g.disableVertexAttribArray(1); g.bindBuffer(g.ARRAY_BUFFER, W.pb); g.bufferData(g.ARRAY_BUFFER, A, g.DYNAMIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); g.bindBuffer(g.ARRAY_BUFFER, W.pc); g.bufferData(g.ARRAY_BUFFER, C, g.DYNAMIC_DRAW); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 4, g.FLOAT, false, 0, 0); g.blendFunc(g.ONE, add ? g.ONE : g.ONE_MINUS_SRC_ALPHA); g.drawArrays(g.POINTS, 0, l.length); }; pts(o.dots); pts(o.glow, true); g.depthMask(true); g.disable(g.BLEND);
+    if (o.over && o.over.length) { g.clear(g.DEPTH_BUFFER_BIT); g.enable(g.CULL_FACE); g.bindTexture(g.TEXTURE_2D, W.tx); g.useProgram(W.lit.p); W.lit.set({ ...base, ...(o.overSet || {}) }); o.over.forEach(t => { if (t.fade == null) return one(t); g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); one(t); g.disable(g.BLEND); }); } };
+  const onStage = p => { const q = M4.on(W.PV, p); return [q[0] / q[3] * .5 + .5, .5 - q[1] / q[3] * .5, q[3]]; };
+  return { W, LIT, TINT, GLOW, SHINE, init, build, sign, frame, onStage };
+})();
+
+'use strict';
+/* Roll In: three little towns on a tray, and a ball. Tilting the tray gives the ball a push; houses stop it, the canal swallows it, the tram shoves it.
+   A town is a map of letters: # house, T trees, . street, ~ canal, = bridge, F fountain, t tram line, o something to pick up, S start, X the shop's door. */
+const CELL = 2, BR = .42, HB = .86;
+const TOWN = {
+  flower: { par: 14, map: ['###########', '#S..o.....#', '#.###.###.#', '#.#T#o#T#.#', '#...#.#...#', '###.#.#.###', '#o.....F.o#', '#.###.###.#', '#.#TT.TT#.#', '#.........#', '####.#.####', '#X..o....o#', 'TTTTTTTTTTT'] },
+  book: { par: 18, map: ['###########', '#S...#~..o#', '#.##.#~.#.#', '#o....=...#', '#.##.#~#.##', '#....#~#.o#', '#.####~##.#', '#..o..=...#', '###.##~#.##', '#o..T#~#..#', '#.#..#~##.#', '#.T..#~#X.#', 'TTTTTT~TTTT'] },
+  tea: { par: 22, map: ['###########', '#o...S...o#', '#.##.#.##.#', '#.#o...o#.#', '#.#.#.#.#.#', '#....F....#', 'ttttttttttt', '#.#.###.#.#', '#o#..T..#o#', '~~~=~~~=~~~', '#...#.#...#', '#.o...X.o.#', 'TTTTTTTTTTT'] },
+};
+const NX = 11, NZ = 13, KEYS = Object.keys(TOWN), cx = i => (i - (NX - 1) / 2) * CELL, cz = j => (j - (NZ - 1) / 2) * CELL;
+const EASE = { soft: 9.5, mid: 13, wild: 18 };           // how hard the tray pulls, tilted all the way
+const RL = { st: 'ready', order: [...KEYS], i: 0, b: null, tilt: [0, 0], see: [0, 0], want: [0, 0], pick: [], falls: 0, time: 0, done: [], tram: null, ease: 'mid', sky: 'dusk', ball: 'a', fx: [], t: 0, keys: {}, orient: null, go: false };
+const at = (x, z) => { const i = Math.round(x / CELL + (NX - 1) / 2), j = Math.round(z / CELL + (NZ - 1) / 2), m = RL.L && RL.L.map; return m && m[j] && m[j][i] || '#'; };
+const find = (m, c) => { const o = []; m.forEach((r, j) => [...r].forEach((q, i) => { if (q === c) o.push([i, j]); })); return o; };
+const solid = c => c === '#' || c === 'T';
+const load = k => { const L = TOWN[k]; RL.L = L; RL.k = k; const [si, sj] = find(L.map, 'S')[0], [xi, xj] = find(L.map, 'X')[0]; RL.door = [cx(xi), cz(xj)]; RL.b = { x: cx(si), z: cz(sj), y: 0, vx: 0, vz: 0, vy: 0, safe: [cx(si), cz(sj)], out: 0, m: M4.id(), hit: 0 }; RL.pick = find(L.map, 'o').map(([i, j]) => ({ x: cx(i), z: cz(j), got: false, t: 0 })); RL.falls = 0; RL.time = 0; RL.go = false; RL.tilt = [0, 0]; RL.fx = []; RL.homeT = 0; const tr = L.map.findIndex(r => r[0] === 't'); RL.tram = tr < 0 ? null : { x: -19, z: cz(tr), d: 1, rest: 2.2, v: 0 }; if (RL.onLoad) RL.onLoad(); };
+/* what the clock says: the seconds, three more for a fall, two fewer for every thing picked up */
+const clock = r => Math.max(0, r.time + 3 * r.falls - 2 * r.got), now = () => ({ time: RL.time, falls: RL.falls, got: RL.pick.filter(p => p.got).length });
+const start = () => { RL.i = 0; RL.done = []; RL.st = 'play'; RL.t = 0; load(RL.order[0]); };
+const nextShop = () => { RL.i++; if (RL.i >= 3) { RL.st = 'over'; if (RL.onChange) RL.onChange(); return; } RL.st = 'play'; RL.t = 0; load(RL.order[RL.i]); if (RL.onChange) RL.onChange(); };
+const puffs = (x, y, z, n, c, v = 3) => { if (AG.calm) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, s = Math.random() * v; RL.fx.push({ x, y, z, vx: Math.cos(a) * s, vy: 1.5 + Math.random() * v, vz: Math.sin(a) * s, s: .1 + Math.random() * .16, t: 0, l: .5 + Math.random() * .5, c }); } };
+const bump = v => { if (v > 1.4) { GK.note(150 + v * 14, .09, Math.min(.16, v * .02), 'triangle', 90); RL.b.hit = Math.min(1, v / 7); } };
+/* push the ball out of a box (half sizes a, b round X, Z) that may itself be moving at mvx */
+const boxOut = (b, X, Z, A, B, mvx = 0) => { const px = clamp(b.x, X - A, X + A), pz = clamp(b.z, Z - B, Z + B); let nx = b.x - px, nz = b.z - pz, d = Math.hypot(nx, nz); if (d >= BR) return false; if (d < 1e-6) { const l = [b.x - X + A, X + A - b.x, b.z - Z + B, Z + B - b.z], i = l.indexOf(Math.min(...l)); nx = i === 0 ? -1 : i === 1 ? 1 : 0; nz = i === 2 ? -1 : i === 3 ? 1 : 0; d = -l[i]; } else { nx /= d; nz /= d; } b.x += nx * (BR - d); b.z += nz * (BR - d); const v = (b.vx - mvx) * nx + b.vz * nz; if (v < 0) { b.vx -= 1.38 * v * nx; b.vz -= 1.38 * v * nz; bump(-v); } return true; };
+const roll = (b, dx, dz) => { const l = Math.hypot(dx, dz); if (l > 1e-6) b.m = M4.mul(M4.spin([dz / l, 0, -dx / l], l / BR), b.m); };
+const step = dt => { RL.t += dt; RL.fx = RL.fx.filter(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy -= 9 * dt; return p.t < p.l; }); RL.pick.forEach(p => { if (p.got) p.t += dt; });
+  const K = RL.keys, kx = (K.r ? 1 : 0) - (K.l ? 1 : 0), kz = (K.d ? 1 : 0) - (K.u ? 1 : 0); let w = RL.held ? RL.want : RL.orient || RL.want; if (kx || kz) { const l = Math.hypot(kx, kz); w = [kx / l, kz / l]; } if (RL.auto) w = pilot(); if (RL.st !== 'play') w = [0, 0]; const q = Math.min(1, dt * 9); RL.tilt[0] += (w[0] - RL.tilt[0]) * q; RL.tilt[1] += (w[1] - RL.tilt[1]) * q;
+  const T = RL.tram; if (T) { if (T.rest > 0) { T.rest -= dt; T.v = 0; } else { T.v = T.d * 5.2; T.x += T.v * dt; if (T.x * T.d > 19) { T.d *= -1; T.rest = 2.6; } } }
+  const b = RL.b; if (!b) return; b.hit = Math.max(0, b.hit - dt * 4);
+  if (RL.st === 'in') { RL.homeT += dt; const [X, Z] = RL.door, k = Math.min(1, dt * 7), ox = b.x, oz = b.z; b.x += (X - b.x) * k; b.z += (Z - .95 * smooth(.35, 1, RL.homeT) - b.z) * k; roll(b, b.x - ox, b.z - oz); return; }
+  if (RL.st !== 'play') return; if (Math.hypot(...w) > .05) RL.go = true; if (RL.go) RL.time += dt;
+  if (b.out > 0) { b.out += dt; b.vy -= 22 * dt; b.y += b.vy * dt; b.x += b.vx * dt * .5; b.z += b.vz * dt * .5; if (b.y < -.75 && !b.wet) { b.wet = true; puffs(b.x, -.4, b.z, 34, [.75, .93, 1], 4); GK.puff(.35, .2, 700); } if (b.out > .95) { Object.assign(b, { x: b.safe[0], z: b.safe[1], y: 1.6, vx: 0, vz: 0, vy: 0, out: 0, wet: false, drop: true }); } return; }
+  if (b.drop) { b.vy -= 20 * dt; b.y += b.vy * dt; if (b.y <= 0) { b.y = 0; b.drop = false; b.vy = 0; } }
+  for (let s = 0; s < 2; s++) { const h = dt / 2, a = EASE[RL.ease]; b.vx += RL.tilt[0] * a * h; b.vz += RL.tilt[1] * a * h; const f = Math.exp(-.75 * h); b.vx *= f; b.vz *= f; const v = Math.hypot(b.vx, b.vz); if (v > 9.5) { b.vx *= 9.5 / v; b.vz *= 9.5 / v; } const ox = b.x, oz = b.z; b.x += b.vx * h; b.z += b.vz * h; const I0 = Math.round(b.x / CELL + (NX - 1) / 2), J0 = Math.round(b.z / CELL + (NZ - 1) / 2);
+    for (let j = J0 - 1; j <= J0 + 1; j++) for (let i = I0 - 1; i <= I0 + 1; i++) { const c = (RL.L.map[j] || '')[i] || '#'; if (solid(c)) boxOut(b, cx(i), cz(j), HB, HB); else if (c === 'F') { const X = cx(i), Z = cz(j), dx = b.x - X, dz = b.z - Z, d = Math.hypot(dx, dz) || 1, R = .62 + BR; if (d < R) { b.x = X + dx / d * R; b.z = Z + dz / d * R; const n = (b.vx * dx + b.vz * dz) / d; if (n < 0) { b.vx -= 2 * n * dx / d; b.vz -= 2 * n * dz / d; bump(-n); } } } else if (c === '=') { /* the bridge's railings */ const along = solid((RL.L.map[j] || '')[i - 1] || '~') || (RL.L.map[j] || '')[i - 1] === '~' ? 'z' : 'x'; if (along === 'z') { boxOut(b, cx(i) - 1, cz(j), .08, 1); boxOut(b, cx(i) + 1, cz(j), .08, 1); } else { boxOut(b, cx(i), cz(j) - 1, 1, .08); boxOut(b, cx(i), cz(j) + 1, 1, .08); } } }
+    if (T && Math.abs(T.x) < 19) { const px = b.x, pz = b.z; if (boxOut(b, T.x, T.z, 2.5, .72, T.v) && solid(at(b.x, b.z))) { /* squeezed against a house: the tram gives way and backs off */ b.x = px; b.z = pz; b.vx = b.vz = 0; T.d = Math.sign(T.x - px) || 1; } } if (at(b.x, b.z) === 't') { b.x = clamp(b.x, cx(0) + .2, cx(NX - 1) - .2); } roll(b, b.x - ox, b.z - oz); }
+  const c = at(b.x, b.z); if (c === '~') { b.out = 1e-3; b.vy = 0; RL.falls++; GK.note(300, .4, .1, 'sine', 90); if (RL.onHud) RL.onHud(); return; } if (c !== 't' && c !== '=' && !b.drop) { const i = Math.round(b.x / CELL + (NX - 1) / 2), j = Math.round(b.z / CELL + (NZ - 1) / 2); b.safe = [cx(i), cz(j)]; }
+  RL.pick.forEach(p => { if (!p.got && Math.hypot(p.x - b.x, p.z - b.z) < .85) { p.got = true; p.t = 0; puffs(p.x, .7, p.z, 12, [1, .8, .35], 2.4); GK.chime([784, 1175], .06); if (RL.onHud) RL.onHud(); } });
+  if (Math.hypot(b.x - RL.door[0], b.z - RL.door[1]) < .8) { const r = now(); RL.done.push({ k: RL.k, ...r, s: clock(r) }); RL.st = 'in'; RL.homeT = 0; GK.chime([523, 659, 784, 1047], .1); puffs(RL.door[0], .6, RL.door[1] - .6, 40, [1, .75, .3], 4); if (RL.onChange) RL.onChange(); } };
+/* the shortest way through the streets, from one square to another */
+const way = (m, a, z) => { const K = (i, j) => j * NX + i, from = new Map([[K(...a), null]]), q = [a]; while (q.length) { const [i, j] = q.shift(); if (i === z[0] && j === z[1]) { const o = []; let c = [i, j]; while (c) { o.unshift(c); c = from.get(K(...c)); } return o; } [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([p, r]) => { const u = i + p, v = j + r, c = (m[v] || '')[u]; if (c && !solid(c) && c !== '~' && c !== 'F' && !from.has(K(u, v)) && !(c === 't' && (u === 0 || u === NX - 1))) { from.set(K(u, v), [i, j]); q.push([u, v]); } }); } return null; };
+/* the tour's hand: heads for the things on the way and then the door, and lets the tram pass */
+const pilot = () => { const b = RL.b, m = RL.L.map, me = [Math.round(b.x / CELL + (NX - 1) / 2), Math.round(b.z / CELL + (NZ - 1) / 2)]; if (b.out || b.drop) return [0, 0]; const X = find(m, 'X')[0]; let best = null; RL.pick.forEach(p => { if (p.got) return; const g = [Math.round(p.x / CELL + (NX - 1) / 2), Math.round(p.z / CELL + (NZ - 1) / 2)], a = way(m, me, g), c = way(m, g, X); if (a && c && a.length + c.length - (way(m, me, X) || []).length <= 5 && (!best || a.length < best.length)) best = a; }); const P = best || way(m, me, X); if (!P) return [0, 0];
+  let k = Math.min(1, P.length - 1); while (k + 1 < P.length && (P[k + 1][0] - P[k][0]) === (P[k][0] - P[k - 1][0]) && (P[k + 1][1] - P[k][1]) === (P[k][1] - P[k - 1][1])) k++; let g = P[k], tx = cx(g[0]), tz = cz(g[1]); const T = RL.tram; const line = [Math.sign(tx - cx(me[0])), Math.sign(tz - cz(me[1]))]; if (T && m[me[1]][me[0]] !== 't') { const next = P[1]; if (next && m[next[1]][next[0]] === 't' && T.rest < .9 && Math.abs(T.x) < 19.2 && (T.x - b.x) * T.d < 3.6 && (b.x - T.x) * T.d < 14) { tx = cx(me[0]); tz = cz(me[1]); } }
+  const dx = tx - b.x, dz = tz - b.z, near = Math.hypot(dx, dz), vmax = 5.4, sp = Math.min(vmax, near * 2.1 + .5); let wx, wz; if (line[0] && !line[1]) { wx = clamp(dx * 2.1, -vmax, vmax); wz = (cz(me[1]) - b.z) * 4; } else if (line[1] && !line[0]) { wz = clamp(dz * 2.1, -vmax, vmax); wx = (cx(me[0]) - b.x) * 4; } else { wx = dx / (near || 1) * sp; wz = dz / (near || 1) * sp; } const a = [(wx - b.vx) * .42, (wz - b.vz) * .42], l = Math.hypot(...a); return l > 1 ? a.map(v => v / l) : a; };
+
+'use strict';
+/* Roll In: the town in space. Every house is put together here from its square on the map: walls, lit windows, a roof, and for the shop an awning and a sign. */
+const ENV = {
+  dusk: { top: '#2A2A66', mid: '#B8638C', low: '#FFB27A', sun: [1.75, 1.05, .62], dir: [-.62, .62, .36], up: [.46, .4, .62], dn: [.3, .2, .26], lamp: 1.75, fog: .006, far: 46, glow: 1 },
+  day: { top: '#3E8EDB', mid: '#9ED2F2', low: '#F3F1DF', sun: [1.75, 1.62, 1.35], dir: [-.45, .8, .34], up: [.62, .72, .86], dn: [.34, .33, .3], lamp: .75, fog: .005, far: 46, glow: .12 },
+  night: { top: '#070B24', mid: '#1C2658', low: '#4A3E78', sun: [.5, .6, 1.0], dir: [.5, .75, .3], up: [.24, .28, .52], dn: [.14, .13, .24], lamp: 2.5, fog: .008, far: 44, glow: 1.5 } };
+const WALL = ['#D9805F', '#EAD9B8', '#8FB0A0', '#7E9CBF', '#E2B25C', '#CF8E93', '#F0E8DA', '#B98BB0'], ROOF = ['#8C3F38', '#5A4A5E', '#3F6470', '#A8573B', '#6A5B4B'];
+const SHOP = { flower: { c: '#E4577E', a: '#FFF1F3', s: '#8E1F48' }, book: { c: '#2F6F9F', a: '#FFF3D6', s: '#123B5C' }, tea: { c: '#3C8C5E', a: '#FBF6DC', s: '#154A30' } };
+const BALLS = { a: ['#E8332C', '#FFF4E2'], b: ['#F5B400', '#3B2A6B'], c: ['#1FA59A', '#F7F9F4'] };
+const WD = { town: {}, ball: {}, ok: false };
+const { LIT, TINT, GLOW, SHINE } = G3;
+/* windows on the four sides of a house: some lit */
+const windows = (B, R, x, z, w, d, y0, y1, front) => { const rows = Math.max(1, Math.floor((y1 - y0) / .52)), sides = [[0, 1, w, d], [1, 0, d, w], [0, -1, w, d], [-1, 0, d, w]]; sides.forEach(([sx, sz, len, dep], q) => { const n = 3; for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) { const u = (i - 1) * len * .3, y = y0 + .12 + r * .52, lit = R() < .62, X = x + (sx ? sx * (dep / 2 + .008) : u), Z = z + (sz ? sz * (dep / 2 + .008) : u), c = lit ? [['#FFC766', '#FFB04A', '#FFE0A0'][Math.floor(R() * 3)], GLOW] : ['#31405A', SHINE], a = .115, h = .3, t = [sz, -sx]; const p = (k, v) => [X + t[0] * k * a, y + v, Z + t[1] * k * a]; B.quad(p(-1, 0), p(1, 0), p(1, h), p(-1, h), ...c); B.box(X + sx * .02, y - .045, Z + sz * .02, sx ? .07 : .3, .04, sx ? .3 : .07, '#F3E9DA', 0, 0, 1); } }); };
+const gable = (B, x, y, z, w, d, h, c, turn) => { const W = (turn ? d : w) / 2 + .07, D = (turn ? w : d) / 2 + .07; B.with(M4.pose(x, y, z, turn ? Math.PI / 2 : 0), b => { b.quad([-W, 0, D], [W, 0, D], [W, h, 0], [-W, h, 0], c, 0, .82); b.quad([W, 0, -D], [-W, 0, -D], [-W, h, 0], [W, h, 0], c, 0, .82); b.tri([W, 0, D], [W, 0, -D], [W, h, 0], '#EFE4D2'); b.tri([-W, 0, -D], [-W, 0, D], [-W, h, 0], '#EFE4D2'); b.box(0, h - .03, 0, W * 2 + .04, .06, .1, c, 0, 0, 1); }); };
+const tree = (B, x, z, s, R) => { B.tube(x, .05, z, .07 * s, .05 * s, .42 * s, '#6B4A35', 0, 6, false); const g = ['#4F8A52', '#6AA35A', '#3F7A5A', '#87A84B'][Math.floor(R() * 4)]; B.ball(x, .72 * s, z, .38 * s, .42 * s, .38 * s, (p, n) => hex3(g).map(v => v * (.72 + .4 * Math.max(0, n[1]))), 0, 7, 9); B.ball(x + .16 * s, .56 * s, z + .1 * s, .24 * s, .24 * s, .24 * s, (p, n) => hex3(g).map(v => v * (.66 + .4 * Math.max(0, n[1]))), 0, 6, 8); };
+const house = (B, x, z, R, j) => { const w = 1.5 + R() * .2, d = 1.5 + R() * .2, h = (j === 0 ? 1.9 : j > 9 ? .85 : 1.05) + R() * (j === 0 ? 1.4 : .75), c = WALL[Math.floor(R() * WALL.length)], rf = ROOF[Math.floor(R() * ROOF.length)], kind = R(); B.slab(x, 0, z, 1.92, .09, 1.92, .03, '#CDBFAE'); B.box(x, .09, z, w, h, d, c, 0, 0, .74); B.box(x, .09, z, w + .05, .1, d + .05, '#A89684', 0, 0, 1); windows(B, R, x, z, w, d, .2, h, true); const y = .09 + h; B.box(x, y - .05, z, w + .1, .07, d + .1, '#F3E9DA', 0, 0, 1);
+  if (kind < .56) { gable(B, x, y + .02, z, w, d, .42 + R() * .34, rf, R() < .5); B.box(x + w * .26, y + .16, z - d * .16, .17, .5, .17, '#A8674F', 0, 0, .9); } else { const o = .06; [[0, d / 2 - o, w, .1], [0, -d / 2 + o, w, .1]].forEach(([, q, L, t]) => B.box(x, y + .02, z + q, L, .17, t, c, 0, 0, 1)); [w / 2 - o, -w / 2 + o].forEach(q => B.box(x + q, y + .02, z, .1, .17, d, c, 0, 0, 1)); B.box(x, y + .021, z, w - .1, .01, d - .1, '#8B7F78'); if (R() < .5) { B.tube(x - .3, y + .1, z - .2, .22, .22, .34, '#9C6B4A', 0, 10); B.tube(x - .3, y + .44, z - .2, .26, .02, .16, '#6F4735', 0, 10); } else { B.box(x + .25, y + .03, z + .15, .42, .2, .34, '#C9CFD2', 0, 0, .8); B.tube(x + .25, y + .23, z + .15, .12, .12, .03, '#6E7780', 0, 10); for (let i = 0; i < 3; i++) B.box(x - .4, y + .03, z - .3 + i * .28, .3, .12, .16, ['#5E8C4A', '#C94F5F', '#7FA84F'][i], 0, 0, .7); } } };
+/* the shop the ball is going to: its square is the one behind the door */
+const shopHouse = (B, x, z, k) => { const q = SHOP[k], w = 1.72, d = 1.56, h = 1.5; B.slab(x, 0, z, 1.92, .09, 1.92, .03, '#E8DCC8'); B.box(x, .09, z, w, h, d, q.c, 0, 0, .8); B.box(x, .09 + h, z, w + .12, .1, d + .12, q.a, 0, 0, 1); B.box(x, .19 + h, z - .1, w - .2, .08, d - .4, q.s, 0, 0, 1); const f = z + d / 2; B.box(x, .1, f + .005, .5, .82, .02, '#FFE3A0', GLOW); [-1, 1].forEach(s => { B.quad([x + s * .56 - .22, .28, f + .012], [x + s * .56 + .22, .28, f + .012], [x + s * .56 + .22, .84, f + .012], [x + s * .56 - .22, .84, f + .012], '#FFD27A', GLOW); B.box(x + s * .56, .22, f + .03, .5, .05, .09, q.a, 0, 0, 1); }); for (let i = 0; i < 8; i++) { const X = x - w / 2 + (i + .5) * w / 8, W = w / 16, c = i % 2 ? q.a : q.s; B.quad([X - W, 1.0, f + .46], [X + W, 1.0, f + .46], [X + W, 1.22, f], [X - W, 1.22, f], c); B.quad([X - W, .9, f + .46], [X + W, .9, f + .46], [X + W, 1.0, f + .46], [X - W, 1.0, f + .46], c); B.quad([X + W, .99, f + .45], [X - W, .99, f + .45], [X - W, 1.2, f], [X + W, 1.2, f], '#5B3A3A'); }
+  windows(B, rng(5), x, z, w, d, .5, h, false); };
+const goods = { flower: B => { B.rod([0, -.34, 0], [0, .08, 0], .035, '#4F8A52'); B.ball(.1, -.12, 0, .11, .03, .05, '#5E9E58', 0, 5, 7); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; B.ball(Math.cos(a) * .17, .2 + Math.sin(a) * .17, 0, .115, .115, .06, '#FF5C8A', 0, 6, 8); } B.ball(0, .2, .04, .1, .1, .07, '#FFD24A', GLOW, 6, 8); }, book: B => { B.box(0, -.26, 0, .46, .56, .15, '#2E7DB8', 0, 0, 1); B.box(.02, -.235, 0, .46, .51, .11, '#FFF7E3', 0, 0, 1); B.box(0, -.02, .078, .26, .14, .01, '#FFD24A', GLOW); B.box(-.215, -.265, 0, .05, .57, .16, '#1D5684', 0, 0, 1); }, tea: B => { B.tube(0, -.16, 0, .15, .25, .3, '#F6F1DF', SHINE, 14, false); B.grid((u, v) => { const f = v * 6.2832, r = lerp(.24, .14, 1 - u); return [Math.sin(f) * r, .13 - (1 - u) * .28, Math.cos(f) * r]; }, 1, 14, '#E4D9BC'); B.tube(0, .07, 0, .001, .225, .001, '#C8792E', SHINE, 14); B.tube(0, -.2, 0, .3, .33, .04, '#3C8C5E', 0, 16); B.with(M4.pose(.27, 0, 0, 0, Math.PI / 2), b => b.ring(0, 0, 0, .09, .025, '#F6F1DF', 0, 6, 12)); } };
+const makeTown = k => { if (WD.town[k]) return WD.town[k]; const B = G3.build(), m = TOWN[k].map, R = rng(k.length * 31 + 7), H = CELL / 2; const lamps = [], pools = []; const X = find(m, 'X')[0], shop = [X[0], X[1] - 1]; let water = [];
+  const isW = (i, j) => { const c = (m[j] || '')[i]; return c === '~' || c === '='; };
+  m.forEach((row, j) => [...row].forEach((c, i) => { const x = cx(i), z = cz(j); if (isW(i, j)) { water.push([x, z]); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([p, r]) => { if (!isW(i + p, j + r) && m[j + r] && m[j + r][i + p]) { const a = [x + p * H - (r ? H : 0), z + r * H - (p ? H : 0)], b = [x + p * H + (r ? H : 0), z + r * H + (p ? H : 0)], f = p + r < 0 ? [a, b] : [b, a], y = -.95; const [s, e] = p ? (p > 0 ? [a, b] : [b, a]) : (r > 0 ? [b, a] : [a, b]); B.quad([s[0], y, s[1]], [e[0], y, e[1]], [e[0], 0, e[1]], [s[0], 0, s[1]], '#9C8A80', 0, .5); B.box(x + p * (H + .07), 0, z + r * (H + .07), p ? .16 : CELL, .07, r ? .16 : CELL, '#D8CAB8', 0, 0, 1); } }); }
+    else { const s = (i * 7 + j * 3) % 5 * .012; B.quad([x - H, 0, z + H], [x + H, 0, z + H], [x + H, 0, z - H], [x - H, 0, z - H], ['#8D7F86', '#93858B', '#897B83'][(i + j * 2) % 3]); if (c !== 't' && !solid(c)) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const u = (a - 1) * .64 + (b % 2) * .1 - .05, v = (b - 1) * .64, t = .92 + R() * .22; B.box(x + u, 0, z + v, .57, .014, .57, hex3('#A89A9C').map(q => q * t), 0, 0, 1); } }
+    if (c === '=') { const zz = !((m[j] || '')[i - 1] === '.' || (m[j] || '')[i + 1] === '.'); B.with(M4.pose(x, 0, z, zz ? 0 : Math.PI / 2), b => { for (let q = 0; q < 8; q++) b.box(0, -.09, -H + .125 + q * .25, CELL - .1, .1, .225, ['#B98455', '#A97548', '#C28F60'][q % 3], 0, 0, .9); [-1, 1].forEach(s => { b.box(s * (H - .02), .3, 0, .08, .06, CELL + .1, '#7A4B2E', 0, 0, 1); for (let q = 0; q < 5; q++) b.box(s * (H - .02), 0, -H + q * H / 2, .07, .32, .07, '#8E5A38', 0, 0, .9); }); }); }
+    if (c === '#') { if (i === shop[0] && j === shop[1]) shopHouse(B, x, z, k); else if (j === 6 && m[6][0] === 't') { /* the tram goes through here */ } else house(B, x, z, R, j); }
+    if (c === 'T') { B.slab(x, 0, z, 1.94, .1, 1.94, .04, '#C9BBA8'); B.box(x, .1, z, 1.7, .03, 1.7, '#7FA05E', 0, 0, 1); tree(B, x - .32, z - .28, .95 + R() * .3, R); tree(B, x + .42, z + .3, .8 + R() * .3, R); B.ball(x + .4, .16, z - .45, .22, .16, .2, '#5E8C4A', 0, 6, 8); [0, 1, 2].forEach(q => B.ball(x - .5 + q * .16, .18, z + .55 - q * .05, .05, .05, .05, ['#FFD24A', '#FF7D8A', '#FFF'][q], 0, 4, 6)); }
+    if (c === 't') { [-.4, .4].forEach(o => B.box(x, 0, z + o, CELL, .025, .07, '#D8DCE0', SHINE, 0, 1)); for (let q = 0; q < 4; q++) B.box(x - .75 + q * .5, 0, z, .14, .012, 1.15, '#6E6168', 0, 0, 1); }
+    if (c === 'F') { B.tube(x, 0, z, .66, .62, .22, '#E8DCC8', 0, 22); B.tube(x, .22, z, .5, .5, .005, '#58C4D6', SHINE, 20); B.tube(x, .2, z, .09, .07, .5, '#E8DCC8', 0, 10); B.tube(x, .66, z, .06, .3, .08, '#E8DCC8', 0, 16); B.ball(x, .8, z, .1, .1, .1, '#BFF0FF', GLOW, 6, 8); }
+    if ('.oS'.includes(c) && (i * 5 + j * 11) % 4 === 0) { const s = [[-1, -1], [1, -1]].find(([p]) => solid((m[j] || '')[i + p] || '') && solid((m[j - 1] || '')[i] || '')); if (s) { const X = x + s[0] * .84, Z = z - .84; B.tube(X, 0, Z, .06, .035, 1.02, '#33304A', 0, 6); B.box(X, 1.0, Z, .17, .2, .17, '#FFD892', GLOW, 0, 1); B.tube(X, 1.2, Z, .15, .02, .09, '#33304A', 0, 6); lamps.push([X, 1.1, Z]); pools.push([X - s[0] * .3, Z + .3, .95]); } } }));
+  /* the tray: a wooden rim and what hangs under it */
+  const Wd = NX * CELL, Dp = NZ * CELL, r = .5; B.box(0, -1.35, 0, Wd + .02, .4, Dp + .02, '#6B3F2A', 0, 0, .6); [[0, Dp / 2 + r / 2, Wd + 2 * r, r], [0, -Dp / 2 - r / 2, Wd + 2 * r, r]].forEach(([a, b, w, d]) => B.slab(a, -1.35, b, w, 1.55, d, .06, '#B4713F')); [[Wd / 2 + r / 2], [-Wd / 2 - r / 2]].forEach(([a]) => B.slab(a, -1.35, 0, r, 1.55, Dp + 2 * r, .06, '#A9683A'));
+  const wt = G3.build(); water.forEach(([x, z]) => wt.quad([x - H, 0, z + H], [x + H, 0, z + H], [x + H, 0, z - H], [x - H, 0, z - H], '#2A9DB0', SHINE)); pools.push([cx(X[0]), cz(X[1]) - .1, 1.7]);
+  return WD.town[k] = { mesh: B.done(), water: wt.done(), lamps, pools, shop: [cx(shop[0]), cz(shop[1])] }; };
+const ballMesh = k => WD.ball[k] || (WD.ball[k] = (() => { const [a, b] = BALLS[k].map(hex3); const B = G3.build(); B.ball(0, 0, 0, BR, BR, BR, p => { const f = Math.atan2(p[0], p[2]), y = p[1] / BR; return Math.abs(y) > .86 ? b : (Math.floor((f + Math.PI) / 6.2832 * 8 + 1e-6) % 2 ? a : b); }, SHINE, 22, 40); return B.done(); })());
+const tramMesh = () => { const B = G3.build(); B.slab(0, .14, 0, 5, .95, 1.36, .12, '#E9E0CC'); B.box(0, .16, 0, 5.03, .36, 1.39, '#C0392F', 0, 0, .8); B.slab(0, 1.07, 0, 4.7, .12, 1.2, .04, '#5B4A52'); [-1, 1].forEach(s => { for (let i = 0; i < 6; i++) { const x = -2.05 + i * .82; const q = s > 0 ? [[x - .3, .6, .69], [x + .3, .6, .69], [x + .3, .96, .69], [x - .3, .96, .69]] : [[x + .3, .6, -.69], [x - .3, .6, -.69], [x - .3, .96, -.69], [x + .3, .96, -.69]]; B.quad(...q, '#FFDC94', GLOW); } B.quad([s * 2.505, .55, s * .5], [s * 2.505, .55, -s * .5], [s * 2.505, .96, -s * .5], [s * 2.505, .96, s * .5], '#CFE6EE', SHINE); B.ball(s * 2.5, .32, 0, .06, .1, .1, '#FFF2C4', GLOW, 6, 8); }); [-1.6, 1.6].forEach(x => B.box(x, 0, 0, .9, .16, 1.1, '#2E2A36', 0, 0, 1)); return B.done(); };
+const makeSigns = () => { WD.sign = {}; KEYS.forEach(k => { const q = SHOP[k]; WD.sign[k] = G3.sign(512, 128, (x, w, h) => { x.fillStyle = q.s; GK.rr(x, 4, 4, w - 8, h - 8, 26); x.fill(); x.strokeStyle = q.a; x.lineWidth = 5; GK.rr(x, 13, 13, w - 26, h - 26, 19); x.stroke(); x.fillStyle = q.a; x.textAlign = 'center'; x.textBaseline = 'middle'; const s = T('s.' + k); let z = 74; const F = v => `700 ${v}px "Roll Big","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC","Noto Sans Thai",sans-serif`; x.font = F(z); while (x.measureText(s).width > w - 60 && z > 20) x.font = F(z -= 4); x.fillText(s, w / 2, h / 2 + 4); }); }); WD.pool = G3.sign(128, 128, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,196,110,.62)'); g.addColorStop(.5, 'rgba(255,170,80,.2)'); g.addColorStop(1, 'rgba(255,160,70,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }); };
+const eyeOf = () => { const S = G3.W.S, a = S.W / S.H, b = RL.b || { x: 0, z: 0 }, idle = RL.st === 'ready' || RL.st === 'over', t = GK.G.t; WD.cx = WD.cx || 0; WD.cz = WD.cz || 0;
+  if (idle) { const sw = AG.calm ? .5 : .5 + Math.sin(t * .09) * .55, D = a < 1 ? 50 : 37, e = a < 1 ? .66 : .52; return { eye: [Math.sin(sw) * Math.cos(e) * D, Math.sin(e) * D, Math.cos(sw) * Math.cos(e) * D], look: a < 1 ? [0, 3, 0] : [0, 4.6, 0], fov: .62 }; }
+  const want = a < 1 ? [clamp(b.x, -4, 4) * .85, clamp(b.z, -7, 7) * .85] : [b.x * .25, clamp(b.z, -8, 8) * .55], k = AG.quick ? 1 : .06; WD.cx += (want[0] - WD.cx) * k; WD.cz += (want[1] - WD.cz) * k; const D = a < 1 ? clamp(17 / a, 26, 40) : 34 / clamp(a, 1, 1.25), e = 1.06, inn = RL.st === 'in' ? smooth(.1, 1.5, RL.homeT) : 0, z = lerp(D, D * .55, inn), lx = lerp(WD.cx, RL.door[0], inn), lz = lerp(WD.cz, RL.door[1], inn); return { eye: [lx, Math.sin(e) * z, lz + Math.cos(e) * z], look: [lx, 0, lz], fov: .62 }; };
+function world() { if (!WD.ok || !G3.W.ok || !G3.W.S || !G3.W.S.W) return; const E = ENV[RL.sky], k = RL.k, tw = makeTown(k), t = AG.calm ? 0 : GK.G.t, b = RL.b, play = RL.st !== 'ready'; const s = RL.see; s[0] += ((play ? RL.tilt[0] : 0) - s[0]) * .3; s[1] += ((play ? RL.tilt[1] : 0) - s[1]) * .3;
+  const TR = M4.pose(0, 0, 0, 0, s[1] * .17, -s[0] * .17), P = m => M4.mul(TR, m), pt = p => M4.on(TR, p).slice(0, 3); const V = eyeOf(), things = [{ mesh: tw.mesh, m: TR }, { mesh: tw.water, m: P(M4.at(0, -.52 + Math.sin(t * 1.3) * .015, 0)), noshadow: true }];
+  const [dx, dz] = RL.door; if (play || true) things.push({ mesh: ballMesh(RL.ball), m: P(M4.mul(M4.at(b.x, b.y + BR + .014, b.z), b.m)) });
+  RL.pick.forEach((p, i) => { if (p.got && p.t > .35) return; const u = p.got ? p.t / .35 : 0; things.push({ mesh: WD.goods[k], m: P(M4.pose(p.x, .62 + Math.sin(t * 2.4 + i) * .07 + u * 1.2, p.z, t * 1.8 + i, 0, 0, 1.25 * (1 - u))) }); });
+  const T0 = RL.tram; if (T0 && Math.abs(T0.x) < 18.9) things.push({ mesh: WD.tram, m: P(M4.at(T0.x, 0, T0.z)) }); const pics = [], flat = (x, z, r, a) => pics.push({ t: WD.pool, m: P(M4.mul(M4.at(x, .03, z), M4.pose(0, 0, 0, 0, -Math.PI / 2, 0, r))), a }); tw.pools.forEach(([x, z, r], i) => flat(x, z, r * (i === tw.pools.length - 1 ? 1 + Math.sin(t * 3) * .08 : 1), Math.min(1, E.glow * (i === tw.pools.length - 1 ? 1.2 : .8) + (i === tw.pools.length - 1 ? .3 : 0)))); const [sx, sz] = tw.shop; pics.push({ t: WD.sign[k], m: P(M4.pose(sx, 2.02, sz + .3, 0, -.5, 0, 1.18, .3, 1)), l: 1.05 });
+  const glow = tw.lamps.map(([x, y, z]) => [...pt([x, y, z]), 1.5, 1, .66, .3, .5 * E.glow]); if (RL.st === 'play' || RL.st === 'ready') { const y = 2.95 + Math.sin(t * 3) * .14; for (let i = 0; i < 5; i++) glow.push([...pt([dx, y + i * .26, dz]), .5 + i * .06, 1, .72, .2, .8 - i * .13]); }
+  const dots = RL.fx.map(p => [...pt([p.x, p.y, p.z]), p.s * 2.4, ...p.c, 1 - p.t / p.l]);
+  G3.frame({ ...V, env: E, focus: [WD.cx * (play ? 1 : 0), 0, (play ? WD.cz : 0)], reach: 17.5, things, pics, glow, dots, near: 1, reachFar: 160 }); }
+const makeAll = () => { WD.town = {}; WD.ball = {}; WD.goods = {}; KEYS.forEach(k => { const B = G3.build(); goods[k](B); WD.goods[k] = B.done(); }); WD.tram = tramMesh(); makeSigns(); WD.ok = true; };
+
+'use strict';
+/* Roll In: the page round the town, the street's settings, the hand that tilts, the tour and its checks. */
+const WALK = { flower: 128, book: 86, tea: 173 };
+const seg = (a, o, cur, w) => `<div class="gm-seg">${o.map(v => `<button type="button" data-a="${a}:${v}" aria-pressed="${v === cur}">${esc(T(w + v))}</button>`).join('')}</div>`;
+const sw = k => `style="background:linear-gradient(135deg,${SHOP[k].c} 55%,${SHOP[k].s} 55%)"`;
+const setup = () => `<section><h2>${esc(T('m.f'))}</h2><div class="fr">${KEYS.map(k => `<button type="button" data-a="first:${k}" aria-pressed="${RL.order[0] === k}"><i ${sw(k)}></i>${esc(T('s.' + k))}<u>${RL.order.indexOf(k) + 1}</u></button>`).join('')}</div></section><section><h2>${esc(T('m.s'))}</h2>${seg('sky', Object.keys(ENV), RL.sky, 'w.')}</section><section><h2>${esc(T('m.b'))}</h2><div class="bl">${Object.keys(BALLS).map(k => `<button type="button" data-a="ball:${k}" aria-label="${esc(T('b.' + k))}" aria-pressed="${RL.ball === k}" style="background:conic-gradient(${BALLS[k].map((c, i) => [0, 1, 2, 3].map(j => `${c} ${(j * 2 + i) * 45}deg ${(j * 2 + i + 1) * 45}deg`)).flat().sort((a, b) => parseFloat(a.split(' ')[1]) - parseFloat(b.split(' ')[1])).join()})"></button>`).join('')}</div></section><section><h2>${esc(T('m.t'))}</h2>${seg('ease', Object.keys(EASE), RL.ease, 'y.')}</section>
+  <section><h2>${esc(T('m.c'))}</h2><div class="br">${KEYS.map(k => `<div><span>${esc(T('s.' + k))}</span><i style="width:${WALK[k] / 1.8}%;background:${SHOP[k].c}"></i><b>${WALK[k]}</b></div>`).join('')}</div></section>`;
+const touch = matchMedia('(pointer:coarse)').matches;
+const won = r => r.s <= TOWN[r.k].par;
+const gifts = () => `<ul class="gf">${RL.order.map(k => `<li>${esc(T('g.' + k, { n: TOWN[k].par }))}</li>`).join('')}</ul>`;
+const box = () => { if (RL.set) return `<div class="sh st">${setup()}<button type="button" class="gm-go" data-a="set">${esc(T('m.x'))}</button></div>`; if (RL.st === 'ready') return `<div class="rd"><h1>${esc(T('r.nm'))}</h1><p>${esc(T('r.how'))}</p><button type="button" class="gm-go" data-a="play">${esc(T('r.go'))}</button>${touch ? `<button type="button" class="ph" data-a="phone" aria-pressed="${!!feel.on}">${esc(T(feel.on ? 'r.pon' : 'r.ph'))}</button>` : ''}${gifts()}</div>`;
+  if (RL.st === 'in') { const r = RL.done[RL.done.length - 1], n = RL.order[RL.i + 1]; return `<div class="sh hm"><h1>${esc(T('r.at', { s: T('s.' + r.k) }))}</h1><p class="s">${esc(T('r.sec', { n: num(r.s, 1) }))}</p><p>${esc(T('r.pk', { a: r.got, b: RL.pick.length }))}</p>${r.falls ? `<p>${esc(T('r.fl', { n: r.falls }))}</p>` : ''}<p class="vp">${esc(won(r) ? T('v.' + r.k) : T('v.off'))}</p><button type="button" class="gm-go" data-a="next">${esc(n ? T('r.next', { s: T('s.' + n) }) : T('r.end'))}</button></div>`; }
+  if (RL.st === 'over') return `<div class="sh"><h1>${esc(T('r.all'))}</h1><ul class="vc">${RL.done.map(r => `<li class="${won(r) ? 'w' : ''}"><i class="d" ${sw(r.k)}></i><div><b>${esc(T('s.' + r.k))}</b><span>${esc(won(r) ? T('v.' + r.k) : T('v.off'))}</span></div><em>${esc(T('r.sec', { n: num(r.s, 1) }))}</em></li>`).join('')}</ul><p class="vp">${esc(T('r.show'))}</p><button type="button" class="gm-go" data-a="play">${esc(T('r.again'))}</button><p class="nt">${esc(T('r.nt'))}</p></div>`; return ''; };
+const goal = () => `<span>${esc(T('s.' + RL.k))}</span><b id="rT"></b><i>${esc(T('g.' + RL.k, { n: TOWN[RL.k].par }))}</i><div class="pk">${RL.pick.map(p => `<u class="${p.got ? 'on' : ''}"></u>`).join('')}</div>`;
+const tick = () => { const e = $('#rT'); if (!e) return; const s = T('r.sec', { n: num(clock(now()), 1) }); if (e.textContent !== s) e.textContent = s; };
+function render() { $('#app').innerHTML = `<div class="gm"><div class="gm-st" id="rG" tabindex="0" aria-label="${esc(T('r.how'))}"><canvas id="rC"></canvas><p class="ng">${esc(T('r.ng'))}</p><div class="hd"><div class="go" id="rH"></div><button type="button" class="rb" data-a="set">${esc(T('m.h'))}</button><button type="button" class="gm-snd" data-a="snd"></button></div><p class="tp2">${esc(T('r.drag'))}</p><div class="wy" id="rD"><i></i><span>${esc(T('r.where'))}</span></div><div class="js" id="rJ"><i></i></div><div id="rO"></div></div><aside class="gm-sd" id="rA"></aside></div>`; WD.ok = false; if (G3.init($('#rC'), () => { if (WD.ok) world(); }, AG.keep)) makeAll(); GK.sndBtn(); draw(); }
+const draw = () => { $('.gm').className = `gm ${RL.st}${RL.go || RL.auto ? ' moved' : ''}`; $('#rH').innerHTML = goal(); $('#rO').innerHTML = box(); $('#rA').innerHTML = `<p class="tp">${esc(T('m.h'))}</p>` + setup(); tick(); };
+RL.onChange = () => { draw(); }; RL.onHud = () => { $('#rH').innerHTML = goal(); tick(); };
+AG.on('play', () => { RL.set = false; level = null; start(); draw(); $('#rG').focus({ preventScroll: true }); });
+AG.on('next', () => nextShop()); AG.on('set', () => { RL.set = !RL.set; draw(); });
+AG.on('first', (b, k) => { RL.order = [k, ...RL.order.filter(q => q !== k)]; if (RL.st === 'ready') load(k); else if (RL.st === 'play' && RL.i === 0) start(); draw(); });
+AG.on('sky', (b, k) => { RL.sky = k; draw(); }); AG.on('ball', (b, k) => { RL.ball = k; draw(); }); AG.on('ease', (b, k) => { RL.ease = k; draw(); });
+/* the phone itself as the tray: the way it is held when the game starts is level */
+let level = null; /* asked for by its own button; a phone that stays silent for a second cannot feel it */
+AG.on('phone', async () => { if (feel.on) { feel.on = false; RL.orient = null; removeEventListener('deviceorientation', feel); return draw(); } const D = window.DeviceOrientationEvent; let ok = !!D; if (ok && D.requestPermission) ok = await D.requestPermission().then(a => a === 'granted', () => false); if (ok) { feel.on = true; feel.got = false; level = null; addEventListener('deviceorientation', feel); draw(); await new Promise(z => setTimeout(z, 1200)); ok = feel.got; } if (!ok) { feel.on = false; RL.orient = null; removeEventListener('deviceorientation', feel); draw(); AG.toast(T('r.pno')); } });
+const feel = e => { if (e.beta == null) return; feel.got = true; if (!level) level = [e.beta, e.gamma]; const a = (screen.orientation && screen.orientation.angle || 0) * Math.PI / 180, x = clamp((e.gamma - level[1]) / 16, -1, 1), y = clamp((e.beta - level[0]) / 16, -1, 1); RL.orient = [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)]; };
+/* a drag: the further from where the finger went down, the steeper */
+let jid = null, jo = null; const mv = e => { const r = 60; let x = (e.clientX - jo[0]) / r, y = (e.clientY - jo[1]) / r; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } RL.want = [x, y]; $('#rJ i').style.transform = `translate(${x * 34}px,${y * 34}px)`; };
+document.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#rG') || e.target.closest('button,.sh') || RL.st !== 'play' || RL.auto || jid != null) return; e.preventDefault(); jid = e.pointerId; RL.held = true; jo = [e.clientX, e.clientY]; const g = $('#rG').getBoundingClientRect(), j = $('#rJ'); j.style.left = e.clientX - g.left + 'px'; j.style.top = e.clientY - g.top + 'px'; j.classList.add('on'); mv(e); $('.gm').classList.add('moved'); });
+document.addEventListener('pointermove', e => { if (e.pointerId === jid) mv(e); }); ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (e.pointerId !== jid) return; jid = null; RL.held = false; RL.want = [0, 0]; $('#rJ').classList.remove('on'); }));
+const KM = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
+document.addEventListener('keydown', e => { if (KM[e.code] && RL.st === 'play') { RL.keys[KM[e.code]] = true; e.preventDefault(); $('.gm').classList.add('moved'); } }); document.addEventListener('keyup', e => { if (KM[e.code]) RL.keys[KM[e.code]] = false; }); addEventListener('blur', () => { RL.keys = {}; });
+AG.selfcheck = () => { const rows = []; const reach = KEYS.map(k => { const m = TOWN[k].map, s = find(m, 'S')[0]; return m.length === NZ && m.every(r => r.length === NX) && !!way(m, s, find(m, 'X')[0]) && find(m, 'o').every(o => way(m, s, o)); }); rows.push(['in every town the door and everything to pick up can be reached', reach.every(Boolean), reach]);
+  rows.push(['the shop stands behind its own door', KEYS.every(k => { const [i, j] = find(TOWN[k].map, 'X')[0]; return TOWN[k].map[j - 1][i] === '#'; }), null]);
+  /* a ball thrown about blindly for half a minute in each town, and never found inside a house */
+  { const keep = { ...RL }, R = rng(11); let into = 0, far = 0; RL.onChange = RL.onHud = null; RL.auto = false; RL.orient = null; RL.held = false; RL.keys = {}; RL.done = []; KEYS.forEach(k => { load(k); for (let i = 0; i < 1800; i++) { RL.st = 'play'; if (i % 25 === 0) { const a = R() * 6.283; RL.want = [Math.cos(a), Math.sin(a)]; } const b = RL.b, x = b.x, z = b.z; step(1 / 60); far += Math.hypot(b.x - x, b.z - z); if (!b.out && solid(at(b.x, b.z))) into++; } }); Object.assign(RL, keep); rows.push(['thrown about blindly, the ball is never inside a house', into === 0 && far > 60, [into, Math.round(far)]]); }
+  const far = e => { const v = EASE[e]; return v; }; rows.push(['the faster setting pulls harder', far('soft') < far('mid') && far('mid') < far('wild'), null]);
+  rows.push(['the picture is drawn by the graphics chip', G3.W.ok && !!G3.W.PV && !G3.W.gl.getError(), null]);
+  { const s = document.querySelector('#rD'), a = [...(s ? s.classList : [])].includes('on'); rows.push(['the pointer to the shop only shows during a round', !a || RL.st === 'play', a]); }
+  if (RL.done.length) rows.push(['the time shown is the seconds, plus 3 for a fall, less 2 for each thing', RL.done.every(r => Math.abs(r.s - Math.max(0, r.time + 3 * r.falls - 2 * r.got)) < 1e-9), RL.done]);
+  if (RL.tour) { rows.push(['the tour reached all three doors, in the order the street set', RL.done.length === 3 && RL.done.every((r, i) => r.k === RL.order[i]), RL.done.map(r => r.k)]); rows.push(['every gift can be won: the tour made each time', RL.done.every(won), RL.done.map(r => [r.k, +r.s.toFixed(1), r.got, r.falls])]); rows.push(['the ball never went through a house', RL.tour.wall === 0, RL.tour.wall]); }
+  return rows; };
+let wall = 0; GK.run(dt => { if (RL.set) return; step(dt); if (RL.st === 'play' && RL.b && solid(at(RL.b.x, RL.b.z)) && !RL.b.out) wall++; }, () => { world(); where(); if (RL.st === 'play') tick(); });
+/* which way to the door, while it is out of the picture */
+const where = () => { const e = $('#rD'), W = G3.W; if (!e || !W.PV || !W.S) return; const d = [RL.door[0], 1, RL.door[1], 1], c = [0, 1, 3].map(r => d.reduce((s, v, i) => s + W.PV[i * 4 + r] * v, 0)), x = c[0] / c[2], y = -c[1] / c[2], off = Math.abs(x) > .94 || Math.abs(y) > .9, on = RL.st === 'play' && off; e.classList.toggle('on', on); if (!on) return; const w = W.S.W, h = W.S.H, hw = e.offsetWidth / 2 + 10, m = Math.max(Math.abs(x), Math.abs(y)), px = clamp((x / m + 1) / 2 * w, hw, w - hw), py = clamp((y / m + 1) / 2 * h, 150, h - 40); e.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%)`; e.firstChild.style.transform = `rotate(${Math.atan2(y, x)}rad)`; };
+const ahead = s => { for (let i = 0; i < 60 * s; i++) step(1 / 60); };
+const still = async (k, s, sky) => { RL.auto = true; RL.sky = sky || RL.sky; RL.order = [k, ...KEYS.filter(q => q !== k)]; start(); ahead(s); draw(); GK.G.on = false; const q = AG.quick; AG.quick = true; for (let i = 0; i < 3; i++) world(); AG.quick = q; world(); where(); };
+AG.boot({ id: 'game-roll', init: async () => { load(RL.order[0]); AG.onLang(() => render()); render(); },
+  jumps: { play: () => still('flower', 4.4), canal: () => still('book', 7.2, 'day'), tram: () => still('tea', 9.4, 'night'), home: async () => { RL.auto = true; start(); for (let i = 0; i < 60 * 60 && RL.st === 'play'; i++) step(1 / 60); ahead(1.6); draw(); }, over: async () => { start(); RL.done = [{ k: 'flower', time: 17.4, got: 3, falls: 0 }, { k: 'book', time: 21.4, got: 1, falls: 1 }, { k: 'tea', time: 24.1, got: 2, falls: 0 }].map(r => ({ ...r, s: clock(r) })); RL.st = 'over'; draw(); }, set: async () => { RL.set = true; draw(); } },
+  tour: async () => { RL.auto = true; draw(); await A.wait(1500); await A.tap('[data-a="play"]', { after: 100 }); const wide = !!$('.gm-sd').offsetParent; for (let i = 0; i < 3; i++) { await GK.when(() => RL.st === 'in' && RL.i === i, 'the door of a shop', 150000); await A.wait(2300); if (wide && i < 2) await A.tap(`.gm-sd [data-a="sky:${i ? 'day' : 'night'}"]`, { after: 500 }); await A.tap('[data-a="next"]', { after: 150 }); } await GK.when(() => RL.st === 'over', 'the end of the street'); RL.tour = { wall }; await A.wait(2600); },
+  end: () => !!RL.tour && RL.st === 'over' });
+
+</script>
+</body>
+</html>

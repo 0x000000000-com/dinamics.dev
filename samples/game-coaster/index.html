@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F3250">
+<title>过山车 · 高中函数游戏样板</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C8FB0'/%3E%3Cpath d='M3 24C10 24 9 8 15 8s6 12 14 12' fill='none' stroke='%23fff' stroke-width='3.500' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='8' r='3.500' fill='%23FFD23F'/%3E%3C/svg%3E">
+<style>
+/* the dashboard kit: type, the parts every chart shares (grid, axes, lines, bars, heat, waterfall, bubbles, table twin), the tooltip, the drawer,
+   the language buttons, the sample note, the tour's finger and a toast. Each sample sets its colours on :root and draws everything else. */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus,var(--acc));outline-offset:2px}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.i.s{width:15px;height:15px;vertical-align:-3px}
+.n,.tn{font-variant-numeric:tabular-nums}
+html,body{overflow:hidden}
+body{display:flex;flex-direction:column}
+#app{flex:1 1 0;min-height:0;position:relative}
+
+/* cards and their headers; a card can show its chart or its table twin */
+.dk-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.dk-ch{display:flex;align-items:center;gap:8px;min-height:24px}
+.dk-ch h3{margin:0;font-size:13px;font-weight:650;color:var(--ink);line-height:1.3}
+.dk-ch .dk-sub{color:var(--mut);font-size:12px;margin-left:2px}
+.dk-ch .sp{flex:1}
+.dk-tg{border:1px solid var(--line);background:none;border-radius:7px;font-size:11.5px;padding:2px 8px;color:var(--ink2);white-space:nowrap}
+.dk-tg[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
+.fig{position:relative;min-height:120px;flex:1 1 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* chart marks: hairline solid grid, quiet axes, 2 px lines, end dots, a band for "usual" */
+.dk-grid{stroke:var(--grid);stroke-width:1;shape-rendering:crispEdges}
+.dk-ax{fill:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.dk-ln{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dk-dot{fill:var(--c1);stroke:var(--panel);stroke-width:2}
+.dk-lab{fill:var(--ink2);font-size:11.5px;font-weight:600}
+.dk-band{fill:var(--band);stroke:none}
+.dk-now{stroke:var(--ink2);stroke-width:1;opacity:.6}
+.dk-span{fill:var(--warnbg);stroke:none}
+.dk-mark{fill:var(--panel);stroke:var(--warn);stroke-width:2.5}
+.dk-cross line{stroke:var(--ink2);stroke-width:1}
+.dk-hit{fill:transparent;cursor:crosshair;outline:none}
+.dk-hit:focus-visible{stroke:var(--acc);stroke-width:2}
+.dk-qd{stroke:var(--grid);stroke-width:1.5}
+.dk-ql{fill:var(--mut);font-size:11.5px;font-weight:600}
+.dk-bub{fill:var(--c1);fill-opacity:.82;stroke:var(--panel);stroke-width:2;transition:stroke .12s}
+.dk-bub.hov,.dk-bub.on{stroke:var(--ink);stroke-width:2.5;fill-opacity:1}
+.dk-wf{stroke:none;outline:none}
+.dk-wf:focus-visible{stroke:var(--ink);stroke-width:2}
+.wf-tot{fill:var(--ink2)}.wf-pos{fill:var(--pos)}.wf-neg{fill:var(--neg)}.wf-loss{fill:var(--neg)}
+.dk-wfl{stroke:var(--mut);stroke-width:1}
+.dk-wv{fill:var(--ink);font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.dk-wn{font-size:11px}
+.dk-spark{display:block;overflow:visible}
+.dk-spark path{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-linejoin:round}
+.dk-spark circle{fill:var(--ink2)}
+.dk-dial{display:block;width:100%;height:auto}
+.dl-bg{fill:none;stroke:var(--grid);stroke-width:9;stroke-linecap:round}
+.dl-v{fill:none;stroke:var(--acc);stroke-width:9;stroke-linecap:round}
+.dl-t{stroke:var(--panel);stroke-width:2}
+
+/* ranked bars */
+.dk-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.dk-bars li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:4px 4px;border-radius:7px;outline:none}
+.dk-bars li:hover,.dk-bars li:focus-visible{background:var(--panel2)}
+.dk-bars li[data-a]{cursor:pointer}
+.dk-bn{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-bt{height:10px;position:relative}
+.dk-bb{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--c1);transition:width .45s cubic-bezier(.3,.7,.2,1)}
+.dk-bb.neg{background:var(--neg)}
+.dk-bv{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;min-width:4.2em}
+.dk-bd{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;min-width:4.6em;white-space:nowrap}
+.dk-sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0;background:var(--c1)}
+
+/* heat grid: one hue, light to dark */
+.dk-heat{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(0,1fr));gap:2px;align-items:center}
+.dk-hc{font-size:11px;font-weight:500;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-hr{font-size:11px;font-weight:500;color:var(--ink2);padding-right:6px;white-space:nowrap}
+.dk-hx{display:block;height:16px;border-radius:3px;background:color-mix(in oklab,var(--seq) calc(var(--k) * 100%),var(--seq0));outline:none}
+.dk-scale{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);margin-top:6px}
+.dk-scale i{flex:0 1 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--seq0),var(--seq))}
+
+/* changes: the arrow carries the state's colour, the number stays in text colour; never colour alone */
+.dk-d{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.dk-d::before{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
+.dk-d.up::before{border-bottom:6px solid var(--good)}
+.dk-d.dn::before{border-top:6px solid var(--bad)}
+.dk-d.flat::before{width:7px;height:2px;border:0;background:var(--mut)}
+.dk-d.dn.ok::before{border-top-color:var(--good)}.dk-d.up.ko::before{border-bottom-color:var(--bad)}
+
+/* table twin */
+.dk-tw{overflow-x:auto;max-height:100%}
+.dk-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.dk-tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+.dk-tbl td{padding:5px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+.dk-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* the tooltip */
+.dk-tip{position:fixed;left:0;top:0;z-index:90;pointer-events:none;opacity:0;max-width:260px;padding:8px 10px;border-radius:9px;background:var(--tipbg,#16181d);color:var(--tipink,#fff);
+  font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .12s}
+.dk-tip.on{opacity:1}
+.dk-tip b{font-weight:650}
+.dk-tip .r{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.dk-tip .m{opacity:.72}
+
+/* the drawer */
+.dk-back{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.28);opacity:0;pointer-events:none;transition:opacity .2s}
+.dk-back.on{opacity:1;pointer-events:auto}
+/* the drawer opens as a wipe from the right edge (clip-path), so nothing in it ever sits past the edge of the screen while it moves */
+.dk-dr{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(440px,94vw);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);
+  box-shadow:-12px 0 32px rgba(0,0,0,.14);clip-path:inset(0 0 0 100%);visibility:hidden;
+  transition:clip-path .26s cubic-bezier(.3,.7,.2,1),visibility 0s .26s;display:flex;flex-direction:column}
+.dk-dr.wide{width:min(660px,96vw)}
+.dk-dr.on{clip-path:inset(0 0 0 -40px);visibility:visible;transition:clip-path .26s cubic-bezier(.3,.7,.2,1)}
+.dk-dr:focus{outline:none}
+.dk-dr header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dk-dr header b{flex:1;font-size:15px}
+.dk-x{border:0;background:none;padding:6px;border-radius:8px;color:var(--ink2);min-width:36px;min-height:36px}
+.dk-x:hover{background:var(--panel2)}
+.dk-drb{flex:1;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.dk-eq{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7}
+.dk-eq .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}
+.dk-eq .r>b,.dk-eq .r>span:last-child:not(:first-child){flex:none;white-space:nowrap}
+.dk-eq .r.t{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:650}
+.dk-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dk-src li{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dk-src li span{flex:1}
+.dk-src li small{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-h4{margin:4px 0 0;font-size:12px;font-weight:650;color:var(--mut)}
+
+/* controls */
+.dk-seg{display:inline-flex;background:var(--panel2);border-radius:9px;padding:2px;gap:2px}
+.dk-seg button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink2);white-space:nowrap;min-height:30px}
+.dk-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dk-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:550;min-height:34px;white-space:nowrap}
+.dk-btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink,#fff)}
+.dk-btn:hover{border-color:var(--ink2)}
+.dk-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--ink2);white-space:nowrap}
+.dk-say{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the sample note and the language buttons, under the sample */
+.ag-strip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#15171c;color:rgba(255,255,255,.8);font-size:12px;line-height:1.35}
+.ag-out{margin:0;min-width:0}
+.ag-out a{color:#fff}
+.ag-lang{display:flex;gap:2px;flex:none}
+.ag-lang button{border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}
+.ag-lang button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+.ag-finger{position:fixed;left:0;top:0;z-index:95;width:28px;height:28px;border-radius:50%;pointer-events:none;opacity:0;
+  background:rgba(255,255,255,.55);border:2px solid rgba(18,20,26,.55);box-shadow:0 2px 10px rgba(0,0,0,.22);
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);transform:translate(-40px,-40px)}
+.ag-finger.on{opacity:1}
+.ag-finger.down{background:rgba(255,255,255,.85);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 2px 10px rgba(0,0,0,.22)}
+.ag-toast{position:fixed;left:50%;bottom:58px;z-index:70;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:min(92vw,520px);
+  padding:9px 14px;border-radius:10px;background:#16181d;color:#fff;font-size:13px;transition:opacity .2s,transform .2s}
+.ag-toast.on{opacity:1;transform:translate(-50%,0)}
+.ag-quick *,.ag-quick *::before,.ag-quick *::after{transition:none!important;animation-duration:0s!important;animation-iteration-count:1!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* the games' frame: the stage fills the window, a column of settings beside it on a computer, sheets over it */
+.gm{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 292px;background:var(--bg);color:var(--ink)}
+.gm-st{position:relative;overflow:hidden;overflow:clip;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gm-st canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gm-sd{min-height:0;overflow:auto;scrollbar-width:none;padding:20px 20px 20px;display:flex;flex-direction:column;gap:20px;background:var(--side,var(--bg));border-left:1px solid var(--line)}
+.gm-sd::-webkit-scrollbar{display:none}
+.gm-sd h2{margin:0 0 8px;font-size:15px;line-height:1.3;font-weight:700}
+.gm-sd p{margin:0;font-size:13px;line-height:1.5;color:var(--ink2)}
+.gm-snd{border:0;background:var(--chip);color:var(--chipink);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.gm-snd .i{width:22px;height:22px;vertical-align:0}
+.gm-go{border:0;background:var(--go);color:var(--goink);border-radius:999px;min-height:54px;padding:0 30px;font-size:18px;font-weight:750;line-height:1.2;white-space:nowrap}
+.gm-go:active{transform:translateY(1px)}
+.gm-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--well)}
+.gm-seg button{border:0;background:none;border-radius:9px;min-height:40px;padding:2px 6px;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink2)}
+.gm-seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (max-width:860px){.gm{grid-template-columns:minmax(0,1fr)}.gm-sd{display:none}}
+/* the strip on top, with the way out first */
+.ag-strip{padding:4px 12px 4px 8px}.ag-out{flex:1 1 0}.gk-back{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;color:#15171c;font-size:15px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap}.gk-back:focus-visible{outline:3px solid #ffb627;outline-offset:2px}
+@media (max-width:600px){.ag-strip{flex-wrap:wrap;gap:3px 10px}.ag-out{order:3;flex:1 0 100%;font-size:11.500px}}
+
+/* Rollerpier: the bay is the page; the panels are the white and navy of a pier sign, red is for the one thing to press */
+:root{--bg:#F7F3EA;--side:#F7F3EA;--ink:#0F3250;--ink2:#48617A;--line:#DCD8CB;--well:#ECE7DA;--go:#CF2C27;--goink:#fff;--chip:rgba(15,50,80,.92);--chipink:#fff;--focus:#CF2C27;--disp:"Pier","PingFang SC","Noto Sans SC","Noto Sans Thai",sans-serif}
+.gm-st{background:#93CFF0}#cC,#cG{position:absolute;inset:0;width:100%;height:100%}#cG{pointer-events:none}
+.ng{display:none}.nogl .ng{display:grid;place-items:center;position:absolute;inset:0;margin:0;padding:30px;text-align:center;background:#CFE9F5;font-size:16px}
+.hd{position:absolute;left:0;right:0;top:0;padding:12px 14px;display:flex;align-items:flex-start;gap:8px;z-index:3}.hl{margin-right:auto;min-width:0;background:var(--chip);color:#fff;border-radius:12px;padding:7px 14px 8px}.hl b{display:block;font:700 18px/1.25 var(--disp)}.hl span{font-size:13px;line-height:1.35;color:#CFE0EC}.ready .hl,.over .hl,.ride .hl{visibility:hidden}
+.tb{display:none;border:0;min-height:44px;border-radius:22px;background:var(--chip);color:#fff;padding:0 14px;font-size:14px;font-weight:650;flex:none}
+.pn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 28px));background:var(--bg);color:var(--ink);border-radius:18px;padding:12px 16px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;z-index:3}
+.ms{grid-column:1/-1;margin:0;font-size:14px;line-height:1.4;color:var(--ink2);min-height:20px}.ms.no{background:#FFE6D1;color:#6B2A00;border-radius:10px;padding:7px 11px}.ms b{font-weight:700}
+.fx{font:600 25px/1.2 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}.pn .gm-go{min-height:52px;padding:0 24px}
+.dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px 22px}.dl>div{display:grid;grid-template-columns:16px 44px minmax(0,1fr) 44px;gap:7px;align-items:center}.dl b{font:600 21px/1 var(--disp)}.dl button{border:0;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font:600 23px/1 var(--disp)}
+.dl input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:none;cursor:pointer}.dl input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#C9CFD0}.dl input::-moz-range-track{height:6px;border-radius:3px;background:#C9CFD0}.dl input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#FFD23F;border:3px solid var(--ink)}.dl input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#FFD23F;border:3px solid var(--ink)}
+.pn.d h2{margin:0 0 2px;font:700 21px/1.25 var(--disp)}.pn.d p{margin:0;font:600 16px/1.5 var(--disp)}
+.sb{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);margin:0;background:var(--chip);color:#fff;border-radius:18px;padding:8px 16px;font-size:14px;white-space:nowrap;z-index:2}
+.rd{position:absolute;inset:0;display:grid;align-content:start;justify-items:center;padding:clamp(64px,9vh,96px) 16px 0;text-align:center;z-index:2;color:#fff}.rd h1{margin:0;font:700 clamp(58px,9.500vw,116px)/1.04 var(--disp);letter-spacing:-.025em;color:var(--ink)}:lang(zh-CN) .rd h1{letter-spacing:.04em;font-weight:800}.rd p{margin:10px 0 16px;color:var(--ink);font-size:18px;font-weight:600;line-height:1.4;text-wrap:balance}
+.ov{position:absolute;left:50%;top:78px;transform:translateX(-50%);width:min(420px,calc(100% - 28px));background:var(--bg);color:var(--ink);border-radius:20px;padding:20px 22px;text-align:center;z-index:3}.ov h1{margin:0 0 4px;font:700 28px/1.2 var(--disp)}.ov p{margin:0 0 14px;font-size:15px;color:var(--ink2)}.ov .gm-go{white-space:normal;padding:8px 24px}
+.gm-sd section>p,.sh section>p{margin:8px 0 0}.pl{display:block;width:100%;height:auto;background:#fff;border-radius:12px}.pl text{font:600 12px var(--disp);fill:var(--ink2)}
+.kd{display:grid;gap:4px}.kd button{border:0;background:none;border-radius:10px;min-height:44px;padding:4px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font-size:14px;font-weight:600;line-height:1.25;color:var(--ink)}.kd [aria-pressed=true]{background:var(--ink);color:#fff}.kd u{text-decoration:none;font-variant-numeric:tabular-nums}
+.tw{font-size:14px!important;font-weight:600;line-height:1.45!important;color:var(--ink)!important}
+.sh{position:absolute;inset:0;overflow:auto;z-index:6;background:var(--bg);color:var(--ink);padding:18px 16px 22px;display:grid;align-content:start;gap:16px;touch-action:auto}.sh h2{margin:0 0 8px;font-size:15px}.sh p{margin:0;font-size:13px;line-height:1.45;color:var(--ink2)}
+@media (max-width:860px){.tb{display:block}.hd{padding:10px}.hl b{font-size:15px}.hl span{font-size:12px}.pn{bottom:10px;width:calc(100% - 20px);padding:10px 12px 12px;gap:6px 10px;grid-template-columns:minmax(0,1fr)}.dl{grid-template-columns:minmax(0,1fr)}.fx{font-size:22px;text-align:center}.ms{font-size:13px}.pn .gm-go{min-height:48px}}
+@media (min-width:861px){.sh{display:none}}
+
+@font-face{font-family:"Pier";src:url(data:font/woff2;base64,d09GMgABAAAAABnYAA8AAAAAOlQAABl8AAO1wwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbiCYcVAZgP1NUQVREAIJeEQgK2UDEEgE2AiQDhBgLgg4ABCAFhDIHIBuPLbOiXpNaoRBF2V6sBv91Aj12qh3KsWPRJQ9hS9ZClQqEQW5kQBPaKfLzfwMcLoc/4mxJ59S3l1sd0cQjNPZJ7g/8NnuAFVNQof8nUyKlUgGj55xiFOqmTm/2dBF9EYXbVehlufQiykObKhkCOkOJpuBUYJZ0/y83Cr8Tl+G1xmsIoMjL1GEqUbFG9s49g/3yKAyweqHfASuSqciwcVQ+MgrYCYSbXFtJhFBIjcr1F02ue1dkP4u6HcaqqqeL/fW79TAdQDOmm7FcaVAm/n9gA/yDCyxA2/+zmbYzWoNkO4nGQNUpJl3CRWfoAkBNNftnaXa0Er/cng4kmbTBlVk6IJ1CwB3Q0Ut0IaQKqLarlGVe2tZdirZNFZWleTIQbtGgKmZk/Vrb/tNwa588RFwRU+/6Zx7D1bPL9CYuClBWvrUAAyALg42FITE3vjUAhXJkwCDDnOwN9gEddnM7WAHU0+aNfUCFBSwBoqYk8IWSA2w9jDtif48tV45FbPXqS/wDrn2q+wFDvF6bP627J3GVQrkI6u5YGph0f6+j1+UDVld+rFNmurSR3t6K65Xtk8zk6rc+CiC3fR5kTD8euq3mVFPTgLondGDmEu0wgfjdnfGkp3nxrZ4ifHTryYC6d6aB6GraPBWLiuqGn8oKR9zvIPKtkr5mUcpanFjTrcOm9RVWPqwUAOkyJMuWK1U+vAxFimQhYcvGI0IiIUWnoIQoZsFkZSXh5CUVFKQSFlWsU5zWsE0sxoyxmTPHDosFCydJsmQ4GTLgZMuWJV8+HAICnAec4ZBlohBJQSUZaCQFffk0bBwYhxhDJDBEIas/DSwtAwwjCJaJYJgJlsVM8++T7bikcoOk85BUXpIuLFKiFCfrNyDJCEiSTSTTGMGZMNPD+SRLPJFc26lSjGClkywZE7CycQ7JkEuS5RMsvJkVerxMUrqUIWXaGVggGGyOw0ielGNnU4KnARshrpQjUoJKOClFSpNSRNojE6mZnS5CJFVUZEW3kwxDZJGULiULbOjjJn1bICR3cT7U65HR8syDwVg3ML8zJjBhRuaLjD3O0b855O/wPlEASZGmRjLA3raJAIHbwOxSFiG7zBTA4aqdF0KApyEz3CTp/+0gpGrEti1gPiwDgHzT8TSkAQg5Yh9+fdCxEaOUbe7BUOcak6yRi34vHPcNYIsGBIYwVuC0gAN7klT+z1oMkSSLjJ5LnQmPedorPnDVdd/4zk/wK/wO/yIEhITQEO7qKgIIOQO3ehG+LH2Bf9n83wgeISJUhwRWn+PaL+SopNtsC/C4i9aaM8+Dl8svRy6XAoYYgBdAg2Jbj3i3MYZ0aTejww06NVsvbtyAtfqNGLTBlEnTho3B/n98ylps0mpWozl0LGxcPOJvCkmGVUL9etJleTOLEtaX8jN28/CKGdVmCw4+ASERDEy7KgoAYx4AYAYA4A+A7FsgfwkAAABeCRkmTqp6A6RhgVlhLMbNDwNJIAEFJ8TvVBFb65XEQUKTAWJGat5ZvbsdhgZhpaVOiCOIcWxOdCyRuvrRLI7NY5uDStc+WsQozGnuxwORKts+/EgtE35y6LfQFbn2GxcjoiJdh23Xdfmylw0Uo61leHuzDjz91Z/ugTAGcFO7kqcNejEpW9onMGIAiGiXmRj+ZF9VWhijHZFr+69QdGEpKS3V4LLQNGV5XeUK2/OBoSdLr1FBLWvZv8AlVH6tI6mpgcC21PUBDMsQinUCyuOAa9pHzBMoFSSRiOYWJCxAUCISHMwNEdl35Df2xavPRpUZpGse/jvo2zVa8a/84EHaCUIJ2rtxq99CNwDBa8qIlECaB+9PcWU2TEN+xj7uzHeLD4qSC73IhdpKPYT2++DB8ZtWhZWQitKI++YRxjrHedXMGZAUMcgCXsYqgDYtLC6BUlcHYl1Q2fQIkFdcGoNHvtIA+EuCAcEzM45UToJAyunsFArgQig9bK81WvdLoFTZ4JRq3ea8BPr3+lzIx8TFDOH/KRzRlHtyBwUOZyz8mjRvmYMHsPm5helCvEvRiPYZR/1sE9zQjeIih5Ul2D3H0qiy85oJLpltAYoQU4nmk7Z94Fc6HI/SUCKCRpuBJHTQanBmAjzdehYzHr+7IuyXNem3nA366shhYc63iwe/aMEz459y8tSe21zfj53vr24lUN4OaFdyYaAdE7eol/9kSmqK5dQZN632jKVAkRGFUZ+teNUb+Sua9ufXzZeqCtJ7p6H9+GkuWpudpeOKm1rmPVEmIOQlH+Yc6ptj0HpCY863eS/DZymQGu+AhR2yymABGP2ZTFUObjHo2GELImFE3z6x7KCMhGto2g+j6o96NekrCfFrfLI2njSWS3Jrjfdrl1gdErBCbiBcBRuppGM5QrVUJEwlVqvTO1cAgobveTUKu9uYg0nCyLrgldJhkyd/mXoB0SNKGy4OwFgL+dS5rpeLMbCFQXTJPzzGq5SpWlxB5vOYTjNFAQ+3uQ2OlMa9gom4u/lquym7jzVyGoMYTPfUHTKaq6/aPrYdkXtYqTD0QD9ANVNVslY2RTYu5LSogvjTZW9wIGmvsODHXt7KEu+miCALuJPrpvQhyPL1zxhKYz3IxP5rTkDe5yxHV0P4u0G/mtp8Nx77j9Zn8Op/y1TSN+nE3zCCiAR6AXfbR2CLLYWxRg7TOimtEVm5N6LQkgsEkFPWrSxKChxbMcsRWQfgjiVdLpngS3eBRJdZx/PAFrhWmDIVIsqgOSW+XyKQQjUt3XE1aBcDEMyHKA3huxVG0zT3LvAnfU2L7fd211G14b8IcWrx7GeJDRRpkux/slHkQ/ZQfDVKWRZD3zICQXarmvvvzBimIWsBvaRJKFCKcIpBq2TVdFwPjUOtQenVTtZ39tzoZMBi6AHrf0XXPU//Xa2V1M4fDFsRl2FBHXqXrWmdFrahqaZGqgXgdLraV1dWjdS/lfDXEBJqF4rv0v8ovy9oNieE/0MhsaUkSiMIlOHnwsV00TNUogxJXaIqGkpUWPIUK+l5nsIBwQikLqeNBkBHagmhZ5Eug0RvlhdT6QlD7ggJSZ57EYUnJ1P81nasXNptaqIR7lzZ7Yfb/z4qtg0HCnIh20tELPU6Oczlq6g26FAMcG1Es6dTNH0AkgrqvSjqcAmuRMchoS1QrxhKFDKuOeCnFTZxsL4SfDNyeU4wvPC6LbFVogBMO86LljAf22+aWx2fjT8xBXBtbYOKwU90vYqTMAH4TeycW4yg7bFrDiWJx/BMl0F53Mq4xlsYYEo3ZsuRpvTgPyceIlTiqDkiZ/+3w46JLB8bEKunBl+JjK9udIofm1XZcs0SKH37TXgfQOkjrmLnxFGhnBUzcnAYwk/+3tqvn2vhPO2D7jT1hRl2h0Uc0j85y9nk8xKnvLZUEc0nBdTNJ0W0kDwTgDEOUiXY4z+Wqbg+uwt5k3Jt65k2tTEz2BstwGEWYDUWUw4TupbPzcpv2cBTg62QVSTkQE43WIefh72XIR5aoBzk7i66falrmv337A83Dv7RjTjf/CYjvz/nG4j9/FROFU8+zaQJdyfXGFCbjKFOrvurhT9LhwTWalex0OeTNhSodpdOUT7ms8ns7EPshg9Dsk4+ee4dxgBcbHRbYjGNSRkifdN5/nwrJxTepmpt1myJRDRb1LVNFQ61cj7Pp/ObEElpimksbRBILBxYqE/03VxZf6q7u/4U+uw7MLNbGiG+x4waDGy8V4qlu2fg9ubR5ldxV7aERkL1WQs7FnKe1FfX22SHz3o5cJtFP67fLxuR1ZMcvihnca/sLUh3FIpsbUZjj9dn6mzXlTgadKdH3T/WuAd53sh2VaxJNx+JaLa2Nm9TR6rmzHU9wt3YsloYU2GnsbemLOxdiBm02thfnrQrEGz7h2fNY4n8+B10u+zXI+9LbykiHrAb8ODCX8yAJH6vfAPqMa9563hRCaxse9VDweJth9uX2c/RUHoYzIkHf3r30o5tH/Bko0Pb3my02eNh6naHQ2NCNtrr64i9TD3f0jKviURsmfUtmvmyMJsDzBWHy+aLW5q1Wxp6/HsXtJt26m1KldKm0u8c3Vm+UW1udbrMLRov39mEX9e+/oW522zaXqdDG2vR2aztRlP3EXeZZr61ZasmHJl7SOqR63HswT3T1uKzzmL42vWW645rLvVQg3Stwu1YRtHlDu7OwUPlG7Tw2h1Uvwflh2Db1zHPukh5n9wqr6K6NLwylYTqZF6j2FzMQjL5iBAhdnwYNxOsznVih61DaqoyKTnufVb6titWeirKrRdxVn2SDQvGvcYL02ngTrxv4TV6SpoRg74Z8ZZ4a1re3/uayeK1WLjE9Bq0/HLhpVv0u56+FV5Le/69Z987+uDtnKufLn6yyL16OzydGPtk5JP73o5+03Hf3r93/H3fSsf7UXgzcYR0mHTTjyfQ/cwfj4PCII4aKOO6KgseTu4hkNfSOXb8TaaTH9nzxFWNIYdMbPWhImGQlin+B13+k14gNSleP3LwNFJQNP0kXjTulqms9ajR2s5UwsltBaH9dMFDD5fseOwnjr6WpXQoRZv9iEIeRJbFv3E/UzGIVCL/7Vtv2oNyf2YoSmldh5osMSaTnjr5jrnSMvHUNvlCyzGX/em9+Oq6mhrzEzsf31ltvrm+TSCvIGjtR15GT73C+JqHzF+yZqj66ErI3NWqNehr9KqugF/VrVG9wX9dzd1zAQFlL5PWJxIKRX005l4KnF/hGZ/lUAcuPzK3MUhU+TYa7d1ej70HUZ8K95ahuUeeHqRznjHi37/IdNUTdS+kknLw+efJa+qoJ1bOcRgjZibjyAZ8ak5z6TCQHsrKmsn6hxM0d8e0ekONXtntDyi7LGrQWztz11xQQDmLdtSLnn3dienlw1aWtZ8pf1rEjdwnzSVbES7jk73M1Fa1RBQ+lYxL92s7ujTBYNxg6vL7+JOLG6Hr5VPk/BSftr1LF3S1y8yVxyhF2S5DT9wcstYwPm7rZz5kvkRnNnyvIHE/MKHI0RvM+LxDiql4KcnqQ0qpPJzq3ohCKl/SmXvXrowfA3GxF+nNvqBZt33lIqPYw2V51MPjteQHSnOzdsBZo66hWxm2x5X23spnx5+VSXYjLO3H2VvTg+aOmFpvqNEoO/0BZUeN1qCPqc0dc0Eh8TRauE9Wggj5PTT0NBGyWKHX561FxBmRHi118TQaPD52tZZMqz1CEchAP874CEFeYSAvy9Y/zH5raWIJPIupzi9WluMoLF+v0O/adU+u3ENTe/gsnyJv/BfyvqY1ub2Aeycrazzr9pIXLnycfeKj7N/1kITTU3X4gqOjl/6pknl585/beCopP5baOb40TqQbions/2XEacOTmoGOIuI8t7ysIapw8t3umaUZYlcdfgk8s7iat6KGqgrXRjRBFa9K+8swXq+MJKs6bcSOJ3XeTqHpXAMl1i8+ySt4Y4ZBpKb/AciKx94zaPT5mOpij9febarSPevhZU4ymZOZPF5GP86u/gyXJPlXhirlusbYo+uqa0xP7CQqlXKPn71HAvQR/vDUK4yvjxcufnL7zO3/PFNm7mnVGoxVRmlPwC/tVdO4nAT1zoUEpN3eHoFX0JPfTYITn+zLzIyulM70GdPqzZVGSa8/IOlR0zy563rmSo9teBr1oqd/qBcXJ5cm552G3reeIbEdSkGFVoXmkIiEu6HqjCV8zCoMkxRltUGXsPxq6NMr87l5U4WoE92hK6vc58DzpH7q4wJR2/3/kB/qyCc8Sia8sQaSFnupvUtne8Z74IWHiPPcaLgxqnDwq9zTS9NEWuc8lS+HPk/c5m8cQYF0teaazd1b8pEkJjt81sOxPVX4B7LLtU8NX+YTPnRyAbKAWfynqkv2E9JXEnCLV77eyz7Ivvz19tjqPHMabf0fqhcbt9RvOXTX8iPfHortb9+/96Fv71iG3xa37uv+6WDvvounN6TPQXbl/5ULwx//XvngMDzYqMZXrVUgqGItvkptGoMi1XYUx93nJ2rKq8ZrXOfj8UI1WlXu096/B3An3yZS7nxZaQWCapbzyF2PqZt1XHrg+7XcksqNbuNIYJfwDTuH3J94B09RRO6GzIqyGwSesF6trmxT+VztakODaY43I6SXq0kENjWXwb2tdFBpqTepRf4yeVeBNcjZ060jookUFKlZZe6RsMI2SyMLcqfWje3N+fvmb2hP3n9woRkcV7yGtiatnnHnacFe/Obxpu0qK+FDKtdKbuHyCN9IaL/fts3etxSQt9KsqiZKSC+phQs/8qjnOJxzVB6fnFUl7/7xnYL3eDXFUe/AqCEQYIrXI6pilSeCDD5HduLYpVSgqcNE9YlwggmhfCnb+V1ZkUgE47uyhlRnirSKzRY8T2NkzkXuHCKTh2rJlPZhEml45IxIyvW71DVUpZL7c6p5fqlaFPQqqk+hoEq9v2IXg/ZGJo2aeYnGWk6j0tJeh2de5VHOczjnKV3clXcLXvAtBqbKt2+7HLrJiwj1lRL8hKrSudFoRSVzJ7jTS1RWgKfPv+Nlxci8ogYtnx4yWRvS+GG32fvDev+6k88doi1yCnKRfj5btmPZwMTdEuYw2VP2sTM5dLxnScV/9ZacGTOAMXv0y6jqGDXrQtlCGvfvDVtE38smR9+nv464lnaSsHmiafv+CrhfTvQu5p6PZ2CMMkfALtmxDUFidVmR+vjuR6Fho5G2Pcqprh31cDmhRsYMHoMJgDHI8WEPppenQ9LDbw28Ba6HBwcGpT5nICc+uoxxw19TkwDeqrF/WNWv/mtyKq+Kw7aXfG54yv2p8eHiuHdq8tGK++Gz47HBlS9XBmOwqRO8rt8NEE4XsjoiLCv1lPIZ/d0frH3/Hv0zitNWKivSwSo8g9+GJvv2VCsIiuo90Y3Cdgl+T9GxoCjTRt2tqLnw4tqXFoKUu2xUZnRi0W7CRCVB+bz9N+9qeXn2SDuZV0Vunzj42U077j9b/AFJ8eZt6ssDdyRq69d9UHMlRfnWnar3gESWS8MRmao4LJOE5UpJWVharIpIpWXdioK8XwsLr+cVEPKvaf6X/LqYoqsKZpUpFJKwP9wtR7+MvpZHpf8lZkM76E9IdJWtun3ULF76btHBG89rf2+I/Q6dCXjr21Qs2istKcqrqvBV7VJD08di5emjN1f3PnNrbVRv0E3aMJra+flm4rKzXlcgYEB+YLEvIcxlNut7mOqtxjYVbvqL4lUo8qPopcU/wKZ7a2CcYWGz7EyJ0EMXVCSoy2115vwW9Ovm1I9R9OPX/Wu48Rfa5jDfxMA/0J7cVNWsMdWZlNxSp66KJjfW0zzaP+rct5eJZdyOzz69TP/m+NRP6PRP/k/5Bh5NkGej02RHFHISY4nJ0QSkOPK+nPoSRCXM4Xhh/r7LJP4tYwTqi500BdP9CE/skYuaXEKqt4fHL1Womu4oaQkdP1odD/fSXmGXvVxXoI7Gzfr+kIPfH4j2SB2GKq7BRq2SmymOQHbmx/aslNwk+kcd5C9vth6WI6iNvAlptJuFQxWNY9pw1R5zR7duHywPR4YPDxz1BhnUGnbRz7l42sXNvpdtaD/LITPbarplVu+ooi1c0YLUWP/3VJRaK9hitneJilKals6NJk5HEKHIXykzW2oliqCEnfkOBLA3spr1lZzxnOdezp3Phbm0m26naCTyoqDSCRWCofWvwb8CXB3+S7eOT/73fsV/H0zCNMY6AfQBet+1plyJu7O1rmn/E3d7z3+H4cd6rASLo1HodHQqjFGlku3Zv0rscTBOoBTnjQhvmdLd4Y5GIt1yS2lcbqovkdGcimuZZ33Ul5Ai2SCD8XWohPB/2Np91Rf/kww7+rBAlI7fIclve/bPdIzKIel+OTOVRpvsTuIupuG78IPIjfhQV6F7tz4pMZ0tZHzw0GFv9vwsVNtQ0r6Vf2EA4J4+Px/UaJpyTd/ScLgvAcA7N9FRAIAvVr+bWu0Nh6x0IAUWNGLAm0F8dApdgrHrYvD5+hVgZgH2NUxbPCKYx7GzpJafEDHWMHvo31jx4Ujb3h1Q/mcfrY81BCCRL9XYh3oGTC1W8FJyC49+rCPP43NsDOEXSoXMpAM5ObTJOub6Cl3GBaAR0XLlRkoVOdbKBQMKVZW+evcKr8hjwdrwsUFkO7dCSR2zjdY8Vn8MsbiSJWr2EdSv/Z/L/Vs/AczH/q4/5GYWv77hyRBCKqlyxJr04GWKMg7PQo3sNiTDcZyHdTgHMzAHS4ST+k4HgE8kN1hwN6cwrQICAXxVWxsg1AaC4bTZhtW0IJeYo35jYuAOKFPETbU4zF5GwSo5BhQYomsOvxi/8jRSxSE3RLnl1dpggZgP8alK9rGlQnHijJny2Jo3zwz2P3lKiGuE6YXZeF6dZIDdL0qyHIGD6QjVeCdAszDS3DkLK8eDs3DEnp6VhOjbWcnIlTQrBbHoM3MUl2ZzGICs6pqVCWtqmFP7I+dfGk1GHeAQ12/UoE7tOmyEUJKvbURFB8e4f1ps4Nhhgx7v6ooWbNsMqd0h3ucbTPC1aOb9rm0go3S7Tiadd9aTasl2L1nv8D6tYurpQUOq1Mh6PVhij+p3IjIHEQHxaOHtBx+6R7NBKlJaCnJGu2Yh43h8EomWnh+SrhILwTvneN+ia5enqEVllRxEy23k/Qv1hFSR9yjcGt4+17GMW1C12K3m5R7vzdw+6/Ro5evZzXqWdIvojeLNSwT3bvIZKS0AAA==) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:"Pier";src:url(data:font/woff2;base64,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) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+0000-024F,U+2000-206F}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* one set of line icons for the AI agent samples: 24 px box, drawn with the stroke each sample sets (the mini app set plus the agent parts at the end) */
+const ICON = {
+  arrow: '<path d="M4.500 12h15M13.500 6l6 6-6 6"/>',
+  att: '<path d="m15.5 8-6.6 6.6a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.7-5.7l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5"/>',
+  bag: '<path d="M5 8h14l-1 12.500H6z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/>',
+  basket: '<path d="M4 10h16l-1.500 9.500h-13z"/><path d="m8 10 2.500-6M16 10l-2.500-6M9.500 13.500v3M14.500 13.500v3"/>',
+  bath: '<path d="M3 12h18v2.500a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6.500A2.500 2.500 0 0 1 8.500 4c1.200 0 2 .8 2.300 1.800M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  bean: '<ellipse cx="12" cy="12" rx="5.500" ry="8" transform="rotate(35 12 12)"/><path d="M8.500 7.500c2.500 2.500 1.500 4.500 3.500 6.500s3 2 3.500 3"/>',
+  bed: '<path d="M3.500 18.500v-12M3.500 14.500h17v4M20.500 14.500V11a2.500 2.500 0 0 0-2.500-2.500h-7.500v6"/><circle cx="7" cy="11" r="1.800"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  bike: '<circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/><path d="M8.500 17h6.500l2-7h-3M17 10l-1-3.500h-2.500M5 13.500c2-1.500 4.500-2 7.500-1.500"/>',
+  bolt: '<path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/>',
+  bolt2: '<path d="M13 2.5 5.5 13.5h6l-1 8 8-11h-6z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9 13v.5M15 13v.5M9.5 16.5h5"/><circle cx="12" cy="4" r=".8"/>',
+  box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  cam: '<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  camera: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  car: '<path d="M5 11 6.800 6.500h10.400L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6.500 17v2M17.500 17v2M7 14h.500M16.500 14h.500"/>',
+  card: '<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  cart: '<path d="M3.5 4.5h2.5l2 11h10l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>',
+  chat: '<path d="M4.500 5.500h15v11h-8l-4.500 3.500v-3.500h-2.500z"/>',
+  chats: '<path d="M3.5 4.500h12v8.500H9l-3.500 3v-3H3.500z"/><path d="M15.500 8.500h5v8.500h-2v3l-3.500-3H11v-4"/>',
+  check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  chev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  clip: '<path d="m19 11.5-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7.6-7.6a3 3 0 0 1 4.2 4.2l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  coins: '<circle cx="9" cy="9" r="5.500"/><path d="M13.500 13.800a5.500 5.500 0 1 0 2-9.600"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  crown: '<path d="m4 8 4 4 4-6.500L16 12l4-4-1.500 10h-13z"/>',
+  cup: '<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 2.500v2.500M12.500 2.500v2.500"/>',
+  curtain: '<path d="M3.500 4h17M5.500 4v16.500c3-1 4-5 4-9.500V4M18.500 4v16.500c-3-1-4-5-4-9.500V4"/>',
+  door: '<path d="M6.500 20.500v-17h11v17M4 20.500h16M14 12.500v.2"/>',
+  dots: '<path d="M12 5.5v.5M12 12v.5M12 18.5v.5"/>',
+  dotsh: '<circle class="f" cx="5.5" cy="12" r="1.7"/><circle class="f" cx="12" cy="12" r="1.7"/><circle class="f" cx="18.5" cy="12" r="1.7"/>',
+  down: '<path d="m5 9.500 7 7 7-7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  dress: '<path d="M9 3.500v3L7 10l2 2-3 8.500h12L15 12l2-2-2-3.500v-3M9 6.500c1.500 1 4.500 1 6 0"/>',
+  drop: '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',
+  dry: '<path d="M4 8h9a3 3 0 0 0 0-6H4zM7 8l1.500 9h3L13 8M16 4h4M16 6.500h3"/>',
+  edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/>',
+  emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle class="f" cx="9.2" cy="10" r="1.1"/><circle class="f" cx="14.8" cy="10" r="1.1"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  faceid: '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.5h-1M9.2 15.6c1.6 1.2 4 1.2 5.6 0"/>',
+  flag: '<path d="M6 21V4.5M6 5h11l-2 4 2 4H6"/>',
+  flame: '<path d="M12 21a6 6 0 0 1-6-6c0-4 3.500-5.500 4.500-11.500C14 6 18 10 18 15a6 6 0 0 1-6 6z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  gift: '<rect x="3.500" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-2 0-4-1-4-2.500s1.500-2 2.500-1S12 8 12 8zm0 0c2 0 4-1 4-2.500s-1.500-2-2.500-1S12 8 12 8z"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 3.500 5.300 3.500 8.500s-1 6-3.500 8.500c-2.500-2.500-3.500-5.300-3.500-8.500s1-6 3.500-8.500z"/>',
+  groupf: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M15.5 13.6c2.6-.2 4.6 1.3 5 4.4"/>',
+  hand: '<path d="M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 6.500-6 6.500-2.500 0-4-1-5.500-3L3.500 13a1.500 1.500 0 0 1 2.300-1.800z"/>',
+  hanger: '<path d="M12 8.500V7.500a2 2 0 1 0-2-2M12 8.500 3.500 15.500a1 1 0 0 0 .6 1.800h15.800a1 1 0 0 0 .6-1.800z"/>',
+  haptic: '<rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M5 8.5v7M2.5 10v4M19 8.5v7M21.5 10v4"/>',
+  headset: '<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5c0 1.500-2 2-5 2"/>',
+  heart: '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  heartf: '<path class="f" d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.2"/>',
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5V14h-6v6.5H4a.5.5 0 0 1-.5-.5z"/>',
+  homeadd: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 9v6M9 12h6"/>',
+  house: '<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+  image: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4.500 3.500 3 3-2.500 4.500 4"/>',
+  img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="m4 18 5-5 4 4 2.500-2.500L20 19"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.2"/>',
+  iron: '<path d="M3.500 17.500h17V13a4 4 0 0 0-4-4H9M3.500 17.500c0-4 2.500-6.500 7-6.500h10M9 9V6.500h7"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14.500-14C19 14 14 19 5 19zM5 19c2-4 5-7 9-9"/>',
+  left: '<path d="m14.500 5-7 7 7 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.500M4 12h.500M4 17.500h.500"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle class="f" cx="12" cy="12" r="2.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+  lock: '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
+  map: '<path d="m3.500 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2z"/><path d="M9 4.500v13M15 6.500v13"/>',
+  medal: '<circle cx="12" cy="9.500" r="5.500"/><path d="m8.500 14-1.500 6.500 5-2.500 5 2.500-1.500-6.500"/>',
+  mega: '<path d="M3.5 10v4h3l7 4.5v-13l-7 4.5z"/><path d="M17 9a4 4 0 0 1 0 6M19.500 6.500a7.500 7.500 0 0 1 0 11"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  mini: '<path d="m6 9.5 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.600"/><circle class="f" cx="12" cy="12" r="1.600"/><circle class="f" cx="19" cy="12" r="1.600"/>',
+  motion: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8a9 9 0 0 0 0 8M19.5 8a9 9 0 0 1 0 8"/>',
+  nav: '<path d="M12 3.500 19 20l-7-3.500L5 20z"/>',
+  note: '<path d="M6 3.500h8.500L19 8v12.500H6z"/><path d="M14 3.500v5h5M9 13h6M9 16.500h4"/>',
+  pants: '<path d="M6.500 3.500h11l1 17h-5L12 9l-1.500 11.500h-5z"/><path d="M6.500 6.500h11"/>',
+  pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>',
+  paw: '<ellipse cx="12" cy="15.500" rx="4.500" ry="3.800"/><ellipse cx="6" cy="10.500" rx="1.800" ry="2.300"/><ellipse cx="9.800" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="14.200" cy="6.500" rx="1.800" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.800" ry="2.300"/>',
+  pen: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  percent: '<circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/><path d="M18.500 5.500 5.500 18.500"/>',
+  phone: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
+  pin: '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  pinpush: '<path d="M9 3.500h6l-1 6 3 3v1.500H7V12.500l3-3zM12 14v6.500"/>',
+  plane: '<path d="M3.5 11.2 20 4.5l-3.2 15-5.3-4.4-3 2.9v-4.4l8-7.6-10 6.3z"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM18 18h2v2h-2zM18.500 14h1.500M14 19.500h1.500"/>',
+  receipt: '<path d="M6 3h12v18l-2.500-1.500L13 21l-2-1.500L8.500 21 6 19.500z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 4v4h-4"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+  right: '<path d="m9.500 5 7 7-7 7"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l1.500-2.500"/>',
+  scissors: '<circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.500 8.500 20 18M8.500 15.500 20 6"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  send: '<path d="m4 12 16-7.500-5.500 16-3-6.500z"/><path d="m11.500 14 3.500-4"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/>',
+  shield: '<path d="M12 3.500 19 6v6c0 4.500-3 7.500-7 8.500-4-1-7-4-7-8.500V6z"/><path d="m9 12 2 2 4-4.500"/>',
+  shirt: '<path d="M8.500 4 4 6.500l1.500 4 2.500-1V20h8V9.500l2.500 1 1.500-4L15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  shoe: '<path d="M3.500 17.500v-8l3-1 2.500 3 6 2.500c3 1 5 1.500 5 3.500z"/><path d="M3.500 14.500h17M11 12.500l-1 1.500M13.500 13.500l-1 1.500"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9.5 9.5v.5M14.5 9.5v.5"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500l2.500 2 2.500-2M9.500 19.500l2.500-2 2.500 2"/>',
+  spa: '<path d="M12 20c-5 0-8-3-8.500-7 3 0 5.500 1 8.500 4 3-3 5.500-4 8.500-4-.500 4-3.500 7-8.500 7zM12 17c-2.500-3-2.500-8 0-12 2.500 4 2.500 9 0 12z"/>',
+  spark: '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.500 2.500M15.500 15.500 18 18M18 6l-2.500 2.500M8.500 15.500 6 18"/>',
+  sparkle: '<path d="M12 3.5c.6 3.8 1.9 5.7 5.5 6.5-3.6.8-4.9 2.7-5.5 6.5-.6-3.8-1.9-5.7-5.5-6.5 3.6-.8 4.9-2.7 5.5-6.5zM18.5 15.5c.3 1.6.9 2.4 2.5 2.8-1.6.4-2.2 1.2-2.5 2.8-.3-1.6-.9-2.4-2.5-2.8 1.6-.4 2.2-1.2 2.5-2.8z"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  starf: '<path class="f" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>',
+  store: '<path d="M4 9.500 5.500 4h13L20 9.500a2.700 2.700 0 0 1-5.300 0 2.700 2.700 0 0 1-5.400 0 2.700 2.700 0 0 1-5.300 0zM5.500 12v8.500h13V12M10 20.500V15h4v5.500"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M12 8.5v7M8.5 12h7"/>',
+  suit: '<path d="M8.500 3.500 4 6v14.500h16V6l-4.500-2.500L12 8zM12 8v12.500M8.500 3.500 9.500 11 12 8l2.500 3 1-7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  syringe: '<path d="m14.500 4.500 5 5M17 7l-9.500 9.500-3 .500.500-3L14.500 4.500M4.500 19.500l2-2M10.500 9l2 2M8 11.500l2 2"/>',
+  tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.300"/>',
+  thermo: '<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7.500"/>',
+  ticket: '<path d="M3.500 7h17v3.500a1.500 1.500 0 0 0 0 3V17h-17v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7v2M14.500 11v2M14.500 15v2"/>',
+  ticks: '<path d="m2.5 12.5 4 4 8-9M10 16.5l.5.5 8-9"/>',
+  tooth: '<path d="M7 4c-2 0-3.500 1.500-3.500 4 0 3 1.500 4.500 2 8 .300 2 .800 4 2 4 1.500 0 1-5 4.500-5s3 5 4.500 5c1.200 0 1.700-2 2-4 .500-3.500 2-5 2-8 0-2.500-1.500-4-3.500-4s-3 1.500-5 1.500S9 4 7 4z"/>',
+  trash: '<path d="M4.500 6.500h15M9.500 6.500V4h5v2.500M6.500 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  truck: '<path d="M3 6.500h11v9H3zM14 9.500h3.500l3 3v3H14"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+  tstar: '<path class="f" d="M12 2.6 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  undo: '<path d="M9 7 4.500 11.500 9 16"/><path d="M4.500 11.500H15a4.500 4.500 0 0 1 0 9h-2"/>',
+  unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  up: '<path d="m5 14.500 7-7 7 7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.5 3.300-5.300 6.500-5.300s5.700 1.800 6.500 5.300"/><path d="M15.5 5.300a3.500 3.500 0 0 1 0 6.400M17.5 14.500c2.200.6 3.500 2.300 4 5"/>',
+  verified: '<path class="f" d="M12 2.500l2.200 1.600 2.700-.1.9 2.600 2.200 1.600-.8 2.600.8 2.600-2.200 1.600-.9 2.600-2.700-.1L12 21.500l-2.200-1.600-2.700.1-.9-2.600L4 15.800l.8-2.600-.8-2.600 2.200-1.600.9-2.600 2.700.1z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke="#fff"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/>',
+  walk: '<circle cx="13" cy="4.500" r="1.800"/><path d="m9 21 2.500-6-2-3 1-4.500 3 1.500 2 2.500 3 1M10.500 7.500l-3 2-.500 3.500M13.500 12.500l1 3.500 2.500 4.500"/>',
+  wallet: '<path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H17v3"/><rect x="4" y="8" width="16.500" height="11.500" rx="2"/><path d="M16 13.800h1.500"/>',
+  wash: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><circle cx="12" cy="13" r="4.500"/><path d="M7.500 6.500h.500M10.500 6.500h.500M9.500 13c1-1 2-1 2.500 0s1.500 1 2.500 0"/>',
+  wind: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  doc: '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6M9 9h2.5"/>',
+  docs: '<path d="M8.5 3.5h7l3.5 3.5v11h-10.5z"/><path d="M15.5 3.5V7H19M5.5 7v13.5h10"/>',
+  upload: '<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 15v4.5h15V15"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  layers: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
+  cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>',
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3-9.6 6.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  chart: '<path d="M4 20.5h16M7 17V11M11.5 17V6.5M16 17v-4"/>',
+  trend: '<path d="M3.5 17.5 9 12l3.5 3.5 8-8"/><path d="M15 7.5h5.5V13"/>',
+  filter: '<path d="M4 5h16l-6.200 7.500v6L10.200 20v-7.500z"/>',
+  quote: '<path d="M5 17.500c2.500-.5 4-2.500 4-5.500V7.500H5v4.500h3M14 17.500c2.500-.5 4-2.500 4-5.500V7.500h-4v4.500h3"/>',
+  book: '<path d="M4.500 5.500c2.500-1 5-1 7.500.5v14c-2.500-1.500-5-1.500-7.500-.5zM19.500 5.500c-2.500-1-5-1-7.500.5v14c2.500-1.500 5-1.500 7.500-.5z"/>',
+  hash: '<path d="M9.500 4 8 20M16 4l-1.500 16M4.500 9h15M4 15h15"/>',
+  hourglass: '<path d="M6.500 3.500h11M6.500 20.500h11M7.500 3.500c0 5 9 5 9 8.500s-9 3.500-9 8.500M16.500 3.500c0 5-9 5-9 8.500s9 3.500 9 8.500"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.500a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  handoff: '<circle cx="8" cy="7.500" r="3"/><path d="M3 19.500c.5-3.500 2.500-5.500 5-5.500 1.500 0 2.800.6 3.700 1.700M14 15.500h7M18 12.500l3 3-3 3"/>',
+  eyeoff: '<path d="M4 4l16 16M10.500 6.200A9.600 9.600 0 0 1 12 6c5 0 8.500 6 8.500 6a15 15 0 0 1-2.800 3.300M6.300 7.800C4.500 9.300 3.500 12 3.500 12s3.500 6 8.500 6c1.300 0 2.500-.3 3.500-.8M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  split: '<path d="M12 20.500V13M12 13 6 7M12 13l6-6M6 7V3.500M18 7V3.500M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500"/>',
+  thumb: '<path d="M7.500 10.500v9h-3v-9zM7.500 10.500 11 3.500c1.500 0 2.500 1 2.500 2.500v3h5c1 0 1.800.9 1.600 1.900l-1.400 7c-.2.9-1 1.600-1.900 1.600H7.500"/>',
+};
+
+'use strict';
+/* The kit under every dashboard sample: words in four languages, the address settings, a tour that plays by itself with a visible finger,
+   number and date formats, and the charts the samples draw (line with a band, ranked bars, heat grid, waterfall, bubbles, sparkline, dial),
+   each with a hover layer, keyboard focus and a table twin. Nothing here asks the network for anything.
+   ?lang=zh|en|ms|th  ?auto=1 (the tour)  ?s=<state> (open on one state)  ?fast=1 (for checks)  ?emb=1 (inside another page: no outer bits) */
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LANGS = ['zh', 'en', 'ms', 'th'], HTMLLANG = { zh: 'zh-CN', en: 'en', ms: 'ms', th: 'th' };
+const LOC = { zh: 'zh-CN', en: 'en-US', ms: 'ms', th: 'th-u-ca-gregory' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = { id: '', lang: 'en', W: {}, acts: {}, langFns: [], timers: [], jumps: {}, done: false, started: false, step: '',
+  fast: Q.get('fast') === '1', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, auto: Q.get('auto') === '1', emb: Q.get('emb') === '1' };
+AG.quick = AG.fast || AG.calm;
+const T = (k, v) => { let s = (AG.W[AG.lang] || {})[k]; if (s == null) s = k; return v ? s.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : s; };
+const I = (n, c) => `<svg class="i${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[AG.lang] != null ? o[AG.lang] : o.en));
+const quad = (zh, en, ms, th) => ({ zh, en, ms, th });
+const pad2 = n => String(n).padStart(2, '0');
+const MINUS = '−';
+const num = (n, d = 0) => { const f = Math.abs(n).toFixed(d).split('.'); return (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f[1] ? '.' + f[1] : ''); };
+const money = (n, d = 0) => (n < 0 && +Math.abs(n).toFixed(d) !== 0 ? MINUS : '') + '$' + num(Math.abs(n), d);
+const cnum = n => new Intl.NumberFormat(LOC[AG.lang], { notation: 'compact', maximumSignificantDigits: 3 }).format(n);
+const cmoney = n => (n < 0 ? MINUS : '') + '$' + cnum(Math.abs(n));
+const pct = (x, d = 1) => num(x * 100, d) + '%';
+const sgn = (x, d = 1) => (x > 0 && +(x * 100).toFixed(d) !== 0 ? '+' : '') + pct(x, d);
+const ppt = (x, d = 1) => (x > 0 ? '+' : '') + num(x * 100, d);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : 0;
+const dfmt = (d, o) => new Intl.DateTimeFormat(LOC[AG.lang], o).format(d);
+const hm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+const day0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+/* a seeded random: the same sample plays the same way every time */
+const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const pois = (r, lam) => { if (lam <= 0) return 0; if (lam > 40) return Math.max(0, Math.round(lam + Math.sqrt(lam) * gauss(r))); let k = 0, p = 1; const L0 = Math.exp(-lam); do { k++; p *= r(); } while (p > L0); return k - 1; };
+/* the quantile of a sorted copy */
+const qtl = (a, q) => { const s = [...a].sort((x, y) => x - y); if (!s.length) return 0; const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+
+AG.on = (n, f) => { AG.acts[n] = f; };
+AG.onLang = f => { AG.langFns.push(f); };
+AG.after = (ms, f) => { const id = setTimeout(f, AG.fast ? ms / 10 : (AG.calm ? Math.min(ms, 60) : ms)); AG.timers.push(id); return id; };
+AG.every = (ms, f) => { const id = setInterval(f, AG.fast ? Math.max(16, ms / 10) : ms); AG.timers.push(id); return id; };
+AG.sleep = ms => new Promise(r => AG.after(ms, r));
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+  const [n, ...rest] = t.dataset.a.split(':'), f = AG.acts[n]; if (!f) return;
+  e.preventDefault(); f(t, rest.join(':'), e);
+});
+AG.setLang = l => {
+  if (!LANGS.includes(l)) return; AG.lang = l;
+  document.documentElement.lang = HTMLLANG[l]; document.title = T('app.title');
+  $$('.ag-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const out = $('.ag-out'); if (out) out.innerHTML = T('k.out');
+  AG.langFns.forEach(f => f(l));
+};
+AG.toast = (text, ms = 2400) => {
+  let t = $('.ag-toast'); if (!t) { t = document.createElement('div'); t.className = 'ag-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = fmt(text); t.classList.add('on'); clearTimeout(t._h); t._h = AG.after(ms, () => t.classList.remove('on'));
+};
+
+/* ---------- the tour: a visible finger that really taps ---------- */
+const A = (() => {
+  let f = null;
+  const finger = () => { if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const el = s => typeof s === 'string' ? $(s) : s;
+  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 22)]; };
+  const move = async (e, ms = 520) => {
+    const fi = finger(); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const [x, y] = center(e); fi.classList.add('on');
+    fi.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; fi.style.transform = `translate(${x - 14}px,${y - 14}px)`;
+    await AG.sleep(AG.quick ? 0 : ms + 60);
+  };
+  const press = async () => { const fi = finger(); fi.classList.add('down'); await AG.sleep(140); fi.classList.remove('down'); };
+  return {
+    async tap(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await press(); e.focus && e.focus({ preventScroll: true }); e.click(); await AG.sleep(o.after != null ? o.after : 260); return e; },
+    async point(s, o = {}) { const e = await A.until(() => el(s), o.wait || 6000, s); await move(e, o.ms); await AG.sleep(o.after != null ? o.after : 300); return e; },
+    async hover(s, o = {}) { const e = await A.until(() => el(s), 6000, s); await move(e, o.ms);
+      const r = e.getBoundingClientRect(), x = o.x != null ? r.left + r.width * o.x : r.left + r.width / 2, y = r.top + r.height / 2;
+      e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: y })); await AG.sleep(o.after || 400); return e; },
+    async type(s, text, o = {}) {
+      const e = await A.tap(s, { after: 120 }); e.value = '';
+      const cs = [...text], d = AG.quick ? 0 : 1000 / (o.cps || 16);
+      for (const c of cs) { e.value += c; e.dispatchEvent(new Event('input', { bubbles: true })); if (d) await new Promise(r => setTimeout(r, d * (0.6 + Math.random() * 0.8))); }
+      if (o.enter) e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await AG.sleep(o.after != null ? o.after : 300); return e;
+    },
+    async scroll(s, o = {}) { const e = await A.until(() => el(s), 6000, s); e.scrollIntoView({ behavior: AG.quick ? 'auto' : 'smooth', block: o.block || 'center' }); await AG.sleep(o.after || 500); return e; },
+    wait: ms => AG.sleep(ms),
+    until(fn, ms = 8000, what = '') {
+      return new Promise((res, rej) => { const t0 = performance.now(); const go = () => { let v; try { v = fn(); } catch (x) { v = null; }
+        if (v) { res(v); return; } if (performance.now() - t0 > (AG.fast ? ms * 3 : ms)) { rej(new Error('waited too long for ' + what)); return; }
+        setTimeout(go, 40); }; go(); });
+    },
+    rest() { if (f) f.classList.remove('on'); },
+  };
+})();
+
+/* ---------- the tooltip: one for the page; marks carry data-tip, focus shows the same as hover ---------- */
+const TT = (() => {
+  let t = null;
+  const box = () => { if (!t) { t = document.createElement('div'); t.className = 'dk-tip'; t.setAttribute('role', 'tooltip'); document.body.appendChild(t); } return t; };
+  const show = (html, x, y) => { const b = box(); b.innerHTML = html; b.classList.add('on');
+    const w = b.offsetWidth, h = b.offsetHeight, W = innerWidth, H = innerHeight;
+    let left = x + 14, top = y - h - 12; if (left + w > W - 8) left = x - w - 14; if (left < 8) left = 8; if (top < 8) top = y + 16; if (top + h > H - 8) top = H - h - 8;
+    b.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`; };
+  const hide = () => { if (t) t.classList.remove('on'); };
+  const near = e => e.target.closest && e.target.closest('[data-tip]');
+  document.addEventListener('pointerover', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, e.clientX || r.right, e.clientY || r.top); } });
+  document.addEventListener('pointermove', e => { const m = near(e); if (m) show(m.dataset.tip, e.clientX, e.clientY); });
+  document.addEventListener('pointerout', e => { if (near(e)) hide(); });
+  document.addEventListener('focusin', e => { const m = near(e); if (m) { const r = m.getBoundingClientRect(); show(m.dataset.tip, r.left + r.width / 2, r.top); } });
+  document.addEventListener('focusout', e => { if (near(e)) hide(); });
+  addEventListener('scroll', hide, true);
+  return { show, hide };
+})();
+
+/* ---------- charts: SVG drawn at the box's real size, redrawn when the box changes size ---------- */
+const CH = (() => {
+  const live = new Map();       // host -> draw function
+  const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { const f = live.get(e.target); if (f) f(); })) : null;
+  const mount = (host, draw) => { if (!host) return; live.set(host, draw); if (ro) ro.observe(host); draw(); };
+  const unmount = host => { if (!host) return; live.delete(host); if (ro) ro.unobserve(host); };     // the box shows something else now (its table): stop redrawing the chart into it
+  const nice = (lo, hi, n = 4) => {     // round ticks
+    if (hi === lo) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, t = [];
+    for (let v = a; v <= b + step / 2; v += step) t.push(+v.toFixed(10));
+    return t;
+  };
+  const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  /* a line chart: series (2 px), an optional band, a "now" mark, end labels, a crosshair with a tooltip; arrow keys move it */
+  function line(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sp.padL != null ? sp.padL : (sm ? 40 : 52), padR = sp.padR != null ? sp.padR : (sm ? 12 : 64), padT = 10, padB = 24;
+      const xs = sp.x, ys = sp.y, all = [].concat(...sp.series.map(s => s.pts.map(p => p[1])), sp.band ? sp.band.hi.map(p => p[1]).concat(sp.band.lo.map(p => p[1])) : []);
+      const ylo = ys.min != null ? ys.min : Math.min(0, ...all), yhi = ys.max != null ? ys.max : Math.max(...all, ylo + 1);
+      const yt = nice(ylo, yhi, sm ? 3 : 4), y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - xs.min) / (xs.max - xs.min) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(ys.fmt(v))}</text>`; });
+      (xs.ticks || []).forEach((v, i) => { if (sm && i % 2) return; s += `<text class="dk-ax" x="${X(v)}" y="${H - 6}" text-anchor="middle">${esc(xs.fmt(v))}</text>`; });
+      if (sp.band) { const lo = sp.band.lo.map(p => [X(p[0]), Y(p[1])]), hi = sp.band.hi.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-band ${sp.band.cls || ''}" d="${path(hi)}L${lo.slice().reverse().map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z"/>`; }
+      if (sp.now != null) s += `<line class="dk-now" x1="${X(sp.now)}" x2="${X(sp.now)}" y1="${padT}" y2="${H - padB}"/>`;
+      (sp.spans || []).forEach(z => { s += `<rect class="dk-span ${z.cls || ''}" x="${X(z.a)}" y="${padT}" width="${Math.max(1, X(z.b) - X(z.a))}" height="${H - padT - padB}"/>`; });
+      sp.series.forEach(se => { if (!se.pts.length) return; const P = se.pts.map(p => [X(p[0]), Y(p[1])]);
+        s += `<path class="dk-ln ${se.cls || ''}" d="${path(P)}"${se.dash ? ' stroke-dasharray="4 4"' : ''}/>`;
+        if (se.end !== false) { const e = P[P.length - 1]; s += `<circle class="dk-dot ${se.cls || ''}" cx="${e[0]}" cy="${e[1]}" r="3.5"/>`;
+          if (se.label && !sm) s += `<text class="dk-lab" x="${Math.min(e[0] + 7, W - 4)}" y="${e[1] + 4}"${e[0] + 7 > W - padR + 50 ? ' text-anchor="end"' : ''}>${esc(se.label)}</text>`; } });
+      (sp.marks || []).forEach(m => { s += `<circle class="dk-mark ${m.cls || ''}" cx="${X(m.x)}" cy="${Y(m.y)}" r="5"/>`; });
+      s += `<g class="dk-cross" style="display:none"><line y1="${padT}" y2="${H - padB}"/></g><rect class="dk-hit" x="${padL}" y="${padT}" width="${Math.max(1, W - padL - padR)}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      if (!sp.hover) return;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'), cross = svg.querySelector('.dk-cross'), ln = cross.firstChild;
+      const xsAll = [...new Set([].concat(...sp.series.map(se => se.pts.map(p => p[0]))))].sort((a, b) => a - b);
+      let cur = -1;
+      const at = i => { if (i < 0 || i >= xsAll.length) return; cur = i; const x = xsAll[i], px = X(x); cross.style.display = ''; ln.setAttribute('x1', px); ln.setAttribute('x2', px);
+        const r = svg.getBoundingClientRect(); TT.show(sp.hover(x), r.left + px, r.top + padT + 10); };
+      const near = cx => { const r = svg.getBoundingClientRect(), x = xs.min + (cx - r.left - padL) / (W - padL - padR) * (xs.max - xs.min); let b = 0, d = Infinity; xsAll.forEach((v, i) => { const dd = Math.abs(v - x); if (dd < d) { d = dd; b = i; } }); return b; };
+      hit.addEventListener('pointermove', e => at(near(e.clientX)));
+      hit.addEventListener('pointerleave', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('focus', () => at(cur < 0 ? xsAll.length - 1 : cur));
+      hit.addEventListener('blur', () => { cross.style.display = 'none'; TT.hide(); });
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); at(clamp((cur < 0 ? xsAll.length - 1 : cur) + n, 0, xsAll.length - 1)); } });
+    });
+  }
+  /* ranked bars as HTML rows: name, bar (share of the largest), value, change; a 2 px gap between rows */
+  function bars(host, rows, o = {}) {
+    const max = o.max || Math.max(...rows.map(r => Math.abs(r.v)), 1);
+    host.innerHTML = `<ol class="dk-bars${o.cls ? ' ' + o.cls : ''}">` + rows.map((r, i) => `<li${r.id ? ` data-id="${esc(r.id)}"` : ''}${r.a ? ` data-a="${esc(r.a)}"` : ''} tabindex="0" data-tip="${esc(r.tip || '')}">`
+      + `<span class="dk-bn">${r.sw ? `<i class="dk-sw ${r.sw}"></i>` : ''}${esc(r.name)}</span>`
+      + `<span class="dk-bt"><i class="dk-bb ${r.cls || ''}${r.v < 0 ? ' neg' : ''}" style="width:${(Math.abs(r.v) / max * 100).toFixed(2)}%"></i></span>`
+      + `<b class="dk-bv">${esc(o.fmt ? o.fmt(r.v) : num(r.v))}</b>${r.d != null ? `<span class="dk-bd">${r.d}</span>` : ''}</li>`).join('') + '</ol>';
+  }
+  /* a heat grid as HTML: one hue, light to dark (sequential), a scale under it */
+  function heat(host, sp) {
+    const vals = []; sp.rows.forEach((_, r) => sp.cols.forEach((_, c) => vals.push(sp.v(r, c))));
+    const max = sp.max || Math.max(...vals, 1);
+    host.innerHTML = `<div class="dk-heat" style="--cols:${sp.cols.length}"><span></span>${sp.cols.map((c, i) => `<b class="dk-hc">${i % (sp.every || 1) ? '' : esc(c)}</b>`).join('')}`
+      + sp.rows.map((rn, r) => `<b class="dk-hr">${esc(rn)}</b>` + sp.cols.map((cn, c) => { const v = sp.v(r, c), k = clamp(v / max, 0, 1);
+        return `<i class="dk-hx" tabindex="-1" style="--k:${k.toFixed(3)}" data-tip="${esc(sp.tip(r, c, v))}"></i>`; }).join('')).join('')
+      + `</div><div class="dk-scale"><span>${esc(sp.lo || '0')}</span><i></i><span>${esc(sp.hi || num(max))}</span></div>`;
+  }
+  /* a waterfall: start, the steps that take away or add, the end; each bar from the running total */
+  function waterfall(host, steps, o = {}) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 8 : 12, padR = 8, padT = 22, padB = sm ? 40 : 34, n = steps.length, gap = 2;
+      let run = 0; const segs = steps.map(st => { let a, b; if (st.kind === 'start' || st.kind === 'total') { a = 0; b = st.v; run = st.v; } else { a = run; b = run + st.v; run = b; } return Object.assign({}, st, { a, b }); });
+      const lo = Math.min(0, ...segs.map(s => Math.min(s.a, s.b))), hi = Math.max(...segs.map(s => Math.max(s.a, s.b)));
+      const Y = v => padT + (1 - (v - lo) / (hi - lo || 1)) * (H - padT - padB), bw = (W - padL - padR) / n;
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}"><line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+      segs.forEach((g, i) => { const x = padL + i * bw + gap, w = Math.max(2, bw - gap * 2), y = Math.min(Y(g.a), Y(g.b)), h = Math.max(1.5, Math.abs(Y(g.a) - Y(g.b)));
+        const cls = g.cls || (g.kind === 'start' || g.kind === 'total' ? (g.v < 0 ? 'wf-loss' : 'wf-tot') : g.v < 0 ? 'wf-neg' : 'wf-pos');
+        s += `<rect class="dk-wf ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" tabindex="0" data-tip="${esc(g.tip || (g.name + ' · ' + (o.fmt ? o.fmt(g.v) : num(g.v))))}"/>`;
+        if (i < n - 1 && g.kind !== 'total') s += `<line class="dk-wfl" x1="${x + w}" x2="${x + bw + gap * 2}" y1="${Y(g.b)}" y2="${Y(g.b)}"/>`;
+        s += `<text class="dk-wv" x="${x + w / 2}" y="${y - 6}" text-anchor="middle">${esc(o.short ? o.short(g.v) : (o.fmt ? o.fmt(g.v) : num(g.v)))}</text>`;
+        const nm = sm && g.sname ? g.sname : g.name;
+        s += `<text class="dk-ax dk-wn" x="${x + w / 2}" y="${H - padB + 16}" text-anchor="middle">${esc(nm)}</text>`; });
+      host.innerHTML = s + '</svg>';
+    });
+  }
+  /* bubbles on two axes with quadrant lines; the nearest bubble answers the pointer (no pinpoint targets) */
+  function scatter(host, sp) {
+    mount(host, () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sm = W < 520, padL = sm ? 40 : 52, padR = 14, padT = 12, padB = 30;
+      const xt = nice(sp.x.min, sp.x.max, sm ? 3 : 5), yt = nice(sp.y.min, sp.y.max, 4), x0 = xt[0], x1 = xt[xt.length - 1], y0 = yt[0], y1 = yt[yt.length - 1];
+      const X = v => padL + (v - x0) / (x1 - x0) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+      const rmax = Math.max(...sp.pts.map(p => p.r), 1), R = r => 4 + Math.sqrt(r / rmax) * (sm ? 12 : 18);
+      let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.label || '')}">`;
+      yt.forEach(v => { s += `<line class="dk-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dk-ax" x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(sp.y.fmt(v))}</text>`; });
+      xt.forEach(v => { s += `<text class="dk-ax" x="${X(v)}" y="${H - 10}" text-anchor="middle">${esc(sp.x.fmt(v))}</text>`; });
+      if (sp.q) { s += `<line class="dk-qd" x1="${X(sp.q.x)}" x2="${X(sp.q.x)}" y1="${padT}" y2="${H - padB}"/><line class="dk-qd" x1="${padL}" x2="${W - padR}" y1="${Y(sp.q.y)}" y2="${Y(sp.q.y)}"/>`;
+        const ql = sp.q.labels; s += `<text class="dk-ql" x="${padL + 8}" y="${padT + 14}">${esc(ql[0])}</text><text class="dk-ql" x="${W - padR - 8}" y="${padT + 14}" text-anchor="end">${esc(ql[1])}</text>`
+          + `<text class="dk-ql" x="${padL + 8}" y="${H - padB - 8}">${esc(ql[2])}</text><text class="dk-ql" x="${W - padR - 8}" y="${H - padB - 8}" text-anchor="end">${esc(ql[3])}</text>`; }
+      const P = sp.pts.map(p => ({ p, x: X(p.x), y: Y(p.y), r: R(p.r) })).sort((a, b) => b.r - a.r);
+      P.forEach(q => { s += `<circle class="dk-bub ${q.p.cls || ''}${q.p.on ? ' on' : ''}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" data-id="${esc(q.p.id)}"/>`; });
+      /* labels where they fit: right, left, above or below a bubble, never over another bubble, label or a corner's words; a label that fits nowhere is left to the tooltip */
+      const cx = scatter.cx || (scatter.cx = document.createElement('canvas').getContext('2d')); cx.font = '600 11.5px ' + getComputedStyle(host).fontFamily;
+      const boxes = P.map(q => ({ x0: q.x - q.r, y0: q.y - q.r, x1: q.x + q.r, y1: q.y + q.r }));
+      if (sp.q) sp.q.labels.forEach((t, i) => { const w = cx.measureText(t).width, x0 = i % 2 ? W - padR - 8 - w : padL + 8, y = i < 2 ? padT + 14 : H - padB - 8; boxes.push({ x0, y0: y - 11, x1: x0 + w, y1: y + 3 }); });
+      const clash = a => boxes.some(b => !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1));
+      P.slice().sort((a, b) => (b.p.on ? 1 : 0) - (a.p.on ? 1 : 0) || b.r - a.r).forEach(q => { if (!q.p.lab) return; const w = cx.measureText(q.p.lab).width;
+        for (const [x, y, an] of [[q.x + q.r + 4, q.y + 4, 'start'], [q.x - q.r - 4, q.y + 4, 'end'], [q.x, q.y - q.r - 5, 'middle'], [q.x, q.y + q.r + 13, 'middle']]) {
+          const x0 = an === 'start' ? x : an === 'end' ? x - w : x - w / 2, b = { x0, y0: y - 11, x1: x0 + w, y1: y + 3 };
+          if (b.x0 < 2 || b.x1 > W - 2 || b.y0 < 0 || b.y1 > H - padB || clash(b)) continue;
+          boxes.push(b); s += `<text class="dk-lab" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${an}">${esc(q.p.lab)}</text>`; break; } });
+      s += `<rect class="dk-hit" x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" tabindex="0" aria-label="${esc(sp.label || '')}"/></svg>`;
+      host.innerHTML = s;
+      const svg = host.firstChild, hit = svg.querySelector('.dk-hit'); let cur = 0;
+      const show = q => { svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); const b = svg.querySelector(`.dk-bub[data-id="${CSS.escape(q.p.id)}"]`); if (b) b.classList.add('hov');
+        const r = svg.getBoundingClientRect(); TT.show(sp.tip(q.p), r.left + q.x, r.top + q.y - q.r); };
+      hit.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) show(b); else TT.hide(); });
+      hit.addEventListener('pointerleave', () => { TT.hide(); svg.querySelectorAll('.dk-bub.hov').forEach(b => b.classList.remove('hov')); });
+      hit.addEventListener('pointerdown', e => { if (!sp.pick) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, d = 1e9;
+        P.forEach(q => { const dd = Math.hypot(q.x - x, q.y - y) - q.r; if (dd < d) { d = dd; b = q; } }); if (b && d < 28) sp.pick(b.p); });
+      const order = [...P].sort((a, b) => a.x - b.x);
+      hit.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); cur = clamp(cur + n, 0, order.length - 1); show(order[cur]); }
+        if (e.key === 'Enter' && sp.pick) sp.pick(order[cur].p); });
+      hit.addEventListener('focus', () => show(order[cur]));
+      hit.addEventListener('blur', () => TT.hide());
+    });
+  }
+  /* a sparkline as a string: thin line, the last value marked */
+  function spark(vals, o = {}) {
+    const w = o.w || 84, h = o.h || 22, lo = Math.min(...vals), hi = Math.max(...vals), n = vals.length;
+    const P = vals.map((v, i) => [1 + i / Math.max(1, n - 1) * (w - 4), 2 + (1 - (v - lo) / (hi - lo || 1)) * (h - 4)]), e = P[P.length - 1];
+    return `<svg class="dk-spark ${o.cls || ''}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${path(P)}"/><circle cx="${e[0]}" cy="${e[1]}" r="2.2"/></svg>`;
+  }
+  /* a dial: an arc from min to max, the value on it, ticks at the bands */
+  function dial(v, o = {}) {
+    const min = o.min || 0, max = o.max || 100, a0 = -210, a1 = 30, r = 54, cx = 64, cy = 64, A = x => (a0 + (clamp(x, min, max) - min) / (max - min) * (a1 - a0)) * Math.PI / 180;
+    const pt = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)], arc = (x0, x1, rr) => { const p = pt(A(x0), rr), q = pt(A(x1), rr), big = (A(x1) - A(x0)) > Math.PI ? 1 : 0; return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}A${rr} ${rr} 0 ${big} 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
+    const ticks = (o.ticks || [0, 50, 70, 85, 100]).map(t => { const p = pt(A(t), r + 6), q = pt(A(t), r - 6); return `<line class="dl-t" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`; }).join('');
+    return `<svg class="dk-dial" viewBox="0 0 128 100" aria-hidden="true"><path class="dl-bg" d="${arc(min, max, r)}"/><path class="dl-v" d="${arc(min, v, r)}"/>${ticks}</svg>`;
+  }
+  /* a table twin: columns {k, h, n (number), f (format)} */
+  function table(cols, rows, o = {}) {
+    return `<div class="dk-tw" data-scroll-x><table class="dk-tbl"><thead><tr>${cols.map(c => `<th${c.n ? ' class="n"' : ''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>`
+      + rows.map(r => `<tr>${cols.map(c => `<td${c.n ? ' class="n"' : ''}>${c.html ? c.html(r) : esc(c.f ? c.f(r[c.k], r) : r[c.k])}</td>`).join('')}</tr>`).join('') + `</tbody></table></div>`;
+  }
+  return { line, bars, heat, waterfall, scatter, spark, dial, table, nice, mount, unmount };
+})();
+
+/* ---------- the drawer: what a number is made of, a report, a setting ---------- */
+const DR = (() => {
+  let back = null, last = null;
+  const close = () => { const d = $('.dk-dr'); if (d) { d.classList.remove('on'); AG.after(200, () => { const x = $('.dk-dr:not(.on)'); if (x) x.remove(); }); } if (back) back.classList.remove('on'); if (last && last.focus) last.focus({ preventScroll: true }); DR.open_ = ''; };
+  const open = (id, title, html, o = {}) => {
+    $$('.dk-dr').forEach(d => d.remove()); last = document.activeElement;
+    if (!back) { back = document.createElement('div'); back.className = 'dk-back'; back.addEventListener('click', close); document.body.appendChild(back); }
+    const d = document.createElement('aside'); d.className = 'dk-dr' + (o.wide ? ' wide' : ''); d.id = 'dr-' + id; d.tabIndex = -1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+    d.innerHTML = `<header><b>${esc(title)}</b><button type="button" class="dk-x" data-a="drclose" aria-label="${esc(T('k.close'))}">${I('x')}</button></header><div class="dk-drb">${html}</div>`;
+    document.body.appendChild(d); back.classList.add('on'); DR.open_ = id;
+    requestAnimationFrame(() => { d.classList.add('on'); d.focus({ preventScroll: true }); });   // the dialog takes focus; Tab reaches its close button first
+    return d;
+  };
+  AG.on('drclose', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.dk-dr.on')) close(); });
+  return { open, close, open_: '' };
+})();
+
+/* ---------- start ---------- */
+AG.boot = async o => {
+  AG.id = o.id; AG.jumps = o.jumps || {}; AG.end = o.end || (() => AG.done); if (o.selfcheck) AG.selfcheck = o.selfcheck;
+  const pick = Q.get('lang'), nav = (navigator.language || 'en').toLowerCase();
+  AG.lang = LANGS.includes(pick) ? pick : nav.startsWith('zh') ? 'zh' : nav.startsWith('ms') ? 'ms' : nav.startsWith('th') ? 'th' : 'en';
+  document.documentElement.classList.toggle('ag-quick', AG.quick); document.documentElement.classList.toggle('ag-emb', AG.emb);
+  if (!AG.emb) {
+    const strip = document.createElement('div'); strip.className = 'ag-strip';
+    strip.innerHTML = `<p class="ag-out"></p><div class="ag-lang" role="group" aria-label="${esc(T('k.lang'))}">${LANGS.map(l => `<button type="button" data-l="${l}" aria-pressed="false">${{ zh: '中文', en: 'EN', ms: 'BM', th: 'ไทย' }[l]}</button>`).join('')}</div>`;
+    $('.ag-lang', strip).addEventListener('click', e => { const b = e.target.closest('button'); if (b) AG.setLang(b.dataset.l); });
+    document.body.appendChild(strip);
+  }
+  AG.setLang(AG.lang);
+  await o.init();
+  const s = Q.get('s');
+  if (s && AG.jumps[s]) { await AG.jumps[s](); AG.step = 's:' + s; }
+  AG.started = true;
+  if (AG.auto && o.tour) {
+    try { await AG.sleep(600); await o.tour(); } catch (err) { console.error('tour stopped: ' + err.message); }
+    A.rest(); AG.done = true;
+  }
+};
+window.AG = AG;
+
+/* ---------- what the three games share: a clock that runs the game in steps of one size, a canvas as sharp as the screen, sounds made on the spot,
+   and a finger that holds, drags and lets go like a visitor's. Nothing asks the network. ---------- */
+const GK = (() => {
+  const DT = 1 / 60, G = { t: 0, fns: [], draws: [], on: true, snd: false, steps: 0 };
+  let last = 0, acc = 0;
+  const frame = now => { requestAnimationFrame(frame); const dt = Math.min(.12, Math.max(0, (now - last) / 1000)); last = now; if (!G.on) return;
+    acc += dt * (AG.fast ? 10 : 1); let n = 0; while (acc >= DT && n < 90) { acc -= DT; n++; G.t += DT; G.steps++; G.fns.forEach(f => f(DT)); } if (n >= 90) acc = 0; G.draws.forEach(f => f(G.t)); };
+  const run = (step, draw) => { G.fns.push(step); G.draws.push(draw); if (G.fns.length === 1) requestAnimationFrame(t => { last = t; frame(t); }); };
+  /* a canvas that fills its box; fit() is called whenever the box changes size */
+  const sheet = (c, fit, kind = '2d') => { const S = { c, x: kind === '2d' ? c.getContext('2d') : null, W: 0, H: 0, D: 1 };
+    const go = () => { const r = c.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return; S.D = Math.min(S.most || 2, devicePixelRatio || 1); S.W = r.width; S.H = r.height; c.width = Math.round(r.width * S.D); c.height = Math.round(r.height * S.D); if (fit) fit(S); };
+    new ResizeObserver(go).observe(c.parentElement); S.go = go; go(); return S; };
+  /* sounds: a note, or a puff of noise; silent until the visitor turns them on */
+  let ac = null, nb = null;
+  const actx = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return ac; };
+  const note = (f, len = .16, vol = .12, type = 'sine', to = 0, at = 0) => { if (!G.snd || AG.fast) return; const a = actx(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + .02); };
+  const puff = (len = .2, vol = .1, f = 900, q = 1) => { if (!G.snd || AG.fast) return; const a = actx(); if (!a) return; const s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; s.buffer = nb; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b).connect(g).connect(a.destination); s.start(t); s.stop(t + len); };
+  const chime = (fs, gap = .08, vol = .1, type = 'triangle') => fs.forEach((f, i) => note(f, .32, vol, type, 0, i * gap));
+  const sndBtn = () => $$('[data-a="snd"]').forEach(b => { b.classList.toggle('on', G.snd); b.setAttribute('aria-label', T(G.snd ? 'k.soff' : 'k.son')); b.title = b.getAttribute('aria-label');
+    b.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/>${G.snd ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="m16 9.500 5 5M21 9.500l-5 5"/>'}</svg>`; });
+  AG.on('snd', () => { G.snd = !G.snd; if (G.snd) { const a = actx(); if (a && a.resume) a.resume(); chime([523, 784]); } sndBtn(); });
+  /* the finger of the tour as a real pointer: down at a point, along a way, up again */
+  const fing = () => { let f = $('.ag-finger'); if (!f) { f = document.createElement('div'); f.className = 'ag-finger'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; };
+  const put = (x, y, ms = 0) => { const f = fing(); f.classList.add('on'); f.style.transitionDuration = AG.quick ? '0ms' : ms + 'ms'; f.style.transform = `translate(${x - 14}px,${y - 14}px)`; };
+  const fire = (el, n, x, y) => el.dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, isPrimary: true, pointerType: 'touch', button: 0, buttons: n === 'pointerup' ? 0 : 1 }));
+  const down = (el, x, y) => { put(x, y, 0); fing().classList.add('down'); fire(el, 'pointerdown', x, y); };
+  const move = (el, x, y, ms = 0) => { put(x, y, ms); fire(el, 'pointermove', x, y); };
+  const up = (el, x, y) => { fing().classList.remove('down'); fire(el, 'pointerup', x, y); };
+  /* wait on the game's own clock (so a slow machine and a fast check see the same game) */
+  const gwait = s => { const t = G.t + s; return A.until(() => G.t >= t, 90000, 'the game clock'); };
+  const when = (fn, what, ms = 90000) => A.until(fn, ms, what);
+  const rr = (x, a, b, w, h, r) => { r = Math.min(r, w / 2, h / 2); x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+  return { G, DT, run, sheet, note, puff, chime, sndBtn, put, down, move, up, gwait, when, rr, fing };
+})();
+const lerp = (a, b, k) => a + (b - a) * k, ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, smooth = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+AG.onLang(() => GK.sndBtn());
+/* the way out: the strip goes on top, and its first button leads back to the page the visitor came from; opened by itself, to the craft page of the games.
+   A page that shows a copy of the sample says where back is with <meta name="back">. */
+{ const boot = AG.boot; AG.boot = o => boot({ ...o, init: async () => { const s = $('.ag-strip'); if (s) { const m = $('meta[name=back]'), r = document.referrer, own = l => { try { const u = new URL(l); return u.origin === location.origin && u.pathname !== location.pathname && !u.pathname.startsWith('/samples/'); } catch (e) { return false; } }, a = document.createElement('a'); a.className = 'gk-back'; a.rel = 'noreferrer';   /* the craft page would take the game for the page before it, and its own way back would lead straight here again */ a.href = m ? m.content : own(r) ? r : 'https://dinamics.dev/craft/games'; a.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>'; const say = () => { a.lastChild.textContent = T('k.back'); }; say(); AG.onLang(say); s.prepend(a); document.body.prepend(s); const own0 = AG.selfcheck; AG.selfcheck = () => { const b = a.getBoundingClientRect(), hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return [...own0(), ['the way back is on the page, on top, first, big enough and not covered', b.top >= 0 && b.top < 20 && b.left < 20 && b.height >= 40 && b.width >= 60 && a.contains(hit) && !!a.getAttribute('href'), [b.x, b.y, b.width, b.height].map(Math.round)]]; }; } await o.init(); } }); }
+
+AG.W = {"zh":{"k.out":"游戏样板 · 名字和分数榜都是编的 · <a href=\"https://dinamics.dev/craft/games\">Dinamics</a> 制作","k.close":"关闭","k.table":"看成表格","k.chart":"看成图","k.how":"这个数怎么来的","k.copy":"复制","k.copied":"已复制","k.formula":"怎么算","k.sources":"从哪来","k.rows":"{n} 行","k.synced":"{t} 更新","k.lang":"语言","k.back":"返回","k.son":"开声音","k.soff":"关声音","app.title":"过山车 · 高中函数游戏样板","g.nm":"过山车","g.how":"轨道缺了五段，每一段都是一个函数。","g.go":"开始接轨道","g.ask":"这一段轨道的式子是什么？","g.of":"第 {a} 段，共 {b} 段","g.lay":"铺轨试车","g.next":"下一段","g.ride":"上车坐一圈","g.sl":"斜率 {n}","g.less":"{n} 小一点","g.more":"{n} 大一点","g.ok":"接上了，很顺","g.sand":"车上坐的是沙袋","g.ng":"这台机器的浏览器画不了 3D，换一台手机或电脑就能玩。","u.line":"直线","u.top":"抛物线的顶点式","u.dive":"用导数找最低点","u.tan":"切线","u.calm":"三次函数，两头放平","r.line":"斜率 = 升高多少 ÷ 往前多少","r.top":"顶点已经在式子里，把一个接头的 x 和 y 代进去。","r.dive":"斜率是 2ax + b，两个接头的斜率都知道。","r.tan":"先求左边轨道在接头的斜率，新的一段照这个斜率走。","r.calm":"斜率是 3ax² + 2bx，在 x = 10 要等于 0，高度也要到 0。","e.gap":"x = {x} 没接上：轨道高 {a}，你的高 {b}","e.kink":"x = {x} 颠出去了：轨道斜率 {a}，你的 {b}","q.sign":"正负号反了","q.two":"求导漏了乘 2","q.spot":"斜率对，高度没对上","q.slope":"斜率没对上","t.open":"老师看","t.h":"全班第一次铺的轨道","t.c":"24 条轨道，蓝的接上了，橙的没接上。","t.p":"点一段来看","t.w":"这一段错得最多的是「{s}」，{n} 个人。","t.x":"好了","o.h":"五段都接上了","o.p":"{a} 段一次就接对。","o.a":"再来，换一组数字"},"en":{"k.out":"A sample game with invented names and scores · made by <a href=\"https://dinamics.dev/craft/games\">Dinamics</a>","k.close":"Close","k.table":"Show as a table","k.chart":"Show as a chart","k.how":"How this number is made","k.copy":"Copy","k.copied":"Copied","k.formula":"The sum","k.sources":"Where it comes from","k.rows":"{n} rows","k.synced":"updated {t}","k.lang":"Language","k.back":"Back","k.son":"Sound on","k.soff":"Sound off","app.title":"Rollerpier · a functions game","g.nm":"Rollerpier","g.how":"Five pieces of track are missing. Each one is a function.","g.go":"Start building","g.ask":"What is the formula for this piece?","g.of":"Piece {a} of {b}","g.lay":"Lay it and test","g.next":"Next piece","g.ride":"Get on and ride","g.sl":"slope {n}","g.less":"Less {n}","g.more":"More {n}","g.ok":"Joined, and smooth","g.sand":"Only sandbags on board","g.ng":"This browser cannot draw in 3D. Please try another phone or computer.","u.line":"Straight line","u.top":"Parabola from its vertex","u.dive":"Lowest point by derivative","u.tan":"Tangent line","u.calm":"Cubic, flat at both ends","r.line":"Slope = how far up ÷ how far along","r.top":"The top is already in the formula. Put in x and y of a joint.","r.dive":"The slope is 2ax + b, and you know it at both joints.","r.tan":"Find the slope of the left track at the joint, then carry it on.","r.calm":"The slope is 3ax² + 2bx. At x = 10 it must be 0, and so must the height.","e.gap":"No join at x = {x}: the track is at {a}, yours at {b}","e.kink":"Thrown off at x = {x}: the slope is {a}, yours {b}","q.sign":"Wrong sign","q.two":"Lost the 2 in the derivative","q.spot":"Slope right, height wrong","q.slope":"Slope does not match","t.open":"Teacher","t.h":"What the class laid first","t.c":"24 tracks. Blue ones joined, orange ones did not.","t.p":"Pick a piece","t.w":"The usual slip here: “{s}”, {n} students.","t.x":"Done","o.h":"All five pieces joined","o.p":"{a} of them right the first time.","o.a":"Again, with new numbers"},"ms":{"k.out":"Contoh permainan dengan nama dan markah rekaan · dibina oleh <a href=\"https://dinamics.dev/craft/games\">Dinamics</a>","k.close":"Tutup","k.table":"Tunjuk sebagai jadual","k.chart":"Tunjuk sebagai carta","k.how":"Bagaimana nombor ini dikira","k.copy":"Salin","k.copied":"Disalin","k.formula":"Kiraan","k.sources":"Dari mana","k.rows":"{n} baris","k.synced":"dikemas kini {t}","k.lang":"Bahasa","k.back":"Kembali","k.son":"Hidupkan bunyi","k.soff":"Matikan bunyi","app.title":"Rollerpier · permainan fungsi","g.nm":"Rollerpier","g.how":"Lima bahagian landasan hilang. Setiap satu ialah fungsi.","g.go":"Mula bina","g.ask":"Apakah formula bahagian ini?","g.of":"Bahagian {a} / {b}","g.lay":"Pasang dan uji","g.next":"Seterusnya","g.ride":"Naik dan pusing","g.sl":"kecerunan {n}","g.less":"Kurangkan {n}","g.more":"Tambah {n}","g.ok":"Bersambung dan licin","g.sand":"Hanya beg pasir di atas","g.ng":"Pelayar ini tidak dapat melukis 3D. Cuba telefon atau komputer lain.","u.line":"Garis lurus","u.top":"Parabola dari bucu","u.dive":"Titik terendah guna terbitan","u.tan":"Garis tangen","u.calm":"Kubik, rata di hujung","r.line":"Kecerunan = naik ÷ ke depan","r.top":"Bucu sudah ada dalam formula. Masukkan x dan y satu sambungan.","r.dive":"Kecerunan ialah 2ax + b, diketahui di dua sambungan.","r.tan":"Cari kecerunan landasan kiri di sambungan, kemudian teruskan.","r.calm":"Kecerunan ialah 3ax² + 2bx. Pada x = 10 ia 0, tinggi juga 0.","e.gap":"Tidak bersambung di x = {x}: landasan {a}, anda {b}","e.kink":"Tercampak di x = {x}: kecerunan {a}, anda {b}","q.sign":"Tanda terbalik","q.two":"Tertinggal 2 dalam terbitan","q.spot":"Kecerunan betul, tinggi salah","q.slope":"Kecerunan tidak sama","t.open":"Guru","t.h":"Landasan pertama kelas","t.c":"24 landasan. Biru bersambung, oren tidak.","t.p":"Pilih satu bahagian","t.w":"Kesilapan utama di sini: “{s}”, {n} murid.","t.x":"Siap","o.h":"Kelima-lima bersambung","o.p":"{a} betul pada kali pertama.","o.a":"Sekali lagi, nombor baharu"},"th":{"k.out":"เกมตัวอย่าง ชื่อและคะแนนเป็นของสมมติ · สร้างโดย <a href=\"https://dinamics.dev/craft/games\">Dinamics</a>","k.close":"ปิด","k.table":"ดูเป็นตาราง","k.chart":"ดูเป็นกราฟ","k.how":"ตัวเลขนี้มาจากไหน","k.copy":"คัดลอก","k.copied":"คัดลอกแล้ว","k.formula":"วิธีคิด","k.sources":"มาจากไหน","k.rows":"{n} แถว","k.synced":"อัปเดต {t}","k.lang":"ภาษา","k.back":"กลับ","k.son":"เปิดเสียง","k.soff":"ปิดเสียง","app.title":"Rollerpier · เกมฟังก์ชัน","g.nm":"Rollerpier","g.how":"รางหายไปห้าช่วง แต่ละช่วงคือหนึ่งฟังก์ชัน","g.go":"เริ่มต่อราง","g.ask":"ช่วงนี้ใช้สมการอะไร","g.of":"ช่วงที่ {a} จาก {b}","g.lay":"วางรางแล้วทดสอบ","g.next":"ช่วงต่อไป","g.ride":"ขึ้นไปนั่งหนึ่งรอบ","g.sl":"ความชัน {n}","g.less":"ลด {n}","g.more":"เพิ่ม {n}","g.ok":"ต่อได้เรียบ","g.sand":"บนรถมีแต่กระสอบทราย","g.ng":"เบราว์เซอร์นี้แสดงภาพ 3D ไม่ได้ ลองใช้เครื่องอื่น","u.line":"เส้นตรง","u.top":"พาราโบลาจากจุดยอด","u.dive":"จุดต่ำสุดด้วยอนุพันธ์","u.tan":"เส้นสัมผัส","u.calm":"กำลังสาม ราบทั้งสองปลาย","r.line":"ความชัน = สูงขึ้น ÷ ไปข้างหน้า","r.top":"จุดยอดอยู่ในสมการแล้ว แทน x และ y ของจุดต่อ","r.dive":"ความชันคือ 2ax + b และรู้ค่าที่จุดต่อทั้งสอง","r.tan":"หาความชันของรางซ้ายที่จุดต่อ แล้วไปต่อด้วยความชันนั้น","r.calm":"ความชันคือ 3ax² + 2bx ที่ x = 10 ต้องเป็น 0 ความสูงก็ต้องเป็น 0","e.gap":"ไม่ต่อกันที่ x = {x}: รางสูง {a} ของคุณ {b}","e.kink":"หลุดที่ x = {x}: ความชัน {a} ของคุณ {b}","q.sign":"เครื่องหมายกลับกัน","q.two":"ลืมคูณ 2 ตอนหาอนุพันธ์","q.spot":"ความชันถูก ความสูงผิด","q.slope":"ความชันไม่ตรง","t.open":"ครู","t.h":"รางแรกที่ทั้งห้องวาง","t.c":"24 ราง สีน้ำเงินต่อได้ สีส้มต่อไม่ได้","t.p":"เลือกดูทีละช่วง","t.w":"ช่วงนี้พลาดมากที่สุด “{s}” {n} คน","t.x":"เสร็จ","o.h":"ต่อครบทั้งห้าช่วง","o.p":"ถูกในครั้งแรก {a} ช่วง","o.a":"อีกครั้ง เปลี่ยนตัวเลขใหม่"}};
+'use strict';
+/* ---------- a small 3D kit for the games that are seen in space (WebGL 1, no library): matrices, shapes put together from boxes, tubes and balls,
+   one sun with real shadows, a sky, fog, things that shine, signs drawn on a canvas, sparks. A game builds its shapes once and says every frame what is where. ---------- */
+const V3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit: a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); } };
+const M4 = { id: () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+  mul: (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
+  persp: (f, a, n, z) => { const t = 1 / Math.tan(f / 2); return new Float32Array([t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (z + n) / (n - z), -1, 0, 0, 2 * z * n / (n - z), 0]); },
+  ortho: (r, n, z) => new Float32Array([1 / r, 0, 0, 0, 0, 1 / r, 0, 0, 0, 0, 2 / (n - z), 0, 0, 0, (z + n) / (n - z), 1]),
+  look: (e, c, up = [0, 1, 0]) => { const z = V3.unit(V3.sub(e, c)), X = V3.unit(V3.x(up, z)), y = V3.x(z, X); return { m: new Float32Array([X[0], y[0], z[0], 0, X[1], y[1], z[1], 0, X[2], y[2], z[2], 0, -V3.dot(X, e), -V3.dot(y, e), -V3.dot(z, e), 1]), X, y, z }; },
+  at: (x, y, z, s = 1) => new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, x, y, z, 1]),
+  /* moved, turned about y, then nodded (x) and leaned (z), sized */
+  pose: (x, y, z, a = 0, lx = 0, lz = 0, sx = 1, sy = sx, sz = sx) => { const c = Math.cos(a), s = Math.sin(a), cx = Math.cos(lx), nx = Math.sin(lx), cz = Math.cos(lz), nz = Math.sin(lz); return new Float32Array([(c * cz + s * nx * nz) * sx, cx * nz * sx, (-s * cz + c * nx * nz) * sx, 0, (-c * nz + s * nx * cz) * sy, cx * cz * sy, (s * nz + c * nx * cz) * sy, 0, s * cx * sz, -nx * sz, c * cx * sz, 0, x, y, z, 1]); },
+  spin: (ax, t) => { const [x, y, z] = ax, c = Math.cos(t), s = Math.sin(t), k = 1 - c; return new Float32Array([x * x * k + c, x * y * k + z * s, x * z * k - y * s, 0, x * y * k - z * s, y * y * k + c, y * z * k + x * s, 0, x * z * k + y * s, y * z * k - x * s, z * z * k + c, 0, 0, 0, 0, 1]); },
+  on: (m, p, w = 1) => [0, 1, 2, 3].map(i => m[i] * p[0] + m[4 + i] * p[1] + m[8 + i] * p[2] + m[12 + i] * w) };
+const hex3 = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].map(v => Math.pow(v / 255, 2.2)); };
+const G3 = (() => {
+  const W = { gl: null, ok: true, S: null, SH: 2048 }; let g;
+  /* what a colour's fourth number means: 0 plain, 1 takes the thing's own colour, 2 gives light, 3 polished */
+  const LIT = 0, TINT = 1, GLOW = 2, SHINE = 3;
+  const SKY = `uniform vec3 uTop,uLow,uMid,uSun,uDir;vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(uLow,mix(uMid,uTop,smoothstep(.12,.7,y)),smoothstep(0.,.2,y));float s=max(dot(d,uDir),0.);return c+uSun*(pow(s,700.)*2.+pow(s,14.)*.12);}vec3 tone(vec3 c){c=c*(1.+c*.12)/(1.+c*.42);return pow(c,vec3(.4545));}`;
+  const prog = (vs, fs) => { const mk = (t, s) => { const o = g.createShader(t); g.shaderSource(o, 'precision highp float;' + s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error('shader: ' + g.getShaderInfoLog(o)); return o; }, p = g.createProgram(); g.attachShader(p, mk(g.VERTEX_SHADER, vs)); g.attachShader(p, mk(g.FRAGMENT_SHADER, fs)); ['aP', 'aN', 'aC'].forEach((n, i) => g.bindAttribLocation(p, i, n)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error('link: ' + g.getProgramInfoLog(p));
+    const u = {}; for (let i = 0; i < g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i++) { const a = g.getActiveUniform(p, i); u[a.name] = [g.getUniformLocation(p, a.name), a.type]; }
+    return { p, set: o => { for (const k in o) if (u[k]) { const [l, t] = u[k], v = o[k]; t === g.FLOAT ? g.uniform1f(l, v) : t === g.FLOAT_VEC2 ? g.uniform2fv(l, v) : t === g.FLOAT_VEC3 ? g.uniform3fv(l, v) : t === g.FLOAT_VEC4 ? g.uniform4fv(l, v) : t === g.FLOAT_MAT4 ? g.uniformMatrix4fv(l, false, v) : g.uniform1i(l, v); } } }; };
+  const buf = (t, d) => { const o = g.createBuffer(); g.bindBuffer(t, o); g.bufferData(t, d, g.STATIC_DRAW); return o; };
+  /* a builder: shapes go in, one mesh (in as many parts as 16-bit numbers need) comes out */
+  const build = () => { let P = [], N = [], C = [], I = []; const parts = []; const flush = () => { if (!I.length) return; parts.push({ v: [[P, 3], [N, 3], [C, 4]].map(([a, n]) => [buf(g.ARRAY_BUFFER, new Float32Array(a)), n]), i: buf(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(I)), n: I.length }); P = []; N = []; C = []; I = []; };
+    const col = (c, w = 0) => typeof c === 'string' ? [...hex3(c), w] : c.length === 3 ? [...c, w] : c; const room = n => { if (P.length / 3 + n > 65000) flush(); }, dim = (c, k) => [c[0] * k, c[1] * k, c[2] * k, c[3]];
+    const add = (p, n, c) => { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(c[0], c[1], c[2], c[3]); return P.length / 3 - 1; };
+    const B = { M: null, col,
+      put(p) { return B.M ? M4.on(B.M, p).slice(0, 3) : p; }, dirn(n) { return B.M ? V3.unit(M4.on(B.M, n, 0).slice(0, 3)) : n; },
+      quad(a, b, c, d, cl, w, k2) { room(4); cl = col(cl, w); const n = B.dirn(V3.unit(V3.x(V3.sub(b, a), V3.sub(d, a)))), lo = k2 ? dim(cl, k2) : cl, i = add(B.put(a), n, lo); add(B.put(b), n, lo); add(B.put(c), n, cl); add(B.put(d), n, cl); I.push(i, i + 1, i + 2, i, i + 2, i + 3); return B; },
+      tri(a, b, c, cl, w) { room(3); cl = col(cl, w); const n = B.dirn(V3.unit(V3.x(V3.sub(b, a), V3.sub(c, a)))), i = add(B.put(a), n, cl); add(B.put(b), n, cl); add(B.put(c), n, cl); I.push(i, i + 1, i + 2); return B; },
+      /* a box standing on y, a little darker at its foot (k) */
+      box(x, y, z, w, h, d, cl, fl = 0, a = 0, k = .8, top) { const c = Math.cos(a), s = Math.sin(a), q = (u, v, e) => [x + u * w / 2 * c + e * d / 2 * s, y + v * h, z - u * w / 2 * s + e * d / 2 * c]; B.quad(q(-1, 0, 1), q(1, 0, 1), q(1, 1, 1), q(-1, 1, 1), cl, fl, k); B.quad(q(1, 0, 1), q(1, 0, -1), q(1, 1, -1), q(1, 1, 1), cl, fl, k); B.quad(q(1, 0, -1), q(-1, 0, -1), q(-1, 1, -1), q(1, 1, -1), cl, fl, k); B.quad(q(-1, 0, -1), q(-1, 0, 1), q(-1, 1, 1), q(-1, 1, -1), cl, fl, k); B.quad(q(-1, 1, 1), q(1, 1, 1), q(1, 1, -1), q(-1, 1, -1), top || cl, fl); if (y > .02 || y < -.02) B.quad(q(-1, 0, -1), q(1, 0, -1), q(1, 0, 1), q(-1, 0, 1), cl, fl); return B; },
+      /* a bevelled box: the edges catch the light */
+      slab(x, y, z, w, h, d, e, cl, fl = 0, a = 0) { const c = Math.cos(a), s = Math.sin(a), q = (u, v, r) => [x + u * c + r * s, y + v, z - u * s + r * c], W2 = w / 2, D = d / 2, R = [[[W2 - e, 0, D - e], 0], [[W2, e, D], 0], [[W2, h - e, D], 0], [[W2 - e, h, D - e], 0]].map(r => r[0]); const ring = r => [[-r[0], r[1], r[2]], [r[0], r[1], r[2]], [r[0], r[1], -r[2]], [-r[0], r[1], -r[2]]]; for (let k = 0; k < 3; k++) { const A = ring(R[k]), Z = ring(R[k + 1]); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; B.quad(q(...A[i]), q(...A[j]), q(...Z[j]), q(...Z[i]), cl, fl); } } const T = ring(R[3]), U = ring(R[0]); B.quad(q(...T[0]), q(...T[1]), q(...T[2]), q(...T[3]), cl, fl); B.quad(q(...U[3]), q(...U[2]), q(...U[1]), q(...U[0]), cl, fl); return B; },
+      /* a smooth surface f(u, v); the normals come from the surface itself */
+      grid(f, U, V, cl, fl) { room((U + 1) * (V + 1)); const b = P.length / 3, e = 1e-3; for (let i = 0; i <= U; i++) for (let j = 0; j <= V; j++) { const u = i / U, v = j / V, p = f(u, v), d1 = V3.sub(f(Math.min(1, u + e), v), f(Math.max(0, u - e), v)), d2 = V3.sub(f(u, v + e), f(u, v - e)); let n = V3.x(d2, d1); const l = Math.hypot(...n); n = l > 1e-12 ? n.map(z => z / l) : [0, u < .5 ? -1 : 1, 0]; add(B.put(p), B.dirn(n), col(typeof cl === 'function' ? cl(p, n, u, v) : cl, fl)); } for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) { const a = b + i * (V + 1) + j; I.push(a, a + 1, a + V + 1, a + 1, a + V + 2, a + V + 1); } return B; },
+      ball(x, y, z, rx, ry, rz, cl, fl, U = 10, V = 14) { return B.grid((u, v) => { const t = Math.PI * (1 - u), f = v * TAU3; return [x + Math.sin(t) * Math.sin(f) * rx, y + Math.cos(t) * ry, z + Math.sin(t) * Math.cos(f) * rz]; }, U, V, cl, fl); },
+      /* a tube along y, r0 at the foot and r1 at the top, closed */
+      tube(x, y, z, r0, r1, h, cl, fl, V = 12, lid = true) { B.grid((u, v) => { const f = v * TAU3, r = lerp(r0, r1, u); return [x + Math.sin(f) * r, y + u * h, z + Math.cos(f) * r]; }, 1, V, cl, fl); if (lid) for (let i = 0; i < V; i++) { const a = i / V * TAU3, b = (i + 1) / V * TAU3; if (r1 > .001) B.tri([x, y + h, z], [x + Math.sin(a) * r1, y + h, z + Math.cos(a) * r1], [x + Math.sin(b) * r1, y + h, z + Math.cos(b) * r1], cl, fl); if (r0 > .001) B.tri([x, y, z], [x + Math.sin(b) * r0, y, z + Math.cos(b) * r0], [x + Math.sin(a) * r0, y, z + Math.cos(a) * r0], cl, fl); } return B; },
+      rod(a, b, r, cl, fl, V = 8, r2 = r) { const d = V3.sub(b, a), l = Math.hypot(...d), y = V3.unit(d), X = V3.unit(V3.x(Math.abs(y[1]) > .9 ? [1, 0, 0] : [0, 1, 0], y)), z = V3.x(X, y), K = B.M, m = new Float32Array([...X, 0, ...y, 0, ...z, 0, ...a, 1]); B.M = K ? M4.mul(K, m) : m; B.tube(0, 0, 0, r, r2, l, cl, fl, V); B.M = K; return B; },
+      ring(x, y, z, R, r, cl, fl, U = 8, V = 24) { return B.grid((u, v) => { const f = v * TAU3, t = u * TAU3, q = R + Math.cos(t) * r; return [x + Math.sin(f) * q, y + Math.sin(t) * r, z + Math.cos(f) * q]; }, U, V, cl, fl); },
+      with(m, f) { const K = B.M; B.M = K ? M4.mul(K, m) : m; f(B); B.M = K; return B; },
+      done() { flush(); return parts; }, get size() { return P.length / 3; } }; return B; };
+  const TAU3 = Math.PI * 2;
+  const draw = (mesh, bare) => mesh.forEach(q => { q.v.forEach(([o, n], i) => { if (bare && i) { g.disableVertexAttribArray(i); return; } g.bindBuffer(g.ARRAY_BUFFER, o); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 0, 0); }); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, q.i); g.drawElements(g.TRIANGLES, q.n, g.UNSIGNED_SHORT, 0); });
+  /* a sign: drawn on a canvas, kept on the chip */
+  const sign = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, c); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); const two = v => (v & (v - 1)) === 0; if (two(w) && two(h)) { g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); } else g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); return t; };
+  const init = (c, fit, keep, sh) => { g = W.gl = c.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!keep }); W.ok = !!g; if (!g) { document.body.classList.add('nogl'); return false; } if (sh) W.SH = sh; W.SH = Math.min(W.SH, g.getParameter(g.MAX_RENDERBUFFER_SIZE));
+    const VS = `attribute vec3 aP,aN;attribute vec4 aC;uniform mat4 uPV,uM,uLP;varying vec3 vP,vN;varying vec4 vC,vS;void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*aN;vC=aC;vS=uLP*vec4(w.xyz+normalize(vN)*.06,1.);gl_Position=uPV*w;}`;
+    W.lit = prog(VS, SKY + `uniform vec3 uUp,uDn,uEye,uTint;uniform float uFog,uFar,uLamp,uT,uSS,uFade,uHit;uniform sampler2D uSh;varying vec3 vP,vN;varying vec4 vC,vS;float dz(vec2 p){return dot(texture2D(uSh,p),vec4(1.,1./255.,1./65025.,1./16581375.));}float shade(vec3 N){vec3 q=vS.xyz/vS.w*.5+.5;if(q.x<.002||q.y<.002||q.x>.998||q.y>.998||q.z>1.)return 1.;float s=0.,b=.0012+.002*(1.-max(dot(N,uDir),0.));for(int i=0;i<3;i++)for(int j=0;j<3;j++){vec2 o=(vec2(float(i),float(j))-1.)*uSS;s+=step(q.z-b,dz(q.xy+o));}return s/9.;}
+void main(){vec3 N=normalize(vN),V=normalize(uEye-vP),a=vC.rgb;float w=vC.w;if(w>.5&&w<1.5)a*=uTint;float gl=step(1.5,w)*step(w,2.5),sp=step(2.5,w);float d=max(dot(N,uDir),0.);float sd=d>0.?shade(N):0.;vec3 c=a*(mix(uDn,uUp,N.y*.5+.5)+uSun*d*sd);vec3 H=normalize(V+uDir);c+=uSun*pow(max(dot(N,H),0.),mix(24.,220.,sp))*mix(.06,1.6,sp)*sd;float F=pow(1.-max(dot(N,V),0.),4.);c+=sky(reflect(-V,N))*mix(F*.18,.12+.7*F,sp);c=mix(c,a*uLamp,gl);c=mix(c,vec3(1.6),uHit);float f=1.-exp(-max(length(uEye-vP)-uFar,0.)*uFog);gl_FragColor=vec4(tone(mix(c,mix(uLow,uMid,.25),f)),uFade);}`);
+    W.dep = prog(`attribute vec3 aP;uniform mat4 uLP,uM;varying float z;void main(){vec4 p=uLP*uM*vec4(aP,1.);z=p.z*.5+.5;gl_Position=p;}`, `varying float z;void main(){vec4 e=fract(clamp(z,0.,.9999)*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=e;}`);
+    W.bg = prog(`attribute vec3 aP;varying vec2 q;void main(){q=aP.xy;gl_Position=vec4(aP.xy,.9999,1.);}`, SKY + `uniform vec3 uX,uY,uZ;uniform vec2 uF;varying vec2 q;void main(){gl_FragColor=vec4(tone(sky(normalize(uX*q.x*uF.x+uY*q.y*uF.y-uZ))),1.);}`);
+    W.dot = prog(`attribute vec4 aP;attribute vec4 aC;uniform mat4 uPV;uniform float uK;varying vec4 c;void main(){gl_Position=uPV*vec4(aP.xyz,1.);gl_PointSize=clamp(aP.w*uK/gl_Position.w,1.,uK*.6);c=aC;}`, `varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);gl_FragColor=vec4(c.rgb*c.a*a*a,c.a*a*a);}`);
+    W.pic = prog(`attribute vec3 aP;uniform mat4 uPV,uM;varying vec2 q;varying vec3 vP;void main(){q=aP.xy*.5+.5;vec4 w=uM*vec4(aP,1.);vP=w.xyz;gl_Position=uPV*w;}`, `uniform sampler2D uTx;uniform float uA,uL;varying vec2 q;varying vec3 vP;void main(){vec4 c=texture2D(uTx,q);gl_FragColor=vec4(c.rgb*uL,c.a)*uA;}`);
+    const q = build(); q.quad([-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], [1, 1, 1]); W.q = q.done(); W.pb = g.createBuffer(); W.pc = g.createBuffer();
+    W.tx = g.createTexture(); g.bindTexture(g.TEXTURE_2D, W.tx); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, W.SH, W.SH, 0, g.RGBA, g.UNSIGNED_BYTE, null); [[g.TEXTURE_MIN_FILTER, g.NEAREST], [g.TEXTURE_MAG_FILTER, g.NEAREST], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(([k, v]) => g.texParameteri(g.TEXTURE_2D, k, v)); W.fb = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, W.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, W.tx, 0); const rb = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, rb); g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT16, W.SH, W.SH); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, rb); g.bindFramebuffer(g.FRAMEBUFFER, null);
+    c.addEventListener('webglcontextlost', e => { e.preventDefault(); W.ok = false; document.body.classList.add('nogl'); }); W.S = GK.sheet(c, fit, 'gl'); return true; };
+  /* one frame. o: eye, look, fov; env {top, mid, low, sun, dir, up, dn, fog, far, lamp}; focus and reach of the shadows; things [{mesh, m, tint, hit, fade, noshadow}];
+     pics [{t, m, a, l}]; dots [[x, y, z, size, r, g, b, a], ...]; glow (the same, adding light); over: things drawn last, in front of everything */
+  /* a machine that cannot keep up gets fewer pixels, in three steps, rather than a slower game */
+  let seen = 0, slow = 0; const keepUp = S => { const t = performance.now(), d = t - seen; seen = t; if (d > 400 || AG.fast) return; slow = d > 30 ? slow + 1 : Math.max(0, slow - 2); if (slow < 40) return; slow = -60; const D = S.D > 1.4 ? 1.4 : S.D > 1 ? 1 : .7; if (S.D > D) { S.most = D; S.go(); } };
+  const frame = o => { const S = W.S; if (!g || !W.ok || !S || !S.W) return; if (AG.fast && !Q.get('s') && performance.now() - seen < 900) return; keepUp(S); const E = o.env, dir = V3.unit(E.dir), f = o.focus || [0, 0, 0], r = o.reach || 20, L = M4.look(V3.add(f, dir, r * 2), f, Math.abs(dir[1]) > .98 ? [0, 0, 1] : [0, 1, 0]), texel = 2 * r / W.SH;
+    /* the shadow's own grid moves in whole steps, so its edges do not crawl */
+    L.m[12] = Math.round(L.m[12] / texel) * texel; L.m[13] = Math.round(L.m[13] / texel) * texel; const LP = M4.mul(M4.ortho(r, .1, r * 4), L.m); g.disable(g.BLEND); g.enable(g.DEPTH_TEST); g.depthMask(true); g.enable(g.CULL_FACE); g.cullFace(g.BACK);
+    g.bindFramebuffer(g.FRAMEBUFFER, W.fb); g.viewport(0, 0, W.SH, W.SH); g.clearColor(1, 1, 1, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(W.dep.p); W.dep.set({ uLP: LP }); o.things.forEach(t => { if (t.noshadow || t.fade != null) return; W.dep.set({ uM: t.m }); draw(t.mesh, true); }); g.bindFramebuffer(g.FRAMEBUFFER, null);
+    const a = S.W / S.H, cam = M4.look(o.eye, o.look, o.up), PV = W.PV = M4.mul(M4.persp(o.fov, a, o.near || .1, o.reachFar || 300), cam.m), th = Math.tan(o.fov / 2), base = { uPV: PV, uLP: LP, uTop: hex3(E.top), uMid: hex3(E.mid), uLow: hex3(E.low), uSun: E.sun, uDir: dir, uUp: E.up, uDn: E.dn, uEye: o.eye, uFog: E.fog || 0, uFar: E.far || 0, uLamp: E.lamp || 1, uT: GK.G.t, uSS: 1 / W.SH, uSh: 0, uFade: 1, uHit: 0, uTint: [1, 1, 1] }; W.cam = cam;
+    g.viewport(0, 0, S.c.width, S.c.height); g.clear(g.DEPTH_BUFFER_BIT); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, W.tx); g.depthMask(false); g.useProgram(W.bg.p); W.bg.set({ ...base, uX: cam.X, uY: cam.y, uZ: cam.z, uF: [th * a, th] }); draw(W.q, true); g.depthMask(true);
+    g.useProgram(W.lit.p); W.lit.set(base); const one = t => { W.lit.set({ uM: t.m, uTint: t.tint || [1, 1, 1], uHit: t.hit || 0, uFade: t.fade == null ? 1 : t.fade }); draw(t.mesh); }; o.things.forEach(t => { if (t.fade == null) one(t); });
+    g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); o.things.forEach(t => { if (t.fade != null) one(t); }); g.disable(g.CULL_FACE); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    if (o.pics && o.pics.length) { g.useProgram(W.pic.p); W.pic.set({ uPV: PV, uTx: 0 }); o.pics.forEach(p => { g.bindTexture(g.TEXTURE_2D, p.t); W.pic.set({ uM: p.m, uA: p.a == null ? 1 : p.a, uL: p.l || 1 }); draw(W.q, true); }); }
+    const pts = (l, add) => { if (!l || !l.length) return; const A = new Float32Array(l.length * 4), C = new Float32Array(l.length * 4); l.forEach((p, i) => { A.set(p.slice(0, 4), i * 4); C.set(p.slice(4, 8), i * 4); }); g.useProgram(W.dot.p); W.dot.set({ uPV: PV, uK: S.H * S.D / 2 / th }); g.disableVertexAttribArray(1); g.bindBuffer(g.ARRAY_BUFFER, W.pb); g.bufferData(g.ARRAY_BUFFER, A, g.DYNAMIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); g.bindBuffer(g.ARRAY_BUFFER, W.pc); g.bufferData(g.ARRAY_BUFFER, C, g.DYNAMIC_DRAW); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 4, g.FLOAT, false, 0, 0); g.blendFunc(g.ONE, add ? g.ONE : g.ONE_MINUS_SRC_ALPHA); g.drawArrays(g.POINTS, 0, l.length); }; pts(o.dots); pts(o.glow, true); g.depthMask(true); g.disable(g.BLEND);
+    if (o.over && o.over.length) { g.clear(g.DEPTH_BUFFER_BIT); g.enable(g.CULL_FACE); g.bindTexture(g.TEXTURE_2D, W.tx); g.useProgram(W.lit.p); W.lit.set({ ...base, ...(o.overSet || {}) }); o.over.forEach(t => { if (t.fade == null) return one(t); g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); one(t); g.disable(g.BLEND); }); } };
+  const onStage = p => { const q = M4.on(W.PV, p); return [q[0] / q[3] * .5 + .5, .5 - q[1] / q[3] * .5, q[3]]; };
+  return { W, LIT, TINT, GLOW, SHINE, init, build, sign, frame, onStage };
+})();
+
+'use strict';
+/* Rollerpier: the track. One long ride out over the water, flat pieces, slopes and curves joined end to end; five pieces are missing. Each missing
+   piece is a function in its own axes; the numbers are drawn so that the right answer is short, and the right piece meets its neighbours in height and slope. */
+const KINDS = ['line', 'top', 'dive', 'tan', 'calm'], TOL = .004, r3 = v => +(+v).toFixed(4);
+const pickOf = (R, l) => l[Math.floor(R() * l.length)];
+const numbers = R => { const m = pickOf(R, [.6, .8, 1]); return { m, c: pickOf(R, [2, 3, 4]), h: pickOf(R, m === .6 ? [5, 6, 10] : m === .8 ? [5, 8, 10] : [5, 10]), dive: pickOf(R, [[1.6, 8], [1.2, 6], [1.2, 10], [1.6, 10], [1.4, 7]]), tan: pickOf(R, [[.05, 6], [.05, 8], [.04, 5], [.1, 4], [.03, 10]]), H: pickOf(R, [4, 5, 6]) }; };
+/* the pieces: what is given, what is asked, the answer */
+const PIECE = {
+  line: n => ({ x0: 0, x1: 10, f: v => [x => v[0] * x + v[1], () => v[0]], ask: [['m', .1, -2, 2], ['c', 1, -4, 14]], from: [0, 0], sol: [n.m, n.c] }),
+  top: n => { const k = r3(n.m * n.h / 2 + 2); return { x0: 0, x1: 2 * n.h, k, h: n.h, f: v => [x => v[0] * (x - n.h) ** 2 + k, x => 2 * v[0] * (x - n.h)], ask: [['a', .01, -.2, .2]], from: [0], sol: [r3(-n.m / 2 / n.h)] }; },
+  dive: n => { const [S, p] = n.dive, c = r3(S * p / 2 + 1); return { x0: 0, x1: p, c, f: v => [x => v[0] * x * x + v[1] * x + c, x => 2 * v[0] * x + v[1]], ask: [['a', .01, -.3, .3], ['b', .2, -3, 3]], from: [0, 0], sol: [r3(S / 2 / p), -S] }; },
+  tan: n => { const [q, t] = n.tan, k = 8; return { x0: t, x1: t + 6, q, k, f: v => [x => v[0] * x + v[1], () => v[0]], ask: [['m', .1, -2, 2], ['c', .2, 0, 16]], from: [0, 8], sol: [r3(-2 * q * t), r3(k + q * t * t)] }; },
+  calm: n => ({ x0: 0, x1: 10, H: n.H, f: v => [x => v[0] * x ** 3 + v[1] * x * x + n.H, x => 3 * v[0] * x * x + 2 * v[1] * x], ask: [['a', .001, -.02, .02], ['b', .01, -.3, .3]], from: [0, 0], sol: [r3(2 * n.H / 1000), r3(-3 * n.H / 100)] }) };
+const layOut = n => { const S = [], gaps = []; let X = -18, Y = 3; const put = (L, f, d) => { const x0 = X, y0 = Y; S.push({ x0, x1: x0 + L, f: x => y0 + f(x - x0), d: x => d(x - x0) }); X += L; Y = y0 + f(L); };
+  const flat = (L, s) => { if (L > .01) put(L, u => s * u, () => s); }, bend = (L, a, b) => put(L, u => a * u + (b - a) / 2 / L * u * u, u => a + (b - a) / L * u), rise = (L, H) => put(L, u => H * (3 * (u / L) ** 2 - 2 * (u / L) ** 3), u => H * 6 / L * (u / L) * (1 - u / L));
+  const gap = kind => { const p = PIECE[kind](n), [f, d] = p.f(p.sol), y0 = f(p.x0), y1 = f(p.x1), g = { ...p, kind, i: gaps.length, y0, y1, s0: d(p.x0), s1: d(p.x1), ox: X - p.x0, oy: Y - y0, X0: X, X1: X + p.x1 - p.x0 }; gaps.push(g); S.push({ x0: g.X0, x1: g.X1, gap: g, f: x => g.oy + f(x - g.ox), d: x => d(x - g.ox) }); X = g.X1; Y = g.oy + y1; };
+  const { m, h, H } = n, [Sl, p] = n.dive, [q, t] = n.tan, mt = 2 * q * t, hill = 3 + H + 3 * mt + 6 * mt + q * t * t, dz = Sl * p / 2 + 3;
+  flat(18, 0); bend(8, 0, m); gap('line'); const need = Math.max(5, (hill + 2 - m * h / 2 - Y) / m, (dz + 3 * (m + Sl) - Y) / m); flat(need, m); gap('top'); const crest = Y + m * h / 2; bend(6, -m, -Sl); flat((Y - dz) / Sl, -Sl); gap('dive'); flat(3, 0); const up = hill - Y; rise(Math.max(20, up * 1.9), up); put(t, u => -q * u * u, u => -2 * q * u); gap('tan'); bend(6, -mt, 0); flat(4, 0); gap('calm'); const brake = X + 2; flat(20, 0);
+  return { S, gaps, crest, top: gaps[1].X0 + h, brake, x0: -18, x1: X, n }; };
+const segAt = (K, x) => K.S.find(s => x <= s.x1) || K.S[K.S.length - 1], yAt = (K, x) => segAt(K, x).f(x), dAt = (K, x) => segAt(K, x).d(x);
+/* the train: pulled up by a chain, then on its own weight, then the brakes */
+const speed = (K, x) => { if (x < K.top) return Math.min(8, 3 + (x - K.x0) * .4); const v = Math.sqrt(30 + 2 * 9.8 * .8 * Math.max(0, K.crest - yAt(K, x))); return x < K.brake ? v : Math.max(1.2, v * Math.sqrt(Math.max(0, 1 - (x - K.brake) / 14))); };
+/* does the laid piece meet its neighbours? the first thing the front car would run into */
+const judge = (g, v) => { const [f, d] = g.f(v); for (const [x, y, s, at] of [[g.x0, g.y0, g.s0, 'L'], [g.x1, g.y1, g.s1, 'R']]) { if (Math.abs(f(x) - y) > TOL) return { ok: false, at, bad: 'gap', x, want: r3(y), got: r3(f(x)) }; if (Math.abs(d(x) - s) > TOL) return { ok: false, at, bad: 'kink', x, want: r3(s), got: r3(d(x)) }; } return { ok: true }; };
+const SLIPS = ['sign', 'two', 'spot', 'slope'];
+const same = (a, b) => Math.abs(a - b) < TOL / 4;
+const slip = (g, v) => { const s = g.sol; if (v.every((q, i) => same(Math.abs(q), Math.abs(s[i]))) && v.some((q, i) => !same(q, s[i]))) return 'sign'; if (g.kind === 'dive' && same(v[0], 2 * s[0]) || g.kind === 'tan' && same(v[0], s[0] / 2)) return 'two'; const d = g.f(v)[1]; return same(d(g.x0), g.s0) && same(d(g.x1), g.s1) ? 'spot' : 'slope'; };
+/* the working, shown once it is right */
+const nice = v => String(r3(v)).replace('-', '−'), br = v => v < 0 ? `(${nice(v)})` : nice(v);
+const working = g => ({ line: () => [`m = (${nice(g.y1)} − ${nice(g.y0)}) ÷ 10 = ${nice(g.sol[0])}`, `c = ${nice(g.sol[1])}`], top: () => [`${nice(g.y0)} = a × ${g.h}² + ${nice(g.k)}`, `a = ${nice(g.sol[0])}`], dive: () => [`b = ${nice(g.sol[1])}`, `2a × ${g.x1} ${g.sol[1] < 0 ? '−' : '+'} ${nice(Math.abs(g.sol[1]))} = 0, a = ${nice(g.sol[0])}`], tan: () => [`y′ = −2 × ${g.q} × ${g.x0} = ${nice(g.sol[0])}`, `c = ${nice(g.y0)} + ${nice(-g.sol[0])} × ${g.x0} = ${nice(g.sol[1])}`], calm: () => [`300a + 20b = 0, 1000a + 100b = −${g.H}`, `a = ${nice(g.sol[0])}, b = ${nice(g.sol[1])}`] })[g.kind]();
+/* the formula, with the numbers that are on the dials */
+const term = (v, x, first) => `${v < 0 ? (first ? '−' : ' − ') : first ? '' : ' + '}${nice(Math.abs(v))}${x}`;
+const formula = (g, v) => ({ line: () => `y = ${term(v[0], 'x', 1)}${term(v[1], '')}`, top: () => `y = ${term(v[0], '', 1)}(x − ${g.h})²${term(g.k, '')}`, dive: () => `y = ${term(v[0], 'x²', 1)}${term(v[1], 'x')}${term(g.c, '')}`, tan: () => `y = ${term(v[0], 'x', 1)}${term(v[1], '')}`, calm: () => `y = ${term(v[0], 'x³', 1)}${term(v[1], 'x²')}${term(g.H, '')}` })[g.kind]();
+/* a class of 24, invented: the piece each one laid the first time */
+const CLASSN = layOut({ m: .8, c: 3, h: 8, dive: [1.6, 8], tan: [.05, 6], H: 5 });
+const CLASS = (() => { const R = rng(31), o = {}, wrong = { line: [[1.3, 3], [-.8, 3], [.8, 5], [.8, 0]], top: [[.05], [-.1], [-.02], [-.08]], dive: [[.2, -1.6], [.1, 1.6], [.2, -1.6], [.05, -1.6]], tan: [[-.3, 8], [-.6, 6.2], [.6, 9.8], [-.3, 8]], calm: [[.01, .15], [-.01, -.15], [.005, -.1], [.01, -.1]] }, hard = { line: 21, top: 17, dive: 12, tan: 9, calm: 11 }; KINDS.forEach((k, i) => { const g = CLASSN.gaps[i]; o[k] = Array.from({ length: 24 }, (_, j) => j < hard[k] ? g.sol : pickOf(R, wrong[k])); }); return o; })();
+const CO = { st: 'ready', seed: 3, i: 0, K: null, v: [], ph: 'aim', t: 0, X: 0, tries: 0, first: 0, log: [], last: null, laid: [], see: 'tan', set: false, splash: 0 };
+const G_ = () => CO.K.gaps[CO.i];
+const deal = () => { CO.K = layOut(numbers(rng(CO.seed * 7 + 1))); CO.laid = CO.K.gaps.map(() => null); if (CO.onTrack) CO.onTrack(); };
+const load = i => { CO.i = i; const g = G_(); CO.see = g.kind; CO.v = [...g.from]; CO.ph = 'aim'; CO.t = 0; CO.tries = 0; CO.last = null; CO.laid[i] = null; };
+const start = () => { deal(); CO.st = 'play'; CO.first = 0; CO.log = []; load(0); };
+const setV = (j, x) => { if (CO.st !== 'play' || !['aim', 'miss'].includes(CO.ph)) return; const [, st, a, b] = G_().ask[j], n = r3(clamp(Math.round(x / st) * st, a, b)); if (n === CO.v[j]) return; CO.v[j] = n; GK.note(900, .02, .03, 'square'); if (CO.onDial) CO.onDial(); };
+const SPAN = 2.3, CARS = 3;
+const layIt = () => { if (CO.st !== 'play' || !['aim', 'miss'].includes(CO.ph)) return; const g = G_(), j = judge(g, CO.v); CO.tries++; CO.last = { ...j, v: [...CO.v], e: j.ok ? null : slip(g, CO.v) }; CO.log.push({ kind: g.kind, ok: j.ok, e: CO.last.e, first: CO.tries === 1 }); if (j.ok && CO.tries === 1) CO.first++; CO.laid[CO.i] = [...CO.v]; CO.ph = 'lay'; CO.t = 0; CO.splash = 0; CO.X = g.X0 - 7; if (CO.onLay) CO.onLay(); if (CO.onChange) CO.onChange(); };
+/* the track as it stands now: the laid piece where there is one */
+const nowAt = x => { const s = segAt(CO.K, x); if (!s.gap || CO.st !== 'play' || s.gap.i !== CO.i || !CO.laid[CO.i]) return [s.f(x), s.d(x)]; const [f, d] = s.gap.f(CO.laid[CO.i]); return [s.gap.oy + f(x - s.gap.ox), d(x - s.gap.ox)]; };
+/* car k of the train: on the rails, or, past the bad joint, flying from it */
+const car = k => { let x = CO.X; const bad = CO.st === 'play' && CO.last && !CO.last.ok ? CO.last : null, g = CO.st === 'play' ? G_() : null, xj = bad ? (bad.at === 'L' ? g.X0 : g.X1) : 1e9; for (let i = 0; i < k; i++) { const d = x > xj ? .3 : nowAt(x)[1]; x -= SPAN / Math.hypot(1, d); } if (x <= xj) { const [y, d] = nowAt(x); return { x, y, a: Math.atan(d), on: true }; } const [y, d] = nowAt(xj - 1e-4), v = speed(CO.K, xj) / Math.hypot(1, d), t = (x - xj) / v; return { x, y: y + v * d * t - 4.9 * t * t, a: Math.atan(d) - t * 1.5 * (k % 2 ? .7 : 1), on: false }; };
+const roll = dt => { const d = nowAt(CO.X)[1], bad = CO.last && !CO.last.ok && CO.st === 'play', g = CO.st === 'play' ? G_() : null, xj = bad ? (CO.last.at === 'L' ? g.X0 : g.X1) : 1e9; if (CO.X > xj) { const e = nowAt(xj - 1e-4)[1]; CO.X += speed(CO.K, xj) / Math.hypot(1, e) * dt; } else CO.X += speed(CO.K, CO.X) / Math.hypot(1, d) * dt; };
+const step = dt => { CO.t += dt; if (CO.st === 'play') { const g = G_(); if (CO.ph === 'lay' && CO.t > .9) { CO.ph = 'run'; CO.t = 0; } if (CO.ph === 'run') { roll(dt); const n = Math.floor(CO.X / 1.2); if (n !== CO.tick) { CO.tick = n; GK.note(150 + (n % 2) * 24, .03, .05, 'square'); } for (let k = 0; k < CARS; k++) { const c = car(k); if (!c.on && c.y < .1 && !(CO.splash & 1 << k)) { CO.splash |= 1 << k; GK.puff(.7, .3, 700); if (CO.onSplash) CO.onSplash(c.x); } } const done = CO.last.ok ? CO.X > g.X1 + 3.5 : CO.splash === (1 << CARS) - 1; if (done) { CO.ph = CO.last.ok ? 'hit' : 'miss'; CO.t = 0; if (CO.last.ok) GK.chime([523, 659, 784, 1047], .1); if (CO.onChange) CO.onChange(); } } }
+  else if (CO.st === 'ride') { roll(dt); const n = Math.floor(CO.X / 1.5); if (n !== CO.tick) { CO.tick = n; GK.note(150 + (n % 2) * 24, .03, .05, 'square'); } if (CO.X > CO.K.x1 - 6) { CO.st = 'over'; CO.t = 0; GK.chime([523, 659, 784, 1047, 1319], .1); if (CO.onChange) CO.onChange(); } }
+  else if (CO.st === 'ready' && CO.K) { roll(dt); if (CO.X > CO.K.x1 - 3) CO.X = CO.K.x0 + 8; } };
+const onward = () => { if (CO.ph !== 'hit') return; if (CO.i + 1 < KINDS.length) load(CO.i + 1); else { CO.st = 'ride'; CO.X = CO.K.x0 + 11; CO.t = 0; CO.last = null; } if (CO.onChange) CO.onChange(); };
+
+'use strict';
+/* Rollerpier: a white timber coaster over a morning bay. Shapes are built once; the missing pieces are built when they are laid. */
+const SKY = { top: '#2F86D6', mid: '#93CFF0', low: '#FBEBD2', sun: [1.8, 1.62, 1.3], dir: [-.5, .62, .6], up: [.6, .72, .86], dn: [.36, .4, .42], lamp: .9, fog: .0045, far: 90 };
+const WD = { ok: false, piece: [], drops: [], cam: null };
+const POST = '#FBF7EE', RAIL = '#E2352F', TIE = '#8A5A3C';
+const { LIT, TINT, GLOW, SHINE } = G3;
+const bents = (B, f, x0, x1, off = 0) => { for (let x = Math.ceil((x0 + off) / 3) * 3; x < x1 - .2; x += 3) { const y = f(x) - .32; if (y < .6 || y > 60) continue; const w = h => .75 + (y - h) * .11; [-1, 1].forEach(s => B.rod([x, -.6, s * w(-.6)], [x, y, s * .75], .11, POST, LIT, 5)); B.rod([x, y, -.95], [x, y, .95], .1, POST, LIT, 5); let q = y; while (q > 1.2) { const n = Math.max(.5, q - 3); B.rod([x, n, -w(n)], [x, n, w(n)], .07, POST, LIT, 4); B.rod([x, q, -w(q)], [x, n, w(n)], .05, POST, LIT, 4); q = n; } } };
+const braces = (B, f, x0, x1) => { for (let x = Math.ceil(x0 / 3) * 3; x + 3 < x1; x += 3) { const a = f(x) - .4, b = f(x + 3) - .4; for (let q = 3.5; q < Math.min(a, b); q += 3) [-1, 1].forEach(s => { B.rod([x, q, s * (.75 + (a - q) * .11)], [x + 3, q, s * (.75 + (b - q) * .11)], .06, POST, LIT, 4); }); } };
+const rails = (B, f, d, x0, x1, c = RAIL) => { const n = Math.max(2, Math.ceil((x1 - x0) / .55)), P = Array.from({ length: n + 1 }, (_, i) => { const x = lerp(x0, x1, i / n); return [x, clamp(f(x), -3, 60)]; }); for (let i = 0; i < n; i++) { const [a, b] = [P[i], P[i + 1]]; [-.5, .5].forEach(z => B.rod([a[0], a[1], z], [b[0], b[1], z], .085, c, SHINE, 6)); B.rod([a[0], a[1] - .3, 0], [b[0], b[1] - .3, 0], .13, POST, LIT, 6); const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; B.rod([m[0], m[1] - .16, -.68], [m[0], m[1] - .16, .68], .07, TIE, LIT, 4); } };
+const buildTrack = () => { const K = CO.K, B = G3.build(); K.S.filter(s => !s.gap).forEach(s => { rails(B, s.f, s.d, s.x0, s.x1); bents(B, s.f, s.x0, s.x1); braces(B, s.f, s.x0, s.x1); }); WD.track = B.done(); WD.piece = K.gaps.map(() => null); };
+const buildPiece = (i, v, ok) => { const g = CO.K.gaps[i], [f, d] = g.f(v), F = x => g.oy + f(x - g.ox), D = x => d(x - g.ox), B = G3.build(); rails(B, F, D, g.X0, g.X1, ok ? RAIL : '#F08A24'); if (ok) { bents(B, F, g.X0, g.X1); braces(B, F, g.X0, g.X1); } return B.done(); };
+const SOLID = () => CO.K.gaps.map((g, i) => WD.piece[i] || (WD.piece[i] = buildPiece(i, g.sol, true)));
+const carMesh = (people, lead) => { const B = G3.build(); B.slab(0, .12, 0, 1.95, .5, 1.12, .12, lead ? '#F6B52C' : '#1C5FA8', SHINE); B.box(-.75, .5, 0, .16, .62, 1, '#143F70', LIT); B.box(.05, .5, 0, .14, .5, 1, '#143F70', LIT); if (lead) { B.ball(.95, .4, 0, .42, .28, .5, '#F6B52C', SHINE, 8, 12); B.ball(1.2, .46, .24, .1, .1, .1, '#FFF7DC', GLOW, 6, 8); B.ball(1.2, .46, -.24, .1, .1, .1, '#FFF7DC', GLOW, 6, 8); } [-.6, .6].forEach(x => [-.5, .5].forEach(z => B.with(M4.pose(x, .1, z, 0, Math.PI / 2), q => q.tube(0, -.06, 0, .15, .15, .12, '#22262E', LIT, 8))));
+  const R = rng(lead ? 5 : 9); [-.42, .38].forEach(x => [-.25, .25].forEach(z => { if (people) { const c = ['#E4577E', '#2F9E6B', '#7A5AC8', '#F08A24', '#2AA7B8'][Math.floor(R() * 5)], s = ['#F2C9A5', '#B97E56', '#7D5236'][Math.floor(R() * 3)]; B.ball(x, .82, z, .16, .24, .15, c, LIT, 6, 8); B.ball(x, 1.16, z, .125, .14, .125, s, LIT, 8, 10); B.ball(x - .035, 1.21, z, .145, .13, .145, ['#2A1D18', '#6B4326', '#1B1B22'][Math.floor(R() * 3)], LIT, 6, 8); [-1, 1].forEach(k => (B.rod([x, .95, z + k * .13], [x + .1, 1.42, z + k * .2], .035, s, LIT, 6), B.ball(x + .1, 1.45, z + k * .2, .055, .07, .055, s, LIT, 5, 7))); } else { B.ball(x, .74, z, .2, .24, .2, '#D8BD8A', LIT, 7, 9); B.ball(x, .98, z, .07, .08, .07, '#B4945C', LIT, 5, 7); } })); return B.done(); };
+const makeBay = () => { const B = G3.build(), R = rng(21); B.quad([-500, 0, 260], [600, 0, 260], [600, 0, -420], [-500, 0, -420], '#0B7793', SHINE);
+  /* paler water near the pier and round the islands */
+  [[-10, 4, 34, 15], [40, -70, 70, 20], [120, -64, 50, 15]].forEach(([x, z, a, b]) => { for (let i = 0; i < 28; i++) { const p = i / 28 * 6.2832, q = (i + 1) / 28 * 6.2832; B.tri([x, .03, z], [x + Math.sin(p) * a, .03, z + Math.cos(p) * b], [x + Math.sin(q) * a, .03, z + Math.cos(q) * b], '#1FA5AE', SHINE); } });
+  /* hills behind */ [[-60, -110, 60, 22], [0, -130, 80, 30], [70, -120, 60, 20], [140, -125, 80, 34], [220, -130, 70, 24], [-140, -130, 70, 30]].forEach(([x, z, r, h], i) => B.ball(x, -2, z, r, h, r * .45, ['#3F8F5E', '#2F7D5A', '#55A06A'][i % 3], LIT, 10, 26)); B.box(45, 0, -78, 210, 1.3, 14, '#EBD7AC', LIT, 0, 1);
+  for (let i = 0; i < 44; i++) { const x = -52 + i * 4.5 + R() * 1.5, z = -77 - R() * 5, w = 2.6 + R() * 1.6, h = 2.5 + R() * 3.4; if (Math.abs(x - 34) < 9) continue; const c = ['#F7E3C4', '#F2B8A0', '#BFDDE3', '#FFFFFF', '#F6D27A', '#E99C8E'][Math.floor(R() * 6)]; B.box(x, 1.2, z, w, h, 3, c, LIT, 0, .9); const y = 1.2 + h, W = w / 2 + .2; const rf = ['#C2553E', '#8E4A3E', '#3E6E86'][Math.floor(R() * 3)]; B.quad([x - W, y, z + 1.7], [x + W, y, z + 1.7], [x + W, y + 1.1, z], [x - W, y + 1.1, z], rf); B.tri([x - W, y, z + 1.7], [x - W, y + 1.1, z], [x - W, y, z - 1.7], c); B.tri([x + W, y, z - 1.7], [x + W, y + 1.1, z], [x + W, y, z + 1.7], c); for (let k = -1; k < 2; k += 2) B.quad([x + k * w * .22 - .3, 2.4, z + 1.52], [x + k * w * .22 + .3, 2.4, z + 1.52], [x + k * w * .22 + .3, 3.3, z + 1.52], [x + k * w * .22 - .3, 3.3, z + 1.52], '#3E6580', SHINE); }
+  for (let i = 0; i < 60; i++) { const x = -56 + R() * 205, z = -71.5 - R() * 1.6 - (i % 3) * 7; B.rod([x, 1, z], [x, 2.6, z], .13, '#7A5A40', LIT, 5); B.ball(x, 3.5, z, 1.1, 1.4, 1.1, ['#3F9A5E', '#57AE63', '#2F8558'][i % 3], LIT, 6, 8); }
+  /* lighthouse on its rock */ B.ball(104, -.5, -34, 7, 3, 5, '#9A8F86', LIT, 7, 12); for (let i = 0; i < 5; i++) B.tube(104, 2 + i * 2.6, -34, 1.7 - i * .16, 1.54 - i * .16, 2.6, i % 2 ? '#E2352F' : '#FFFFFF', LIT, 16, false); B.tube(104, 15, -34, 1.3, 1.3, .25, '#2B3A4A', LIT, 16); B.tube(104, 15.2, -34, .7, .7, 1.3, '#FFE9A8', GLOW, 12); B.tube(104, 16.5, -34, 1.05, 0, 1.1, '#E2352F', LIT, 16);
+  /* the pier under the station */ B.box(-15, 1.1, 1.2, 24, .35, 11, '#C99A6B', LIT); for (let x = -26; x < -3; x += 1) B.quad([x, 1.46, 6.7], [x + .06, 1.46, 6.7], [x + .06, 1.46, -4.3], [x, 1.46, -4.3], '#9A6E48'); for (let x = -26; x < -3; x += 3.6) [-4, 1.2, 6.4].forEach(z => B.rod([x, -1, z], [x, 1.2, z], .22, '#7A5A40', LIT, 6));
+  /* station: a roof on posts, striped */ [-17, -8].forEach(x => [-2, 2.2].forEach(z => B.rod([x, 1.4, z], [x, 6.6, z], .12, '#FFFFFF', LIT, 6))); for (let i = 0; i < 12; i++) { const a = -18 + i, c = i % 2 ? '#FFFFFF' : '#E2352F'; B.quad([a, 6.4, 2.9], [a + 1, 6.4, 2.9], [a + 1, 7.8, .1], [a, 7.8, .1], c); B.quad([a + 1, 6.4, -2.7], [a, 6.4, -2.7], [a, 7.8, .1], [a + 1, 7.8, .1], c); B.quad([a + 1, 6.4, 2.9], [a, 6.4, 2.9], [a, 7.8, .1], [a + 1, 7.8, .1], '#EFE3D0'); }
+  [['#F6B52C', -23.5, 4.6], ['#2AA7B8', -20, 5], ['#E4577E', -6.4, -3.1]].forEach(([c, x, z]) => { B.box(x, 1.45, z, 2.4, 2, 1.8, '#FFF6E6', LIT); B.box(x, 1.45, z, 2.44, .8, 1.84, c, LIT); B.tube(x, 3.4, z, 1.9, 0, 1.3, c, LIT, 8); });
+  /* clouds */ [[-40, 46, -150, 1.3], [38, 58, -170, 1.7], [110, 44, -150, 1.2], [180, 62, -170, 1.6], [-110, 60, -160, 1.4]].forEach(([x, y, z, s]) => [[0, 0, 9, 4], [-8, -1.4, 6, 2.8], [8, -1.2, 7, 3], [2, 2.6, 5, 3]].forEach(([a, b, r, h]) => B.ball(x + a * s, y + b * s, z, r * s, h * s, r * s * .6, '#FFFFFF', LIT, 7, 12)));
+  WD.bay = B.done(); const W = G3.build(); W.ring(0, 0, 0, 8.6, .14, '#FFFFFF', LIT, 5, 40); W.ring(0, 0, 0, 7.4, .1, '#FFFFFF', LIT, 5, 40); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; W.rod([0, 0, 0], [Math.sin(a) * 8.6, 0, Math.cos(a) * 8.6], .07, '#FFFFFF', LIT, 4); W.ball(Math.sin(a) * 8.6, .1, Math.cos(a) * 8.6, .85, .7, .85, ['#E2352F', '#F6B52C', '#2AA7B8', '#E4577E'][i % 4], LIT, 6, 9); } WD.wheel = W.done(); const F = G3.build(); [-1, 1].forEach(s => { F.rod([s * 5, 0, 0], [0, 11, 0], .25, '#F4EFE4', LIT, 6); }); F.box(0, 0, 0, 14, .7, 6, '#E8DCC4', LIT); WD.frame = F.done();
+  const S = G3.build(); S.ball(0, .2, 0, 1.7, .5, .6, '#FFFFFF', LIT, 6, 12); S.rod([0, .4, 0], [0, 5, 0], .06, '#7A5A40', LIT, 5); [1, -1].forEach(k => { const o = k > 0 ? [[.1, .9, 0], [1.7, .9, 0], [.1, 4.9, 0]] : [[1.7, .9, 0], [.1, .9, 0], [.1, 4.9, 0]]; S.tri(...o, '#FFFFFF'); const j = k > 0 ? [[-1.3, .9, 0], [-.1, .9, 0], [-.1, 4.2, 0]] : [[-.1, .9, 0], [-1.3, .9, 0], [-.1, 4.2, 0]]; S.tri(...j, '#E2352F'); }); WD.boat = S.done(); };
+const makeAll = () => { makeBay(); WD.cars = [0, 1].map(p => [carMesh(p, 1), carMesh(p, 0)]); if (!CO.K) { deal(); CO.X = CO.K.top - 20; } buildTrack(); CO.laid.forEach((v, i) => { if (v && CO.st === 'play') WD.piece[i] = buildPiece(i, v, i < CO.i || CO.last && CO.last.ok); }); WD.ok = true; };
+CO.onTrack = () => { if (WD.ok) buildTrack(); }; CO.onLay = () => { if (WD.ok) WD.piece[CO.i] = buildPiece(CO.i, CO.laid[CO.i], CO.last.ok); }; CO.onSplash = x => { for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 1 + (i % 7) * .45; WD.drops.push({ x, z: 0, vx: Math.cos(a) * r + 1.5, vz: Math.sin(a) * r, vy: 3 + (i % 9) * .9, t: GK.G.t, s: .5 + (i % 5) * .16 }); } };
+/* where to stand */
+const planBox = () => { const g = G_(), L = Math.min(g.x0, 0) - 2.5, R = g.x1 + 2.5, ys = [0, g.y0, g.y1, g.kind === 'top' ? g.k : g.y0, g.kind === 'tan' ? g.k : g.y0]; return { L, R, B: Math.min(...ys) - 1.4, T: Math.max(...ys) + 2.6 }; };
+const planCam = () => { const S = G3.W.S, W = S.W, H = S.H, sm = W < 600, g = G_(), b = planBox(), pb = sm ? 292 : 218, pt = sm ? 70 : 74, fov = .3, u = Math.max((b.R - b.L) / (W - 40), (b.T - b.B) / Math.max(120, H - pt - pb)), cy = g.oy + (b.B + b.T) / 2, dy = pt + (H - pt - pb) / 2 - H / 2, look = [g.ox + (b.L + b.R) / 2, cy + dy * u, 0]; return { look, eye: [look[0], look[1] + u * H * .28, u * H / 2 / Math.tan(fov / 2)], fov }; };
+const camera = () => { const S = G3.W.S, a = S.W / S.H, K = CO.K, t = AG.calm ? 0 : GK.G.t; if (CO.st === 'ready' || CO.st === 'over') { const x = 38 + Math.sin(t * .07) * 12, D = a < 1 ? 96 : 74; return { eye: [x - 34, 17, D], look: [x, a < 1 ? 16 : CO.st === 'over' ? 16 : 18, 0], fov: .62, cut: true }; }
+  if (CO.st === 'ride') { const c = car(0), q = Math.cos(c.a), s = Math.sin(c.a); if (CO.X < -4) return { eye: [CO.X + 9, 6.5, 11], look: [CO.X + 1, 4.2, 0], fov: .7, cut: true }; if (CO.X > K.brake + 1) return { eye: [CO.X + 8, 6.5, 13], look: [CO.X, 4, 0], fov: .7, cut: true }; return { eye: [c.x - 3.6 * q - 2.75 * s, c.y + 2.75 * q - 3.6 * s, .02], look: [c.x + 9 * q, c.y + 9 * s * .72 + .9, 0], fov: a < 1 ? 1.25 : 1.05, cut: true }; }
+  if (CO.ph === 'run') { const c = car(0), y = Math.max(c.y, 1.5), D = a < 1 ? 27 : 19; return { eye: [c.x + 1.5, y + 4.5, D], look: [c.x + (a < 1 ? -.5 : .5), y - (a < 1 ? 1 : .2), 0], fov: .62 }; } return planCam(); };
+const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+function world() { if (!WD.ok || !G3.W.ok || !G3.W.S || !G3.W.S.W || !CO.K) return; const t = AG.calm ? 0 : GK.G.t, w = camera(), c = WD.cam, k = AG.quick || !c || w.cut || c.st !== CO.st ? 1 : .09; WD.cam = { st: CO.st, eye: c && k < 1 ? mix3(c.eye, w.eye, k) : w.eye, look: c && k < 1 ? mix3(c.look, w.look, k) : w.look, fov: c && k < 1 ? lerp(c.fov, w.fov, k) : w.fov }; const V = { eye: WD.cam.eye, look: WD.cam.look, fov: WD.cam.fov }; WD.still = k === 1 || Math.hypot(...V3.sub(WD.cam.eye, w.eye)) < .6;
+  const things = [{ mesh: WD.bay, m: M4.id(), noshadow: true }, { mesh: WD.track, m: M4.id() }, { mesh: WD.frame, m: M4.at(34, 1, -72), noshadow: true }, { mesh: WD.wheel, m: M4.mul(M4.at(34, 12, -71), M4.mul(M4.spin([0, 0, 1], t * .12), M4.spin([1, 0, 0], Math.PI / 2))), noshadow: true }]; [[8, -30, .5, 1], [66, -46, .35, 1.2], [-34, -26, .4, .9], [128, -22, .3, 1.1]].forEach(([x, z, v, s], i) => things.push({ mesh: WD.boat, m: M4.pose(x + Math.sin(t * .05 * v + i) * 14, Math.sin(t * 1.1 + i) * .12, z, 0, 0, Math.sin(t * .9 + i) * .05, s), noshadow: true }));
+  const done = CO.st !== 'play'; if (done) SOLID().forEach(m => things.push({ mesh: m, m: M4.id() })); else CO.K.gaps.forEach((g, i) => { if (i < CO.i) { if (!WD.piece[i]) WD.piece[i] = buildPiece(i, g.sol, true); things.push({ mesh: WD.piece[i], m: M4.id() }); } else if (i === CO.i && WD.piece[i] && CO.laid[i] && CO.ph !== 'aim') { const e = CO.ph === 'lay' ? 1 - ease(clamp(CO.t / .7, 0, 1)) : 0; things.push({ mesh: WD.piece[i], m: M4.at(0, e * 6, 0) }); } });
+  const showing = CO.st !== 'over' && (done || ['run', 'lay', 'hit'].includes(CO.ph)); if (showing) for (let i = 0; i < CARS; i++) { const c = car(i); if (c.y > -1.2) things.push({ mesh: WD.cars[done ? 1 : 0][i ? 1 : 0], m: M4.pose(c.x, c.y, 0, 0, 0, c.a) }); } if (CO.st === 'over') for (let i = 0; i < CARS; i++) things.push({ mesh: WD.cars[1][i ? 1 : 0], m: M4.pose(CO.K.x1 - 6 - i * SPAN, 3, 0) });
+  WD.drops = WD.drops.filter(d => GK.G.t - d.t < 1.5 && GK.G.t >= d.t); const dots = WD.drops.map(d => { const u = GK.G.t - d.t; return [d.x + d.vx * u, Math.max(.05, d.vy * u - 4.9 * u * u), d.z + d.vz * u, d.s, .95, .99, 1, .95 * (1 - u / 1.5)]; }); const R = rng(3), glow = []; for (let i = 0; i < 90; i++) { const x = V.look[0] - 60 + R() * 120, z = -60 + R() * 74, q = Math.sin(t * (1 + R()) + i * 1.7); if (q > .35) glow.push([x, .06, z, .34, 1, .96, .8, (q - .35) * .8]); }
+  const fx = done && CO.st !== 'ride' ? 38 : V.look[0]; G3.frame({ ...V, env: SKY, focus: [fx, 6, 0], reach: CO.st === 'play' ? 22 : CO.st === 'ride' ? 34 : 60, things, dots, glow, near: .5, reachFar: 420 }); }
+/* the axes, the joints and what is known about them: drawn flat, over the picture, where the plane of the track is */
+const FNT = (s, w = 600) => `${w} ${s}px "Pier","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC","Noto Sans Thai",sans-serif`;
+function plan() { const S = WD.G; if (!S || !S.W) return; const x = S.x, W = S.W, H = S.H; x.setTransform(S.D, 0, 0, S.D, 0, 0); x.clearRect(0, 0, W, H); if (CO.st !== 'play' || !['aim', 'miss', 'lay'].includes(CO.ph) || !G3.W.PV || !WD.still) return; const g = G_(), b = planBox(), P = (a, c) => { const q = G3.onStage([g.ox + a, g.oy + c, 0]); return [q[0] * W, q[1] * H]; }; const L = Math.floor(b.L), R = Math.ceil(b.R), B = Math.floor(b.B), HI = Math.ceil(b.T), sm = W < 600, ln = (p, q, c, w, d = []) => { x.strokeStyle = c; x.lineWidth = w; x.setLineDash(d); x.beginPath(); x.moveTo(...p); x.lineTo(...q); x.stroke(); x.setLineDash([]); };
+  const p0 = P(L, HI), p1 = P(R, B); x.fillStyle = 'rgba(255,255,255,.2)'; x.fillRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); const st = (p1[0] - p0[0]) / (R - L) < 15 ? 2 : 1; for (let i = Math.ceil(L / st) * st; i <= R; i += st) ln(P(i, B), P(i, HI), 'rgba(15,50,80,.2)', 1); for (let j = Math.ceil(B / st) * st; j <= HI; j += st) ln(P(L, j), P(R, j), 'rgba(15,50,80,.2)', 1); ln(P(L, 0), P(R, 0), '#0F3250', 2.5); ln(P(0, B), P(0, HI), '#0F3250', 2.5);
+  x.font = FNT(sm ? 12 : 13); x.fillStyle = '#0F3250'; x.textBaseline = 'middle'; const lab = (s, X, Y, al) => { x.textAlign = al; x.lineWidth = 3.5; x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineJoin = 'round'; x.strokeText(s, X, Y); x.fillText(s, X, Y); }; for (let i = Math.max(2, Math.ceil(L / 2) * 2); i <= g.x1; i += 2) { const q = P(i, 0); lab(i, q[0], q[1] + 11, 'center'); } for (let j = 2; j < HI; j += 2) { const q = P(0, j); lab(j, q[0] - 7, q[1], 'right'); } { const q = P(0, 0); lab('0', q[0] - 7, q[1] + 11, 'right'); }
+  if (CO.last && !CO.last.ok && CO.ph !== 'lay') { const f = g.f(CO.last.v)[0]; x.save(); x.beginPath(); x.rect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); x.clip(); x.strokeStyle = '#C4500A'; x.lineWidth = 3; x.setLineDash([8, 6]); x.beginPath(); for (let i = 0; i <= 40; i++) { const u = lerp(g.x0, g.x1, i / 40), q = P(u, f(u)); i ? x.lineTo(...q) : x.moveTo(...q); } x.stroke(); x.setLineDash([]); x.restore(); }
+  const chip = (s, q, dx, dy, bg = '#0F3250', ink = '#fff') => { x.font = FNT(sm ? 14 : 16, 700); const w = x.measureText(s).width + 16, h = sm ? 26 : 29, X = clamp(q[0] + dx, w / 2 + 6, W - w / 2 - 6), Y = q[1] + dy; x.fillStyle = bg; GK.rr(x, X - w / 2, Y - h / 2, w, h, 8); x.fill(); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, X, Y + 1); }, dot = q => { x.beginPath(); x.arc(q[0], q[1], 7, 0, 7); x.fillStyle = '#FFD23F'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#0F3250'; x.stroke(); };
+  const J = P(g.x0, g.y0), K = P(g.x1, g.y1), up = sm ? 30 : 34, pt = (a, c) => `(${nice(a)}, ${nice(c)})`, sl = s => T('g.sl', { n: nice(s) }); const ends = { line: () => { chip(pt(0, g.y0), J, 34, up); chip(pt(10, g.y1), K, -20, -up); }, top: () => { chip(pt(0, g.y0), J, 34, up); chip(pt(g.x1, g.y1), K, -34, up); const V = P(g.h, g.k); dot(V); chip(pt(g.h, g.k), V, 0, -up); }, dive: () => { chip(pt(0, g.y0), J, 54, -8); chip(sl(g.s0), J, 64, 24, '#FFD23F', '#0F3250'); chip(pt(g.x1, g.y1), K, -10, -up - 30); chip(sl(0), K, -10, -up + 2, '#FFD23F', '#0F3250'); }, tan: () => { const V = P(0, g.k); chip(`y = −${g.q}x² + ${g.k}`, V, 60, -up); chip(pt(g.x0, g.y0), J, 58, -10); }, calm: () => { chip(pt(0, g.H), J, 30, -up); chip(sl(0), J, 30, -up - 32, '#FFD23F', '#0F3250'); chip(pt(10, 0), K, -20, -up); chip(sl(0), K, -20, -up - 32, '#FFD23F', '#0F3250'); } }; ends[g.kind](); dot(J); dot(K); }
+
+'use strict';
+/* Rollerpier: the page round the bay, the dials, the teacher's side, the tour and the checks. */
+const oks = k => CLASS[k].filter(v => judge(CLASSN.gaps[KINDS.indexOf(k)], v).ok).length;
+const curves = k => { const g = CLASSN.gaps[KINDS.indexOf(k)], x0 = Math.min(0, g.x0), x1 = g.x1, ys = [0, g.y0, g.y1, g.kind === 'top' ? g.k : 0], lo = Math.min(...ys) - 2, hi = Math.max(...ys) + 2.5, X = x => 14 + (x - x0) / (x1 - x0) * 232, Y = y => 150 - (y - lo) / (hi - lo) * 140, seen = {}; CLASS[k].forEach(v => { const s = v.join(); (seen[s] = seen[s] || { v, n: 0 }).n++; }); const L = Object.values(seen).sort((a, b) => judge(g, a.v).ok - judge(g, b.v).ok); return `<svg class="pl" viewBox="0 0 260 160" role="img" aria-label="${esc(T('t.c'))}"><defs><clipPath id="pc"><rect width="260" height="160" rx="12"/></clipPath></defs><g clip-path="url(#pc)"><path d="M0 ${Y(0)}H260M${X(0)} 0V160" stroke="#C3CCD2" stroke-width="1.5"/>${L.map(({ v, n }) => { const f = g.f(v)[0], ok = judge(g, v).ok; return `<path d="${Array.from({ length: 25 }, (_, i) => { const x = lerp(g.x0, x1, i / 24); return (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + clamp(Y(f(x)), -400, 600).toFixed(1); }).join('')}" fill="none" stroke="${ok ? '#1C6FB5' : '#E07A1F'}" stroke-width="${(1.4 + n * .32).toFixed(1)}" stroke-linecap="round" opacity="${ok ? 1 : .85}"/>`; }).join('')}<circle cx="${X(g.x0)}" cy="${Y(g.y0)}" r="5" fill="#FFD23F" stroke="#0F3250" stroke-width="2"/><circle cx="${X(x1)}" cy="${Y(g.y1)}" r="5" fill="#FFD23F" stroke="#0F3250" stroke-width="2"/></g></svg>`; };
+const slipsOf = k => { const g = CLASSN.gaps[KINDS.indexOf(k)], c = {}; CLASS[k].filter(v => !judge(g, v).ok).forEach(v => { const e = slip(g, v); c[e] = (c[e] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+const teach = () => { const [e, n] = slipsOf(CO.see)[0]; return `<section><h2>${esc(T('t.h'))}</h2>${curves(CO.see)}<p class="n">${esc(T('t.c'))}</p><p class="tw">${esc(T('t.w', { s: T('q.' + e), n }))}</p></section><section><h2>${esc(T('t.p'))}</h2><div class="kd">${KINDS.map(k => `<button type="button" data-a="see:${k}" aria-pressed="${CO.see === k}"><span>${esc(T('u.' + k))}</span><u>${oks(k)}/24</u></button>`).join('')}</div></section>`; };
+const panel = () => { if (CO.st === 'ready') return `<div class="rd"><h1>${esc(T('g.nm'))}</h1><p>${esc(T('g.how'))}</p><button type="button" class="gm-go" data-a="play">${esc(T('g.go'))}</button></div>`; if (CO.st === 'over') return `<div class="ov"><h1>${esc(T('o.h'))}</h1><p>${esc(T('o.p', { a: CO.first }))}</p><button type="button" class="gm-go" data-a="play">${esc(T('o.a'))}</button></div>`; if (CO.st === 'ride') return ''; const g = G_();
+  if (CO.ph === 'hit') return `<div class="pn d"><div><h2>${esc(T('g.ok'))}</h2><p>${working(g).map(esc).join('<br>')}</p></div><button type="button" class="gm-go" data-a="next">${esc(T(CO.i + 1 < KINDS.length ? 'g.next' : 'g.ride'))}</button></div>`; if (CO.ph === 'lay' || CO.ph === 'run') return `<p class="sb">${esc(T('g.sand'))}</p>`;
+  const L = CO.last, m = CO.ph === 'miss' ? `<p class="ms no"><b>${esc(T('e.' + L.bad, { x: L.x, a: nice(L.want), b: nice(L.got) }))}</b><br>${esc(T('q.' + L.e))}</p>` : `<p class="ms">${esc(T('r.' + g.kind))}</p>`;
+  return `<div class="pn">${m}<div class="dl" style="--n:${g.ask.length}">${g.ask.map(([n, s, a, b], j) => `<div><b>${n}</b><button type="button" data-a="by:${j},-1" aria-label="${esc(T('g.less', { n }))}">−</button><input type="range" id="cR${j}" min="${a}" max="${b}" step="${s}" value="${CO.v[j]}" aria-label="${n}"><button type="button" data-a="by:${j},1" aria-label="${esc(T('g.more', { n }))}">+</button></div>`).join('')}</div><div class="fx" id="cF">${esc(formula(g, CO.v))}</div><button type="button" class="gm-go" data-a="lay">${esc(T('g.lay'))}</button></div>`; };
+function render() { $('#app').innerHTML = `<div class="gm"><div class="gm-st"><canvas id="cC" aria-hidden="true"></canvas><canvas id="cG" aria-hidden="true"></canvas><p class="ng">${esc(T('g.ng'))}</p><div class="hd"><div class="hl" id="cH"></div><button type="button" class="tb" data-a="set">${esc(T('t.open'))}</button><button type="button" class="gm-snd" data-a="snd"></button></div><div id="cP"></div></div><aside class="gm-sd" id="cA"></aside></div>`; WD.ok = false; WD.cam = null; if (G3.init($('#cC'), () => { if (WD.ok) { WD.cam = null; world(); plan(); } }, AG.keep)) makeAll(); WD.G = GK.sheet($('#cG'), () => plan()); GK.sndBtn(); draw(); }
+const draw = () => { $('.gm').className = 'gm ' + CO.st; $('#cH').innerHTML = `<b>${esc(T('g.ask'))}</b><span>${esc(T('g.of', { a: CO.i + 1, b: KINDS.length }))}</span>`; $('#cP').innerHTML = (CO.set ? `<div class="sh">${teach()}<button type="button" class="gm-go" data-a="set">${esc(T('t.x'))}</button></div>` : '') + panel(); $('#cA').innerHTML = teach(); };
+CO.onChange = () => draw(); CO.onDial = () => { const f = $('#cF'); if (f) f.textContent = formula(G_(), CO.v); G_().ask.forEach((_, j) => { const r = $('#cR' + j); if (r && +r.value !== CO.v[j]) r.value = CO.v[j]; }); };
+AG.on('play', () => { CO.set = false; start(); draw(); }); AG.on('next', () => onward()); AG.on('lay', () => layIt()); AG.on('by', (b, a) => { const [j, d] = a.split(','); setV(+j, CO.v[j] + d * G_().ask[j][1]); }); AG.on('set', () => { CO.set = !CO.set; draw(); }); AG.on('see', (b, k) => { CO.see = k; draw(); });
+document.addEventListener('input', e => { const m = /^cR(\d)$/.exec(e.target.id || ''); if (m) setV(+m[1], +e.target.value); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && CO.st === 'play' && !CO.set && !(e.target.closest && e.target.closest('button'))) { if (CO.ph === 'hit') onward(); else layIt(); } });
+/* a hand on the slider, then on the small steps */
+const dial = async (j, v) => { const r = $('#cR' + j), a = CO.v[j], n = 11, st = G_().ask[j][1]; if (Math.abs(v - a) > 2 * st) { for (let i = 1; i <= n; i++) { r.value = lerp(a, v - Math.sign(v - a) * st, ease(i / n)); r.dispatchEvent(new Event('input', { bubbles: true })); await GK.gwait(.035); } } let k = 0; while (Math.abs(CO.v[j] - v) > st / 4 && k++ < 6) await A.tap(`[data-a="by:${j},${CO.v[j] < v ? 1 : -1}"]`, { after: 90 }); if (Math.abs(CO.v[j] - v) > st / 4) throw new Error('the dial does not reach ' + v); };
+AG.selfcheck = () => { const rows = [], R = rng(12); let height = 0, slope = 0, ans = 0, reach = 0, high = 0, low = 9, slow = 99; for (let i = 0; i < 60; i++) { const K = layOut(numbers(R)); K.S.forEach((s, j) => { const q = K.S[j + 1]; if (q) { height = Math.max(height, Math.abs(s.f(s.x1) - q.f(q.x0))); slope = Math.max(slope, Math.abs(s.d(s.x1) - q.d(q.x0))); } }); for (let x = K.x0; x < K.x1; x += .5) { low = Math.min(low, yAt(K, x)); high = Math.max(high, yAt(K, x) - K.crest); if (x > K.top) slow = Math.min(slow, x < K.brake ? speed(K, x) : 99); } K.gaps.forEach(g => { if (!judge(g, g.sol).ok) ans++; g.ask.forEach(([, st, a, b], j) => { const n = (g.sol[j]) / st; if (Math.abs(n - Math.round(n)) > 1e-6 || g.sol[j] < a || g.sol[j] > b) reach++; const v = [...g.sol]; v[j] = r3(v[j] + st); if (judge(g, v).ok) ans++; }); }); }
+  rows.push(['the whole ride joins up in height, with the right pieces', height < 1e-6, height]); rows.push(['and in slope', slope < 1e-3, slope]); rows.push(['the right numbers pass and one step off does not', ans === 0, ans]); rows.push(['every answer can be set on the dials', reach === 0, reach]); rows.push(['nothing is higher than the first hill, nothing in the water, and the train never stops half way', high < .01 && low > 1.5 && slow > 4, [high, low, slow].map(r3)]);
+  { const g = CLASSN.gaps[2]; rows.push(['a slip is read for what it is', slip(g, [.2, -1.6]) === 'two' && slip(g, [.1, 1.6]) === 'sign' && slip(CLASSN.gaps[3], [-.6, 6.2]) === 'spot', null]); } rows.push(['the class page counts 24 for every piece', KINDS.every(k => oks(k) + slipsOf(k).reduce((s, e) => s + e[1], 0) === 24), KINDS.map(oks)]);
+  rows.push(['the picture is drawn by the graphics chip', G3.W.ok && !!G3.W.PV && !G3.W.gl.getError(), null]); if (CO.tour) { rows.push(['the tour joined five pieces, four of them first time', CO.first === 4 && CO.log.length === 6 && CO.log.filter(l => l.ok).length === 5, [CO.first, CO.log.length]]); rows.push(['the train was thrown where the slope was wrong', CO.tour.bad === 'kink' && CO.tour.e === 'two', CO.tour]); } return rows; };
+GK.run(dt => { if (!CO.set) step(dt); }, () => { world(); plan(); });
+const still = (i, f) => { start(); load(i); if (f) f(); draw(); WD.cam = null; }, go = s => { for (let k = 0; k < s * 50; k++) step(.02); };
+AG.boot({ id: 'game-coaster', init: async () => { AG.onLang(() => render()); render(); },
+  jumps: { play: () => still(0), top: () => still(1), dive: () => still(2), tan: () => still(3), calm: () => still(4), miss: () => still(2, () => { CO.v = [r3(2 * G_().sol[0]), G_().sol[1]]; layIt(); for (let k = 0; k < 900 && CO.ph !== 'miss'; k++) step(.02); }), hit: () => still(1, () => { CO.v = [...G_().sol]; layIt(); for (let k = 0; k < 900 && CO.ph !== 'hit'; k++) step(.02); }), ride: () => { still(4); CO.st = 'ride'; CO.last = null; CO.X = CO.K.top + 6; draw(); }, over: () => { still(4); CO.st = 'over'; CO.first = 4; draw(); }, set: () => { CO.set = true; draw(); } },
+  tour: async () => { await A.wait(1800); await A.tap('[data-a="play"]', { after: 500 }); let bad = null; for (let i = 0; i < KINDS.length; i++) { const g = G_(); await A.wait(300); if (g.kind === 'tan') { await dial(0, r3(g.sol[0] / 2)); await dial(1, g.k); await A.tap('[data-a="lay"]', { after: 100 }); await GK.when(() => CO.ph === 'miss', 'the train to come off'); bad = { bad: CO.last.bad, e: CO.last.e }; await A.wait(2200); } for (let j = 0; j < g.sol.length; j++) await dial(j, g.sol[j]); await A.tap('[data-a="lay"]', { after: 100 }); await GK.when(() => CO.ph === 'hit', 'the train to get across'); await A.wait(900); await A.tap('[data-a="next"]', { after: 300 }); } /* a cut, as in a film: from the station to just before the top */ await A.wait(1600); CO.X = CO.K.top - 9; await GK.when(() => CO.st === 'over', 'the ride to end'); CO.tour = bad; await A.wait(2000); },
+  end: () => CO.st === 'over' && !!CO.tour });
+
+</script>
+</body>
+</html>

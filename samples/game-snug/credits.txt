@@ -1,0 +1,4 @@
+挤一笼：玩法、关卡、角色、画面、声音为原创。
+三维绘图库 three.js 0.188，MIT 授权，版权归 three.js 作者。
+字体 Chiron GoRound，SIL Open Font License 1.1。
+桌面、桌布、茶具、砖墙、街道、盆栽、桌椅、路灯、石头猫等材质和模型来自 Poly Haven，CC0。

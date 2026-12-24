@@ -844,9 +844,77 @@ html.calm .hg-light,html.calm .hg-bloom,html.calm .dot::after,html.calm .chip-ne
    Last in the file on purpose: every font shorthand above resets font-variation-settings. */
 .num,.step-n,.date .dn,.stub-when,.stub-price,.bk-d,.bk-time,.q-board b,.tk-no,.kpi .v,.qa-n b,.qt-no,.r-when b,.r-prog b,.dlg-time,.rail-total b,.sumrow.total b,.visit-cols .wa-no,.qno{font-variation-settings:"opsz" 28}
 
+/* the way out */
+/* the way out of a sample (wayout.js): a line on top of the page. Every rule asks for html.wayout or a class that comes with it, so a sample shown inside another page looks as it did */
+html.wayout .wayout-bar{position:sticky;top:0;z-index:90;flex:none;align-self:stretch;box-sizing:border-box;display:flex;align-items:center;gap:4px 10px;margin:0;
+  padding:calc(env(safe-area-inset-top,0px) + 4px) calc(env(safe-area-inset-right,0px) + 12px) 4px calc(env(safe-area-inset-left,0px) + 8px);background:#15171c;color:rgba(255,255,255,.8);
+  font:400 12px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans Thai",sans-serif;letter-spacing:0;text-align:left}
+html.wayout .wayout-bar .wayout-back{flex:none;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;color:#15171c;font-size:15px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap}
+html.wayout .wayout-back svg{flex:none;width:18px;height:18px}
+html.wayout .wayout-bar .wayout-back:focus-visible{outline:3px solid #ffb627;outline-offset:2px}
+html.wayout .wayout-bar p{position:static;display:block;flex:1 1 0;min-width:0;margin:0;color:inherit;font-size:12px;line-height:1.35;text-align:left}
+html.wayout .wayout-bar p a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+html.wayout .wayout-bar .ag-lang button{min-height:36px}
+@media (max-width:600px){html.way-ag .wayout-bar{flex-wrap:wrap;justify-content:space-between}html.way-ag .wayout-bar p{order:3;flex:1 0 100%;font-size:11.5px}html.wayout .wayout-bar p{font-size:11.5px}}
+@media print{html.wayout .wayout-bar{display:none}}
+/* what a sample pins to the top of the window stands under the line */
+html.way-ag :is(.dk-dr,.dk-back,.hm-tv){top:var(--way)}
+html.way-ag :is(.gl-push,.pz-push){top:calc(var(--way) + 12px)}
+/* the phone samples: on a phone the sample takes what is left under the line, which stands in for the space of the notch; on a desk the drawn phone keeps clear of it */
+html.way-kit body{display:flex;flex-direction:column}
+html.way-kit #app{flex:1 1 0;min-height:0;height:auto;width:100%}
+html.way-kit:not(.emb,.duo){--sat:0px}
+html.way-kit.emb body{justify-content:flex-start}
+html.way-kit.emb #app{flex:none;width:390px;height:min(844px,calc(100dvh - var(--way) - 40px));margin:auto}
+/* the chatbots on a desk: both sides next to each other, as tall as the window allows */
+html.way-kit.duo body{height:auto;min-height:100dvh}
+html.way-kit.duo #app{flex:none;width:900px;margin:auto;padding-bottom:28px}
+html.way-kit.duo .stage{height:clamp(620px,calc(100dvh - var(--way) - 64px),844px)}
+html.way-kit.duo .side{height:100%}
+html.wayout{scroll-padding-top:calc(var(--top-h) + 16px + var(--way))}
+html.wayout .top{top:var(--way)}
+html.wayout .rail{top:calc(var(--top-h) + 24px + var(--way))}
+@media (min-width:900px){html.wayout .hero{min-height:min(880px,calc(100vh - var(--top-h) - var(--way)))}html.wayout .hero-visual{max-height:calc(100vh - var(--top-h) + 40px - var(--way))}}
+/* the way out: end */
 </style>
 </head>
 <body>
+<script>/* the way out */
+/* the way out of a sample: one dark line on top of the page, and its first button leads back to the page the visitor came from (opened by itself: to the
+   craft page of this kind of work). The line takes its own room, so it covers nothing, and it stays in sight.
+   A sample shown inside another page (a frame, or ?emb=1) has no such line. A page that shows a copy of a sample says where back is with <meta name="back">.
+   The link sends no referrer: the craft page would take the sample for the page before it, and its own 返回上一页 would lead straight back here. */
+;(() => {
+  const DOOR = 'https://dinamics.dev/craft/platform', NOTE = {"zh": "网页平台样板 · 店名和内容都是编的 · <a href=\"https://dinamics.dev/craft/platform\">Dinamics</a> 制作", "en": "A sample web platform, with an invented business · made by <a href=\"https://dinamics.dev/craft/platform\">Dinamics</a>"}, WORD = { zh: '返回', en: 'Back', ms: 'Kembali', th: 'กลับ' };
+  const de = document.documentElement, $1 = s => document.querySelector(s), meta = $1('meta[name=back]'), q = new URLSearchParams(location.search);
+  if ((self !== top && !meta) || q.get('emb') === '1' || q.get('bare') === '1') return;
+  // a page of this site that is not itself a sample (the old address of a sample leads here and would lead here again)
+  const path = u => { try { u = new URL(u); return u.origin === location.origin && u.pathname !== location.pathname && !u.pathname.startsWith('/samples/') ? u.pathname : ''; } catch (e) { return ''; } };
+  const from = meta ? '' : path(document.referrer), a = document.createElement('a'), out = document.createElement('p');
+  a.className = 'wayout-back'; a.rel = 'noreferrer'; a.href = meta ? meta.content : from ? document.referrer : DOOR; out.className = 'wayout-note';
+  a.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+  const say = () => { const l = de.lang.slice(0, 2); a.lastChild.textContent = WORD[l] || WORD.en; if (NOTE) out.innerHTML = NOTE[l] || NOTE.en; };
+  /* came in this same tab (the stars on the home page open some samples so): go back to that very visit, to the place where the visitor left it.
+     Browsers without the Navigation API (older Safari, Firefox): the page before is that visit as long as nothing was added here since. */
+  const steps = history.length, go = () => Object.assign(document.createElement('a'), { href: a.href, rel: 'noreferrer' }).click();
+  a.addEventListener('click', e => {
+    if (!from || e.ctrlKey || e.metaKey || e.shiftKey) return; const n = window.navigation;
+    if (!n || !n.traverseTo) {
+      if (steps < 2 || history.length !== steps) return;
+      e.preventDefault(); const late = setTimeout(go, 1500); addEventListener('pagehide', () => clearTimeout(late), { once: true }); history.back(); return;
+    }
+    const was = n.entries().slice(0, n.currentEntry.index).reverse().find(x => x.url && path(x.url));
+    if (was && path(was.url) === from) { e.preventDefault(); n.traverseTo(was.key).finished.catch(go); }
+  });
+  const put = (bar, kind) => {
+    bar.classList.add('wayout-bar'); bar.prepend(a); document.body.prepend(bar); de.classList.add('wayout', kind); say(); new MutationObserver(say).observe(de, { attributes: true, attributeFilter: ['lang'] });
+    const tall = () => de.style.setProperty('--way', bar.offsetHeight + 'px'); tall(); new ResizeObserver(tall).observe(bar);
+    const tint = $1('meta[name=theme-color]'); if (tint) tint.content = '#15171c';
+  };
+  if (window.AG) { const boot = AG.boot; AG.boot = o => boot({ ...o, init: async () => { put($1('.ag-strip'), 'way-ag'); await o.init(); } }); return; }   // these have a line of their own, at the foot: it moves up
+  const bar = document.createElement('div'), note = $1('.outnote'); bar.append(note || out); put(bar, note ? 'way-kit' : 'way-site');
+})();
+/* the way out: end */</script>
 <a class="skip" href="#main">跳到主要内容</a>
 <header class="top" id="top"></header>
 <main id="main" tabindex="-1"><div id="guest"></div><div id="admin" hidden></div></main>
@@ -3326,8 +3394,8 @@ function render() {
 }
 // where an element sits in the page without any transform: a step that is still sliding into place is measured where it will land
 function layoutTop(el) { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; }
-const SCROLL_PAD = 80;
-function scrollToEl(el) { window.scrollTo({ top: Math.max(0, layoutTop(el) - SCROLL_PAD), behavior: reduced() ? 'auto' : 'smooth' }); }
+const SCROLL_PAD = 80, wayH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--way')) || 0;
+function scrollToEl(el) { window.scrollTo({ top: Math.max(0, layoutTop(el) - SCROLL_PAD - wayH()), behavior: reduced() ? 'auto' : 'smooth' }); }
 function focusSel(sel, scroll) {
   requestAnimationFrame(() => {
     const el = typeof sel === 'string' ? $(sel) : sel;
@@ -3341,7 +3409,7 @@ function ensureVisible(sel) {
     const el = $(sel);
     if (!el) return;
     const top = layoutTop(el) - window.scrollY;
-    if (top < 70 || top > window.innerHeight * 0.6) scrollToEl(el);
+    if (top < 70 + wayH() || top > window.innerHeight * 0.6) scrollToEl(el);
     el.focus({ preventScroll: true });
   });
 }
